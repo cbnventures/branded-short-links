@@ -69,6 +69,8 @@ const lineBreakGlobalPattern: Worker_Trackers_LineBreakGlobalPattern = new RegEx
  * Flattens line breaks so interpolated request values stay on one
  * notification line while preserving all other characters verbatim.
  *
+ * @returns {Worker_Trackers_NormalizeNotificationValue_Returns}
+ *
  * @since 2.0.7
  */
 function normalizeNotificationValue(value: Worker_Trackers_NormalizeNotificationValue_Value): Worker_Trackers_NormalizeNotificationValue_Returns {
@@ -80,6 +82,8 @@ function normalizeNotificationValue(value: Worker_Trackers_NormalizeNotification
  *
  * Sends a Google Analytics 4 Measurement Protocol event to record
  * a short link selection for the given shortcode.
+ *
+ * @returns {Worker_Trackers_FireGa4_Returns}
  *
  * @since 2.0.3
  */
@@ -116,6 +120,8 @@ async function fireGa4(
  * Fires a Facebook pixel PageView event so that link clicks
  * are recorded in the configured Facebook Ads account.
  *
+ * @returns {Worker_Trackers_FireFacebook_Returns}
+ *
  * @since 2.0.3
  */
 async function fireFacebook(
@@ -131,6 +137,8 @@ async function fireFacebook(
  *
  * Sends a detailed Markdown-formatted push notification to an
  * ntfy server topic with full request and Cloudflare edge details.
+ *
+ * @returns {Worker_Trackers_FireNtfy_Returns}
  *
  * @since 2.0.3
  */
@@ -198,6 +206,8 @@ async function fireNtfy(
  * Sends a detailed Markdown-formatted push notification through
  * a reverse proxy endpoint with optional Bearer token authentication.
  *
+ * @returns {Worker_Trackers_FireNtfyReverseProxy_Returns}
+ *
  * @since 2.0.3
  */
 async function fireNtfyReverseProxy(
@@ -263,6 +273,8 @@ async function fireNtfyReverseProxy(
  * Captures a PostHog analytics event with shortcode and redirect
  * details so link usage appears in the PostHog dashboard.
  *
+ * @returns {Worker_Trackers_FirePosthog_Returns}
+ *
  * @since 2.0.0
  */
 async function firePosthog(
@@ -298,6 +310,8 @@ async function firePosthog(
  *
  * Sends a concise plain text summary with key request details
  * to the configured webhook endpoint.
+ *
+ * @returns {Worker_Trackers_FirePlainText_Returns}
  *
  * @since 2.0.0
  */
@@ -359,6 +373,8 @@ async function firePlainText(
  *
  * Dispatches all configured tracker integrations in parallel
  * and waits for every promise to settle before returning.
+ *
+ * @returns {Worker_Trackers_FireTrackers_Returns}
  *
  * @since 2.0.3
  */

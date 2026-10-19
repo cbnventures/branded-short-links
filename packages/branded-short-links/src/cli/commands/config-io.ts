@@ -28,6 +28,8 @@ import type {
  * because the parsed JSON has not been schema-validated; callers must run
  * configSchema.parse() or configSchema.safeParse() before operating on the result.
  *
+ * @returns {Cli_Commands_ConfigIo_LoadConfig_Returns}
+ *
  * @since 2.0.0
  */
 function loadConfig(configPath: Cli_Commands_ConfigIo_LoadConfig_ConfigPath): Cli_Commands_ConfigIo_LoadConfig_Returns {

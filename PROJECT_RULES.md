@@ -7,7 +7,7 @@
 - **Project name:** branded-short-links
 - **Description:** A short link manager for branded links with direct analytics tracking running on Cloudflare Workers.
 - **Primary language:** TypeScript
-- **Framework / runtime:** Cloudflare Workers (Wrangler) + Node.js CLI (Commander)
+- **Framework / runtime:** Cloudflare Workers and Node.js CLI, with native Apple and Android clients plus Docusaurus documentation
 
 ### Repository URL
 
@@ -17,141 +17,120 @@
 
 ```
 branded-short-links/
-├── .github/              — GitHub Actions workflows
-├── docs/                 — Design specs and documentation
-├── src/                  — Application source code
-│   ├── worker/           — Cloudflare Worker (redirect logic, trackers, landing page)
-│   ├── cli/              — CLI management tool (commands, interactive menu)
-│   ├── lib/              — Shared libraries (Zod schemas, config validation)
-│   ├── types/            — TypeScript type definitions (.d.ts), mirrors src/ structure
-│   └── tests/            — Unit and integration tests, mirrors src/ structure
-├── scripts/              — Utility scripts (tail-logs)
-├── .editorconfig         — Editor formatting rules
-├── .gitignore            — Git ignore patterns
-├── config.sample.json    — Sample configuration file
-├── eslint.config.ts      — ESLint flat config
-├── LICENSE               — MIT license
-├── package.json          — Node.js manifest and scripts
-├── README.md             — Project overview and badges
-└── tsconfig.json         — TypeScript compiler configuration
+├── .github/                       — Nova-generated workflows and repository forms
+├── apps/
+│   ├── android/                   — Native Android client and Gradle wrapper
+│   ├── apple/                     — Shared iOS and macOS SwiftUI application
+│   └── docs/                      — Docusaurus documentation site
+├── packages/
+│   └── branded-short-links/       — Published CLI and Cloudflare Worker package
+├── scripts/                       — Root development, packaging, and log helpers
+├── tests/                         — Root tooling and package-script contracts
+├── config.sample.json             — User configuration example
+├── nova.config.json               — Project identity, workspaces, recipes, and workflows
+├── package.json                   — Private npm workspace coordinator
+└── README.md                      — Nova-generated project overview
 ```
 
 ## Source Structure
 
 ```
-src/
+packages/branded-short-links/src/
 ├── worker/
-│   ├── index.ts                — Worker entry point (fetch handler, shortcode matching, redirect)
-│   ├── trackers.ts             — Tracker dispatcher (fires GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, plain-text)
-│   └── landing/
-│       └── page.ts             — Branded HTML landing page + debug view
+│   ├── index.ts                — Worker entry point
+│   ├── handlers.ts             — Request routing and redirect behavior
+│   ├── trackers.ts             — Analytics and notification integrations
+│   ├── app-api.ts              — Native client API surface
+│   └── landing/page.ts         — Branded landing page
 ├── cli/
-│   ├── index.ts                — CLI entry point (commander setup)
+│   ├── index.ts                — Commander entry point
 │   ├── commands/
-│   │   ├── links.ts            — link add/list/edit/remove
-│   │   ├── trackers.ts         — tracker add/list/edit/remove
-│   │   ├── settings.ts         — settings management
-│   │   ├── generate.ts         — generate wrangler.toml from config
-│   │   └── validate.ts         — validate config integrity
-│   └── menu/
-│       └── interactive.ts      — Interactive TUI menu
+│   │   ├── access.ts           — App-access token management
+│   │   ├── config-io.ts        — Configuration import and export
+│   │   ├── deploy.ts           — Worker deployment
+│   │   ├── generate.ts         — Wrangler configuration generation
+│   │   ├── links.ts            — Link management
+│   │   ├── settings.ts         — Global settings
+│   │   ├── trackers.ts         — Tracker management
+│   │   └── validate.ts         — Configuration validation
+│   └── menu/interactive.ts     — Interactive management UI
 ├── lib/
-│   └── schema.ts               — Zod schemas for config validation
-├── types/
-│   ├── worker/
-│   │   ├── index.d.ts
-│   │   ├── trackers.d.ts
-│   │   └── landing/
-│   │       └── page.d.ts
-│   ├── cli/
-│   │   ├── index.d.ts
-│   │   ├── commands/
-│   │   │   ├── links.d.ts
-│   │   │   ├── trackers.d.ts
-│   │   │   ├── settings.d.ts
-│   │   │   ├── generate.d.ts
-│   │   │   └── validate.d.ts
-│   │   └── menu/
-│   │       └── interactive.d.ts
-│   └── lib/
-│       └── schema.d.ts
-└── tests/
-    ├── worker/
-    │   ├── index.test.ts
-    │   ├── trackers.test.ts
-    │   └── landing/
-    │       └── page.test.ts
-    ├── cli/
-    │   ├── commands/
-    │   │   ├── links.test.ts
-    │   │   ├── trackers.test.ts
-    │   │   ├── settings.test.ts
-    │   │   ├── generate.test.ts
-    │   │   └── validate.test.ts
-    │   └── menu/
-    │       └── interactive.test.ts
-    └── lib/
-        └── schema.test.ts
+│   ├── schema.ts               — Zod configuration schemas
+│   ├── regex.ts                — Shared regex patterns
+│   ├── item.ts                 — Shared enumerations and item data
+│   └── package-runtime.ts      — Installed-package path and version resolution
+├── types/                      — Declarations mirroring package source
+└── tests/                      — Package tests mirroring runtime behavior
 ```
 
 ## Key Files
 
-| File                          | Purpose                   | When to modify                                         |
-|-------------------------------|---------------------------|--------------------------------------------------------|
-| `src/worker/index.ts`         | Worker entry point        | Changing redirect logic or shortcode matching          |
-| `src/worker/trackers.ts`      | Tracker dispatcher        | Adding or changing tracker types                       |
-| `src/cli/index.ts`            | CLI entry point           | Adding or changing CLI commands                        |
-| `src/cli/menu/interactive.ts` | Interactive TUI           | Changing the menu flow                                 |
-| `src/lib/schema.ts`           | Config validation schemas | Changing the config shape                              |
-| `config.sample.json`          | Sample config reference   | Changing the config shape                              |
-| `package.json`                | Manifest                  | Adding dependencies, changing scripts, bumping version |
-| `tsconfig.json`               | TS config                 | Changing compiler options or path aliases              |
+| File                                                       | Purpose                    | When to modify                                  |
+|------------------------------------------------------------|----------------------------|-------------------------------------------------|
+| `packages/branded-short-links/src/worker/index.ts`         | Worker entry point         | Changing exported Worker handlers               |
+| `packages/branded-short-links/src/worker/handlers.ts`      | Request and redirect flow  | Changing request routing or shortcode behavior  |
+| `packages/branded-short-links/src/worker/trackers.ts`      | Tracker dispatcher         | Adding or changing tracker types                |
+| `packages/branded-short-links/src/cli/index.ts`            | CLI entry point            | Adding or changing CLI commands                 |
+| `packages/branded-short-links/src/cli/menu/interactive.ts` | Interactive management UI  | Changing the guided menu flow                   |
+| `packages/branded-short-links/src/lib/schema.ts`           | Configuration schemas      | Changing the user configuration contract        |
+| `apps/apple/project.yml`                                   | Apple project definition   | Changing native Apple targets or build settings |
+| `apps/android/app/build.gradle.kts`                        | Android application config | Changing Android build or application metadata  |
+| `apps/docs/docusaurus.config.ts`                           | Documentation config       | Changing site metadata, search, or deployment   |
+| `config.sample.json`                                       | Sample configuration       | Changing the user configuration contract        |
+| `nova.config.json`                                         | Nova source of truth       | Changing workspaces, recipes, or workflows      |
 
 ## Build and Tooling
 
 ### Prerequisites
 
-| Tool     | Version | Purpose                                 |
-|----------|---------|-----------------------------------------|
-| Node.js  | >= 22.x | Runtime (CLI and build)                 |
-| npm      | >= 10.x | Package manager                         |
-| Wrangler | >= 4.x  | Cloudflare Workers CLI (dev dependency) |
+| Tool              | Version                    | Purpose                                       |
+|-------------------|----------------------------|-----------------------------------------------|
+| Node.js           | See root `engines`         | Runtime, CLI, documentation, and build        |
+| npm               | See root `packageManager`  | Package manager and workspace orchestration   |
+| Wrangler          | See package dependency pin | Cloudflare Workers development and deployment |
+| Xcode             | See Apple project settings | Native Apple application                      |
+| Android toolchain | See Gradle version catalog | Native Android application                    |
 
 ### Commands
 
-| Command          | What it does                                                |
-|------------------|-------------------------------------------------------------|
-| `npm install`    | Install all dependencies                                    |
-| `npm start`      | Start local development server (wrangler dev)               |
-| `npm run manage` | Launch interactive config management TUI                    |
-| `npm run check`  | Run lint, type checks, and tests                            |
-| `npm run deploy` | Validate config, generate wrangler.toml, and deploy         |
-| `npm test`       | Run the test suite (Vitest with Miniflare for worker tests) |
+| Command             | What it does                                           |
+|---------------------|--------------------------------------------------------|
+| `npm install`       | Install every workspace dependency                     |
+| `npm run dev`       | Run available workspace development processes          |
+| `npm run prod`      | Run available compiled production processes            |
+| `npm run manage`    | Launch the package's interactive configuration UI      |
+| `npm run tail`      | Stream and persist Cloudflare Worker logs              |
+| `npm run check`     | Run root and workspace linting, type checks, and tests |
+| `npm run build`     | Build the package, native clients, and documentation   |
+| `npm run deploy`    | Validate, generate Worker configuration, and deploy    |
+| `npm run clean`     | Remove root and workspace build output                 |
+| `npm run changelog` | Record or release Nova changelog entries               |
+| `npm run recipes`   | Apply enabled Nova recipes across the repository       |
 
 ### Environment Variables
 
-No environment variables. All configuration lives in `config.json` (managed via CLI). Cloudflare credentials are handled by `wrangler login`.
+Nova supplies `NODE_ENV`, `LOG_LEVEL`, and `LOG_TIME` in generated dotenv files. Product configuration lives in `config.json`, while Cloudflare credentials come from `wrangler login` or the configured deployment workflow environment.
 
 ## Workspace Rules
 
 ### Naming Conventions
 
-| Entity       | Convention                   | Example                                    |
-|--------------|------------------------------|--------------------------------------------|
-| Source files | kebab-case                   | `trackers.ts`, `landing-page.ts`           |
-| Config keys  | snake_case                   | `base_domain`, `fallback_url`, `shortcode` |
-| Link names   | user-defined free text       | `"github"`, `"linkedin"`, `"resume"`       |
-| Type files   | Mirror source path           | `src/types/worker/trackers.d.ts`           |
-| Test files   | Mirror source path + `.test` | `src/tests/worker/trackers.test.ts`        |
-| CLI commands | kebab-case noun              | `links`, `trackers`, `settings`            |
+| Entity       | Convention                   | Example                                                          |
+|--------------|------------------------------|------------------------------------------------------------------|
+| Source files | kebab-case                   | `trackers.ts`, `landing-page.ts`                                 |
+| Config keys  | snake_case                   | `base_domain`, `fallback_url`, `shortcode`                       |
+| Link names   | user-defined free text       | `"github"`, `"linkedin"`, `"resume"`                             |
+| Type files   | Mirror package source path   | `packages/branded-short-links/src/types/worker/trackers.d.ts`    |
+| Test files   | Mirror source path + `.test` | `packages/branded-short-links/src/tests/worker/trackers.test.ts` |
+| CLI commands | kebab-case noun              | `links`, `trackers`, `settings`                                  |
 
 ### Do / Don't
 
 **Do:**
-- Keep worker code (`src/worker/`) and CLI code (`src/cli/`) cleanly separated. They run on different runtimes (Cloudflare Workers vs Node.js).
+- Keep Worker code (`packages/branded-short-links/src/worker/`) and CLI code (`packages/branded-short-links/src/cli/`) cleanly separated. They run on different runtimes (Cloudflare Workers vs Node.js).
 - Use Zod schemas for all external input validation (config, tracker payloads).
 - Mask sensitive values (tokens, API keys, measurement IDs) in any user-visible output.
-- Mirror source structure in `src/types/` and `src/tests/` exactly.
+- Mirror package source structure in `packages/branded-short-links/src/types/` and `packages/branded-short-links/src/tests/` exactly.
 - Fire trackers directly via server-side APIs (GA4 Measurement Protocol, Meta Pixel, PostHog capture, ntfy publish, Reverse Proxy for ntfy, plain-text webhooks). No client-side JavaScript or GTM.
 
 **Don't:**
@@ -182,11 +161,11 @@ The worker handles incoming requests: matches the path against configured shortc
 
 ### Data Flow
 
-1. **Receive** — HTTP request arrives at Cloudflare Worker. Extract method, URL, headers, user agent. Module: `src/worker/index.ts`.
-2. **Match shortcode** — Match the URL path against configured link items. If no match, use the fallback URL. Module: `src/worker/index.ts`.
-3. **Fire trackers** — For the matched link, fire all configured trackers in parallel (GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, plain-text). Module: `src/worker/trackers.ts`.
-4. **Redirect** — Return an HTTP redirect response to the destination URL. Module: `src/worker/index.ts`.
-5. **Landing page** — For browser GET requests to the base domain, serve a branded HTML page. Module: `src/worker/landing/page.ts`.
+1. **Receive** — HTTP request arrives at Cloudflare Worker. Extract method, URL, headers, and user agent. Module: `packages/branded-short-links/src/worker/index.ts`.
+2. **Match shortcode** — Match the URL path against configured link items. If no match, use the fallback URL. Module: `packages/branded-short-links/src/worker/handlers.ts`.
+3. **Fire trackers** — For the matched link, fire all configured trackers in parallel. Module: `packages/branded-short-links/src/worker/trackers.ts`.
+4. **Redirect** — Return an HTTP redirect response to the destination URL. Module: `packages/branded-short-links/src/worker/handlers.ts`.
+5. **Landing page** — For browser GET requests to the base domain, serve a branded HTML page. Module: `packages/branded-short-links/src/worker/landing/page.ts`.
 
 ### Error Strategy
 
@@ -199,22 +178,31 @@ The worker handles incoming requests: matches the path against configured shortc
 | CLI                | Try/catch at command level. Chalk-formatted errors. Non-zero exit code on failure.                     |
 | Config validation  | Zod schemas on load. Checks: duplicate shortcodes, missing fields, invalid tracker config, URL format. |
 
+## Documentation Site
+
+- **Framework:** Docusaurus via `@cbnventures/docusaurus-preset-nova`
+- **Source directory:** `apps/docs/`
+- **Build output:** `apps/docs/build/`
+
+Use `npm run dev --workspace branded-short-links-docs` for local documentation development and the matching `check`, `build`, and `i18n` workspace commands for validation and translation maintenance.
+
 ## Publishing and Deployment
 
 ### Release Process
 
-1. All changes committed, `git status --short` is clean.
-2. Run `npm run check` and `npm run build` to verify the repository and package.
-3. Run `npm run manage validate` to verify config integrity.
-4. Run `npm run deploy` (validates, generates `wrangler.toml`, and deploys).
-5. Tag the commit if publishing a release.
+1. Record user-facing changes through `npm run changelog` while developing.
+2. Preview the lock-step release with `npm run changelog -- --release --dry-run`, then run the real release after approval.
+3. Run a clean install, `npm run check`, and `npm run build` against the released working copy.
+4. Run the package CLI validation command before deployment.
+5. Commit and tag the verified release with the released version; the publish workflow builds the workspaces, publishes the package, and deploys documentation.
 
 ### CI/CD Workflows
 
-| Workflow file               | Trigger                  | What it does                         |
-|-----------------------------|--------------------------|--------------------------------------|
-| `lock-inactive-issues.yml`  | Weekly cron (Sunday)     | Lock issues inactive > 30 days       |
-| `sponsor-gated-support.yml` | Issue open/close/comment | GitHub Sponsors-based support gating |
+| Workflow file                                       | Trigger                  | What it does                                   |
+|-----------------------------------------------------|--------------------------|------------------------------------------------|
+| `nova-check-sponsor-gated-issues-sponsor-check.yml` | Issue open/close/comment | Apply GitHub Sponsors-based support policy     |
+| `nova-lock-inactive-issues-lock-inactive.yml`       | Weekly cron or manual    | Lock inactive issues and pull requests         |
+| `nova-publish-project.yml`                          | Version tag or manual    | Check, build, publish package, and deploy docs |
 
 ### Environments
 

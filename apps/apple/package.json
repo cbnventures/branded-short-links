@@ -1,0 +1,36 @@
+{
+  "name": "branded-short-links-app-apple",
+  "version": "2.1.1",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "nova utility run-scripts --parallel --node-env development \"dev:*\"",
+    "dev:project": "node ./scripts/run-apple.mjs generate",
+    "check": "nova utility run-scripts --sequential \"check:*\"",
+    "check:lint-scripts": "eslint ./ --max-warnings=0",
+    "check:types-scripts": "nova utility type-check --project tsconfig.scripts.json",
+    "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
+    "check:test-scripts": "vitest run",
+    "check:project": "node ./scripts/run-apple.mjs generate",
+    "check:test": "node ./scripts/run-apple.mjs test",
+    "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
+    "build:project": "node ./scripts/run-apple.mjs generate",
+    "build:app": "node ./scripts/run-apple.mjs build",
+    "clean": "nova utility run-scripts --parallel \"clean:*\"",
+    "clean:project": "shx rm -rf ./Apple.xcodeproj ./build"
+  },
+  "engines": {
+    "node": "^22 || ^24"
+  },
+  "dependencies": {
+    "@cbnventures/nova": "0.33.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.9.1",
+    "eslint": "9.39.5",
+    "shx": "0.4.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.11"
+  }
+}

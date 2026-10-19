@@ -28,6 +28,8 @@ import type {
  * Routes an incoming request to the correct response based on
  * the configured shortcodes, fallback URL, and HTTP method.
  *
+ * @returns {Worker_Handlers_HandleRequest_Returns}
+ *
  * @since 2.0.0
  */
 async function handleRequest(

@@ -1,5 +1,10 @@
 # branded-short-links
 
+## 2.1.1 - 2026-10-18
+
+### UPDATED
+- Updated the project toolchain to Nova 0.33.0, including native workspace orchestration and the dedicated custom-rule preset entry point.
+
 ## 2.1.0 - 2026-10-13
 
 ### UPDATED

@@ -57,12 +57,12 @@ jobs:
 
       - name: "Check project"
         run: |
-          npx turbo run check --filter=// --filter=branded-short-links --filter=branded-short-links-docs --concurrency=2
+          npm run check
         working-directory: "${{ env.ROOT_DIR }}"
 
       - name: "Build project"
         run: |
-          npx turbo run build --filter=branded-short-links --filter=branded-short-links-docs --concurrency=2
+          npm run build:workspaces -- --workspace branded-short-links --workspace branded-short-links-docs
         working-directory: "${{ env.ROOT_DIR }}"
 
       - name: "Upload build artifacts (npm/packages-branded-short-links)"
@@ -92,7 +92,7 @@ jobs:
   publish-npm-packages-branded-short-links:
     needs: "build"
     runs-on: "ubuntu-latest"
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: "read"
       id-token: "write"
@@ -153,7 +153,7 @@ jobs:
   publish-github-packages-packages-branded-short-links:
     needs: "build"
     runs-on: "ubuntu-latest"
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: "read"
       packages: "write"
@@ -238,7 +238,7 @@ jobs:
   publish-cloudflare-pages-docusaurus-apps-docs:
     needs: "build"
     runs-on: "ubuntu-latest"
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: "read"
     steps:

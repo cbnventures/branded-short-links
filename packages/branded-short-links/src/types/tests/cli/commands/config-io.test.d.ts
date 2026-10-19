@@ -71,12 +71,3 @@ export type Tests_Cli_Commands_ConfigIo_SaveConfig_ProducesOutputThatLoadConfigC
 export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_Content = string;
 
 export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_ExpectedContent = string;
-
-/**
- * Tests - CLI - Commands - Config IO - Save Config - Writes JSON With Trailing Newline.
- *
- * @since 2.0.0
- */
-export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_Content = string;
-
-export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_EndsWithNewline = boolean;

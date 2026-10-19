@@ -162,8 +162,10 @@ export type Cli_Commands_Deploy_PrintLinksSummary_FallbackUrl = Lib_Schema_Confi
  */
 export type Cli_Commands_Deploy_PromptForApiToken_Returns = Promise<string>;
 
+export type Cli_Commands_Deploy_PromptForApiToken_PromptResultApiToken = string | undefined;
+
 export type Cli_Commands_Deploy_PromptForApiToken_PromptResult = {
-  apiToken?: string;
+  apiToken: Cli_Commands_Deploy_PromptForApiToken_PromptResultApiToken;
 };
 
 export type Cli_Commands_Deploy_PromptForApiToken_ApiToken = string | undefined;
@@ -288,8 +290,10 @@ export type Cli_Commands_Deploy_VerifyPermissions_MissingMessage = string;
 
 export type Cli_Commands_Deploy_VerifyPermissions_PermissionsError = Error;
 
+export type Cli_Commands_Deploy_VerifyPermissions_PromptResultReady = boolean | undefined;
+
 export type Cli_Commands_Deploy_VerifyPermissions_PromptResult = {
-  ready?: boolean;
+  ready: Cli_Commands_Deploy_VerifyPermissions_PromptResultReady;
 };
 
 export type Cli_Commands_Deploy_VerifyPermissions_Ready = boolean | undefined;

@@ -255,6 +255,8 @@ const alertIcon: Worker_Landing_Page_AlertIcon = '<svg viewBox="0 0 24 24"><circ
  * Replaces a non-empty string with bullet characters so that
  * sensitive values are hidden in the debug config output.
  *
+ * @returns {Worker_Landing_Page_MaskValue_Returns}
+ *
  * @since 2.0.0
  */
 function maskValue(value: Worker_Landing_Page_MaskValue_Value): Worker_Landing_Page_MaskValue_Returns {
@@ -266,6 +268,8 @@ function maskValue(value: Worker_Landing_Page_MaskValue_Value): Worker_Landing_P
  *
  * Produces a redacted copy of the full configuration object by
  * masking tracker secrets and link redirect URLs.
+ *
+ * @returns {Worker_Landing_Page_MaskConfig_Returns}
  *
  * @since 2.0.0
  */
@@ -359,6 +363,8 @@ function escapeHtml(input: Worker_Landing_Page_EscapeHtml_Input): Worker_Landing
  * Builds and returns the HTML landing page response that shows
  * the project name, description, and optional debug config.
  *
+ * @returns {Worker_Landing_Page_LandingPage_Returns}
+ *
  * @since 2.0.0
  */
 function landingPage(config: Worker_Landing_Page_LandingPage_Config): Worker_Landing_Page_LandingPage_Returns {
@@ -403,6 +409,8 @@ function landingPage(config: Worker_Landing_Page_LandingPage_Config): Worker_Lan
  *
  * Builds and returns the 404 HTML response page that informs
  * the visitor the requested shortcode does not exist.
+ *
+ * @returns {Worker_Landing_Page_NotFoundPage_Returns}
  *
  * @since 2.0.0
  */

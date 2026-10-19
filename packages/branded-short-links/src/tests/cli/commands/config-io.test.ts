@@ -26,8 +26,6 @@ import type {
   Tests_Cli_Commands_ConfigIo_SaveConfig_TempDirPath,
   Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_Content,
   Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_ExpectedContent,
-  Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_Content,
-  Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_EndsWithNewline,
   Tests_Cli_Commands_ConfigIo_ValidConfig,
 } from '../../../types/tests/cli/commands/config-io.test.d.ts';
 
@@ -136,17 +134,6 @@ describe('saveConfig', () => {
     const expectedContent: Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_ExpectedContent = `${JSON.stringify(validConfig, null, 2)}\n`;
 
     expect(content).toBe(expectedContent);
-
-    return;
-  });
-
-  it('writes JSON with trailing newline', () => {
-    saveConfig(configPath!, validConfig);
-
-    const content: Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_Content = readFileSync(configPath!, 'utf-8');
-    const endsWithNewline: Tests_Cli_Commands_ConfigIo_SaveConfig_WritesJSONWithTrailingNewline_EndsWithNewline = content.endsWith('\n');
-
-    expect(endsWithNewline).toBe(true);
 
     return;
   });
