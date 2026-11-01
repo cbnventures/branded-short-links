@@ -37,6 +37,12 @@ export type Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Inv
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Result = z.ZodSafeParseResult<unknown>;
 
+export type Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_InvalidShortcodes = string[];
+
+export type Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Invalid = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Result = z.ZodSafeParseResult<unknown>;
+
 export type Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Invalid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Result = z.ZodSafeParseResult<unknown>;
@@ -44,6 +50,10 @@ export type Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Result
 export type Tests_Lib_Schema_ConfigSchema_RejectsUnknownTrackerType_Invalid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsUnknownTrackerType_Result = z.ZodSafeParseResult<unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Valid = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Result = z.ZodSafeParseResult<unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_ValidatesACompleteValidConfig_Valid = Record<string, unknown>;
 

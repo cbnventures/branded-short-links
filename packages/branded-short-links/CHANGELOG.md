@@ -1,5 +1,17 @@
 # branded-short-links
 
+## 2.1.2 - 2026-11-01
+
+### UPDATED
+- Bundled the configuration with the Worker so deployments can support thousands of links without Workers variable limits.
+- Changed generate and deploy to write wrangler.toml next to the config.json they use.
+
+### FIXED
+- Added deployment reminders after configuration changes and corrected missing-token guidance for direct CLI use.
+- Returned a failing exit status for invalid configurations and used the installed Wrangler executable for direct deployments.
+- Validated Worker names, base domains, and shortcode paths before saving them.
+- Made tracker type changes atomic so cancellation or validation failure keeps the original tracker.
+
 ## 2.1.1 - 2026-10-18
 
 ### UPDATED

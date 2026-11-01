@@ -5,6 +5,7 @@ import chalk from 'chalk';
 import prompts from 'prompts';
 
 import { getPackageVersion } from '../../lib/package-runtime.js';
+import { shortcodePattern } from '../../lib/regex.js';
 import { deploy } from '../commands/deploy.js';
 import {
   addLink,
@@ -20,6 +21,7 @@ import {
   editTracker,
   listTrackers,
   removeTracker,
+  replaceTracker,
 } from '../commands/trackers.js';
 
 import type {
@@ -66,6 +68,8 @@ import type {
   Cli_Menu_Interactive_AddTrackerFlow_ProxyTokenValue,
   Cli_Menu_Interactive_AddTrackerFlow_ProxyUrl,
   Cli_Menu_Interactive_AddTrackerFlow_ProxyUrlResponse,
+  Cli_Menu_Interactive_AddTrackerFlow_Replacement,
+  Cli_Menu_Interactive_AddTrackerFlow_ReplacementName,
   Cli_Menu_Interactive_AddTrackerFlow_Returns,
   Cli_Menu_Interactive_AddTrackerFlow_TrackerType,
   Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse,
@@ -118,8 +122,6 @@ import type {
   Cli_Menu_Interactive_EditTrackerFlow_PosthogUpdatesKeys,
   Cli_Menu_Interactive_EditTrackerFlow_ProxyParsedUrl,
   Cli_Menu_Interactive_EditTrackerFlow_Returns,
-  Cli_Menu_Interactive_EditTrackerFlow_TrackerCountAfter,
-  Cli_Menu_Interactive_EditTrackerFlow_TrackerCountBefore,
   Cli_Menu_Interactive_EditTrackerFlow_Trackers,
   Cli_Menu_Interactive_EditTrackerFlow_TypeChangeResponse,
   Cli_Menu_Interactive_EditTrackerFlow_Updates,
@@ -187,6 +189,10 @@ import type {
   Cli_Menu_Interactive_LinksMenu_UrlAsString,
   Cli_Menu_Interactive_LinksMenu_UrlResponse,
   Cli_Menu_Interactive_LinksMenu_UrlTrimmed,
+  Cli_Menu_Interactive_PersistTracker_ConfigPath,
+  Cli_Menu_Interactive_PersistTracker_ReplacementName,
+  Cli_Menu_Interactive_PersistTracker_Returns,
+  Cli_Menu_Interactive_PersistTracker_Tracker,
   Cli_Menu_Interactive_SettingsFlow_BaseDomain,
   Cli_Menu_Interactive_SettingsFlow_BaseDomainAsString,
   Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse,
@@ -214,6 +220,32 @@ import type {
   Cli_Menu_Interactive_TrackersMenu_Returns,
   Cli_Menu_Interactive_TrackersMenu_Trackers,
 } from '../../types/cli/menu/interactive.d.ts';
+
+/**
+ * CLI - Menu - Interactive - Persist Tracker.
+ *
+ * Adds a new tracker or atomically replaces an existing tracker after the full
+ * replacement has been collected and validated.
+ *
+ * @param {Cli_Menu_Interactive_PersistTracker_ConfigPath}      configPath      - Config path.
+ * @param {Cli_Menu_Interactive_PersistTracker_Tracker}         tracker         - Tracker.
+ * @param {Cli_Menu_Interactive_PersistTracker_ReplacementName} replacementName - Replacement name.
+ *
+ * @returns {Cli_Menu_Interactive_PersistTracker_Returns}
+ *
+ * @since 2.1.2
+ */
+function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_ConfigPath, tracker: Cli_Menu_Interactive_PersistTracker_Tracker, replacementName?: Cli_Menu_Interactive_PersistTracker_ReplacementName): Cli_Menu_Interactive_PersistTracker_Returns {
+  if (replacementName === undefined) {
+    addTracker(configPath, tracker);
+
+    return;
+  }
+
+  replaceTracker(configPath, replacementName, tracker);
+
+  return;
+}
 
 /**
  * CLI - Menu - Interactive - Menu.
@@ -387,12 +419,8 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
               return 'Shortcode is required';
             }
 
-            if (value.startsWith('/') === false) {
-              return 'Shortcode must start with /';
-            }
-
-            if (value.length < 2) {
-              return 'Shortcode must be at least 2 characters';
+            if (shortcodePattern.test(value) === false) {
+              return 'Use a URL path with letters, numbers, hyphens, underscores, periods, tildes, and single slash separators';
             }
 
             return true;
@@ -625,7 +653,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
             if (confirmed === true) {
               removeLink(configPath, removeShortcode as Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString);
 
-              Logger.info(`Link "${removeShortcode}" removed.`);
+              Logger.info(`Link "${removeShortcode}" removed. Run "bsl deploy" to apply.`);
             }
           }
         }
@@ -809,7 +837,7 @@ async function trackersMenu(configPath: Cli_Menu_Interactive_TrackersMenu_Config
             if (confirmed === true) {
               removeTracker(configPath, name as Cli_Menu_Interactive_TrackersMenu_NameAsString);
 
-              Logger.info(`Tracker "${name}" removed.`);
+              Logger.info(`Tracker "${name}" removed. Run "bsl deploy" to apply.`);
             }
           }
         }
@@ -830,14 +858,15 @@ async function trackersMenu(configPath: Cli_Menu_Interactive_TrackersMenu_Config
  * Guides the user through adding a new tracker by selecting
  * type, entering a name, and providing type-specific fields.
  *
- * @param {Cli_Menu_Interactive_AddTrackerFlow_ConfigPath} configPath - Config path.
+ * @param {Cli_Menu_Interactive_AddTrackerFlow_ConfigPath}  configPath  - Config path.
+ * @param {Cli_Menu_Interactive_AddTrackerFlow_Replacement} replacement - Replacement.
  *
  * @returns {Cli_Menu_Interactive_AddTrackerFlow_Returns}
  *
  * @since 2.0.0
  */
-async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_ConfigPath): Cli_Menu_Interactive_AddTrackerFlow_Returns {
-  const trackerTypeResponse: Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse = await prompts({
+async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_ConfigPath, replacement?: Cli_Menu_Interactive_AddTrackerFlow_Replacement): Cli_Menu_Interactive_AddTrackerFlow_Returns {
+  const trackerTypeResponse: Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse = (replacement === undefined) ? await prompts({
     type: 'select',
     name: 'trackerType',
     message: 'Tracker type:',
@@ -867,26 +896,28 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         value: 'posthog',
       },
     ],
-  });
+  }) : { trackerType: replacement['trackerType'] };
 
-  const trackerType: Cli_Menu_Interactive_AddTrackerFlow_TrackerType = trackerTypeResponse['trackerType'];
+  const trackerType: Cli_Menu_Interactive_AddTrackerFlow_TrackerType = trackerTypeResponse['trackerType'] as Cli_Menu_Interactive_AddTrackerFlow_TrackerType;
 
   if (trackerType === undefined) {
     return;
   }
 
-  const nameResponse: Cli_Menu_Interactive_AddTrackerFlow_NameResponse = await prompts({
+  const nameResponse: Cli_Menu_Interactive_AddTrackerFlow_NameResponse = (replacement === undefined) ? await prompts({
     type: 'text',
     name: 'name',
     message: 'Tracker name:',
     validate: (value) => value.trim().length > 0 || 'Name is required',
-  });
+  }) : { name: replacement['name'] };
 
   const name: Cli_Menu_Interactive_AddTrackerFlow_Name = nameResponse['name'];
 
   if (name === undefined) {
     return;
   }
+
+  const replacementName: Cli_Menu_Interactive_AddTrackerFlow_ReplacementName = (replacement === undefined) ? undefined : replacement['name'];
 
   try {
     if (trackerType === 'ga4') {
@@ -913,12 +944,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ga4',
         measurement_id: fieldsMeasurementId as Cli_Menu_Interactive_AddTrackerFlow_FieldsMeasurementIdAsString,
         api_secret: fieldsApiSecret as Cli_Menu_Interactive_AddTrackerFlow_FieldsApiSecretAsString,
-      });
+      }, replacementName);
     } else if (trackerType === 'facebook') {
       const pixelIdResponse: Cli_Menu_Interactive_AddTrackerFlow_PixelIdResponse = await prompts({
         type: 'text',
@@ -933,11 +964,11 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'facebook',
         pixel_id: pixelId as Cli_Menu_Interactive_AddTrackerFlow_PixelIdAsString,
-      });
+      }, replacementName);
     } else if (trackerType === 'ntfy') {
       const ntfyFields: Cli_Menu_Interactive_AddTrackerFlow_NtfyFields = await prompts([
         {
@@ -986,13 +1017,13 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ntfy',
         server: fieldsServer as Cli_Menu_Interactive_AddTrackerFlow_FieldsServerAsString,
         topic: fieldsTopic as Cli_Menu_Interactive_AddTrackerFlow_FieldsTopicAsString,
         token: fieldsToken as Cli_Menu_Interactive_AddTrackerFlow_FieldsTokenAsString,
-      });
+      }, replacementName);
     } else if (trackerType === 'ntfy-reverse-proxy') {
       const proxyUrlResponse: Cli_Menu_Interactive_AddTrackerFlow_ProxyUrlResponse = await prompts({
         type: 'text',
@@ -1035,12 +1066,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
 
       const proxyResolvedToken: Cli_Menu_Interactive_AddTrackerFlow_ProxyResolvedToken = (proxyTokenValue !== undefined && proxyTokenValue !== '') ? proxyTokenValue : undefined;
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ntfy-reverse-proxy',
         url: proxyUrl as Cli_Menu_Interactive_AddTrackerFlow_UrlAsString,
         ...((proxyResolvedToken !== undefined) ? { token: proxyResolvedToken } : {}),
-      });
+      }, replacementName);
     } else if (trackerType === 'plain-text') {
       const plainUrlResponse: Cli_Menu_Interactive_AddTrackerFlow_PlainUrlResponse = await prompts({
         type: 'text',
@@ -1083,12 +1114,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
 
       const plainResolvedToken: Cli_Menu_Interactive_AddTrackerFlow_PlainResolvedToken = (plainTokenValue !== undefined && plainTokenValue !== '') ? plainTokenValue : undefined;
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'plain-text',
         url: plainUrl as Cli_Menu_Interactive_AddTrackerFlow_UrlAsString,
         ...((plainResolvedToken !== undefined) ? { token: plainResolvedToken } : {}),
-      });
+      }, replacementName);
     } else if (trackerType === 'posthog') {
       const posthogFields: Cli_Menu_Interactive_AddTrackerFlow_PosthogFields = await prompts([
         {
@@ -1125,15 +1156,19 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      addTracker(configPath, {
+      persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'posthog',
         host: fieldsHost as Cli_Menu_Interactive_AddTrackerFlow_FieldsHostAsString,
         api_key: fieldsApiKey as Cli_Menu_Interactive_AddTrackerFlow_FieldsApiKeyAsString,
-      });
+      }, replacementName);
     }
 
-    Logger.info(`Tracker "${name}" added.`);
+    if (replacementName === undefined) {
+      Logger.info(`Tracker "${name}" added.`);
+    } else {
+      Logger.info(`Tracker "${name}" updated.`);
+    }
   } catch (error) {
     const errorMessage: Cli_Menu_Interactive_AddTrackerFlow_ErrorMessage = (error instanceof Error) ? error.message : String(error);
 
@@ -1238,21 +1273,10 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
     }
 
     if (newType !== current['type']) {
-      const trackerCountBefore: Cli_Menu_Interactive_EditTrackerFlow_TrackerCountBefore = listTrackers(configPath)['length'];
-
-      removeTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString);
-
-      Logger.info(`Tracker "${name}" removed. Reconfiguring as "${newType}"...`);
-
-      await addTrackerFlow(configPath);
-
-      const trackerCountAfter: Cli_Menu_Interactive_EditTrackerFlow_TrackerCountAfter = listTrackers(configPath)['length'];
-
-      if (trackerCountAfter < trackerCountBefore) {
-        addTracker(configPath, current);
-
-        Logger.warn(`Type change cancelled. Tracker "${name}" restored.`);
-      }
+      await addTrackerFlow(configPath, {
+        name: current['name'],
+        trackerType: newType,
+      });
 
       return;
     }
@@ -1635,7 +1659,7 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
       show_response_output: showResponseOutput as Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputAsBoolean,
     });
 
-    Logger.info('Settings updated.');
+    Logger.info('Settings updated. Run "bsl deploy" to apply.');
   } catch (error) {
     const updateErrorMessage: Cli_Menu_Interactive_SettingsFlow_UpdateErrorMessage = (error instanceof Error) ? error.message : String(error);
 

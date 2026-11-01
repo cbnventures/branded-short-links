@@ -75,6 +75,8 @@ export type Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ListTrackers = Retu
 
 export type Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_RemoveTracker = ReturnType<typeof vi['fn']>;
 
+export type Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ReplaceTracker = ReturnType<typeof vi['fn']>;
+
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu.
  *
@@ -129,6 +131,8 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeCha
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_EditTrackerMock = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_RemoveTrackerMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_ReplaceTrackerMock = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Exits Gracefully When CTRL C Undefined Action.
@@ -282,6 +286,29 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludes
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludesGoBackAsLastChoice_Choices = unknown[];
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludesGoBackAsLastChoice_LastChoice = Record<string, unknown>;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Tracker Type Change Replaces The Existing Tracker.
+ *
+ * @since 2.1.2
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_TrackersModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_ReplaceTrackerMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_AddTrackerMock = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - Prompts.

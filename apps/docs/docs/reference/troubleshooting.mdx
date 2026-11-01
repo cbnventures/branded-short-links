@@ -166,17 +166,21 @@ After deployment, you may see unwanted traffic probing for exploits. You can set
    - Select **Known Bots** from the Field dropdown and set it to **enabled**.
    - Select **Threat Score** from the Field dropdown and set it to **greater than or equal to** `5`.
    - Select **URI Path** from the Field dropdown and set it to **does not equal** `/github` (repeat for each of your <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology>).
+   - If you use <Terminology title="optional config section for the private app API" to="/docs/reference/terminology#app-access">app access</Terminology>, add one more **URI Path** condition set to **does not equal** `/__bsl/links`, so the native app can still read your links.
 3. Set the action to **Managed Challenge**.
 
 ### Example Expression
 
-If your <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> are `/github` and `/linkedin`, the <Terminology title="Cloudflare's Web Application Firewall" to="/docs/reference/terminology#waf">WAF</Terminology> rule expression looks like:
+If your <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> are `/github` and `/linkedin` and you use <Terminology title="optional config section for the private app API" to="/docs/reference/terminology#app-access">app access</Terminology>, the <Terminology title="Cloudflare's Web Application Firewall" to="/docs/reference/terminology#waf">WAF</Terminology> rule expression looks like:
 
 ```text
 (cf.bot_management.score lt 30) or
 (cf.threat_score ge 5) and
 (http.request.uri.path ne "/github") and
-(http.request.uri.path ne "/linkedin")
+(http.request.uri.path ne "/linkedin") and
+(http.request.uri.path ne "/__bsl/links")
 ```
 
 This blocks automated scanners and high-threat-score traffic while allowing legitimate visitors to reach your configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology>. Adjust the <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> paths to match your configuration.
+
+The `/__bsl/links` line keeps the private app API open to the native app. Leave it out if you don't use <Terminology title="optional config section for the private app API" to="/docs/reference/terminology#app-access">app access</Terminology>.

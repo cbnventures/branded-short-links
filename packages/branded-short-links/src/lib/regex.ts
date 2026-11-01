@@ -20,6 +20,17 @@ const envLinePattern = /^([A-Z0-9_]+)=(?:"([^"\n]*)"|'([^'\n]*)'|([^"'\n]*))$/;
 const lineBreakPattern = /\r\n?|\n/;
 
 /**
+ * Lib - Regex - Shortcode Pattern.
+ *
+ * Matches a canonical URL path made from one or more non-empty segments of
+ * unreserved URL characters. Dot-only segments are excluded because URL
+ * parsing normalizes them before the Worker performs shortcode matching.
+ *
+ * @since 2.1.2
+ */
+const shortcodePattern = /^(?!.*\/\.{1,2}(?:\/|$))\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*$/;
+
+/**
  * Lib - Regex - Trailing Slash Pattern.
  *
  * Matches a trailing forward slash at the end of a URL pathname
@@ -28,6 +39,26 @@ const lineBreakPattern = /\r\n?|\n/;
  * @since 2.0.0
  */
 const trailingSlashPattern = /\/$/;
+
+/**
+ * Lib - Regex - Worker Name Pattern.
+ *
+ * Matches a Cloudflare Worker name made from lowercase alphanumeric segments
+ * separated by hyphens, without leading or trailing separators.
+ *
+ * @since 2.1.2
+ */
+const workerNamePattern = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+
+/**
+ * Lib - Regex - Base Domain Pattern.
+ *
+ * Matches a lowercase domain with at least two labels and allows hyphens only
+ * inside each label so generated custom-domain routes remain valid.
+ *
+ * @since 2.1.2
+ */
+const baseDomainPattern = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
 /**
  * Lib - Regex - App Access Username Pattern.
@@ -121,6 +152,7 @@ const htmlSingleQuotePattern = /'/;
 
 export {
   appAccessUsernamePattern,
+  baseDomainPattern,
   compactAccessKeyPattern,
   envLinePattern,
   htmlAmpersandPattern,
@@ -131,5 +163,7 @@ export {
   lineBreakPattern,
   memorableAccessKeyPattern,
   randomAccessKeyPattern,
+  shortcodePattern,
   trailingSlashPattern,
+  workerNamePattern,
 };

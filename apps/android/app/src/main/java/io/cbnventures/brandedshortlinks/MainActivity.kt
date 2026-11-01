@@ -10,8 +10,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import io.cbnventures.brandedshortlinks.theme.AndroidTheme
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+/**
+ * Main Activity.
+ *
+ * Hosts the generated Compose application.
+ *
+ * @since 2.1.2
+ */
+public class MainActivity : ComponentActivity() {
+    /**
+     * Main Activity - On Create.
+     *
+     * @param savedInstanceState - Saved instance state.
+     *
+     * @since 2.1.2
+     */
+    public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()

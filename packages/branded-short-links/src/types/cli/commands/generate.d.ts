@@ -5,15 +5,6 @@ import type { Lib_Schema_Config } from '../../lib/schema.d.ts';
  *
  * @since 2.0.0
  */
-export type Cli_Commands_Generate_ProjectRoot = string;
-
-export type Cli_Commands_Generate_DefaultWranglerTomlPath = string;
-
-/**
- * CLI - Commands - Generate.
- *
- * @since 2.0.0
- */
 export type Cli_Commands_Generate_GenerateWranglerToml_ConfigPath = string;
 
 export type Cli_Commands_Generate_GenerateWranglerToml_OutputPath = string | undefined;
@@ -39,30 +30,35 @@ export type Cli_Commands_Generate_GenerateWranglerToml_Config = {
 
 export type Cli_Commands_Generate_GenerateWranglerToml_Settings = Lib_Schema_Config['settings'];
 
-export type Cli_Commands_Generate_GenerateWranglerToml_Links = Lib_Schema_Config['links'];
-
-export type Cli_Commands_Generate_GenerateWranglerToml_Trackers = Lib_Schema_Config['trackers'];
-
-export type Cli_Commands_Generate_GenerateWranglerToml_AppAccess = Lib_Schema_Config['app_access'];
-
 export type Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate = string;
 
 export type Cli_Commands_Generate_GenerateWranglerToml_OutputDir = string;
+
+export type Cli_Commands_Generate_GenerateWranglerToml_BundleDir = string;
+
+export type Cli_Commands_Generate_GenerateWranglerToml_BundleConfigPath = string;
+
+export type Cli_Commands_Generate_GenerateWranglerToml_BundleEntryPath = string;
+
+export type Cli_Commands_Generate_GenerateWranglerToml_RealBundleDir = string;
 
 export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryPath = string;
 
 export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryRelativePath = string;
 
-export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryConfigPath = string;
+export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryImportPath = string;
 
-export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryToml = string;
+export type Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryImport = string;
 
-export type Cli_Commands_Generate_GenerateWranglerToml_SettingsAsString = string;
-
-export type Cli_Commands_Generate_GenerateWranglerToml_LinksAsString = string;
-
-export type Cli_Commands_Generate_GenerateWranglerToml_TrackersAsString = string;
-
-export type Cli_Commands_Generate_GenerateWranglerToml_AppAccessAsString = string | undefined;
+export type Cli_Commands_Generate_GenerateWranglerToml_EntryLines = string[];
 
 export type Cli_Commands_Generate_GenerateWranglerToml_Lines = string[];
+
+/**
+ * CLI - Commands - Generate - Get Wrangler Toml Path.
+ *
+ * @since 2.1.2
+ */
+export type Cli_Commands_Generate_GetWranglerTomlPath_ConfigPath = string;
+
+export type Cli_Commands_Generate_GetWranglerTomlPath_Returns = string;

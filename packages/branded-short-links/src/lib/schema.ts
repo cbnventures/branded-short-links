@@ -2,9 +2,12 @@ import { z } from 'zod';
 
 import {
   appAccessUsernamePattern,
+  baseDomainPattern,
   compactAccessKeyPattern,
   memorableAccessKeyPattern,
   randomAccessKeyPattern,
+  shortcodePattern,
+  workerNamePattern,
 } from './regex.js';
 
 /**
@@ -16,8 +19,8 @@ import {
  * @since 2.0.0
  */
 const settingsSchema = z.object({
-  worker_name: z.string().min(1),
-  base_domain: z.string().min(1),
+  worker_name: z.string().min(1).regex(workerNamePattern, { message: 'Worker name must contain only lowercase alphanumeric characters and hyphens, and cannot start or end with a hyphen' }),
+  base_domain: z.string().min(1).regex(baseDomainPattern, { message: 'Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots)' }),
   show_response_output: z.boolean(),
 }).strict();
 
@@ -30,7 +33,7 @@ const settingsSchema = z.object({
  * @since 2.0.0
  */
 const linkItemSchema = z.object({
-  shortcode: z.string().startsWith('/').min(2),
+  shortcode: z.string().regex(shortcodePattern, { message: 'Shortcode must be a canonical URL path using letters, numbers, hyphens, underscores, periods, tildes, and single slash separators' }),
   http_response: z.union([
     z.literal(301),
     z.literal(302),

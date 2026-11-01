@@ -1,6 +1,7 @@
-import type { vi } from 'vitest';
+import type { MockInstance, vi } from 'vitest';
 
 import type { Lib_Schema_Config } from '../../lib/schema.d.ts';
+import type { Worker_Index_CreateWorker_Returns } from '../../worker/index.d.ts';
 
 /**
  * Tests - Worker - Index.
@@ -32,46 +33,69 @@ export type Tests_Worker_Index_CreateMockCtx_Returns = ExecutionContext;
 export type Tests_Worker_Index_CreateMockCtx_Opaque = unknown;
 
 /**
- * Tests - Worker - Index - Worker Default Export Fetch - Parses Optional App Access Env.
+ * Tests - Worker - Index - Create Worker - Redirects A Known Shortcode When The Config Is Valid.
  *
- * @since 2.1.0
+ * @since 2.1.2
  */
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ParsesOptionalAppAccessEnv_Request = Request;
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_MockFetchFn = ReturnType<typeof vi.fn>;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ParsesOptionalAppAccessEnv_Env = Record<string, string>;
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_Worker = Worker_Index_CreateWorker_Returns & {};
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ParsesOptionalAppAccessEnv_Ctx = ExecutionContext;
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_Request = Request;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ParsesOptionalAppAccessEnv_Response = Response;
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_Ctx = ExecutionContext;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ParsesOptionalAppAccessEnv_Body = string;
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_Response = Response;
+
+export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_Location = string | null;
 
 /**
- * Tests - Worker - Index - Worker Default Export Fetch - Returns 500 For Invalid Env.
+ * Tests - Worker - Index - Create Worker - Returns 500 When The Config Is Invalid.
  *
- * @since 2.0.0
+ * @since 2.1.2
  */
-export type Tests_Worker_Index_WorkerDefaultExportFetch_Returns500ForInvalidEnv_Request = Request;
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_InfoSpy = MockInstance;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_Returns500ForInvalidEnv_Env = Record<string, string>;
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Worker = Worker_Index_CreateWorker_Returns & {};
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_Returns500ForInvalidEnv_Ctx = ExecutionContext;
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Request = Request;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_Returns500ForInvalidEnv_Response = Response;
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Ctx = ExecutionContext;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_Returns500ForInvalidEnv_ContentType = string | null;
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Response = Response;
+
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_ContentType = string | null;
+
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Body = string;
+
+export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_ExpectedBody = string;
 
 /**
- * Tests - Worker - Index - Worker Default Export Fetch - Returns Valid Response For Valid Env.
+ * Tests - Worker - Index - Create Worker - Serves The Private Links Api From The Bundled App Access.
  *
- * @since 2.0.0
+ * @since 2.1.2
  */
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ReturnsValidResponseForValidEnv_MockFetchFn = ReturnType<typeof vi.fn>;
+export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Worker = Worker_Index_CreateWorker_Returns & {};
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ReturnsValidResponseForValidEnv_Request = Request;
+export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Request = Request;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ReturnsValidResponseForValidEnv_Env = Record<string, string>;
+export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Ctx = ExecutionContext;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ReturnsValidResponseForValidEnv_Ctx = ExecutionContext;
+export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Response = Response;
 
-export type Tests_Worker_Index_WorkerDefaultExportFetch_ReturnsValidResponseForValidEnv_Response = Response;
+export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Body = string;
+
+/**
+ * Tests - Worker - Index - Create Worker - Validates The Config Once Instead Of On Every Request.
+ *
+ * @since 2.1.2
+ */
+export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_SafeParseSpy = MockInstance;
+
+export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_Worker = Worker_Index_CreateWorker_Returns & {};
+
+export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_Ctx = ExecutionContext;
+
+export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_FirstResponse = Response;
+
+export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_SecondResponse = Response;

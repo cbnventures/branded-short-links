@@ -21,13 +21,24 @@ export type Cli_Menu_Interactive_AddTrackerFlow_ConfigPath = string;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Returns = Promise<void>;
 
+export type Cli_Menu_Interactive_AddTrackerFlow_Replacement_Name = string;
+
+export type Cli_Menu_Interactive_AddTrackerFlow_Replacement_TrackerType = Lib_Schema_TrackerConfig['type'];
+
+export type Cli_Menu_Interactive_AddTrackerFlow_Replacement = {
+  name: Cli_Menu_Interactive_AddTrackerFlow_Replacement_Name;
+  trackerType: Cli_Menu_Interactive_AddTrackerFlow_Replacement_TrackerType;
+};
+
 export type Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse = Record<string, unknown>;
 
-export type Cli_Menu_Interactive_AddTrackerFlow_TrackerType = unknown;
+export type Cli_Menu_Interactive_AddTrackerFlow_TrackerType = Lib_Schema_TrackerConfig['type'] | undefined;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_NameResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Name = unknown;
+
+export type Cli_Menu_Interactive_AddTrackerFlow_ReplacementName = string | undefined;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Fields = Record<string, unknown>;
 
@@ -130,19 +141,15 @@ export type Cli_Menu_Interactive_EditTrackerFlow_Current = Lib_Schema_TrackerCon
 
 export type Cli_Menu_Interactive_EditTrackerFlow_TypeChangeResponse = Record<string, unknown>;
 
-export type Cli_Menu_Interactive_EditTrackerFlow_NewType = string | undefined;
-
-export type Cli_Menu_Interactive_EditTrackerFlow_TrackerCountBefore = number;
-
-export type Cli_Menu_Interactive_EditTrackerFlow_NameAsString = string;
-
-export type Cli_Menu_Interactive_EditTrackerFlow_TrackerCountAfter = number;
+export type Cli_Menu_Interactive_EditTrackerFlow_NewType = Lib_Schema_TrackerConfig['type'] | undefined;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_Updates = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementId = unknown;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesApiSecret = unknown;
+
+export type Cli_Menu_Interactive_EditTrackerFlow_NameAsString = string;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementIdAsString = string;
 
@@ -368,6 +375,19 @@ export type Cli_Menu_Interactive_LinksMenu_UrlAsString = string;
 export type Cli_Menu_Interactive_LinksMenu_UrlTrimmed = string;
 
 export type Cli_Menu_Interactive_LinksMenu_FallbackErrorMessage = string;
+
+/**
+ * CLI - Menu - Interactive - Persist Tracker.
+ *
+ * @since 2.1.2
+ */
+export type Cli_Menu_Interactive_PersistTracker_ConfigPath = string;
+
+export type Cli_Menu_Interactive_PersistTracker_Tracker = Lib_Schema_TrackerConfig;
+
+export type Cli_Menu_Interactive_PersistTracker_ReplacementName = string;
+
+export type Cli_Menu_Interactive_PersistTracker_Returns = void;
 
 /**
  * CLI - Menu - Interactive - Settings Flow.

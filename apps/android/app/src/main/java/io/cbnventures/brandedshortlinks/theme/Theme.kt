@@ -10,8 +10,20 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+/**
+ * Dark Color Scheme.
+ *
+ * @private
+ * @since 2.1.2
+ */
 private val DarkColorScheme = darkColorScheme(primary = Purple80, secondary = PurpleGrey80, tertiary = Pink80)
 
+/**
+ * Light Color Scheme.
+ *
+ * @private
+ * @since 2.1.2
+ */
 private val LightColorScheme =
   lightColorScheme(
     primary = Purple40,
@@ -29,8 +41,17 @@ private val LightColorScheme =
     */
   )
 
+/**
+ * Android Theme.
+ *
+ * @param darkTheme - Dark theme.
+ * @param dynamicColor - Dynamic color.
+ * @param content - Content.
+ *
+ * @since 2.1.2
+ */
 @Composable
-fun AndroidTheme(
+public fun AndroidTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   // Dynamic color is available on Android 12+
   dynamicColor: Boolean = true,

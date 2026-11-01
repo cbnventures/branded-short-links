@@ -10,7 +10,7 @@ import {
 
 import { loadConfig } from '../../../cli/commands/config-io.js';
 import {
-  addTracker, editTracker, listTrackers, removeTracker,
+  addTracker, editTracker, listTrackers, removeTracker, replaceTracker,
 } from '../../../cli/commands/trackers.js';
 import { configSchema } from '../../../lib/schema.js';
 
@@ -36,6 +36,11 @@ import type {
   Tests_Cli_Commands_Trackers_OsTmpDir,
   Tests_Cli_Commands_Trackers_RemoveTracker_PersistsTheRemovalToFile_Config,
   Tests_Cli_Commands_Trackers_RemoveTracker_RemovesATrackerByName_Trackers,
+  Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_InvalidReplacement,
+  Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_InvalidReplacementAsTracker,
+  Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_Trackers,
+  Tests_Cli_Commands_Trackers_ReplaceTracker_ReplacesATrackerAtomically_Replacement,
+  Tests_Cli_Commands_Trackers_ReplaceTracker_ReplacesATrackerAtomically_Trackers,
   Tests_Cli_Commands_Trackers_TempDir,
   Tests_Cli_Commands_Trackers_TempDirPath,
   Tests_Cli_Commands_Trackers_ValidConfig,
@@ -326,6 +331,70 @@ describe('removeTracker', () => {
     const config: Tests_Cli_Commands_Trackers_RemoveTracker_PersistsTheRemovalToFile_Config = configSchema.parse(loadConfig(configPath!));
 
     expect(config['trackers']).toHaveLength(1);
+
+    return;
+  });
+
+  return;
+});
+
+describe('replaceTracker', () => {
+  let tempDir: Tests_Cli_Commands_Trackers_TempDir = undefined;
+  let configPath: Tests_Cli_Commands_Trackers_ConfigPath = undefined;
+
+  beforeEach(() => {
+    const osTmpDir: Tests_Cli_Commands_Trackers_OsTmpDir = tmpdir();
+    const tempDirPath: Tests_Cli_Commands_Trackers_TempDirPath = join(osTmpDir, 'bsl-test-');
+
+    tempDir = mkdtempSync(tempDirPath);
+    configPath = join(tempDir, 'config.json');
+
+    const configJson: Tests_Cli_Commands_Trackers_ConfigJson = JSON.stringify(validConfig, null, 2);
+
+    writeFileSync(configPath, configJson);
+
+    return;
+  });
+
+  afterEach(() => {
+    if (tempDir !== undefined && existsSync(tempDir) === true) {
+      rmSync(tempDir, { recursive: true });
+    }
+
+    return;
+  });
+
+  it('replaces a tracker atomically', () => {
+    const replacement: Tests_Cli_Commands_Trackers_ReplaceTracker_ReplacesATrackerAtomically_Replacement = {
+      type: 'facebook',
+      name: 'ga4-tracker',
+      pixel_id: '9876543210',
+    };
+
+    replaceTracker(configPath!, 'ga4-tracker', replacement);
+
+    const trackers: Tests_Cli_Commands_Trackers_ReplaceTracker_ReplacesATrackerAtomically_Trackers = listTrackers(configPath!);
+
+    expect(trackers).toHaveLength(2);
+
+    expect(trackers[0]).toEqual(validConfig['trackers'][0]);
+
+    expect(trackers[1]).toEqual(replacement);
+
+    return;
+  });
+
+  it('leaves the original intact when replacement validation fails', () => {
+    const invalidReplacement: Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_InvalidReplacement = {
+      type: 'facebook',
+      name: 'ga4-tracker',
+    };
+
+    expect(() => replaceTracker(configPath!, 'ga4-tracker', invalidReplacement as Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_InvalidReplacementAsTracker)).toThrow();
+
+    const trackers: Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_Trackers = listTrackers(configPath!);
+
+    expect(trackers).toEqual(validConfig['trackers']);
 
     return;
   });

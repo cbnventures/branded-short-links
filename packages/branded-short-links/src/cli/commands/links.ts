@@ -1,14 +1,17 @@
-import { configSchema } from '../../lib/schema.js';
+import { configSchema, linkItemSchema } from '../../lib/schema.js';
 import { loadConfig, saveConfig } from './config-io.js';
 
 import type {
   Cli_Commands_Links_AddLink_Config,
   Cli_Commands_Links_AddLink_ConfigPath,
   Cli_Commands_Links_AddLink_Item,
+  Cli_Commands_Links_AddLink_Parsed,
   Cli_Commands_Links_AddLink_Returns,
   Cli_Commands_Links_EditLink_Config,
   Cli_Commands_Links_EditLink_ConfigPath,
+  Cli_Commands_Links_EditLink_Duplicate,
   Cli_Commands_Links_EditLink_Index,
+  Cli_Commands_Links_EditLink_Parsed,
   Cli_Commands_Links_EditLink_Returns,
   Cli_Commands_Links_EditLink_Shortcode,
   Cli_Commands_Links_EditLink_Updates,
@@ -44,12 +47,13 @@ import type {
  */
 function addLink(configPath: Cli_Commands_Links_AddLink_ConfigPath, item: Cli_Commands_Links_AddLink_Item): Cli_Commands_Links_AddLink_Returns {
   const config: Cli_Commands_Links_AddLink_Config = configSchema.parse(loadConfig(configPath));
+  const parsed: Cli_Commands_Links_AddLink_Parsed = linkItemSchema.parse(item);
 
-  if (config['links']['items'].some((existing) => existing['shortcode'] === item['shortcode']) === true) {
-    throw new Error(`Link with shortcode "${item['shortcode']}" already exists.`);
+  if (config['links']['items'].some((existing) => existing['shortcode'] === parsed['shortcode']) === true) {
+    throw new Error(`Link with shortcode "${parsed['shortcode']}" already exists.`);
   }
 
-  config['links']['items'].push(item);
+  config['links']['items'].push(parsed);
 
   saveConfig(configPath, config);
 
@@ -78,10 +82,17 @@ function editLink(configPath: Cli_Commands_Links_EditLink_ConfigPath, shortcode:
     throw new Error(`Link with shortcode "${shortcode}" not found.`);
   }
 
-  Reflect.set(config['links']['items'], index, {
+  const parsed: Cli_Commands_Links_EditLink_Parsed = linkItemSchema.parse({
     ...config['links']['items'][index],
     ...updates,
   });
+  const duplicate: Cli_Commands_Links_EditLink_Duplicate = config['links']['items'].some((item, itemIndex) => itemIndex !== index && item['shortcode'] === parsed['shortcode']);
+
+  if (duplicate === true) {
+    throw new Error(`Link with shortcode "${parsed['shortcode']}" already exists.`);
+  }
+
+  Reflect.set(config['links']['items'], index, parsed);
 
   saveConfig(configPath, config);
 

@@ -34,8 +34,10 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndTheReservedShortcode_ConfigContent,
   Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndTheReservedShortcode_InvalidConfig,
   Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndTheReservedShortcode_Result,
-  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_Output,
-  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_OutputPath,
+  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundleConfigPath,
+  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundledConfig,
+  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_Output,
+  Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath,
   Tests_Cli_Commands_Access_BaseConfig,
 } from '../../../types/tests/cli/commands/access.test.d.ts';
 
@@ -136,18 +138,22 @@ describe('access commands', () => {
     return;
   });
 
-  it('writes app access to Wrangler vars', () => {
+  it('writes app access to the bundled config', () => {
     addAccessUser(configPath!, 'jacky', 'compact');
 
-    const outputPath: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_OutputPath = join(tempDir!, 'wrangler.toml');
+    const outputPath: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath = join(tempDir!, 'wrangler.toml');
 
     generateWranglerToml(configPath!, outputPath);
 
-    const output: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_Output = readFileSync(outputPath, 'utf-8');
+    const output: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_Output = readFileSync(outputPath, 'utf-8');
+    const bundleConfigPath: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundleConfigPath = join(tempDir!, '.wrangler', 'branded-short-links', 'config.json');
+    const bundledConfig: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundledConfig = readFileSync(bundleConfigPath, 'utf-8');
 
-    expect(output).toContain('APP_ACCESS = ');
+    expect(output).not.toContain('APP_ACCESS = ');
 
-    expect(output).toContain('jacky');
+    expect(bundledConfig).toContain('"app_access"');
+
+    expect(bundledConfig).toContain('jacky');
 
     return;
   });

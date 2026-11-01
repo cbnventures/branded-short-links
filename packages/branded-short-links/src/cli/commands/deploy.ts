@@ -7,7 +7,8 @@ import chalk from 'chalk';
 import prompts from 'prompts';
 
 import { APP_NAME } from '../../lib/item.js';
-import { generateWranglerToml } from './generate.js';
+import { getWranglerCliPath } from '../../lib/package-runtime.js';
+import { generateWranglerToml, getWranglerTomlPath } from './generate.js';
 import { getFallbackUrl, listLinks } from './links.js';
 import { getSettings } from './settings.js';
 import { listTrackers } from './trackers.js';
@@ -19,7 +20,6 @@ import type {
   Cli_Commands_Deploy_Deploy_AccountId,
   Cli_Commands_Deploy_Deploy_ConfigPath,
   Cli_Commands_Deploy_Deploy_Interactive,
-  Cli_Commands_Deploy_Deploy_ProjectRoot,
   Cli_Commands_Deploy_Deploy_Result,
   Cli_Commands_Deploy_Deploy_Returns,
   Cli_Commands_Deploy_Deploy_Settings,
@@ -27,8 +27,8 @@ import type {
   Cli_Commands_Deploy_Deploy_WranglerTomlPath,
   Cli_Commands_Deploy_DeployWorker_DeployError,
   Cli_Commands_Deploy_DeployWorker_DeployResult,
-  Cli_Commands_Deploy_DeployWorker_ProjectRoot,
   Cli_Commands_Deploy_DeployWorker_Returns,
+  Cli_Commands_Deploy_DeployWorker_WranglerCliPath,
   Cli_Commands_Deploy_DeployWorker_WranglerTomlPath,
   Cli_Commands_Deploy_EnvFilePath,
   Cli_Commands_Deploy_EnvTokenKey,
@@ -173,6 +173,8 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
       Logger.error(`  - ${error}`);
     }
 
+    process.exitCode = 1;
+
     return;
   }
 
@@ -190,17 +192,16 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
   /* Step 4: Generate wrangler.toml. */
   Logger.info('Generating wrangler.toml...');
 
-  const projectRoot: Cli_Commands_Deploy_Deploy_ProjectRoot = Bootstrap.getProjectRoot() ?? process.cwd();
-  const wranglerTomlPath: Cli_Commands_Deploy_Deploy_WranglerTomlPath = resolve(projectRoot, 'wrangler.toml');
+  const wranglerTomlPath: Cli_Commands_Deploy_Deploy_WranglerTomlPath = getWranglerTomlPath(configPath);
 
   generateWranglerToml(configPath, wranglerTomlPath, accountId);
 
-  Logger.info('wrangler.toml generated.');
+  Logger.info(`Generated "wrangler.toml" at "${wranglerTomlPath}".`);
 
   /* Step 5: Deploy worker. */
   Logger.info('Deploying worker...');
 
-  deployWorker();
+  deployWorker(wranglerTomlPath);
 
   Logger.info('Worker deployed.');
 
@@ -219,16 +220,16 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
  * Invokes the Wrangler CLI to deploy the built worker script
  * to Cloudflare using the generated configuration file.
  *
+ * @param {Cli_Commands_Deploy_DeployWorker_WranglerTomlPath} wranglerTomlPath - Wrangler toml path.
+ *
  * @returns {Cli_Commands_Deploy_DeployWorker_Returns}
  *
  * @since 2.0.0
  */
-function deployWorker(): Cli_Commands_Deploy_DeployWorker_Returns {
-  const projectRoot: Cli_Commands_Deploy_DeployWorker_ProjectRoot = Bootstrap.getProjectRoot() ?? process.cwd();
-  const wranglerTomlPath: Cli_Commands_Deploy_DeployWorker_WranglerTomlPath = resolve(projectRoot, 'wrangler.toml');
-
-  const deployResult: Cli_Commands_Deploy_DeployWorker_DeployResult = spawnSync('npx', [
-    'wrangler',
+function deployWorker(wranglerTomlPath: Cli_Commands_Deploy_DeployWorker_WranglerTomlPath): Cli_Commands_Deploy_DeployWorker_Returns {
+  const wranglerCliPath: Cli_Commands_Deploy_DeployWorker_WranglerCliPath = getWranglerCliPath();
+  const deployResult: Cli_Commands_Deploy_DeployWorker_DeployResult = spawnSync(process.execPath, [
+    wranglerCliPath,
     'deploy',
     '--config',
     wranglerTomlPath,
@@ -490,7 +491,7 @@ async function resolveApiToken(interactive: Cli_Commands_Deploy_ResolveApiToken_
     Logger.warn('Saved API token in .env is invalid or expired.');
   } else {
     if (interactive === false) {
-      throw new Error('No API token found. Create a .env file with CLOUDFLARE_API_TOKEN=<your-token> or run "npm run manage" for guided setup.');
+      throw new Error('No API token found. Create a .env file with CLOUDFLARE_API_TOKEN=<your-token> or run the CLI without a command for guided setup.');
     }
 
     Logger.warn('No API token found. Let\'s set one up.');

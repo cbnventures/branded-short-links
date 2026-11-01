@@ -13,7 +13,9 @@
 
 - **URL:** https://github.com/cbnventures/branded-short-links
 
-## Repository Layout
+## Repository Structure
+
+### Repository Layout
 
 ```
 branded-short-links/
@@ -32,7 +34,7 @@ branded-short-links/
 └── README.md                      — Nova-generated project overview
 ```
 
-## Source Structure
+### Source Structure
 
 ```
 packages/branded-short-links/src/
@@ -63,7 +65,7 @@ packages/branded-short-links/src/
 └── tests/                      — Package tests mirroring runtime behavior
 ```
 
-## Key Files
+### Key Files
 
 | File                                                       | Purpose                    | When to modify                                  |
 |------------------------------------------------------------|----------------------------|-------------------------------------------------|
@@ -139,7 +141,7 @@ Nova supplies `NODE_ENV`, `LOG_LEVEL`, and `LOG_TIME` in generated dotenv files.
 - Don't expose API keys, measurement IDs, or access tokens in GET landing page debug output or response output.
 - Don't silently swallow tracker failures. Log errors and continue with remaining trackers.
 
-## Project-Specific Patterns
+## Architecture and Data
 
 ### Architecture
 
@@ -159,7 +161,7 @@ Interactive Menu / Direct Commands -> Config Read/Write -> Validate -> Generate 
 
 The worker handles incoming requests: matches the path against configured shortcodes, fires analytics trackers in parallel, and redirects to the destination URL. The CLI manages the config file that the worker reads at runtime.
 
-### Data Flow
+### Data Flow and Ownership
 
 1. **Receive** — HTTP request arrives at Cloudflare Worker. Extract method, URL, headers, and user agent. Module: `packages/branded-short-links/src/worker/index.ts`.
 2. **Match shortcode** — Match the URL path against configured link items. If no match, use the fallback URL. Module: `packages/branded-short-links/src/worker/handlers.ts`.
@@ -178,7 +180,17 @@ The worker handles incoming requests: matches the path against configured shortc
 | CLI                | Try/catch at command level. Chalk-formatted errors. Non-zero exit code on failure.                     |
 | Config validation  | Zod schemas on load. Checks: duplicate shortcodes, missing fields, invalid tracker config, URL format. |
 
-## Documentation Site
+## Project Guardrails
+
+No additional project-specific guardrails are currently documented beyond the workspace rules and shared convention files.
+
+## Testing and Verification
+
+The supported verification commands are documented under Build and Tooling. Changes must pass every check applicable to the affected workspaces and platforms.
+
+## Documentation and Ownership
+
+### Documentation Structure
 
 - **Framework:** Docusaurus via `@cbnventures/docusaurus-preset-nova`
 - **Source directory:** `apps/docs/`
@@ -209,3 +221,7 @@ Use `npm run dev --workspace branded-short-links-docs` for local documentation d
 | Environment        | URL / Identifier                        | Purpose                                 |
 |--------------------|-----------------------------------------|-----------------------------------------|
 | Cloudflare Workers | Custom domains via `base_domain` config | Production URL shortener and redirector |
+
+## Additional Project Rules
+
+No additional project rules are currently documented.

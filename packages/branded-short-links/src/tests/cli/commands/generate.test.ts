@@ -1,49 +1,55 @@
 import {
-  existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import {
-  dirname, join, relative, sep,
+  join, relative, resolve, sep,
 } from 'node:path';
 
 import {
   afterEach, beforeEach, describe, expect, it,
 } from 'vitest';
 
-import { generateWranglerToml } from '../../../cli/commands/generate.js';
+import { loadConfig } from '../../../cli/commands/config-io.js';
+import { generateWranglerToml, getWranglerTomlPath } from '../../../cli/commands/generate.js';
 import { getWorkerEntryPath } from '../../../lib/package-runtime.js';
+import { configSchema } from '../../../lib/schema.js';
 
 import type {
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ConfigContent,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ConfigPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_EndsWithNewline,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_Output,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Expected,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_InnerJson,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OsTmpDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputContainsNameBrandedShortLinks_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_CustomPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_CustomPathExists,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputPath,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_Output,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_OutputDir,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryPath,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryRelativePath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_BundleEntryPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_Output,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_BundleDir,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_EntryLines,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_ImportPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_LinkedDir,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_RealDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeBaseDomainButNotWwwBaseDomainForSubdomain_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_RootConfigContent,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_RootDomainConfig,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Expected,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_InnerJson,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDirPath,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Expected,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_InnerJson,
-  Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ValidConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_BundleEntryPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_WranglerTomlPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleConfigPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundledConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleDir,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleEntryPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_Entry,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedImport,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_WorkerEntryPath,
 } from '../../../types/tests/cli/commands/generate.test.d.ts';
 
 describe('generateWranglerToml', () => {
@@ -106,17 +112,40 @@ describe('generateWranglerToml', () => {
     return;
   });
 
-  it('output references existing Worker entry', () => {
+  it('points main at the bundled entry and writes no vars', () => {
     generateWranglerToml(configPath!, outputPath);
 
-    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_Output = readFileSync(outputPath!, 'utf-8');
-    const outputDir: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_OutputDir = dirname(outputPath!);
-    const workerEntryPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryPath = getWorkerEntryPath();
-    const workerEntryRelativePath: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryRelativePath = relative(outputDir, workerEntryPath).split(sep).join('/');
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_Output = readFileSync(outputPath!, 'utf-8');
+    const bundleEntryPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_BundleEntryPath = join(tempDir!, '.wrangler', 'branded-short-links', 'worker.js');
 
-    expect(output).toContain(`main = ${JSON.stringify(workerEntryRelativePath)}`);
+    expect(output).toContain('main = ".wrangler/branded-short-links/worker.js"');
 
-    expect(existsSync(workerEntryPath)).toBe(true);
+    expect(existsSync(bundleEntryPath)).toBe(true);
+
+    expect(output).not.toContain('[vars]');
+
+    return;
+  });
+
+  it('writes the config and an entry that imports the worker', () => {
+    generateWranglerToml(configPath!, outputPath);
+
+    const bundleDir: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleDir = join(tempDir!, '.wrangler', 'branded-short-links');
+    const bundleConfigPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleConfigPath = join(bundleDir, 'config.json');
+    const bundleEntryPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleEntryPath = join(bundleDir, 'worker.js');
+    const bundledConfig: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundledConfig = JSON.parse(readFileSync(bundleConfigPath, 'utf-8'));
+    const expectedConfig: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedConfig = configSchema.parse(loadConfig(configPath!));
+    const entry: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_Entry = readFileSync(bundleEntryPath, 'utf-8');
+    const workerEntryPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_WorkerEntryPath = realpathSync(getWorkerEntryPath());
+    const expectedImport: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedImport = relative(realpathSync(bundleDir), workerEntryPath).split(sep).join('/');
+
+    expect(bundledConfig).toEqual(expectedConfig);
+
+    expect(entry).toContain(`import { createWorker } from "${expectedImport}";`);
+
+    expect(entry).toContain('import config from "./config.json";');
+
+    expect(entry).toContain('export default createWorker(config);');
 
     return;
   });
@@ -156,42 +185,6 @@ describe('generateWranglerToml', () => {
     return;
   });
 
-  it('SETTINGS var is present as double-JSON-encoded string', () => {
-    generateWranglerToml(configPath!, outputPath);
-
-    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Output = readFileSync(outputPath!, 'utf-8');
-    const innerJson: Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_InnerJson = JSON.stringify(validConfig['settings']);
-    const expected: Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Expected = JSON.stringify(innerJson);
-
-    expect(output).toContain(`SETTINGS = ${expected}`);
-
-    return;
-  });
-
-  it('LINKS var is present as double-JSON-encoded string', () => {
-    generateWranglerToml(configPath!, outputPath);
-
-    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Output = readFileSync(outputPath!, 'utf-8');
-    const innerJson: Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_InnerJson = JSON.stringify(validConfig['links']);
-    const expected: Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Expected = JSON.stringify(innerJson);
-
-    expect(output).toContain(`LINKS = ${expected}`);
-
-    return;
-  });
-
-  it('TRACKERS var is present as double-JSON-encoded string', () => {
-    generateWranglerToml(configPath!, outputPath);
-
-    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Output = readFileSync(outputPath!, 'utf-8');
-    const innerJson: Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_InnerJson = JSON.stringify(validConfig['trackers']);
-    const expected: Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Expected = JSON.stringify(innerJson);
-
-    expect(output).toContain(`TRACKERS = ${expected}`);
-
-    return;
-  });
-
   it('output is written to specified path', () => {
     const customPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_CustomPath = join(tempDir!, 'custom-wrangler.toml');
 
@@ -204,6 +197,42 @@ describe('generateWranglerToml', () => {
     const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_Output = readFileSync(customPath, 'utf-8');
 
     expect(output).toContain('name = "test-worker"');
+
+    return;
+  });
+
+  it('writes next to the config file by default', () => {
+    generateWranglerToml(configPath!);
+
+    const wranglerTomlPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_WranglerTomlPath = getWranglerTomlPath(configPath!);
+    const bundleEntryPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_BundleEntryPath = join(tempDir!, '.wrangler', 'branded-short-links', 'worker.js');
+
+    expect(wranglerTomlPath).toBe(join(tempDir!, 'wrangler.toml'));
+
+    expect(existsSync(wranglerTomlPath)).toBe(true);
+
+    expect(existsSync(bundleEntryPath)).toBe(true);
+
+    return;
+  });
+
+  it('resolves the worker import from a symlinked config folder', () => {
+    const realDir: Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_RealDir = join(tempDir!, 'real', 'nested');
+    const linkedDir: Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_LinkedDir = join(tempDir!, 'linked');
+
+    mkdirSync(realDir, { recursive: true });
+
+    symlinkSync(realDir, linkedDir, 'junction');
+
+    copyFileSync(configPath!, join(linkedDir, 'config.json'));
+
+    generateWranglerToml(join(linkedDir, 'config.json'));
+
+    const bundleDir: Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_BundleDir = realpathSync(join(linkedDir, '.wrangler', 'branded-short-links'));
+    const entryLines: Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_EntryLines = readFileSync(join(bundleDir, 'worker.js'), 'utf-8').split('\n');
+    const importPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_ImportPath = (entryLines[1] ?? '').split('"')[1] ?? '';
+
+    expect(existsSync(resolve(bundleDir, importPath))).toBe(true);
 
     return;
   });

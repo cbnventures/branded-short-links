@@ -1,0 +1,456 @@
+import Foundation;
+
+///
+/// Deployment Links Response.
+///
+/// Decoded body of the private links endpoint. The tracker list is never
+/// decoded, so tracker secrets are dropped instead of kept in memory.
+///
+/// - Since: 2.1.2
+///
+internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
+    ///
+    /// Deployment Links Response - API version.
+    ///
+    /// Version of the app API that shaped this body. The client only accepts
+    /// the version it was built against.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let apiVersion: Int;
+
+    ///
+    /// Deployment Links Response - Deployment.
+    ///
+    /// Worker name, base URL, and fallback URL describing the deployment the
+    /// links belong to.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let deployment: DeploymentSummary;
+
+    ///
+    /// Deployment Links Response - Links.
+    ///
+    /// Every link item configured on the deployment, in the order the Worker
+    /// returned them.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let links: [DeploymentLink];
+
+    ///
+    /// Deployment Links Response.Coding Keys.
+    ///
+    /// Maps the decoded properties to the endpoint's snake case keys and
+    /// leaves the "trackers" key out on purpose.
+    ///
+    /// - Since: 2.1.2
+    ///
+    private enum CodingKeys: String, CodingKey {
+        ///
+        /// Deployment Links Response.Coding Keys - API version.
+        ///
+        /// Reads the app API version from the "api_version" key of the
+        /// endpoint's body.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case apiVersion = "api_version";
+
+        ///
+        /// Deployment Links Response.Coding Keys - Deployment.
+        ///
+        /// Reads the deployment summary from the "deployment" key of the
+        /// endpoint's body.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case deployment = "deployment";
+
+        ///
+        /// Deployment Links Response.Coding Keys - Links.
+        ///
+        /// Reads every configured link item from the "links" array of the
+        /// endpoint's body.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case links = "links";
+    }
+}
+
+///
+/// Deployment Summary.
+///
+/// Describes the deployment behind a links response so the app can name it
+/// in titles and the account details.
+///
+/// - Since: 2.1.2
+///
+internal struct DeploymentSummary: Decodable, Hashable, Sendable {
+    ///
+    /// Deployment Summary - Name.
+    ///
+    /// Cloudflare Worker name from the deployment's settings, such as
+    /// branded-short-links.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let name: String;
+
+    ///
+    /// Deployment Summary - Base URL.
+    ///
+    /// HTTPS origin built from the deployment's base domain, which every
+    /// branded short link starts with.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let baseURL: String;
+
+    ///
+    /// Deployment Summary - Fallback URL.
+    ///
+    /// Redirect used when a request matches no shortcode, or nil when the
+    /// deployment has no fallback configured.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let fallbackURL: String?;
+
+    ///
+    /// Deployment Summary.Coding Keys.
+    ///
+    /// Maps the summary properties to the snake case keys of the endpoint's
+    /// deployment object.
+    ///
+    /// - Since: 2.1.2
+    ///
+    private enum CodingKeys: String, CodingKey {
+        ///
+        /// Deployment Summary.Coding Keys - Name.
+        ///
+        /// Reads the Cloudflare Worker name from the "name" key of the
+        /// deployment object.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case name = "name";
+
+        ///
+        /// Deployment Summary.Coding Keys - Base URL.
+        ///
+        /// Reads the deployment origin from the "base_url" key of the
+        /// deployment object.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case baseURL = "base_url";
+
+        ///
+        /// Deployment Summary.Coding Keys - Fallback URL.
+        ///
+        /// Reads the optional fallback redirect from the "fallback_url" key,
+        /// which the Worker sends as null when it is unset.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case fallbackURL = "fallback_url";
+    }
+
+    ///
+    /// Deployment Summary - Display host.
+    ///
+    /// Host name of the base URL for titles, such as example.com, falling
+    /// back to the raw base URL when it cannot be parsed.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var displayHost: String {
+        guard let baseAddress = URL(string: self.baseURL) else {
+            return self.baseURL;
+        }
+
+        guard let baseHost = baseAddress.host() else {
+            return self.baseURL;
+        }
+
+        return baseHost;
+    }
+}
+
+///
+/// Deployment Link.
+///
+/// One configured short link: the shortcode, the destination it redirects
+/// to, the redirect status code, and the full branded URL.
+///
+/// - Since: 2.1.2
+///
+internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
+    ///
+    /// Deployment Link - Shortcode.
+    ///
+    /// Path the link answers on, such as /github. Shortcodes are unique per
+    /// deployment, so the shortcode also identifies the link.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let shortcode: String;
+
+    ///
+    /// Deployment Link - HTTP response.
+    ///
+    /// Redirect status code the Worker answers the shortcode with, which the
+    /// deployment schema limits to 301, 302, 303, 307, or 308.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let httpResponse: Int;
+
+    ///
+    /// Deployment Link - Redirect URL.
+    ///
+    /// Destination the short link sends visitors to, kept exactly as written
+    /// in the deployment's config.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let redirectURL: String;
+
+    ///
+    /// Deployment Link - Branded URL.
+    ///
+    /// Full short link people share, made from the deployment's base URL and
+    /// the shortcode, such as https://example.com/github.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal let brandedURL: String;
+
+    ///
+    /// Deployment Link.Coding Keys.
+    ///
+    /// Maps the link properties to the snake case keys of each item in the
+    /// endpoint's links array.
+    ///
+    /// - Since: 2.1.2
+    ///
+    private enum CodingKeys: String, CodingKey {
+        ///
+        /// Deployment Link.Coding Keys - Shortcode.
+        ///
+        /// Reads the path the link answers on from the "shortcode" key of a
+        /// link item.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case shortcode = "shortcode";
+
+        ///
+        /// Deployment Link.Coding Keys - HTTP response.
+        ///
+        /// Reads the redirect status code from the "http_response" key of a
+        /// link item.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case httpResponse = "http_response";
+
+        ///
+        /// Deployment Link.Coding Keys - Redirect URL.
+        ///
+        /// Reads the configured destination from the "redirect_url" key of a
+        /// link item.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case redirectURL = "redirect_url";
+
+        ///
+        /// Deployment Link.Coding Keys - Branded URL.
+        ///
+        /// Reads the full short link from the "branded_url" key the Worker
+        /// adds to each link item.
+        ///
+        /// - Since: 2.1.2
+        ///
+        case brandedURL = "branded_url";
+    }
+
+    ///
+    /// Deployment Link - ID.
+    ///
+    /// Uses the shortcode as the identity, which keeps list selection stable
+    /// across refreshes of the same deployment.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var id: String {
+        return self.shortcode;
+    }
+
+    ///
+    /// Deployment Link - Openable branded URL.
+    ///
+    /// Branded URL parsed for opening and sharing, or nil in the unlikely case
+    /// the string is not a valid URL.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var openableBrandedURL: URL? {
+        return URL(string: self.brandedURL);
+    }
+
+    ///
+    /// Deployment Link - Openable redirect URL.
+    ///
+    /// Destination parsed for opening, or nil when the configured string is
+    /// not a URL Foundation can open.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var openableRedirectURL: URL? {
+        return URL(string: self.redirectURL);
+    }
+
+    ///
+    /// Deployment Link - Display redirect URL.
+    ///
+    /// Destination shortened for list rows by dropping the scheme and a
+    /// trailing slash, such as github.com/cbnventures.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var displayRedirectURL: String {
+        let lowercasedRedirectURL = self.redirectURL.lowercased();
+        let schemePrefixes = [
+            "https://",
+            "http://",
+        ];
+        let matchedSchemePrefix = schemePrefixes.first { schemePrefix in lowercasedRedirectURL.hasPrefix(schemePrefix) };
+        var displayValue = self.redirectURL;
+
+        if let matchedSchemePrefix {
+            displayValue = String(displayValue.dropFirst(matchedSchemePrefix.count));
+        }
+
+        if displayValue.hasSuffix("/") {
+            displayValue = String(displayValue.dropLast());
+        }
+
+        return displayValue;
+    }
+
+    ///
+    /// Deployment Link - Redirect status title.
+    ///
+    /// Standard name of the redirect status code, as listed in the
+    /// configuration docs' redirect status table.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var redirectStatusTitle: String {
+        switch self.httpResponse {
+            case 301:
+                return "Moved Permanently";
+            case 302:
+                return "Found";
+            case 303:
+                return "See Other";
+            case 307:
+                return "Temporary Redirect";
+            case 308:
+                return "Permanent Redirect";
+            default:
+                return "Redirect";
+        }
+    }
+
+    ///
+    /// Deployment Link - Redirect status summary.
+    ///
+    /// One-sentence use case for the redirect status code, adapted from the
+    /// configuration docs' redirect status table.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal var redirectStatusSummary: String {
+        switch self.httpResponse {
+            case 301:
+                return "Permanent redirect. Search engines transfer link equity to the destination.";
+            case 302:
+                return "Temporary redirect. The short link keeps its SEO value.";
+            case 303:
+                return "Redirect after a form post. Visitors reach the destination with a GET request.";
+            case 307:
+                return "Temporary redirect that keeps the original HTTP method.";
+            case 308:
+                return "Permanent redirect that keeps the original HTTP method.";
+            default:
+                return "Sends visitors to the destination.";
+        }
+    }
+
+    ///
+    /// Deployment Link - Matches.
+    ///
+    /// Checks a search query against the shortcode and destination, ignoring
+    /// case. An empty query matches every link.
+    ///
+    /// - Parameter searchQuery: Search query.
+    ///
+    /// - Returns: Whether the link belongs in the search results.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal func matches(searchQuery: String) -> Bool {
+        let trimmedSearchQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines);
+
+        guard !trimmedSearchQuery.isEmpty else {
+            return true;
+        }
+
+        if self.shortcode.localizedCaseInsensitiveContains(trimmedSearchQuery) {
+            return true;
+        }
+
+        return self.redirectURL.localizedCaseInsensitiveContains(trimmedSearchQuery);
+    }
+
+    ///
+    /// Deployment Link - Filtered.
+    ///
+    /// Narrows a list of links to the ones matching a search query, keeping
+    /// their existing order.
+    ///
+    /// - Parameter links: Links.
+    /// - Parameter searchQuery: Search query.
+    ///
+    /// - Returns: The links that match the query.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal static func filtered(_ links: [DeploymentLink], matching searchQuery: String) -> [DeploymentLink] {
+        return links.filter { link in link.matches(searchQuery: searchQuery) };
+    }
+
+    ///
+    /// Deployment Link - Sorted by shortcode.
+    ///
+    /// Orders links by shortcode the way Finder orders names, so /docs2 sorts
+    /// before /docs10.
+    ///
+    /// - Parameter links: Links.
+    ///
+    /// - Returns: The links in shortcode order.
+    ///
+    /// - Since: 2.1.2
+    ///
+    internal static func sortedByShortcode(_ links: [DeploymentLink]) -> [DeploymentLink] {
+        return links.sorted { firstLink, secondLink in
+            return firstLink.shortcode.localizedStandardCompare(secondLink.shortcode) == .orderedAscending;
+        };
+    }
+}

@@ -21,10 +21,13 @@ import type {
   Tests_Cli_Commands_Links_AddLink_DoesNotAffectExistingLinks_NewLink,
   Tests_Cli_Commands_Links_AddLink_PersistsTheAddedLinkToFile_Config,
   Tests_Cli_Commands_Links_AddLink_PersistsTheAddedLinkToFile_NewLink,
+  Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_InvalidLink,
+  Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_Items,
   Tests_Cli_Commands_Links_ConfigJson,
   Tests_Cli_Commands_Links_ConfigPath,
   Tests_Cli_Commands_Links_EditLink_DoesNotAffectOtherLinks_Items,
   Tests_Cli_Commands_Links_EditLink_MergesUpdatesIntoTheMatchingLink_Items,
+  Tests_Cli_Commands_Links_EditLink_RejectsAnInvalidShortcodeUpdateBeforeSaving_Items,
   Tests_Cli_Commands_Links_GetFallbackUrl_ReturnsTheFallbackURL_Url,
   Tests_Cli_Commands_Links_ListLinks_ReturnsCorrectNumberOfItems_Items,
   Tests_Cli_Commands_Links_ListLinks_ReturnsEmptyArrayWhenNoItems_EmptyConfig,
@@ -208,6 +211,22 @@ describe('addLink', () => {
     return;
   });
 
+  it('rejects an invalid shortcode before saving', () => {
+    const invalidLink: Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_InvalidLink = {
+      shortcode: '/invalid path',
+      http_response: 302 as const,
+      redirect_url: 'https://example.com',
+    };
+
+    expect(() => addLink(configPath!, invalidLink)).toThrow('Shortcode must be a canonical URL path');
+
+    const items: Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_Items = listLinks(configPath!);
+
+    expect(items).toHaveLength(2);
+
+    return;
+  });
+
   return;
 });
 
@@ -263,6 +282,16 @@ describe('editLink', () => {
     const items: Tests_Cli_Commands_Links_EditLink_DoesNotAffectOtherLinks_Items = listLinks(configPath!);
 
     expect(items[1]).toEqual(validConfig['links']['items'][1]);
+
+    return;
+  });
+
+  it('rejects an invalid shortcode update before saving', () => {
+    expect(() => editLink(configPath!, '/gh', { shortcode: '/invalid path' })).toThrow('Shortcode must be a canonical URL path');
+
+    const items: Tests_Cli_Commands_Links_EditLink_RejectsAnInvalidShortcodeUpdateBeforeSaving_Items = listLinks(configPath!);
+
+    expect(items[0]!['shortcode']).toBe('/gh');
 
     return;
   });

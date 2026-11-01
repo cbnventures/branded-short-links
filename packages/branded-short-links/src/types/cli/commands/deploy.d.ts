@@ -42,8 +42,6 @@ export type Cli_Commands_Deploy_Deploy_Settings = Lib_Schema_Config['settings'];
 
 export type Cli_Commands_Deploy_Deploy_AccountId = string;
 
-export type Cli_Commands_Deploy_Deploy_ProjectRoot = string;
-
 export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
 
 /**
@@ -51,11 +49,11 @@ export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_DeployWorker_WranglerTomlPath = string;
+
 export type Cli_Commands_Deploy_DeployWorker_Returns = void;
 
-export type Cli_Commands_Deploy_DeployWorker_ProjectRoot = string;
-
-export type Cli_Commands_Deploy_DeployWorker_WranglerTomlPath = string;
+export type Cli_Commands_Deploy_DeployWorker_WranglerCliPath = string;
 
 export type Cli_Commands_Deploy_DeployWorker_DeployResult = SpawnSyncReturns<string>;
 

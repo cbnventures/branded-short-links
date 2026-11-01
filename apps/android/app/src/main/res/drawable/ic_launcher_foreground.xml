@@ -1,3 +1,18 @@
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/nova_logo"
-    android:inset="30dp" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:translateX="277.6395"
+        android:translateY="275.6049">
+        <path
+            android:pathData="M282.791652,292.052305 L44.3972812,338.390074 L107.229936,103.696629"
+            android:strokeColor="#D3FF90"
+            android:strokeWidth="64.3556225" />
+        <path
+            android:pathData="M189.042436,186.369617 L425.675181,131.736308 L371.067624,368.480646"
+            android:strokeColor="#D3FF90"
+            android:strokeWidth="64.3556225" />
+    </group>
+</vector>

@@ -19,10 +19,15 @@ import type {
   Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Result,
+  Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Invalid,
+  Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_InvalidShortcodes,
+  Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsUnknownTrackerType_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsUnknownTrackerType_Result,
+  Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Result,
+  Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Valid,
   Tests_Lib_Schema_ConfigSchema_ValidatesACompleteValidConfig_Result,
   Tests_Lib_Schema_ConfigSchema_ValidatesACompleteValidConfig_Valid,
   Tests_Lib_Schema_ConfigSchema_ValidatesAllValidHTTPResponseCodes_Result,
@@ -340,6 +345,69 @@ describe('configSchema', () => {
     const result: Tests_Lib_Schema_ConfigSchema_RejectsShortcodeNotStartingWith_Result = configSchema.safeParse(invalid);
 
     expect(result['success']).toBe(false);
+
+    return;
+  });
+
+  it('rejects noncanonical shortcode paths', () => {
+    const invalidShortcodes: Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_InvalidShortcodes = [
+      '/',
+      '/docs/',
+      '/docs//api',
+      '/with space',
+      '/docs?source=test',
+      '/docs#intro',
+      '/docs/../admin',
+      '/docs%20archive',
+    ];
+
+    for (const shortcode of invalidShortcodes) {
+      const invalid: Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Invalid = {
+        settings: {
+          worker_name: 'test-worker',
+          base_domain: 'bsl.example.com',
+          show_response_output: false,
+        },
+        links: {
+          fallback_url: 'https://example.com',
+          items: [{
+            shortcode,
+            http_response: 302,
+            redirect_url: 'https://github.com/example',
+          }],
+        },
+        trackers: [],
+      };
+
+      const result: Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Result = configSchema.safeParse(invalid);
+
+      expect(result['success']).toBe(false);
+    }
+
+    return;
+  });
+
+  it('validates a canonical nested shortcode', () => {
+    const valid: Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Valid = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: {
+        fallback_url: 'https://example.com',
+        items: [{
+          shortcode: '/team/docs-v2_~.html',
+          http_response: 302,
+          redirect_url: 'https://example.com/docs',
+        }],
+      },
+      trackers: [],
+    };
+
+    const result: Tests_Lib_Schema_ConfigSchema_ValidatesACanonicalNestedShortcode_Result = configSchema.safeParse(valid);
+
+    expect(result['success']).toBe(true);
 
     return;
   });

@@ -28,6 +28,18 @@ export type Cli_Commands_Links_AddLink_Config = {
   trackers: Cli_Commands_Links_AddLink_Config_Trackers;
 };
 
+export type Cli_Commands_Links_AddLink_Parsed_Shortcode = string;
+
+export type Cli_Commands_Links_AddLink_Parsed_HttpResponse = 301 | 302 | 303 | 307 | 308;
+
+export type Cli_Commands_Links_AddLink_Parsed_RedirectUrl = string;
+
+export type Cli_Commands_Links_AddLink_Parsed = {
+  shortcode: Cli_Commands_Links_AddLink_Parsed_Shortcode;
+  http_response: Cli_Commands_Links_AddLink_Parsed_HttpResponse;
+  redirect_url: Cli_Commands_Links_AddLink_Parsed_RedirectUrl;
+};
+
 /**
  * CLI - Commands - Links.
  *
@@ -54,6 +66,20 @@ export type Cli_Commands_Links_EditLink_Config = {
 };
 
 export type Cli_Commands_Links_EditLink_Index = number;
+
+export type Cli_Commands_Links_EditLink_Parsed_Shortcode = string;
+
+export type Cli_Commands_Links_EditLink_Parsed_HttpResponse = 301 | 302 | 303 | 307 | 308;
+
+export type Cli_Commands_Links_EditLink_Parsed_RedirectUrl = string;
+
+export type Cli_Commands_Links_EditLink_Parsed = {
+  shortcode: Cli_Commands_Links_EditLink_Parsed_Shortcode;
+  http_response: Cli_Commands_Links_EditLink_Parsed_HttpResponse;
+  redirect_url: Cli_Commands_Links_EditLink_Parsed_RedirectUrl;
+};
+
+export type Cli_Commands_Links_EditLink_Duplicate = boolean;
 
 /**
  * CLI - Commands - Links.

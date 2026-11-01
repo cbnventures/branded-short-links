@@ -47,6 +47,8 @@ graph TD
 
 Every <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> object requires a `name` field (unique identifier) and a `type` field that determines which additional fields are required. Extra fields are rejected.
 
+When you change a tracker's type in the interactive CLI, its existing `name` is preserved. The CLI collects and validates every field required by the new type, then replaces the old tracker in one save. Canceling the prompts or entering an invalid replacement leaves the original tracker intact.
+
 ---
 
 ### GA4 (Google Analytics 4)

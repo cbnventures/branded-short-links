@@ -29,17 +29,6 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_EndsWithNewline = boolean;
 
 /**
- * Tests - CLI - Commands - Generate - Generate Wrangler Toml - LINKS Var Is Present As Double JSON Encoded String.
- *
- * @since 2.0.0
- */
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Output = string;
-
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_InnerJson = string;
-
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_LINKSVarIsPresentAsDoubleJSONEncodedString_Expected = string;
-
-/**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Output Contains Name Branded Short Links.
  *
  * @since 2.0.0
@@ -58,17 +47,28 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSp
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_Output = string;
 
 /**
- * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Output References Existing Worker Entry.
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Points Main At The Bundled Entry And Writes No Vars.
  *
- * @since 2.0.7
+ * @since 2.1.2
  */
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_Output = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_Output = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_OutputDir = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_BundleEntryPath = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryPath = string;
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Resolves The Worker Import From A Symlinked Config Folder.
+ *
+ * @since 2.1.2
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_RealDir = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputReferencesExistingWorkerEntry_WorkerEntryRelativePath = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_LinkedDir = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_BundleDir = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_EntryLines = string[];
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_ImportPath = string;
 
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Routes Include Base Domain But Not Www Base Domain For Subdomain.
@@ -89,23 +89,31 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBas
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_Output = string;
 
 /**
- * Tests - CLI - Commands - Generate - Generate Wrangler Toml - SETTINGS Var Is Present As Double JSON Encoded String.
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes Next To The Config File By Default.
  *
- * @since 2.0.0
+ * @since 2.1.2
  */
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Output = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_WranglerTomlPath = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_InnerJson = string;
-
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_SETTINGSVarIsPresentAsDoubleJSONEncodedString_Expected = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_BundleEntryPath = string;
 
 /**
- * Tests - CLI - Commands - Generate - Generate Wrangler Toml - TRACKERS Var Is Present As Double JSON Encoded String.
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes The Config And An Entry That Imports The Worker.
  *
- * @since 2.0.0
+ * @since 2.1.2
  */
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Output = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleDir = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_InnerJson = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleConfigPath = string;
 
-export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TRACKERSVarIsPresentAsDoubleJSONEncodedString_Expected = string;
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleEntryPath = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundledConfig = unknown;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_Entry = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_WorkerEntryPath = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedImport = string;

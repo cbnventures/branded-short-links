@@ -1,4 +1,4 @@
-import { configSchema } from '../../lib/schema.js';
+import { configSchema, trackerSchema } from '../../lib/schema.js';
 import { loadConfig, saveConfig } from './config-io.js';
 
 import type {
@@ -20,6 +20,14 @@ import type {
   Cli_Commands_Trackers_RemoveTracker_Filtered,
   Cli_Commands_Trackers_RemoveTracker_Name,
   Cli_Commands_Trackers_RemoveTracker_Returns,
+  Cli_Commands_Trackers_ReplaceTracker_Config,
+  Cli_Commands_Trackers_ReplaceTracker_ConfigPath,
+  Cli_Commands_Trackers_ReplaceTracker_Duplicate,
+  Cli_Commands_Trackers_ReplaceTracker_Index,
+  Cli_Commands_Trackers_ReplaceTracker_Name,
+  Cli_Commands_Trackers_ReplaceTracker_Parsed,
+  Cli_Commands_Trackers_ReplaceTracker_Returns,
+  Cli_Commands_Trackers_ReplaceTracker_Tracker,
 } from '../../types/cli/commands/trackers.d.ts';
 
 /**
@@ -127,9 +135,46 @@ function removeTracker(configPath: Cli_Commands_Trackers_RemoveTracker_ConfigPat
   return;
 }
 
+/**
+ * CLI - Commands - Trackers - Replace Tracker.
+ *
+ * Validates a complete replacement before saving it over an existing tracker.
+ * The original tracker remains intact when validation or duplicate checks fail.
+ *
+ * @param {Cli_Commands_Trackers_ReplaceTracker_ConfigPath} configPath - Config path.
+ * @param {Cli_Commands_Trackers_ReplaceTracker_Name}       name       - Name.
+ * @param {Cli_Commands_Trackers_ReplaceTracker_Tracker}    tracker    - Tracker.
+ *
+ * @returns {Cli_Commands_Trackers_ReplaceTracker_Returns}
+ *
+ * @since 2.1.2
+ */
+function replaceTracker(configPath: Cli_Commands_Trackers_ReplaceTracker_ConfigPath, name: Cli_Commands_Trackers_ReplaceTracker_Name, tracker: Cli_Commands_Trackers_ReplaceTracker_Tracker): Cli_Commands_Trackers_ReplaceTracker_Returns {
+  const config: Cli_Commands_Trackers_ReplaceTracker_Config = configSchema.parse(loadConfig(configPath));
+  const index: Cli_Commands_Trackers_ReplaceTracker_Index = config['trackers'].findIndex((existing) => existing['name'] === name);
+
+  if (index === -1) {
+    throw new Error(`Tracker with name "${name}" not found.`);
+  }
+
+  const parsed: Cli_Commands_Trackers_ReplaceTracker_Parsed = trackerSchema.parse(tracker);
+  const duplicate: Cli_Commands_Trackers_ReplaceTracker_Duplicate = config['trackers'].some((existing, trackerIndex) => trackerIndex !== index && existing['name'] === parsed['name']);
+
+  if (duplicate === true) {
+    throw new Error(`Tracker with name "${parsed['name']}" already exists.`);
+  }
+
+  Reflect.set(config['trackers'], index, parsed);
+
+  saveConfig(configPath, config);
+
+  return;
+}
+
 export {
   addTracker,
   editTracker,
   listTrackers,
   removeTracker,
+  replaceTracker,
 };

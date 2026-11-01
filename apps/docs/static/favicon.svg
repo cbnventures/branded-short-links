@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>bsl-logo-nobg</title>
-    <g id="bsl-logo-nobg" stroke="none" fill="none" fill-rule="evenodd" stroke-width="1">
-        <g id="Group" transform="translate(-92, 85)" stroke="#84CC16">
-            <polyline id="Path" stroke-width="140.412267" points="709.668027 548.433692 189.534855 649.53428 326.624283 137.475854"></polyline>
-            <polyline id="Path" stroke-width="140.412267" points="505.124315 317.853391 1021.41394 198.653444 902.27018 715.186547"></polyline>
+    <title>favicon</title>
+    <g id="favicon" stroke="none" fill="none" fill-rule="nonzero" stroke-width="140.631644">
+        <g id="branded-short-links-logo-nobg" stroke="#84CC16">
+            <polyline id="Path" points="617.963953 638.200583 97.0181376 739.459127 234.321751 226.600673"></polyline>
+            <polyline id="Path" points="413.100636 407.259918 930.196899 287.873737 810.866991 805.213857"></polyline>
         </g>
     </g>
 </svg>

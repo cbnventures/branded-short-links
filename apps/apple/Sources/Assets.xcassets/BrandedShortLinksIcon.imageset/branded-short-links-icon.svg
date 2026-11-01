@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>BrandedShortLinksIcon.imageset/branded-short-links-icon</title>
+    <defs>
+        <path d="M0,256 C0,397.384896 114.615104,512 256,512 C397.384896,512 512,397.384896 512,256 C512,114.615104 397.384896,0 256,0 C114.615104,0 0,114.615104 0,256 Z" id="path-1"></path>
+    </defs>
+    <g id="BrandedShortLinksIcon.imageset/branded-short-links-icon" stroke="none" fill="none">
+        <mask id="mask-2" fill="white">
+            <use xlink:href="#path-1"></use>
+        </mask>
+        <use id="Circle" fill="#84CC16" fill-rule="nonzero" xlink:href="#path-1"></use>
+        <g id="branded-short-links-logo-bg" mask="url(#mask-2)">
+            <g transform="translate(69.8182, 69.8182)">
+                <polygon id="path-1" stroke="none" fill="#84CC16" fill-rule="evenodd" points="0 0 372.363636 0 372.363636 372.363636 0 372.363636"></polygon>
+                <polyline id="Path" stroke="#D3FF90" stroke-width="35.1030668" fill="none" points="212.598828 216.540275 82.5655345 241.815422 116.837892 113.800815"></polyline>
+                <polyline id="Path" stroke="#D3FF90" stroke-width="35.1030668" fill="none" points="161.462892 158.895172 290.535298 129.095186 260.749358 258.228461"></polyline>
+            </g>
+        </g>
+    </g>
+</svg>

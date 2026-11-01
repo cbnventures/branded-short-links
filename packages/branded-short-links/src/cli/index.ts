@@ -11,7 +11,7 @@ import {
   addAccessUser, removeAccessUser, resolveAccessKeyFormat, rotateAccessKey,
 } from './commands/access.js';
 import { deploy } from './commands/deploy.js';
-import { generateWranglerToml } from './commands/generate.js';
+import { generateWranglerToml, getWranglerTomlPath } from './commands/generate.js';
 import { removeLink } from './commands/links.js';
 import { removeTracker } from './commands/trackers.js';
 import { validateConfig } from './commands/validate.js';
@@ -174,7 +174,7 @@ async function main(): Cli_Index_Main_Returns {
 
       removeAccessUser(configPath, removeUsername);
 
-      Logger.info(`App access user "${removeUsername}" removed.`);
+      Logger.info(`App access user "${removeUsername}" removed. Run "bsl deploy" to apply.`);
 
       return;
     });
@@ -189,7 +189,7 @@ async function main(): Cli_Index_Main_Returns {
 
       removeLink(configPath, typedShortcode);
 
-      Logger.info(`Link "${typedShortcode}" removed.`);
+      Logger.info(`Link "${typedShortcode}" removed. Run "bsl deploy" to apply.`);
 
       return;
     });
@@ -204,7 +204,7 @@ async function main(): Cli_Index_Main_Returns {
 
       removeTracker(configPath, typedName);
 
-      Logger.info(`Tracker "${typedName}" removed.`);
+      Logger.info(`Tracker "${typedName}" removed. Run "bsl deploy" to apply.`);
 
       return;
     });
@@ -227,6 +227,8 @@ async function main(): Cli_Index_Main_Returns {
         for (const error of result['errors']) {
           Logger.error(`  - ${error}`);
         }
+
+        process.exitCode = 1;
       }
 
       return;
@@ -238,7 +240,7 @@ async function main(): Cli_Index_Main_Returns {
     .action(() => {
       generateWranglerToml(configPath);
 
-      Logger.info('wrangler.toml generated successfully.');
+      Logger.info(`Generated "wrangler.toml" at "${getWranglerTomlPath(configPath)}".`);
 
       return;
     });

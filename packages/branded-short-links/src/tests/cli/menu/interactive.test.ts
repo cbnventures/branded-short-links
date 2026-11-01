@@ -27,6 +27,7 @@ import type {
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_EditTracker,
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ListTrackers,
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_RemoveTracker,
+  Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ReplaceTracker,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigJson,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigPath,
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtLinkEditHTTPResponseAbortsWithoutWriting_EditLinkMock,
@@ -39,6 +40,7 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_Prompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_PromptsDefaultUnknown,
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_RemoveTrackerMock,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_ReplaceTrackerMock,
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_TrackersModule,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ExitsGracefullyWhenCTRLCUndefinedAction_MockPrompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ExitsGracefullyWhenCTRLCUndefinedAction_Prompts,
@@ -80,6 +82,13 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludesGoBackAsLastChoice_MockPrompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludesGoBackAsLastChoice_Prompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludesGoBackAsLastChoice_PromptsDefaultUnknown,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_AddTrackerMock,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_MockPrompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_PromptsDefaultUnknown,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_ReplaceTrackerMock,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_TrackersModule,
   Tests_Cli_Menu_Interactive_Prompts_PromptsDefault,
   Tests_Cli_Menu_Interactive_ValidConfig,
 } from '../../../types/tests/cli/menu/interactive.test.d.ts';
@@ -177,11 +186,14 @@ vi.mock('../../../cli/commands/trackers.js', () => {
 
   const removeTracker: Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_RemoveTracker = vi.fn();
 
+  const replaceTracker: Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ReplaceTracker = vi.fn();
+
   return {
     addTracker,
     editTracker,
     listTrackers,
     removeTracker,
+    replaceTracker,
   };
 });
 
@@ -507,10 +519,47 @@ describe('interactiveMenu', () => {
     const trackersModule: Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_TrackersModule = await import('../../../cli/commands/trackers.js');
     const editTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_EditTrackerMock = trackersModule['editTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_EditTrackerMock;
     const removeTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_RemoveTrackerMock = trackersModule['removeTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_RemoveTrackerMock;
+    const replaceTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_ReplaceTrackerMock = trackersModule['replaceTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtTrackerEditTypeChangeAbortsWithoutWriting_ReplaceTrackerMock;
 
     expect(editTrackerMock).not.toHaveBeenCalled();
 
     expect(removeTrackerMock).not.toHaveBeenCalled();
+
+    expect(replaceTrackerMock).not.toHaveBeenCalled();
+
+    return;
+  });
+
+  it('tracker type change replaces the existing tracker', async () => {
+    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts = await import('prompts');
+    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_PromptsDefaultUnknown = prompts['default'];
+    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_MockPrompts;
+
+    mockPrompts
+      .mockResolvedValueOnce({ action: 'trackers' })
+      .mockResolvedValueOnce({ action: 'edit' })
+      .mockResolvedValueOnce({ name: 'GA4 Tracker' })
+      .mockResolvedValueOnce({ newType: 'facebook' })
+      .mockResolvedValueOnce({ pixel_id: '9876543210' })
+      .mockResolvedValueOnce({ action: 'back' })
+      .mockResolvedValueOnce({ action: 'exit' });
+
+    await interactiveMenu([tempDir!]);
+
+    const trackersModule: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_TrackersModule = await import('../../../cli/commands/trackers.js');
+    const replaceTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_ReplaceTrackerMock = trackersModule['replaceTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_ReplaceTrackerMock;
+    const removeTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock = trackersModule['removeTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock;
+    const addTrackerMock: Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_AddTrackerMock = trackersModule['addTracker'] as Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_AddTrackerMock;
+
+    expect(replaceTrackerMock).toHaveBeenCalledWith(expect.any(String), 'GA4 Tracker', {
+      name: 'GA4 Tracker',
+      type: 'facebook',
+      pixel_id: '9876543210',
+    });
+
+    expect(removeTrackerMock).not.toHaveBeenCalled();
+
+    expect(addTrackerMock).not.toHaveBeenCalled();
 
     return;
   });

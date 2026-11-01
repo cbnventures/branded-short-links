@@ -1,10 +1,22 @@
 import Testing
 
-@testable import Apple
+@testable import BSL
 
-struct AppleTests {
+///
+/// Apple Tests.
+///
+/// - Since: 2.1.2
+///
+internal struct AppleTests {
+    ///
+    /// Apple Tests - Application Loads.
+    ///
+    /// Confirms the test target can load the application module.
+    ///
+    /// - Since: 2.1.2
+    ///
     @Test
-    func applicationLoads() {
+    internal func applicationLoads() {
         #expect(true)
     }
 }

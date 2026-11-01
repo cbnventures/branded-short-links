@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>bsl-logo</title>
+    <title>images/logo</title>
     <defs>
-        <path d="M0,0 L1024,0 L1024,1024 L0,1024 L0,0 Z" id="path-1"></path>
+        <path d="M295.359575,-4.29310557e-14 L728.640425,1.45093462e-14 C831.343384,-8.430348e-15 868.585958,10.6935104 906.132625,30.7736875 C943.679292,50.8538645 973.146135,80.3207083 993.226313,117.867375 C1013.30649,155.414042 1024,192.656616 1024,295.359575 L1024,728.640425 C1024,831.343384 1013.30649,868.585958 993.226313,906.132625 C973.146135,943.679292 943.679292,973.146135 906.132625,993.226313 C868.585958,1013.30649 831.343384,1024 728.640425,1024 L295.359575,1024 C192.656616,1024 155.414042,1013.30649 117.867375,993.226313 C80.3207083,973.146135 50.8538645,943.679292 30.7736875,906.132625 C10.6935104,868.585958 -2.84217094e-14,831.343384 -2.84217094e-14,728.640425 L1.45093462e-14,295.359575 C-8.430348e-15,192.656616 10.6935104,155.414042 30.7736875,117.867375 C50.8538645,80.3207083 80.3207083,50.8538645 117.867375,30.7736875 C155.414042,10.6935104 192.656616,-1.99913614e-14 295.359575,-4.29310557e-14 Z" id="path-1"></path>
     </defs>
-    <g id="bsl-logo" stroke="none" fill="none" xlink:href="#path-1" fill-rule="evenodd">
-        <use fill="#84CC16" xlink:href="#path-1"></use>
-        <g id="nova-logo-nobg" transform="translate(160, 160)" stroke="#D3FF90" stroke-width="1">
-            <g id="Group" transform="translate(-63.25, 58.4375)">
-                <polyline id="Path" stroke-width="96.5334337" transform="translate(243.2572, 341.1261) rotate(-133) translate(-243.2572, -341.1261)" points="50.1416089 495.545308 243.184515 186.615976 436.372744 495.636135"></polyline>
-                <polyline id="Path" stroke-width="96.5334337" transform="translate(593.0166, 245.8827) rotate(45) translate(-593.0166, -245.8827)" points="399.904236 400.304335 592.943789 91.3700329 786.129019 400.395384"></polyline>
+    <g id="precomposed" stroke="none" fill="none">
+        <mask id="mask-2" fill="white">
+            <use xlink:href="#path-1"></use>
+        </mask>
+        <g id="Precomposed-corners"></g>
+        <g id="Mark-on-background" stroke-width="1" fill-rule="evenodd" mask="url(#mask-2)">
+            <polygon id="Background" fill="#84CC16" points="0 0 1024 0 1024 1024 0 1024"></polygon>
+            <g id="branded-short-links-logo-nobg" transform="translate(160.4593, 157.4073)" fill-rule="nonzero" stroke="#D3FF90" stroke-width="96.5334337">
+                <polyline id="Path" points="424.187478 438.078458 66.5959218 507.585112 160.844904 155.544943"></polyline>
+                <polyline id="Path" points="283.563655 279.554425 638.512771 197.604462 556.601436 552.72097"></polyline>
             </g>
         </g>
     </g>

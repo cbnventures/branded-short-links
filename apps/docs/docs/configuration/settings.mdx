@@ -83,7 +83,7 @@ Each <Terminology title="single shortcode-to-URL config entry" to="/docs/referen
 
 | Field           | Type     | Required | Description                                                    |
 |-----------------|:--------:|----------|----------------------------------------------------------------|
-| `shortcode`     | `string` |    Yes   | Path segment starting with `/` (e.g., `/github`). Min 2 chars. |
+| `shortcode`     | `string` |    Yes   | Canonical URL path beginning with `/` (e.g., `/github` or `/team/docs`). Each non-empty segment may contain letters, numbers, hyphens, underscores, periods, and tildes. |
 | `http_response` | `number` |    Yes   | HTTP redirect status: `301`, `302`, `303`, `307`, or `308`.    |
 | `redirect_url`  | `string` |    Yes   | Destination URL. Must be a valid URL.                          |
 
@@ -119,7 +119,7 @@ Each <Terminology title="single shortcode-to-URL config entry" to="/docs/referen
 
 ### Shortcode Matching
 
-The <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> strips trailing slashes before matching. Query strings and hash fragments are not used for matching and are not forwarded to the redirect destination for matched <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> — the redirect always goes to the exact `redirect_url` from your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>.
+Configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> cannot contain spaces, query strings, fragments, repeated slash separators, dot-only segments, percent escapes, or a trailing slash. The <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> strips a trailing slash from incoming requests before matching, so a request for `/github/` still matches the configured `/github` shortcode. Query strings and hash fragments are not used for matching and are not forwarded to the redirect destination for matched shortcodes — the redirect always goes to the exact `redirect_url` from your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>.
 
 This differs from <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology> redirects, which do preserve the original path, query, and hash (see below).
 
@@ -191,6 +191,10 @@ The CLI supports three cryptographically random key formats:
 
 Credentials are intentionally stored as plain text in `config.json` because the app is read-only and configuration changes require a redeploy. Keep the config private. The authenticated response includes branded URLs, redirect destinations, response codes, fallback URL, and tracker configuration, but never includes the `app_access` section. Public landing and 404 debug output also omit the entire section.
 
+:::warning Cloudflare WAF Rules
+If a Cloudflare <Terminology title="Cloudflare's Web Application Firewall" to="/docs/reference/terminology#waf">WAF</Terminology> rule limits which paths reach your <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology>, it needs to let `/__bsl/links` through, or Cloudflare blocks the app before the request arrives. The [WAF rule setup](/docs/reference/troubleshooting#waf-rule-setup) shows where to add it.
+:::
+
 ## Sample Config
 
 The full sample configuration file:
@@ -238,7 +242,7 @@ Validation checks:
 
 - All required fields are present and correctly typed.
 - URLs are valid format.
-- <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">Shortcodes</Terminology> start with `/` and are at least 2 characters.
+- <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">Shortcodes</Terminology> are canonical URL paths with non-empty, URL-safe segments and no trailing slash.
 - HTTP response codes are one of the allowed values.
 - No duplicate <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> exist.
 - No duplicate <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> names exist.

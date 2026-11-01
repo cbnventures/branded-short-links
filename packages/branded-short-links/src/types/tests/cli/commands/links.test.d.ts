@@ -45,6 +45,15 @@ export type Tests_Cli_Commands_Links_AddLink_PersistsTheAddedLinkToFile_NewLink 
 export type Tests_Cli_Commands_Links_AddLink_PersistsTheAddedLinkToFile_Config = Lib_Schema_Config & {};
 
 /**
+ * Tests - CLI - Commands - Links - Add Link - Rejects An Invalid Shortcode Before Saving.
+ *
+ * @since 2.1.2
+ */
+export type Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_InvalidLink = Lib_Schema_Config['links']['items'][number];
+
+export type Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_Items = Lib_Schema_Config['links']['items'];
+
+/**
  * Tests - CLI - Commands - Links - Edit Link - Does Not Affect Other Links.
  *
  * @since 2.0.0
@@ -57,6 +66,13 @@ export type Tests_Cli_Commands_Links_EditLink_DoesNotAffectOtherLinks_Items = Li
  * @since 2.0.0
  */
 export type Tests_Cli_Commands_Links_EditLink_MergesUpdatesIntoTheMatchingLink_Items = Lib_Schema_Config['links']['items'];
+
+/**
+ * Tests - CLI - Commands - Links - Edit Link - Rejects An Invalid Shortcode Update Before Saving.
+ *
+ * @since 2.1.2
+ */
+export type Tests_Cli_Commands_Links_EditLink_RejectsAnInvalidShortcodeUpdateBeforeSaving_Items = Lib_Schema_Config['links']['items'];
 
 /**
  * Tests - CLI - Commands - Links - Edit Link - Throws If Shortcode Not Found.

@@ -20,6 +20,30 @@ This project was originally built by Jacky to manage personal branded short link
 
 branded-short-links is a Cloudflare Workers-based URL shortener with direct analytics integration (GA4, Facebook Pixel, PostHog, ntfy, Reverse Proxy for ntfy, plain-text webhooks), managed through an interactive CLI. It redirects branded short links on a custom domain, fires tracker pixels directly without a GTM middleman, and serves a landing page for browser visits. Configure everything through a terminal UI — no config file hand-editing required.
 
+## Product Direction
+
+No additional product-direction constraints are currently documented beyond the project purpose and existing capabilities.
+
+## Product Design
+
+The current capabilities and intended experience are described by the value proposition and key features; domain terminology is defined in the glossary.
+
+## Positioning
+
+### Differentiators
+
+| This project                                                                                             | Alternatives                                                     |
+|----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
+| Direct analytics via server-side APIs (GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, plain-text) | Client-side tracking via GTM/JavaScript tags that can be blocked |
+| Runs on Cloudflare Workers edge — no origin server needed                                                | Traditional URL shorteners require a server or VPS               |
+| Interactive CLI for config management                                                                    | Manual JSON/YAML/TOML editing or web dashboards                  |
+| Custom domain short links with per-link tracker configuration                                            | Generic short link services with limited analytics customization |
+| Lightweight single-worker deployment                                                                     | Full platforms with databases, admin panels, and user management |
+
+## Risks and Future
+
+No additional risks, open questions, roadmap commitments, or success criteria are currently documented.
+
 ## Marketing Copy
 
 ### Tagline
@@ -39,16 +63,6 @@ branded-short-links is a URL shortener that runs on Cloudflare Workers and redir
 - **Landing page** — Browser GET requests serve a branded HTML page instead of a raw redirect, with optional debug config output.
 - **Edge deployment** — Runs on Cloudflare Workers for low-latency, globally distributed URL redirection and tracker firing.
 
-### Differentiators
-
-| This project                                                                                             | Alternatives                                                     |
-|----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
-| Direct analytics via server-side APIs (GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, plain-text) | Client-side tracking via GTM/JavaScript tags that can be blocked |
-| Runs on Cloudflare Workers edge — no origin server needed                                                | Traditional URL shorteners require a server or VPS               |
-| Interactive CLI for config management                                                                    | Manual JSON/YAML/TOML editing or web dashboards                  |
-| Custom domain short links with per-link tracker configuration                                            | Generic short link services with limited analytics customization |
-| Lightweight single-worker deployment                                                                     | Full platforms with databases, admin panels, and user management |
-
 ## Glossary
 
 | Term         | Definition                                                                                                                                                                                                                             |
@@ -64,3 +78,7 @@ branded-short-links is a URL shortener that runs on Cloudflare Workers and redir
 | Facebook     | Meta Pixel. Tracker type that sends events server-side to Facebook for ad attribution.                                                                                                                                                 |
 | PostHog      | PostHog event capture API. Tracker type that sends custom events to a PostHog instance.                                                                                                                                                |
 | ntfy         | ntfy push notification service. Tracker type that sends a notification when a short link is visited.                                                                                                                                   |
+
+## Additional Vision Notes
+
+No additional vision notes are currently documented.

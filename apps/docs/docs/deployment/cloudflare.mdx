@@ -119,14 +119,15 @@ If permissions are missing, the CLI lists which scopes need to be added and paus
 
 ### 4. Generate wrangler.toml
 
-Creates a `wrangler.toml` file with:
+Creates a `wrangler.toml` file next to your `config.json` with:
 
 - <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> name from `settings.worker_name`.
 - Compatibility date (set to the current date).
 - Account ID (derived from zone info during permission verification).
 - <Terminology title="Workers route bound to the full path" to="/docs/reference/terminology#custom-domain">Custom domain</Terminology> routes for the <Terminology title="domain your shortcodes live on" to="/docs/reference/terminology#base-domain">base domain</Terminology>. Two-part domains (e.g., `example.com`) also get a `www.` route.
-- <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">Config</Terminology> sections (`SETTINGS`, `LINKS`, `TRACKERS`, and optional `APP_ACCESS`) serialized as JSON string environment variables.
-- Main entry point pointing to the built <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> script.
+- Main entry point pointing to `.wrangler/branded-short-links/worker.js`, a small generated file that hands your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> to the built <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> script.
+
+The CLI also writes your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> to `.wrangler/branded-short-links/config.json`, which ships inside the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> bundle instead of environment variables. Cloudflare caps each environment variable at 5 KB, so bundling the <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> lets you keep many thousands of links instead of about 50.
 
 ### 5. Deploy Worker
 
@@ -161,7 +162,7 @@ Start a local development server with <Terminology title="Cloudflare's Workers d
 npm run dev
 ```
 
-This generates a temporary `wrangler.toml` if one doesn't exist and starts `wrangler dev` with a local upstream. You can test your <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> redirects and <Terminology title="branded page served at the root" to="/docs/reference/terminology#landing-page">landing page</Terminology> locally before deploying.
+This regenerates `wrangler.toml` next to your `config.json` on every run, refreshes the bundled config and <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> entry in `.wrangler/branded-short-links/`, and starts `wrangler dev` with a local upstream. The entry imports the TypeScript source, so both config and code changes are picked up without manual cleanup. You can test your <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> redirects and <Terminology title="branded page served at the root" to="/docs/reference/terminology#landing-page">landing page</Terminology> locally before deploying.
 
 ## Post-Deploy Verification
 

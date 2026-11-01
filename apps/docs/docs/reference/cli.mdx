@@ -1,7 +1,7 @@
 ---
 id: cli
 title: CLI Reference
-description: Manage links, trackers, private app access, settings, and deployments through the branded-short-links command-line interface with interactive menus and direct commands.
+description: Manage links, trackers, private app access, settings, and deployments with the branded-short-links command line, using interactive menus or direct commands.
 sidebar_position: 1
 keywords:
   - branded short links
@@ -48,7 +48,7 @@ The interactive menu provides a guided experience for managing your entire confi
 - **Deploy** — Run the full deployment pipeline to <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology> (with interactive <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">token</Terminology> prompting if needed). See [Deployment](/docs/deployment/cloudflare/).
 - **Exit** — Quit the menu. You can also press Ctrl+C at any prompt.
 
-Changes are saved to `config.json` immediately after each operation (add, edit, remove, etc.). There's no separate save step.
+Changes are saved to `config.json` immediately after each completed operation (add, edit, remove, etc.). There's no separate save step. A tracker type change is atomic: the CLI preserves the tracker's name and does not replace the old entry until all fields for the new type validate.
 
 See [Configuration](/docs/configuration/settings/) for the full <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> reference.
 
@@ -91,7 +91,7 @@ The old key stops working after the updated config is redeployed.
 
 ### `bsl access remove <username>`
 
-Remove a private app user. Removing the last user also removes the optional `app_access` section, so the private endpoint is omitted from the generated Worker variables.
+Remove a private app user. Removing the last user also removes the optional `app_access` section, so the private endpoint is turned off after the updated <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> is redeployed.
 
 ```bash
 bsl access remove jacky
@@ -116,7 +116,7 @@ Prints "Config is valid." on success, or lists all validation errors.
 
 ### `bsl generate`
 
-Generate a `wrangler.toml` file from the current configuration.
+Generate a `wrangler.toml` file next to your `config.json`, plus a <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> entry and a copy of the <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> in `.wrangler/branded-short-links/` beside it, from the current configuration.
 
 ```bash
 bsl generate
@@ -125,9 +125,10 @@ bsl generate
 Outputs a <Terminology title="Cloudflare's Workers deployment CLI" to="/docs/reference/terminology#wrangler">Wrangler</Terminology> configuration file with:
 
 - <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> name and compatibility date (set to current date).
-- Main entry pointing to the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> included with the installed package.
+- Main entry pointing to `.wrangler/branded-short-links/worker.js`, which imports the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> included with the installed package.
 - <Terminology title="Workers route bound to the full path" to="/docs/reference/terminology#custom-domain">Custom domain</Terminology> routes for the <Terminology title="domain your shortcodes live on" to="/docs/reference/terminology#base-domain">base domain</Terminology> (and `www.` variant for two-part domains).
-- Stringified `SETTINGS`, `LINKS`, and `TRACKERS` as <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> environment variables, plus `APP_ACCESS` when configured.
+
+The <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> itself goes to `.wrangler/branded-short-links/config.json` and ships inside the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> bundle, not as environment variables, which Cloudflare caps at 5 KB each. The <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> checks it once when it starts instead of on every request.
 
 When run standalone, the generated file doesn't include the `account_id` field. The `bsl deploy` command generates a `wrangler.toml` with `account_id` included (derived from the permission verification step).
 
@@ -146,7 +147,7 @@ The deploy process runs these steps in order:
 1. **Resolve <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">API token</Terminology>** — Loads from `.env` or `CLOUDFLARE_API_TOKEN` env var. When run from the interactive menu, prompts you to enter one if not found.
 2. **Validate <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>** — Runs schema and duplicate checks.
 3. **Verify permissions** — Checks the <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">API token</Terminology> has Workers Scripts, Workers Routes, and Email Routing Rules permissions.
-4. **Generate `wrangler.toml`** — Writes the deployment configuration with account ID, routes, and serialized <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> vars.
+4. **Generate `wrangler.toml`** — Writes the deployment configuration next to your `config.json` with account ID and routes, plus the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> entry and bundled <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> in `.wrangler/branded-short-links/` beside it.
 5. **Deploy <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology>** — Runs `wrangler deploy` with the generated <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>.
 6. **Print summary** — Displays all configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> with URLs, redirect codes, and active <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>.
 

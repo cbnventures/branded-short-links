@@ -98,3 +98,34 @@ export type Cli_Commands_Trackers_RemoveTracker_Config = {
 };
 
 export type Cli_Commands_Trackers_RemoveTracker_Filtered = Lib_Schema_Config['trackers'];
+
+/**
+ * CLI - Commands - Trackers - Replace Tracker.
+ *
+ * @since 2.1.2
+ */
+export type Cli_Commands_Trackers_ReplaceTracker_ConfigPath = string;
+
+export type Cli_Commands_Trackers_ReplaceTracker_Name = string;
+
+export type Cli_Commands_Trackers_ReplaceTracker_Tracker = Lib_Schema_TrackerConfig;
+
+export type Cli_Commands_Trackers_ReplaceTracker_Returns = void;
+
+export type Cli_Commands_Trackers_ReplaceTracker_Config_Settings = Lib_Schema_Config['settings'];
+
+export type Cli_Commands_Trackers_ReplaceTracker_Config_Links = Lib_Schema_Config['links'];
+
+export type Cli_Commands_Trackers_ReplaceTracker_Config_Trackers = Lib_Schema_Config['trackers'];
+
+export type Cli_Commands_Trackers_ReplaceTracker_Config = {
+  settings: Cli_Commands_Trackers_ReplaceTracker_Config_Settings;
+  links: Cli_Commands_Trackers_ReplaceTracker_Config_Links;
+  trackers: Cli_Commands_Trackers_ReplaceTracker_Config_Trackers;
+};
+
+export type Cli_Commands_Trackers_ReplaceTracker_Index = number;
+
+export type Cli_Commands_Trackers_ReplaceTracker_Parsed = Lib_Schema_TrackerConfig & {};
+
+export type Cli_Commands_Trackers_ReplaceTracker_Duplicate = boolean;

@@ -81,10 +81,14 @@ export type Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndT
 export type Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndTheReservedShortcode_Result = ReturnType<typeof validateConfig>;
 
 /**
- * Tests - CLI - Commands - Access - Access Commands - Writes App Access To Wrangler Vars.
+ * Tests - CLI - Commands - Access - Access Commands - Writes App Access To The Bundled Config.
  *
- * @since 2.1.0
+ * @since 2.1.2
  */
-export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_OutputPath = string;
+export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath = string;
 
-export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToWranglerVars_Output = string;
+export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_Output = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundleConfigPath = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundledConfig = string;

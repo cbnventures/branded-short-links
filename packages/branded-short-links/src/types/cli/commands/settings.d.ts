@@ -43,3 +43,5 @@ export type Cli_Commands_Settings_UpdateSettings_Config = {
   links: Cli_Commands_Settings_UpdateSettings_Config_Links;
   trackers: Cli_Commands_Settings_UpdateSettings_Config_Trackers;
 };
+
+export type Cli_Commands_Settings_UpdateSettings_UpdatedConfig = Lib_Schema_Config & {};
