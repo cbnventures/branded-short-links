@@ -31,6 +31,9 @@
   <a href="https://github.com/cbnventures/branded-short-links/blob/HEAD/LICENSE">
     <img alt="GitHub License" src="https://img.shields.io/github/license/cbnventures/branded-short-links?style=for-the-badge&logo=googledocs&logoColor=%23ffffff&color=%2348a56a">
   </a>
+  <a href="https://github.com/cbnventures/branded-short-links/actions">
+    <img alt="Test Coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fbsl.cbnventures.io%2Fbadges%2Fcoverage.json&style=for-the-badge&logo=vitest&logoColor=%23ffffff">
+  </a>
   <a href="https://github.com/sponsors/cbnventures">
     <img alt="Become a GitHub Sponsor" src="https://img.shields.io/badge/github-sponsor-gray?style=for-the-badge&logo=githubsponsors&logoColor=%23ffffff&color=%23eaaf41">
   </a>
@@ -43,7 +46,7 @@
 <!-- nova-region: introduction -->
 ## Introduction
 
-Branded short links with server-side tracker integration (GA4 Measurement Protocol, Meta Pixel, PostHog, ntfy, Reverse Proxy for ntfy, plain-text webhooks), powered by Cloudflare Workers. Interactive CLI for configuration, validation, and deployment.
+Branded short links on Cloudflare Workers that report each click server-side to GA4, Meta Pixel, PostHog, ntfy, or any plain-text webhook. Configure, validate, and deploy them from an interactive CLI.
 <!-- nova-region-end: introduction -->
 
 <!-- nova-region: documentation -->

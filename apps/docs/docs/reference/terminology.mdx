@@ -18,88 +18,51 @@ tags:
   - concepts
 ---
 
-Define the domain-specific terms used throughout the Branded Short Links documentation, from shortcode routing to tracker analytics and Cloudflare deployment.
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-## 404 Page
+Short, practical definitions for the link, tracker, and Cloudflare terms used throughout the Branded Short Links documentation. Tables list the term first, also known as, then the definition.
 
-The page the worker serves when a request matches no shortcode, no fallback URL is set, and the path isn't the root. It replaces a generic error page with a response in the same branded style as the landing page.
+:::tip[Glossary Terms]
+Throughout the docs, you will see <Terminology title="A quick reminder, right where you read it" to="/docs/reference/terminology">highlighted terms</Terminology> with a dotted underline. Hover over any of them for a quick reminder of what they mean, or click to jump to the full definition.
+:::
 
-## Access Key
+## Links and Routing
 
-A deployer-managed credential used with a username and deployment URL to sign in to the private read-only app API. The CLI can generate a five-word memorable key, a compact key with five chunks, or a longer random key intended for copy and paste.
+| Term             | Also known as       | Definition                                                                                                                                                                                                       |
+|------------------|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **base domain**  | `base_domain`       | The custom domain a set of shortcodes lives on, such as `example.com` or `go.example.com`. Every shortcode resolves as a path underneath it.                                                                     |
+| **shortcode**    | `shortcode`         | The path after the base domain that maps to a destination URL, such as `/github` in `example.com/github`. It must start with `/` and be at least 2 characters, and a trailing slash is stripped before matching. |
+| **link item**    | `links.items` entry | A single config entry that maps one shortcode to a destination URL and an HTTP redirect status.                                                                                                                  |
+| **fallback URL** | `fallback_url`      | The optional redirect destination for requests that match no shortcode. Without one, unmatched requests see the landing page or a 404 page.                                                                      |
+| **landing page** | —                   | The branded HTML page served for browser GET requests at the root path when no fallback URL is set. It can show the current config, with sensitive values masked, for debugging.                                 |
+| **404 page**     | not-found page      | The branded page served when a request matches no shortcode, no fallback URL is set, and the path isn't the root.                                                                                                |
 
-## API Token
+## Config and Access
 
-The Cloudflare credential that authorizes the CLI to deploy the worker, requiring Workers Scripts, Workers Routes, and Email Routing Rules edit permissions. The CLI resolves it from a `.env` file or the `CLOUDFLARE_API_TOKEN` environment variable, prompting for one when none is found.
+| Term           | Also known as | Definition                                                                                                                                                                                                  |
+|----------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **config**     | `config.json` | The file that holds a deployment's settings, links, trackers, and optional app access. It stays out of version control since it can hold live tracker and app credentials.                                  |
+| **app access** | `app_access`  | The optional config section listing the usernames and access keys allowed to read deployment data from `/__bsl/links`. It is meant for people who run their own deployment, not as a public account system. |
+| **access key** | `access_key`  | The credential paired with a username and deployment URL to sign in to the private read-only app API. The CLI can generate a five-word memorable key, a compact five-chunk key, or a longer random key.     |
 
-## App Access
+## Trackers
 
-The optional config section that lists usernames and access keys allowed to read deployment data from `/__bsl/links`. It is intended only for people who operate their own Branded Short Links deployment, not as a public account system.
+| Term                       | Also known as             | Definition                                                                                                                                                                                            |
+|----------------------------|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **tracker**                | `trackers` entry          | An analytics integration that fires in the background when a shortcode is visited. Trackers run in parallel, and one failing never blocks the redirect or the others.                                 |
+| **GA4**                    | Google Analytics 4, `ga4` | A tracker type that sends `select_content` events through the Measurement Protocol API. It identifies visits by the `CF-RAY` header, so each redirect counts as a distinct client.                    |
+| **PostHog**                | `posthog`                 | A tracker type that captures a `User Request Captured` event with the shortcode, redirect URL, and request URL. It identifies visits by the `CF-RAY` header, falling back to the client's IP address. |
+| **Facebook**               | Meta Pixel, `facebook`    | A tracker type that fires a Meta Pixel PageView event through Facebook's server-side noscript endpoint. It only needs a `pixel_id`, so no client-side script is involved.                             |
+| **ntfy**                   | `ntfy`                    | A tracker type that sends a push notification with request and Cloudflare geo details to an ntfy server. It needs a `server` URL and `topic` name, and authenticates with a Bearer token.             |
+| **Reverse Proxy for ntfy** | `ntfy-reverse-proxy`      | A tracker type that sends the same Markdown notification as ntfy through a single ntfy-reverse-proxy `url`. Its Bearer token is optional.                                                             |
+| **plain text**             | `plain-text`              | A tracker type that posts a plain-text summary of the request and Cloudflare geo details to any webhook. It carries the same data as ntfy without Markdown, for any `text/plain` receiver.            |
 
-## Base Domain
+## Cloudflare and Deploy
 
-The custom domain a set of shortcodes lives on, such as `example.com` or a subdomain like `go.example.com`. Every shortcode resolves as a path underneath it.
-
-## Cloudflare Worker
-
-The edge function that runs on Cloudflare's network, matching each incoming request against a configured shortcode and firing trackers in the background. It returns the redirect, fallback, landing page, or 404 response for the deployed domain.
-
-## Config
-
-The `config.json` file that defines a deployment's settings, links, trackers, and optional app access in one place. The CLI reads and writes it directly, and it stays out of version control since it can hold live tracker and app credentials.
-
-## Custom Domain
-
-A Cloudflare Workers route that binds the worker to the full base domain path instead of a wildcard-style route. branded-short-links requires this route type because shortcode matching depends on the complete path from the domain root.
-
-## Facebook
-
-A tracker type that fires a Meta Pixel PageView event through Facebook's server-side noscript endpoint. It only needs a `pixel_id`, so ad attribution works without any client-side script.
-
-## Fallback URL
-
-The redirect destination used when a request doesn't match any configured shortcode. It's optional — without one, unmatched requests see the landing page or a 404 page instead.
-
-## GA4
-
-Google Analytics 4, a tracker type that sends `select_content` events through the Measurement Protocol server-side API. It identifies visits by the `CF-RAY` header, so each redirect counts as a distinct client rather than a returning one.
-
-## Landing Page
-
-The branded HTML page the worker serves for browser GET requests at the root path when no fallback URL is configured. It can optionally display the current config, with sensitive values masked, for debugging.
-
-## Link Item
-
-A single entry in the config that maps one shortcode to a destination URL and an HTTP redirect status. Each item is independent, so trackers and behavior can differ from one shortcode to the next.
-
-## ntfy
-
-A tracker type that sends a push notification with full request and Cloudflare geo details to an ntfy server when a shortcode is visited. It authenticates with a Bearer token and needs a `server` URL and `topic` name.
-
-## Plain Text
-
-A tracker type that posts a plain-text summary of the request and Cloudflare geo details to any webhook endpoint. It carries the same data as the ntfy tracker but without Markdown formatting, so any `text/plain` receiver can consume it.
-
-## PostHog
-
-A tracker type that captures a `User Request Captured` event to a PostHog project, recording the shortcode, redirect URL, and originating request URL. It identifies visits by the `CF-RAY` header first, falling back to the client's IP address.
-
-## Reverse Proxy for ntfy
-
-A tracker type that sends the same Markdown-formatted notification as ntfy, but through a single ntfy-reverse-proxy `url` instead of separate server and topic fields. Its Bearer token is optional rather than required.
-
-## Shortcode
-
-The path segment after the base domain that maps to a destination URL, such as `/github` in `example.com/github`. It must start with a `/` and be at least 2 characters, and a trailing slash is stripped before matching.
-
-## Tracker
-
-An analytics integration attached to a link that fires automatically in the background when its shortcode is visited. Configured trackers all run in parallel, and one tracker's failure never blocks the redirect or the others.
-
-## WAF
-
-Cloudflare's Web Application Firewall, configurable with custom rules that block scanners and high-threat traffic while still letting visitors reach configured shortcodes. It's recommended for deployments that draw unwanted probing traffic after launch.
-
-## Wrangler
-
-Cloudflare's deployment CLI, which the `bsl deploy` command runs against a generated `wrangler.toml` file to publish the worker. The CLI regenerates this file from the current config on every deploy, so manual edits to it don't persist.
+| Term                  | Also known as            | Definition                                                                                                                                                                                                                  |
+|-----------------------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Cloudflare Worker** | worker                   | The edge function that matches each request against a shortcode and fires trackers in the background. It returns the redirect, fallback, landing page, or 404 response.                                                     |
+| **custom domain**     | `custom_domain` route    | A Workers route that binds the worker to the full base domain instead of a wildcard-style route. Shortcode matching depends on the complete path from the domain root, so this route type is required.                      |
+| **API token**         | `CLOUDFLARE_API_TOKEN`   | The Cloudflare credential that lets the CLI deploy, with Workers Scripts, Workers Routes, and Email Routing Rules edit permissions. The CLI reads it from a `.env` file or the environment, and prompts when none is found. |
+| **Wrangler**          | `wrangler.toml`          | Cloudflare's deployment CLI, which `bsl deploy` runs against a generated `wrangler.toml` to publish the worker. The file is regenerated from the config on every deploy, so manual edits don't persist.                     |
+| **WAF**               | Web Application Firewall | Cloudflare's firewall, whose custom rules can block scanners and high-threat traffic while visitors still reach your shortcodes. It's recommended for deployments that draw probing traffic.                                |

@@ -1,0 +1,384 @@
+import { Logger } from '@cbnventures/nova/toolkit';
+import { Command } from 'commander';
+
+import {
+  notifierEvents,
+  notifierEventsSchema,
+  notifierSchema,
+} from '../../lib/schema.js';
+import {
+  addNotifier,
+  listNotifiers,
+  removeNotifier,
+  replaceNotifier,
+  testNotifier,
+} from './notifier.js';
+
+import type {
+  Cli_Commands_NotifierCommand_CreateNotifierCommand_ConfigPath,
+  Cli_Commands_NotifierCommand_CreateNotifierCommand_DefaultEvents,
+  Cli_Commands_NotifierCommand_CreateNotifierCommand_EventOptionDescription,
+  Cli_Commands_NotifierCommand_CreateNotifierCommand_NotifierCommand,
+  Cli_Commands_NotifierCommand_CreateNotifierCommand_Returns,
+  Cli_Commands_NotifierCommand_ParseDefinition_Parsed,
+  Cli_Commands_NotifierCommand_ParseDefinition_Returns,
+  Cli_Commands_NotifierCommand_ParseDefinition_Value,
+  Cli_Commands_NotifierCommand_ParseNotifierEvents_Returns,
+  Cli_Commands_NotifierCommand_ParseNotifierEvents_Value,
+  Cli_Commands_NotifierCommand_ParseNotifierEvents_Values,
+  Cli_Commands_NotifierCommand_RequiredOptionValue_Key,
+  Cli_Commands_NotifierCommand_RequiredOptionValue_Options,
+  Cli_Commands_NotifierCommand_RequiredOptionValue_Returns,
+  Cli_Commands_NotifierCommand_RequiredOptionValue_Value,
+} from '../../types/cli/commands/notifier-command.d.ts';
+
+/**
+ * CLI - Commands - Notifier Command - Parse Notifier Events.
+ *
+ * Parses a comma-separated event selection, defaulting an omitted selection
+ * to all operational events.
+ *
+ * @param {Cli_Commands_NotifierCommand_ParseNotifierEvents_Value} value - Value.
+ *
+ * @returns {Cli_Commands_NotifierCommand_ParseNotifierEvents_Returns}
+ *
+ * @since 2.2.0
+ */
+function parseNotifierEvents(value: Cli_Commands_NotifierCommand_ParseNotifierEvents_Value): Cli_Commands_NotifierCommand_ParseNotifierEvents_Returns {
+  const values: Cli_Commands_NotifierCommand_ParseNotifierEvents_Values = (value === undefined) ? [...notifierEvents] : value.split(',').map((event) => event.trim());
+
+  return notifierEventsSchema.parse(values);
+}
+
+/**
+ * CLI - Commands - Notifier Command - Required Option Value.
+ *
+ * Narrows a Commander required option to its string value while keeping a
+ * defensive error for direct programmatic invocation.
+ *
+ * @param {Cli_Commands_NotifierCommand_RequiredOptionValue_Options} options - Options.
+ * @param {Cli_Commands_NotifierCommand_RequiredOptionValue_Key}     key     - Key.
+ *
+ * @returns {Cli_Commands_NotifierCommand_RequiredOptionValue_Returns}
+ *
+ * @since 2.2.0
+ */
+function requiredOptionValue(options: Cli_Commands_NotifierCommand_RequiredOptionValue_Options, key: Cli_Commands_NotifierCommand_RequiredOptionValue_Key): Cli_Commands_NotifierCommand_RequiredOptionValue_Returns {
+  const value: Cli_Commands_NotifierCommand_RequiredOptionValue_Value = options[key];
+
+  if (value === undefined) {
+    throw new Error(`Missing required option "${key}".`);
+  }
+
+  return value;
+}
+
+/**
+ * CLI - Commands - Notifier Command - Parse Definition.
+ *
+ * Parses and validates the complete JSON definition accepted by the edit
+ * command so provider changes remain atomic.
+ *
+ * @param {Cli_Commands_NotifierCommand_ParseDefinition_Value} value - Value.
+ *
+ * @returns {Cli_Commands_NotifierCommand_ParseDefinition_Returns}
+ *
+ * @since 2.2.0
+ */
+function parseDefinition(value: Cli_Commands_NotifierCommand_ParseDefinition_Value): Cli_Commands_NotifierCommand_ParseDefinition_Returns {
+  const parsed: Cli_Commands_NotifierCommand_ParseDefinition_Parsed = JSON.parse(value);
+
+  return notifierSchema.parse(parsed);
+}
+
+/**
+ * CLI - Commands - Notifier Command - Create Notifier Command.
+ *
+ * Builds the notifier command group with provider-specific add commands and
+ * list, edit, remove, and test operations.
+ *
+ * @param {Cli_Commands_NotifierCommand_CreateNotifierCommand_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_NotifierCommand_CreateNotifierCommand_Returns}
+ *
+ * @since 2.2.0
+ */
+function createNotifierCommand(configPath: Cli_Commands_NotifierCommand_CreateNotifierCommand_ConfigPath): Cli_Commands_NotifierCommand_CreateNotifierCommand_Returns {
+  const notifierCommand: Cli_Commands_NotifierCommand_CreateNotifierCommand_NotifierCommand = new Command('notifier').description('Manage operational problem notifications');
+  const eventOptionDescription: Cli_Commands_NotifierCommand_CreateNotifierCommand_EventOptionDescription = `Events, comma-separated: ${notifierEvents.join(', ')}`;
+  const defaultEvents: Cli_Commands_NotifierCommand_CreateNotifierCommand_DefaultEvents = notifierEvents.join(',');
+
+  notifierCommand
+    .command('add-apprise <name>')
+    .description('Notify through an Apprise API endpoint')
+    .requiredOption('--url <url>', 'Apprise endpoint URL (https://...)')
+    .option('--urls <urls>', 'Optional Apprise notification URLs')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'apprise',
+        name,
+        url: requiredOptionValue(options, 'url'),
+        ...((options['urls'] === undefined) ? {} : { urls: options['urls'] }),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-discord <name>')
+    .description('Notify a Discord channel through an incoming webhook')
+    .requiredOption('--webhook-url <url>', 'Discord webhook URL')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'discord',
+        name,
+        webhook_url: requiredOptionValue(options, 'webhookUrl'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-email <name>')
+    .description('Notify by email through a Cloudflare send_email binding')
+    .requiredOption('--from <email>', 'Sender on a Cloudflare Email Sending domain')
+    .requiredOption('--to <email>', 'Verified destination address')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'email',
+        name,
+        from: requiredOptionValue(options, 'from'),
+        to: requiredOptionValue(options, 'to'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-gotify <name>')
+    .description('Notify a Gotify application')
+    .requiredOption('--url <url>', 'Gotify server URL (https://...)')
+    .requiredOption('--token <token>', 'Gotify application token')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'gotify',
+        name,
+        url: requiredOptionValue(options, 'url'),
+        token: requiredOptionValue(options, 'token'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-matrix <name>')
+    .description('Notify a Matrix room')
+    .requiredOption('--homeserver-url <url>', 'Matrix homeserver URL (https://...)')
+    .requiredOption('--room-id <id>', 'Matrix room ID (!room:server)')
+    .requiredOption('--access-token <token>', 'Matrix access token')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'matrix',
+        name,
+        homeserver_url: requiredOptionValue(options, 'homeserverUrl'),
+        room_id: requiredOptionValue(options, 'roomId'),
+        access_token: requiredOptionValue(options, 'accessToken'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-ntfy <name>')
+    .description('Notify an ntfy topic directly')
+    .requiredOption('--server <url>', 'ntfy server URL (https://...)')
+    .requiredOption('--topic <topic>', 'Topic to publish to')
+    .requiredOption('--token <token>', 'ntfy access token (tk_...)')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'ntfy',
+        name,
+        server: requiredOptionValue(options, 'server'),
+        topic: requiredOptionValue(options, 'topic'),
+        token: requiredOptionValue(options, 'token'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-reverse-proxy <name>')
+    .description('Notify a Reverse Proxy for ntfy context')
+    .requiredOption('--url <url>', 'Context URL (https://...)')
+    .option('--token <token>', 'Context token, if the context requires one')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'ntfy-reverse-proxy',
+        name,
+        url: requiredOptionValue(options, 'url'),
+        ...((options['token'] === undefined) ? {} : { token: options['token'] }),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-pushover <name>')
+    .description('Notify through Pushover')
+    .requiredOption('--user-key <key>', 'Pushover user or group key')
+    .requiredOption('--app-token <token>', 'Pushover application API token')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'pushover',
+        name,
+        user_key: requiredOptionValue(options, 'userKey'),
+        app_token: requiredOptionValue(options, 'appToken'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-slack <name>')
+    .description('Notify a Slack channel through an incoming webhook')
+    .requiredOption('--webhook-url <url>', 'Slack webhook URL')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'slack',
+        name,
+        webhook_url: requiredOptionValue(options, 'webhookUrl'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-telegram <name>')
+    .description('Notify a Telegram chat through a bot')
+    .requiredOption('--bot-token <token>', 'Telegram bot token')
+    .requiredOption('--chat-id <id>', 'Telegram chat ID')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'telegram',
+        name,
+        bot_token: requiredOptionValue(options, 'botToken'),
+        chat_id: requiredOptionValue(options, 'chatId'),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('add-webhook <name>')
+    .description('Post the Branded Short Links JSON payload to a webhook')
+    .requiredOption('--url <url>', 'Webhook URL (https://...)')
+    .option('--token <token>', 'Optional bearer token')
+    .option('--events <events>', eventOptionDescription, defaultEvents)
+    .action((name, options) => {
+      addNotifier(configPath, {
+        type: 'webhook',
+        name,
+        url: requiredOptionValue(options, 'url'),
+        ...((options['token'] === undefined) ? {} : { token: options['token'] }),
+        events: parseNotifierEvents(options['events']),
+      });
+
+      Logger.info(`Notifier "${name}" added. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('list')
+    .description('List notifiers')
+    .action(() => {
+      for (const notifier of listNotifiers(configPath)) {
+        process.stdout.write(`${notifier['name']}\t${notifier['type']}\t${(notifier['events'] ?? notifierEvents).join(',')}\n`);
+      }
+
+      return;
+    });
+
+  notifierCommand
+    .command('edit <name>')
+    .description('Replace a notifier with a complete JSON definition')
+    .requiredOption('--definition <json>', 'Complete notifier JSON definition')
+    .action((name, options) => {
+      replaceNotifier(configPath, name, parseDefinition(requiredOptionValue(options, 'definition')));
+
+      Logger.info(`Notifier "${name}" updated. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('remove <name>')
+    .description('Remove a notifier')
+    .action((name) => {
+      removeNotifier(configPath, name);
+
+      Logger.info(`Notifier "${name}" removed. Run "bsl deploy" to apply.`);
+
+      return;
+    });
+
+  notifierCommand
+    .command('test <name>')
+    .description('Send a test notification')
+    .action(async (name) => {
+      await testNotifier(configPath, name);
+
+      Logger.info(`Notifier "${name}" accepted the test notification.`);
+
+      return;
+    });
+
+  return notifierCommand;
+}
+
+export {
+  createNotifierCommand,
+  parseDefinition,
+  parseNotifierEvents,
+  requiredOptionValue,
+};

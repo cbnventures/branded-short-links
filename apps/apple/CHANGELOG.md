@@ -1,13 +1,15 @@
 # branded-short-links-app-apple
 
-## 2.1.2 (4) - 2026-11-01
+## 2.2.0 (10) - 2026-11-30
 
 ### ADDED
-- Added platform-specific Worker management and settings, including nine selectable iOS app icon themes.
-- Added searchable link browsing, details, copy and share controls, pull-to-refresh, and an offline demo.
-- Added native iOS and macOS clients for connecting to Branded Short Links Workers and securely storing multiple deployments in Keychain.
+- Native iPhone, iPad and Mac clients for Branded Short Links Workers, with "BSL" as the iPhone and iPad home screen name, that keep multiple Workers in Keychain and sync them across devices through iCloud Keychain.
+- Searchable link browsing, details, copy and share controls, pull-to-refresh, and an offline demo, with a two-column layout and a Worker switcher on iPad.
+- Worker setup from a `bsl://add-worker` link opened by Scan QR Code or the Camera app (iPhone and iPad) or by Paste Link (Mac), and a `bsl://demo` link that opens the offline demo.
+- Platform-specific Worker management and settings, including Appearance (System, Light or Dark) and nine alternate iOS app icon themes.
+- Keyboard shortcuts and menu commands on iPad and Mac.
 
 ## 2.1.1 (1) - 2026-10-18
 
 ### ADDED
-- Added the initial native Apple application workspace with SwiftUI source, tests, and generated project configuration.
+- The initial native Apple application workspace with SwiftUI source, tests, and generated project configuration.

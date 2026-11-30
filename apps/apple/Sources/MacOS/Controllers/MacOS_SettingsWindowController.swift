@@ -8,7 +8,7 @@ import SwiftUI;
 /// Selected pane shared by the SwiftUI sidebar list and the AppKit window
 /// controller, which swaps the detail pane whenever it changes.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 @MainActor
 internal final class MacOS_SettingsSelectionModel: ObservableObject {
@@ -18,7 +18,7 @@ internal final class MacOS_SettingsSelectionModel: ObservableObject {
     /// Pane highlighted in the sidebar and shown in the detail area,
     /// restored from the last visit when the window is built.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Published internal var selectedPane: MacOS_SettingsPane;
 
@@ -30,7 +30,7 @@ internal final class MacOS_SettingsSelectionModel: ObservableObject {
     ///
     /// - Parameter initialPane: Initial pane.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal init(initialPane: MacOS_SettingsPane) {
         self.selectedPane = initialPane;
@@ -43,7 +43,7 @@ internal final class MacOS_SettingsSelectionModel: ObservableObject {
 /// SwiftUI list hosted in the window's sidebar split item, bound to the
 /// shared selection model so picking a row selects that pane.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 private struct MacOS_SettingsSidebarRoot: View {
     ///
@@ -52,7 +52,7 @@ private struct MacOS_SettingsSidebarRoot: View {
     /// Shared selection the list writes to, owned by the window controller
     /// for the life of the window.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ObservedObject fileprivate var selectionModel: MacOS_SettingsSelectionModel;
 
@@ -62,7 +62,7 @@ private struct MacOS_SettingsSidebarRoot: View {
     /// Lists every pane with its symbol in the standard sidebar style of
     /// System Settings.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     fileprivate var body: some View {
         List(MacOS_SettingsPane.allCases, selection: self.$selectionModel.selectedPane) { pane in
@@ -79,7 +79,7 @@ private struct MacOS_SettingsSidebarRoot: View {
 /// AppKit Settings window with a sidebar of panes. A split view controller
 /// gives the sidebar material and toolbar tracking System Settings has.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 @MainActor
 internal final class MacOS_SettingsWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
@@ -89,7 +89,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Name AppKit saves the window frame under, so the window reopens where
     /// the person left it.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let frameAutosaveName: String = "BrandedShortLinksSettingsWindow";
 
@@ -99,7 +99,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Name AppKit saves the sidebar width under, so a resized sidebar keeps
     /// its width between launches.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let splitViewAutosaveName: String = "BrandedShortLinksSettingsSplitView";
 
@@ -109,9 +109,9 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Identifier set on the Settings window so it can be told apart from
     /// the main windows.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    private static let windowIdentifier = NSUserInterfaceItemIdentifier("io.cbnventures.brandedshortlinks.settings");
+    internal static let windowIdentifier = NSUserInterfaceItemIdentifier("io.cbnventures.brandedshortlinks.settings");
 
     ///
     /// macOS Settings Window Controller - Toolbar identifier.
@@ -119,7 +119,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Identifier of the toolbar that carries the sidebar toggle and the
     /// tracking separator above the split view divider.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let toolbarIdentifier = NSToolbar.Identifier("io.cbnventures.brandedshortlinks.settings.toolbar");
 
@@ -129,7 +129,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Leading flexible space pushes the sidebar toggle against the tracking
     /// separator, matching Mail and System Settings.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let canonicalToolbarIdentifiers: [NSToolbarItem.Identifier] = [
         .flexibleSpace,
@@ -144,7 +144,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// User defaults key holding the last selected pane, so Settings opens
     /// where the person left it.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let selectedPaneDefaultsKey: String = "macos.settings.selected_pane";
 
@@ -154,7 +154,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Narrowest the sidebar may be dragged while the pane titles still fit
     /// beside their symbols.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let sidebarMinimumThickness: CGFloat = 180;
 
@@ -164,7 +164,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Widest the sidebar may be dragged, which also sets aside room for it in
     /// the minimum window width.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let sidebarMaximumThickness: CGFloat = 240;
 
@@ -174,9 +174,9 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Narrowest the pane area may get, wide enough for a grouped form's
     /// labels and values.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    private static let detailMinimumThickness: CGFloat = 440;
+    private static let detailMinimumThickness: CGFloat = 480;
 
     ///
     /// macOS Settings Window Controller - Default window size.
@@ -184,11 +184,11 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Size the window opens at the first time, before AppKit has a saved
     /// frame to restore.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let defaultWindowSize = NSSize(
         width: MacOS_SettingsWindowController.sidebarMaximumThickness + MacOS_SettingsWindowController.detailMinimumThickness,
-        height: 460
+        height: 520
     );
 
     ///
@@ -197,11 +197,11 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Smallest window that still fits a full-width sidebar beside the
     /// narrowest pane area.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let minimumWindowSize = NSSize(
         width: MacOS_SettingsWindowController.sidebarMaximumThickness + MacOS_SettingsWindowController.detailMinimumThickness,
-        height: 360
+        height: 400
     );
 
     ///
@@ -210,7 +210,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Shared store injected into each pane whenever the detail area is
     /// rebuilt for a new selection.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private let deploymentStore: DeploymentStore;
 
@@ -220,7 +220,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Held strongly here because the sidebar only observes it, which does
     /// not keep it alive.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private let selectionModel: MacOS_SettingsSelectionModel;
 
@@ -230,7 +230,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Hosts the SwiftUI pane list inside the sidebar split item for the
     /// life of the window.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private let sidebarHostingController: NSHostingController<AnyView>;
 
@@ -240,7 +240,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Hosts the selected pane. Its root view is replaced whenever the
     /// selection changes.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private let detailHostingController: NSHostingController<AnyView>;
 
@@ -250,7 +250,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// Combine subscription that swaps the detail pane, retitles the window,
     /// and saves the selection on every change.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private var selectionSubscription: AnyCancellable? = nil;
 
@@ -262,7 +262,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Parameter deploymentStore: Deployment store.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal init(deploymentStore: DeploymentStore) {
         let restoredPane = MacOS_SettingsWindowController.restoredPane();
@@ -326,7 +326,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Parameter coder: Coder.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @available(*, unavailable)
     internal required init?(coder: NSCoder) {
@@ -343,7 +343,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: False, which keeps the window alive.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func windowShouldClose(_ sender: NSWindow) -> Bool {
         sender.orderOut(nil);
@@ -359,7 +359,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Parameter isVisible: Is visible.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func setSettingsWindowVisible(_ isVisible: Bool) {
         guard let window = self.window else {
@@ -380,6 +380,20 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     }
 
     ///
+    /// macOS Settings Window Controller - Select pane.
+    ///
+    /// Selects the pane in the sidebar, which swaps the detail area through
+    /// the selection subscription.
+    ///
+    /// - Parameter pane: Pane.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal func selectPane(_ pane: MacOS_SettingsPane) {
+        self.selectionModel.selectedPane = pane;
+    }
+
+    ///
     /// macOS Settings Window Controller - Toolbar default item identifiers.
     ///
     /// Supplies the canonical toolbar layout: the sidebar toggle and the
@@ -389,7 +403,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: The identifiers the toolbar starts with.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         return MacOS_SettingsWindowController.canonicalToolbarIdentifiers;
@@ -405,7 +419,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: The identifiers the toolbar may hold.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         return MacOS_SettingsWindowController.canonicalToolbarIdentifiers;
@@ -419,7 +433,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Parameter notification: Notification.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func toolbarWillAddItem(_ notification: Notification) {
         guard let userInfo = notification.userInfo else {
@@ -445,7 +459,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Parameter pane: Pane.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private func showPane(_ pane: MacOS_SettingsPane) {
         let detailView = MacOS_SettingsWindowController.makeDetailView(for: pane, deploymentStore: self.deploymentStore);
@@ -456,6 +470,12 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
             window.title = MacOS_SettingsWindowController.windowTitle(for: pane);
         }
 
+        #if DEBUG
+        if ScreenshotScene.active != nil {
+            return;
+        }
+        #endif
+
         UserDefaults.standard.set(pane.rawValue, forKey: MacOS_SettingsWindowController.selectedPaneDefaultsKey);
     }
 
@@ -463,14 +483,30 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// macOS Settings Window Controller - Restore frame.
     ///
     /// Restores the saved window frame, or centers the window at its default
-    /// size the first time it opens.
+    /// size the first time it opens. A Debug screenshot scene always centers
+    /// a window tall enough for the whole Workers pane and saves nothing.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private func restoreFrame() {
         guard let window = self.window else {
             return;
         }
+
+        #if DEBUG
+        if ScreenshotScene.active != nil {
+            let screenshotWindowSize = NSSize(
+                width: MacOS_SettingsWindowController.defaultWindowSize.width,
+                height: 640
+            );
+
+            window.setContentSize(screenshotWindowSize);
+
+            window.center();
+
+            return;
+        }
+        #endif
 
         let autosaveName = NSWindow.FrameAutosaveName(MacOS_SettingsWindowController.frameAutosaveName);
         let hasRestoredFrame = window.setFrameUsingName(autosaveName);
@@ -488,13 +524,20 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     /// macOS Settings Window Controller - Restored pane.
     ///
     /// Reads the last selected pane from user defaults, falling back to
-    /// Workers when nothing usable was saved.
+    /// Workers when nothing usable was saved. A Debug screenshot scene always
+    /// opens on Workers.
     ///
     /// - Returns: The pane to open on.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func restoredPane() -> MacOS_SettingsPane {
+        #if DEBUG
+        if ScreenshotScene.active != nil {
+            return .workers;
+        }
+        #endif
+
         guard let storedPane = UserDefaults.standard.string(forKey: MacOS_SettingsWindowController.selectedPaneDefaultsKey) else {
             return .workers;
         }
@@ -513,7 +556,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: The split view controller and both hosting controllers.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func makeSplitViewController(
         selectionModel: MacOS_SettingsSelectionModel,
@@ -551,7 +594,15 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
         let splitViewController = NSSplitViewController();
 
         splitViewController.splitView.dividerStyle = .thin;
+
+        #if DEBUG
+        if ScreenshotScene.active == nil {
+            splitViewController.splitView.autosaveName = NSSplitView.AutosaveName(MacOS_SettingsWindowController.splitViewAutosaveName);
+        }
+        #else
         splitViewController.splitView.autosaveName = NSSplitView.AutosaveName(MacOS_SettingsWindowController.splitViewAutosaveName);
+        #endif
+
         splitViewController.addSplitViewItem(sidebarItem);
         splitViewController.addSplitViewItem(detailItem);
 
@@ -569,7 +620,7 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: The pane view, ready for the detail hosting controller.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func makeDetailView(for pane: MacOS_SettingsPane, deploymentStore: DeploymentStore) -> AnyView {
         let paneView: AnyView;
@@ -577,6 +628,8 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
         switch pane {
             case .workers:
                 paneView = AnyView(MacOS_WorkersPane());
+            case .appearance:
+                paneView = AnyView(MacOS_AppearancePane());
             case .about:
                 paneView = AnyView(MacOS_AboutPane());
         }
@@ -598,12 +651,14 @@ internal final class MacOS_SettingsWindowController: NSWindowController, NSWindo
     ///
     /// - Returns: The localized window title.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func windowTitle(for pane: MacOS_SettingsPane) -> String {
         switch pane {
             case .workers:
                 return String(localized: "Workers");
+            case .appearance:
+                return String(localized: "Appearance");
             case .about:
                 return String(localized: "About");
         }

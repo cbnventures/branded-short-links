@@ -102,7 +102,7 @@ export type Cli_Commands_Trackers_RemoveTracker_Filtered = Lib_Schema_Config['tr
 /**
  * CLI - Commands - Trackers - Replace Tracker.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Cli_Commands_Trackers_ReplaceTracker_ConfigPath = string;
 

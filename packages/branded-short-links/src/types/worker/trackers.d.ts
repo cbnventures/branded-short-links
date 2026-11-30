@@ -1,4 +1,5 @@
 import type {
+  Lib_Schema_Config_Notifiers,
   Lib_Schema_Config_Trackers,
   Lib_Schema_FacebookTrackerConfig,
   Lib_Schema_Ga4TrackerConfig,
@@ -145,17 +146,29 @@ export type Worker_Trackers_FireTrackers_Request = Request;
 
 export type Worker_Trackers_FireTrackers_Shortcode = Lib_Schema_LinkItemConfig;
 
+export type Worker_Trackers_FireTrackers_Notifiers = Lib_Schema_Config_Notifiers;
+
+export type Worker_Trackers_FireTrackers_EmailBinding = SendEmail | undefined;
+
 export type Worker_Trackers_FireTrackers_Returns = Promise<void>;
 
 export type Worker_Trackers_FireTrackers_Promises = (Promise<Response> | undefined)[];
 
 export type Worker_Trackers_FireTrackers_Results = PromiseSettledResult<Response | undefined>[];
 
+export type Worker_Trackers_FireTrackers_NotificationPromise = Promise<void>;
+
+export type Worker_Trackers_FireTrackers_NotificationPromises = Worker_Trackers_FireTrackers_NotificationPromise[];
+
+export type Worker_Trackers_FireTrackers_RequestUrl = URL;
+
 export type Worker_Trackers_FireTrackers_Index = number;
 
 export type Worker_Trackers_FireTrackers_Result = PromiseSettledResult<Response | undefined> | undefined;
 
 export type Worker_Trackers_FireTrackers_Tracker = Lib_Schema_Config_Trackers[number] | undefined;
+
+export type Worker_Trackers_FireTrackers_Error = string;
 
 /**
  * Worker - Trackers - Normalize Notification Value.

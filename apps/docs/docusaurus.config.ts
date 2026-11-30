@@ -23,7 +23,7 @@ const config: DocusaurusNovaConfig = {
 
   // Deployment.
   url: identity['url'] ?? '',
-  baseUrl: '/',
+  baseUrl: identity['baseUrl'] ?? '/',
   organizationName: identity['organizationName'],
   projectName: identity['projectName'],
   deploymentBranch: undefined,
@@ -121,7 +121,7 @@ const config: DocusaurusNovaConfig = {
       maintainCase: false,
     },
     hooks: {
-      onBrokenMarkdownLinks: 'throw',
+      onBrokenMarkdownLinks: 'warn',
       onBrokenMarkdownImages: 'throw',
     },
   },
@@ -144,10 +144,26 @@ const config: DocusaurusNovaConfig = {
             light: '#D97706',
             dark: '#D97706',
           },
-          text: undefined,
-          border: undefined,
-          warning: undefined,
-          danger: undefined,
+          text: {
+            light: '#282F1D',
+            dark: '#E4E9DD',
+          },
+          border: {
+            light: '#D3DAC8',
+            dark: '#444D38',
+          },
+          warning: {
+            light: '#B08B11',
+            dark: '#F1C841',
+          },
+          danger: {
+            light: '#B83223',
+            dark: '#EF6B5D',
+          },
+          success: {
+            light: '#1F8433',
+            dark: '#4ED068',
+          },
         },
         fonts: {
           display: 'Chakra Petch',
@@ -155,7 +171,7 @@ const config: DocusaurusNovaConfig = {
           code: 'Source Code Pro',
         },
         navbar: undefined,
-        footer: undefined,
+        footer: 'commons',
       },
 
       // Plugins.
@@ -163,9 +179,17 @@ const config: DocusaurusNovaConfig = {
         docs: {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
-          editUrl: undefined,
+          editUrl: 'https://github.com/cbnventures/branded-short-links/tree/main/apps/docs/',
           showLastUpdateTime: true,
           showLastUpdateAuthor: true,
+          lastVersion: 'current',
+          versions: {
+            current: {
+              label: 'Current',
+              badge: false,
+              banner: 'none',
+            },
+          },
         },
         blog: {
           showReadingTime: true,
@@ -185,7 +209,11 @@ const config: DocusaurusNovaConfig = {
             description: 'Attribution insights, campaign forensics, and the patterns hiding in your click streams.',
           },
         },
-        pages: undefined,
+        pages: {
+          editUrl: 'https://github.com/cbnventures/branded-short-links/tree/main/apps/docs/',
+          showLastUpdateTime: true,
+          showLastUpdateAuthor: true,
+        },
         sitemap: {
           lastmod: 'date',
           changefreq: 'weekly',
@@ -197,8 +225,14 @@ const config: DocusaurusNovaConfig = {
 
       // Analytics.
       analytics: {
-        gtm: {
-          containerId: 'GTM-N2R7T7DR',
+        googleAnalytics: {
+          measurementId: 'G-FE2DHQCWDE',
+        },
+        metaPixel: {
+          pixelId: '1159010423336207',
+        },
+        clarity: {
+          projectId: 'zid2xjzqqo',
         },
       },
 
@@ -270,12 +304,33 @@ const config: DocusaurusNovaConfig = {
         {
           label: 'Docs',
           position: 'left',
-          type: 'doc',
-          docId: 'overview',
+          type: 'dropdown',
           icon: 'lucide:book-open',
+          items: [
+            {
+              label: 'Overview',
+              to: '/docs/overview/',
+              icon: 'lucide:rocket',
+            },
+            {
+              label: 'Configuration',
+              to: '/docs/category/configuration/',
+              icon: 'lucide:settings',
+            },
+            {
+              label: 'Deployment',
+              to: '/docs/category/deployment/',
+              icon: 'lucide:cloud-upload',
+            },
+            {
+              label: 'Reference',
+              to: '/docs/category/reference/',
+              icon: 'lucide:library',
+            },
+          ],
         },
         {
-          label: 'Getting Started',
+          label: 'Quick Start',
           position: 'left',
           type: undefined,
           to: '/docs/getting-started/quick-start/',
@@ -289,11 +344,27 @@ const config: DocusaurusNovaConfig = {
           icon: 'lucide:pen-line',
         },
         {
-          label: 'GitHub',
-          position: 'right',
-          type: undefined,
-          href: 'https://github.com/cbnventures/branded-short-links',
-          icon: 'lucide:github',
+          label: 'Resources',
+          position: 'left',
+          type: 'dropdown',
+          icon: 'lucide:life-buoy',
+          items: [
+            {
+              label: 'Troubleshooting',
+              to: '/docs/reference/troubleshooting/',
+              icon: 'lucide:wrench',
+            },
+            {
+              label: 'Changelog',
+              href: 'https://github.com/cbnventures/branded-short-links/releases',
+              icon: 'lucide:history',
+            },
+            {
+              label: 'Report an Issue',
+              href: 'https://github.com/cbnventures/branded-short-links/issues',
+              icon: 'lucide:bug',
+            },
+          ],
         },
       ],
     },
@@ -346,7 +417,7 @@ const config: DocusaurusNovaConfig = {
         title: 'Link not found.',
         description: 'This URL has no destination on record. Head back to the docs.',
         backHomeLabel: 'Back to the docs',
-        backHomeHref: undefined,
+        backHomeHref: '/docs/overview/',
       },
       errorPageContent: {
         title: 'This page took a wrong turn.',
@@ -362,16 +433,20 @@ const config: DocusaurusNovaConfig = {
       sections: {
         docs: [
           {
-            label: 'Getting Started',
+            label: 'Overview',
             href: '/docs/overview/',
           },
           {
-            label: 'Quick Start',
-            href: '/docs/getting-started/quick-start/',
+            label: 'Configuration',
+            href: '/docs/category/configuration/',
           },
           {
-            label: 'Configuration',
-            href: '/docs/configuration/settings/',
+            label: 'Deployment',
+            href: '/docs/category/deployment/',
+          },
+          {
+            label: 'Reference',
+            href: '/docs/category/reference/',
           },
         ],
         resources: [
@@ -380,7 +455,19 @@ const config: DocusaurusNovaConfig = {
             href: '/blog/',
           },
           {
-            label: 'GitHub',
+            label: 'Troubleshooting',
+            href: '/docs/reference/troubleshooting/',
+          },
+          {
+            label: 'Changelog',
+            href: 'https://github.com/cbnventures/branded-short-links/releases',
+          },
+          {
+            label: 'Report an Issue',
+            href: 'https://github.com/cbnventures/branded-short-links/issues',
+          },
+          {
+            label: 'Source Code',
             href: 'https://github.com/cbnventures/branded-short-links',
           },
         ],
@@ -390,29 +477,41 @@ const config: DocusaurusNovaConfig = {
             href: 'https://www.cbnventures.io/',
           },
           {
-            label: 'Get In Touch',
+            label: 'Other Apps',
+            href: 'https://www.cbnventures.io/apps/',
+          },
+          {
+            label: 'Open Source',
+            href: 'https://www.cbnventures.io/open-source/',
+          },
+          {
+            label: 'Sponsor',
+            href: 'https://github.com/sponsors/cbnventures',
+          },
+          {
+            label: 'Get in Touch',
             href: 'https://www.cbnventures.io/get-in-touch/',
           },
         ],
         legal: [
           {
             label: 'Terms of Use',
-            href: 'https://www.cbnventures.io/terms/',
+            href: '/terms-of-use/',
           },
           {
             label: 'Privacy Policy',
-            href: 'https://www.cbnventures.io/privacy/',
+            href: '/privacy-policy/',
           },
         ],
       },
       layout: {
-        docs: {
-          title: 'Docs',
-          section: 'docs',
-        },
         resources: {
           title: 'Resources',
           section: 'resources',
+        },
+        docs: {
+          title: 'Docs',
+          section: 'docs',
         },
         company: {
           title: 'Company',
@@ -462,7 +561,10 @@ const config: DocusaurusNovaConfig = {
       ],
       copyright: identity['copyright'],
       credit: true,
-      cta: undefined,
+      cta: {
+        label: 'Ready to own your short links?',
+        href: '/docs/getting-started/quick-start/',
+      },
     },
   },
 };

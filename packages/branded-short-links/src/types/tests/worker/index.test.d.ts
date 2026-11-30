@@ -35,7 +35,7 @@ export type Tests_Worker_Index_CreateMockCtx_Opaque = unknown;
 /**
  * Tests - Worker - Index - Create Worker - Redirects A Known Shortcode When The Config Is Valid.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfigIsValid_MockFetchFn = ReturnType<typeof vi.fn>;
 
@@ -52,7 +52,7 @@ export type Tests_Worker_Index_CreateWorker_RedirectsAKnownShortcodeWhenTheConfi
 /**
  * Tests - Worker - Index - Create Worker - Returns 500 When The Config Is Invalid.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_InfoSpy = MockInstance;
 
@@ -73,7 +73,7 @@ export type Tests_Worker_Index_CreateWorker_Returns500WhenTheConfigIsInvalid_Exp
 /**
  * Tests - Worker - Index - Create Worker - Serves The Private Links Api From The Bundled App Access.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundledAppAccess_Worker = Worker_Index_CreateWorker_Returns & {};
 
@@ -88,7 +88,7 @@ export type Tests_Worker_Index_CreateWorker_ServesThePrivateLinksApiFromTheBundl
 /**
  * Tests - Worker - Index - Create Worker - Validates The Config Once Instead Of On Every Request.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_SafeParseSpy = MockInstance;
 

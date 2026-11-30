@@ -9,7 +9,9 @@ import type {
   Cli_Commands_ConfigIo_NormalizeConfig_Links,
   Cli_Commands_ConfigIo_NormalizeConfig_NormalizedAppAccess,
   Cli_Commands_ConfigIo_NormalizeConfig_NormalizedLinks,
+  Cli_Commands_ConfigIo_NormalizeConfig_NormalizedNotifiers,
   Cli_Commands_ConfigIo_NormalizeConfig_NormalizedTrackers,
+  Cli_Commands_ConfigIo_NormalizeConfig_Notifiers,
   Cli_Commands_ConfigIo_NormalizeConfig_Returns,
   Cli_Commands_ConfigIo_NormalizeConfig_Settings,
   Cli_Commands_ConfigIo_NormalizeConfig_SortedItems,
@@ -41,9 +43,9 @@ function loadConfig(configPath: Cli_Commands_ConfigIo_LoadConfig_ConfigPath): Cl
 /**
  * CLI - Commands - Config IO - Normalize Config.
  *
- * Reorders top-level keys to links, trackers, app_access, and settings, sorts
- * link items, trackers, and app-access users alphabetically, and places the
- * type key before name in each tracker to match the UI prompt sequence.
+ * Reorders top-level keys to links, trackers, notifiers, app_access, and
+ * settings; sorts managed lists alphabetically; and places each integration's
+ * type key before its name to match the UI prompt sequence.
  *
  * @param {Cli_Commands_ConfigIo_NormalizeConfig_Config} config - Config.
  *
@@ -54,6 +56,7 @@ function loadConfig(configPath: Cli_Commands_ConfigIo_LoadConfig_ConfigPath): Cl
 function normalizeConfig(config: Cli_Commands_ConfigIo_NormalizeConfig_Config): Cli_Commands_ConfigIo_NormalizeConfig_Returns {
   const links: Cli_Commands_ConfigIo_NormalizeConfig_Links = config['links'];
   const trackers: Cli_Commands_ConfigIo_NormalizeConfig_Trackers = config['trackers'];
+  const notifiers: Cli_Commands_ConfigIo_NormalizeConfig_Notifiers = config['notifiers'] ?? [];
   const settings: Cli_Commands_ConfigIo_NormalizeConfig_Settings = config['settings'];
   const appAccess: Cli_Commands_ConfigIo_NormalizeConfig_AppAccess = config['app_access'];
 
@@ -78,12 +81,25 @@ function normalizeConfig(config: Cli_Commands_ConfigIo_NormalizeConfig_Config): 
       };
     });
 
+  const normalizedNotifiers: Cli_Commands_ConfigIo_NormalizeConfig_NormalizedNotifiers = [...notifiers]
+    .sort((a, b) => a['name'].localeCompare(b['name']))
+    .map((notifier) => {
+      return {
+        ...{
+          type: notifier['type'],
+          name: notifier['name'],
+        },
+        ...notifier,
+      };
+    });
+
   const sortedUsers: Cli_Commands_ConfigIo_NormalizeConfig_SortedUsers = (appAccess === undefined) ? undefined : appAccess['users'].toSorted((a, b) => a['username'].localeCompare(b['username']));
   const normalizedAppAccess: Cli_Commands_ConfigIo_NormalizeConfig_NormalizedAppAccess = (sortedUsers === undefined) ? undefined : { users: sortedUsers };
 
   return {
     links: normalizedLinks,
     trackers: normalizedTrackers,
+    notifiers: normalizedNotifiers,
     ...((normalizedAppAccess === undefined) ? {} : { app_access: normalizedAppAccess }),
     settings,
   };

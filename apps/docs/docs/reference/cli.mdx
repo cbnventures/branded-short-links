@@ -1,7 +1,7 @@
 ---
 id: cli
 title: CLI Reference
-description: Manage links, trackers, private app access, settings, and deployments with the branded-short-links command line, using interactive menus or direct commands.
+description: Manage links, trackers, notifications, private app access, settings, and deployments with the branded-short-links command line.
 sidebar_position: 1
 keywords:
   - branded short links
@@ -11,6 +11,8 @@ keywords:
   - generate
   - deploy
   - access key
+  - notifier
+  - notifications
   - interactive menu
   - npm scripts
 tags:
@@ -22,7 +24,7 @@ tags:
 
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-Manage links, <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>, private app access, settings, and deployments through the `branded-short-links` command-line interface.
+Manage links, <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, operational notifications, private app access, settings, and deployments through the `branded-short-links` command-line interface.
 
 ## Usage
 
@@ -42,60 +44,135 @@ When you run `bsl` with no arguments, the interactive menu launches. When you pa
 
 The interactive menu provides a guided experience for managing your entire configuration. It presents a main menu with these options:
 
-- **Manage Links** — Sub-menu with: Add, Edit, Remove, Set <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">Fallback URL</Terminology>, Back.
-- **Manage <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">Trackers</Terminology>** — Sub-menu with: Add, Edit, Remove, Back.
-- **Settings** — Update <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> name, <Terminology title="domain your shortcodes live on" to="/docs/reference/terminology#base-domain">base domain</Terminology>, and debug output toggle.
-- **Deploy** — Run the full deployment pipeline to <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology> (with interactive <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">token</Terminology> prompting if needed). See [Deployment](/docs/deployment/cloudflare/).
+- **Manage Links** — Sub-menu with: Add, Edit, Remove, Set <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">Fallback URL</Terminology>, Back.
+- **Manage <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Trackers</Terminology>** — Sub-menu with: Add, Edit, Remove, Back.
+- **Manage Notifiers** — Sub-menu with: Add, Edit, List, Remove, Send Test, Back. Add and edit include an event multiselect with all events selected by default.
+- **Settings** — Update <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> name, <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, and debug output toggle.
+- **Deploy** — Run the full deployment pipeline to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> (with interactive <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> prompting if needed). See [Deployment](/docs/deployment/cloudflare/).
 - **Exit** — Quit the menu. You can also press Ctrl+C at any prompt.
 
-Changes are saved to `config.json` immediately after each completed operation (add, edit, remove, etc.). There's no separate save step. A tracker type change is atomic: the CLI preserves the tracker's name and does not replace the old entry until all fields for the new type validate.
+Changes are saved to `config.json` immediately after each completed operation (add, edit, remove, etc.). There's no separate save step. Tracker and notifier type changes are atomic: the CLI does not replace the old entry until all fields for the new type validate.
 
-See [Configuration](/docs/configuration/settings/) for the full <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> reference.
+See [Configuration](/docs/configuration/settings/) for the full <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> reference.
 
 ### Config File Selection
 
 When launching the interactive menu, the CLI checks for `config.json` in the current directory, project root, and user config directory:
 
-- **Multiple found** — You're prompted to choose which <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file to use.
-- **One found** — That <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file is used automatically.
-- **None found** — A new <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file is created in the user config directory (`~/.config/branded-short-links/config.json`).
+- **Multiple found** — You're prompted to choose which <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file to use.
+- **One found** — That <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file is used automatically.
+- **None found** — A new <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file is created in the user config directory (`~/.config/branded-short-links/config.json`).
 
 ## Commands
 
 ### `bsl access add <username>`
 
-Add a private app user and generate an <Terminology title="deployer-managed credential for the private app API" to="/docs/reference/terminology#access-key">access key</Terminology>. The username is trimmed and converted to lowercase.
+Add a private app user and generate an <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology>. The username is trimmed and converted to lowercase.
 
 ```bash
 # Five words; easiest to enter manually
-bsl access add jacky
+bsl access add jane
 
 # Five compact four-character chunks
-bsl access add jacky --format compact
+bsl access add jane --format compact
 
 # Long copy-and-paste key
-bsl access add jacky --format random
+bsl access add jane --format random
 ```
 
 The default format is `memorable`. The CLI writes the username and generated key to `config.json` and prints the credential for immediate use.
+
+Below the credential, the CLI prints a QR code with the line "Scan with the Branded Short Links app, or the Camera app." Scanning it opens Add Worker in the app with your `base_domain`, the username, and the key already filled in, so you only tap **Add Worker**. The `bsl://add-worker` link follows on its own line for **Paste Link** in the Mac app.
 
 ### `bsl access rotate <username>`
 
 Replace an existing user's key. Choose `memorable`, `compact`, or `random`; the default is `memorable`.
 
 ```bash
-bsl access rotate jacky --format random
+bsl access rotate jane --format random
 ```
 
-The old key stops working after the updated config is redeployed.
+The old key stops working after the updated config is redeployed. The CLI prints a fresh QR code for the new key, the same way `bsl access add` does.
+
+### `bsl access qr <username>`
+
+Show the QR code for an existing user again, built from the key already saved in `config.json`.
+
+```bash
+bsl access qr jane
+```
+
+The QR code holds a `bsl://add-worker` link with the Worker domain, username, and <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology>. It is written straight to the terminal and never to a log, but anyone who sees it can sign in, so it's recommended to show it only on a screen you trust.
 
 ### `bsl access remove <username>`
 
-Remove a private app user. Removing the last user also removes the optional `app_access` section, so the private endpoint is turned off after the updated <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> is redeployed.
+Remove a private app user. Removing the last user also removes the optional `app_access` section, so the private endpoint is turned off after the updated <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> is redeployed.
 
 ```bash
-bsl access remove jacky
+bsl access remove jane
 ```
+
+### `bsl notifier add-* <name>`
+
+Add a notifier for one of the 11 supported services. Every add command accepts `--events <events>` as a comma-separated list. When the option is omitted, the notifier receives all four operational events.
+
+| Command             | Provider Options                                  |
+|---------------------|---------------------------------------------------|
+| `add-apprise`       | `--url`; optional `--urls`                        |
+| `add-discord`       | `--webhook-url`                                   |
+| `add-email`         | `--from`, `--to`                                  |
+| `add-gotify`        | `--url`, `--token`                                |
+| `add-matrix`        | `--homeserver-url`, `--room-id`, `--access-token` |
+| `add-ntfy`          | `--server`, `--topic`, `--token`                  |
+| `add-reverse-proxy` | `--url`; optional `--token`                       |
+| `add-pushover`      | `--user-key`, `--app-token`                       |
+| `add-slack`         | `--webhook-url`                                   |
+| `add-telegram`      | `--bot-token`, `--chat-id`                        |
+| `add-webhook`       | `--url`; optional `--token`                       |
+
+```bash
+bsl notifier add-webhook operations \
+  --url https://alerts.example.com/branded-short-links \
+  --token example-bearer-token \
+  --events config-error,tracker-failed
+```
+
+See [Notifications](/docs/configuration/notifications/) for every provider field and event.
+
+### `bsl notifier list`
+
+List each notifier's name, type, and selected event IDs. Provider credentials are not printed.
+
+```bash
+bsl notifier list
+```
+
+### `bsl notifier edit <name>`
+
+Atomically replace a notifier with a complete, validated JSON definition. An invalid replacement leaves the current entry unchanged.
+
+```bash
+bsl notifier edit operations \
+  --definition '{"type":"webhook","name":"operations","url":"https://alerts.example.com/branded-short-links","events":["config-error"]}'
+```
+
+### `bsl notifier remove <name>`
+
+Remove a notifier by its unique name.
+
+```bash
+bsl notifier remove operations
+```
+
+### `bsl notifier test <name>`
+
+Send the standard versioned test notification to one HTTP notifier.
+
+```bash
+bsl notifier test operations
+```
+
+Email tests report that the local CLI cannot access the deployed Worker's `send_email` binding. They do not claim a message was sent.
 
 ### `bsl validate`
 
@@ -108,27 +185,29 @@ bsl validate
 Checks performed:
 
 - Schema validation (field types, required fields, URL formats).
-- Duplicate <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> detection.
-- Duplicate <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> name detection.
+- Duplicate <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> detection.
+- Duplicate <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> name detection.
+- Duplicate notifier name detection and notifier event validation.
 - Duplicate private app username detection and reserved endpoint protection.
 
 Prints "Config is valid." on success, or lists all validation errors.
 
 ### `bsl generate`
 
-Generate a `wrangler.toml` file next to your `config.json`, plus a <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> entry and a copy of the <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> in `.wrangler/branded-short-links/` beside it, from the current configuration.
+Generate a `wrangler.toml` file next to your `config.json`, plus a <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> entry and a copy of the <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> in `.wrangler/branded-short-links/` beside it, from the current configuration.
 
 ```bash
 bsl generate
 ```
 
-Outputs a <Terminology title="Cloudflare's Workers deployment CLI" to="/docs/reference/terminology#wrangler">Wrangler</Terminology> configuration file with:
+Outputs a <Terminology title="Cloudflare's tool the CLI uses to publish your Worker" to="/docs/reference/terminology#cloudflare-and-deploy">Wrangler</Terminology> configuration file with:
 
-- <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> name and compatibility date (set to current date).
-- Main entry pointing to `.wrangler/branded-short-links/worker.js`, which imports the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> included with the installed package.
-- <Terminology title="Workers route bound to the full path" to="/docs/reference/terminology#custom-domain">Custom domain</Terminology> routes for the <Terminology title="domain your shortcodes live on" to="/docs/reference/terminology#base-domain">base domain</Terminology> (and `www.` variant for two-part domains).
+- <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> name and compatibility date (set to current date).
+- Main entry pointing to `.wrangler/branded-short-links/worker.js`, which imports the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> included with the installed package.
+- <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">Custom domain</Terminology> routes for the <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology> (and `www.` variant for two-part domains).
+- A `BRANDED_SHORT_LINKS_EMAIL` `send_email` binding with the unique verified destinations used by email notifiers, when any are configured.
 
-The <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> itself goes to `.wrangler/branded-short-links/config.json` and ships inside the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> bundle, not as environment variables, which Cloudflare caps at 5 KB each. The <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Worker</Terminology> checks it once when it starts instead of on every request.
+The <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> itself goes to `.wrangler/branded-short-links/config.json` and ships inside the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> bundle, not as environment variables, which Cloudflare caps at 5 KB each. The <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> checks it once when it starts instead of on every request.
 
 When run standalone, the generated file doesn't include the `account_id` field. The `bsl deploy` command generates a `wrangler.toml` with `account_id` included (derived from the permission verification step).
 
@@ -136,7 +215,7 @@ For local development, the standalone output is sufficient.
 
 ### `bsl deploy`
 
-Run the full deployment pipeline to <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology>.
+Run the full deployment pipeline to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.
 
 ```bash
 bsl deploy
@@ -144,28 +223,28 @@ bsl deploy
 
 The deploy process runs these steps in order:
 
-1. **Resolve <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">API token</Terminology>** — Loads from `.env` or `CLOUDFLARE_API_TOKEN` env var. When run from the interactive menu, prompts you to enter one if not found.
-2. **Validate <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>** — Runs schema and duplicate checks.
-3. **Verify permissions** — Checks the <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">API token</Terminology> has Workers Scripts, Workers Routes, and Email Routing Rules permissions.
-4. **Generate `wrangler.toml`** — Writes the deployment configuration next to your `config.json` with account ID and routes, plus the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> entry and bundled <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> in `.wrangler/branded-short-links/` beside it.
-5. **Deploy <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology>** — Runs `wrangler deploy` with the generated <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>.
-6. **Print summary** — Displays all configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> with URLs, redirect codes, and active <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>.
+1. **Resolve <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology>** — Loads from `.env` or `CLOUDFLARE_API_TOKEN` env var. When run from the interactive menu, prompts you to enter one if not found.
+2. **Validate <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>** — Runs schema and duplicate checks.
+3. **Verify permissions** — Checks the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> has Workers Scripts, Workers Routes, and Email Routing Rules permissions.
+4. **Generate `wrangler.toml`** — Writes the deployment configuration next to your `config.json` with account ID and routes, plus the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> entry and bundled <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> in `.wrangler/branded-short-links/` beside it.
+5. **Deploy <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>** — Runs `wrangler deploy` with the generated <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>.
+6. **Print summary** — Displays all configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology> with URLs, redirect codes, and active <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>.
 
 See [Deployment](/docs/deployment/cloudflare/) for the full walkthrough.
 
 ### `bsl links remove <shortcode>`
 
-Remove a <Terminology title="single shortcode-to-URL config entry" to="/docs/reference/terminology#link-item">link</Terminology> by its <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> path.
+Remove a <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">link</Terminology> by its <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> path.
 
 ```bash
 bsl links remove /github
 ```
 
-The <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> must include the leading `/`.
+The <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> must include the leading `/`.
 
 ### `bsl trackers remove <name>`
 
-Remove a <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> by its name.
+Remove a <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> by its name.
 
 ```bash
 bsl trackers remove my-ga4
@@ -182,12 +261,12 @@ bsl trackers remove my-ga4
 
 If you're working within the project repository, these npm scripts are available from the workspace root:
 
-| Script           | What It Does                                                                                                                                                                       |
-|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `npm run manage` | Launch the interactive <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> management menu.                 |
-| `npm run dev`    | Start a local development server via <Terminology title="Cloudflare's Workers deployment CLI" to="/docs/reference/terminology#wrangler">Wrangler</Terminology>.                    |
-| `npm run build`  | Build the CLI and <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> for deployment.            |
-| `npm run check`  | Run lint, type-check, and test suite.                                                                                                                                              |
-| `npm run deploy` | Build and deploy to <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology>.             |
-| `npm run clean`  | Remove the build output directory.                                                                                                                                                 |
-| `npm run tail`   | Tail live logs from the deployed <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Worker</Terminology>. |
+| Script           | What It Does                                                                                                                                                                                       |
+|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run manage` | Launch the interactive <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> management menu.          |
+| `npm run dev`    | Start a local development server via <Terminology title="Cloudflare's tool the CLI uses to publish your Worker" to="/docs/reference/terminology#cloudflare-and-deploy">Wrangler</Terminology>.     |
+| `npm run build`  | Build the CLI and <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> for deployment.            |
+| `npm run check`  | Run lint, type-check, and test suite.                                                                                                                                                              |
+| `npm run deploy` | Build and deploy to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.             |
+| `npm run clean`  | Remove the build output directory.                                                                                                                                                                 |
+| `npm run tail`   | Tail live logs from the deployed <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Worker</Terminology>. |

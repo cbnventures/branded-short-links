@@ -4,11 +4,14 @@ import {
   appAccessUsernamePattern,
   baseDomainPattern,
   compactAccessKeyPattern,
+  emailAddressPattern,
   memorableAccessKeyPattern,
   randomAccessKeyPattern,
   shortcodePattern,
   workerNamePattern,
 } from './regex.js';
+
+import type { Lib_Schema_NotifierEvents } from '../types/lib/schema.d.ts';
 
 /**
  * Lib - Schema - Settings Schema.
@@ -53,6 +56,7 @@ const linkItemSchema = z.object({
  * @since 2.0.0
  */
 const linksSchema = z.object({
+  root_page: z.boolean().default(true),
   fallback_url: z.string().url().optional(),
   items: z.array(linkItemSchema),
 }).strict();
@@ -95,6 +99,249 @@ const appAccessUserSchema = z.object({
 const appAccessSchema = z.object({
   users: z.array(appAccessUserSchema),
 }).strict();
+
+/**
+ * Lib - Schema - Notifier Events.
+ *
+ * Lists every operational event a notifier can receive. Keeping one canonical
+ * array aligns schema defaults, CLI choices, and delivery filtering.
+ *
+ * @since 2.2.0
+ */
+const notifierEvents: Lib_Schema_NotifierEvents = [
+  'app-sign-in-rejected',
+  'unknown-short-link',
+  'config-error',
+  'tracker-failed',
+] as const;
+
+/**
+ * Lib - Schema - Notifier Event Schema.
+ *
+ * Rejects event identifiers outside the supported operational event set so a
+ * typo cannot silently disable delivery.
+ *
+ * @since 2.2.0
+ */
+const notifierEventSchema = z.enum(notifierEvents);
+
+/**
+ * Lib - Schema - Notifier Events Schema.
+ *
+ * Defaults an omitted event selection to all operational events while
+ * preserving an explicitly provided selection.
+ *
+ * @since 2.2.0
+ */
+const notifierEventsSchema = z.array(notifierEventSchema).default([...notifierEvents]);
+
+/**
+ * Lib - Schema - Apprise Notifier Schema.
+ *
+ * Validates an Apprise API endpoint and the optional notification URLs that
+ * the endpoint should target.
+ *
+ * @since 2.2.0
+ */
+const appriseNotifierSchema = z.object({
+  type: z.literal('apprise'),
+  name: z.string().min(1),
+  url: z.url().refine((url) => url.startsWith('https://'), { message: 'URL must start with https://' }),
+  urls: z.string().min(1).optional(),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Discord Notifier Schema.
+ *
+ * Validates a Discord incoming webhook notifier using Discord's documented
+ * webhook URL forms.
+ *
+ * @since 2.2.0
+ */
+const discordNotifierSchema = z.object({
+  type: z.literal('discord'),
+  name: z.string().min(1),
+  webhook_url: z.url().refine((url) => url.startsWith('https://discord.com/api/webhooks/') || url.startsWith('https://discordapp.com/api/webhooks/'), { message: 'Discord webhook URL must start with https://discord.com/api/webhooks/' }),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Email Notifier Schema.
+ *
+ * Validates the sender and verified recipient used by a Cloudflare
+ * send_email binding.
+ *
+ * @since 2.2.0
+ */
+const emailNotifierSchema = z.object({
+  type: z.literal('email'),
+  name: z.string().min(1),
+  from: z.string().min(1).regex(emailAddressPattern, { message: 'From must be a valid email address' }),
+  to: z.string().min(1).regex(emailAddressPattern, { message: 'To must be a valid email address' }),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Gotify Notifier Schema.
+ *
+ * Validates a Gotify server and application token before delivery appends the
+ * service's message endpoint.
+ *
+ * @since 2.2.0
+ */
+const gotifyNotifierSchema = z.object({
+  type: z.literal('gotify'),
+  name: z.string().min(1),
+  url: z.url().refine((url) => url.startsWith('https://'), { message: 'URL must start with https://' }),
+  token: z.string().min(1),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Matrix Notifier Schema.
+ *
+ * Validates a Matrix homeserver, canonical room ID, and access token used by
+ * the client-server room message API.
+ *
+ * @since 2.2.0
+ */
+const matrixNotifierSchema = z.object({
+  type: z.literal('matrix'),
+  name: z.string().min(1),
+  homeserver_url: z.url().refine((url) => url.startsWith('https://'), { message: 'Homeserver URL must start with https://' }),
+  room_id: z.string().startsWith('!'),
+  access_token: z.string().min(1),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Ntfy Notifier Schema.
+ *
+ * Validates direct ntfy topic delivery separately from the existing click
+ * tracker that uses the same service.
+ *
+ * @since 2.2.0
+ */
+const ntfyNotifierSchema = z.object({
+  type: z.literal('ntfy'),
+  name: z.string().min(1),
+  server: z.url().refine((server) => server.startsWith('https://'), { message: 'Server URL must start with https://' }),
+  topic: z.string().min(1),
+  token: z.string().startsWith('tk_'),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Ntfy Reverse Proxy Notifier Schema.
+ *
+ * Validates a Reverse Proxy for ntfy context URL and its optional context
+ * token without affecting the tracker with the same type identifier.
+ *
+ * @since 2.2.0
+ */
+const ntfyReverseProxyNotifierSchema = z.object({
+  type: z.literal('ntfy-reverse-proxy'),
+  name: z.string().min(1),
+  url: z.url().refine((url) => url.startsWith('https://'), { message: 'URL must start with https://' }),
+  token: z.string().min(1).optional(),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Pushover Notifier Schema.
+ *
+ * Validates the Pushover user key and application API token required by its
+ * message endpoint.
+ *
+ * @since 2.2.0
+ */
+const pushoverNotifierSchema = z.object({
+  type: z.literal('pushover'),
+  name: z.string().min(1),
+  user_key: z.string().min(1),
+  app_token: z.string().min(1),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Slack Notifier Schema.
+ *
+ * Validates a Slack incoming webhook notifier using Slack's documented URL
+ * prefix.
+ *
+ * @since 2.2.0
+ */
+const slackNotifierSchema = z.object({
+  type: z.literal('slack'),
+  name: z.string().min(1),
+  webhook_url: z.url().refine((url) => url.startsWith('https://hooks.slack.com/'), { message: 'Slack webhook URL must start with https://hooks.slack.com/' }),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Telegram Notifier Schema.
+ *
+ * Validates the Telegram bot token and target chat ID used by the Bot API's
+ * sendMessage method.
+ *
+ * @since 2.2.0
+ */
+const telegramNotifierSchema = z.object({
+  type: z.literal('telegram'),
+  name: z.string().min(1),
+  bot_token: z.string().min(1),
+  chat_id: z.string().min(1),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Webhook Notifier Schema.
+ *
+ * Validates a generic HTTPS webhook and optional bearer token that receive the
+ * versioned Branded Short Links payload.
+ *
+ * @since 2.2.0
+ */
+const webhookNotifierSchema = z.object({
+  type: z.literal('webhook'),
+  name: z.string().min(1),
+  url: z.url().refine((url) => url.startsWith('https://'), { message: 'URL must start with https://' }),
+  token: z.string().min(1).optional(),
+  events: notifierEventsSchema,
+}).strict();
+
+/**
+ * Lib - Schema - Notifier Schema.
+ *
+ * Selects the provider-specific validation rules from the notifier type while
+ * every provider shares the same operational event selection.
+ *
+ * @since 2.2.0
+ */
+const notifierSchema = z.discriminatedUnion('type', [
+  appriseNotifierSchema,
+  discordNotifierSchema,
+  emailNotifierSchema,
+  gotifyNotifierSchema,
+  matrixNotifierSchema,
+  ntfyNotifierSchema,
+  ntfyReverseProxyNotifierSchema,
+  pushoverNotifierSchema,
+  slackNotifierSchema,
+  telegramNotifierSchema,
+  webhookNotifierSchema,
+]);
+
+/**
+ * Lib - Schema - Notifiers Schema.
+ *
+ * Keeps existing configurations valid by defaulting an omitted top-level list
+ * to an empty list while always producing a list for runtime consumers.
+ *
+ * @since 2.2.0
+ */
+const notifiersSchema = z.array(notifierSchema).default([]);
 
 /**
  * Lib - Schema - Ga4 Tracker Schema.
@@ -206,31 +453,114 @@ const trackerSchema = z.discriminatedUnion('type', [
 /**
  * Lib - Schema - Config Schema.
  *
- * Top-level configuration object combining settings, links, trackers, and
- * optional private app access into a single validator.
+ * Top-level configuration object combining settings, links, trackers,
+ * notifiers, and optional private app access into a single validator.
  *
  * @since 2.0.0
  */
 const configSchema = z.object({
   links: linksSchema,
   trackers: z.array(trackerSchema),
+  notifiers: notifiersSchema,
   settings: settingsSchema,
   app_access: appAccessSchema.optional(),
 }).strict();
+
+/**
+ * Lib - Schema - Cloudflare Envelope Schema.
+ *
+ * Validates the envelope that wraps every Cloudflare v4 API answer, so deploy
+ * reads success, errors, and the result the same way for every endpoint.
+ *
+ * @since 2.2.0
+ */
+const cloudflareEnvelopeSchema = z.object({
+  success: z.boolean(),
+  errors: z.array(z.object({
+    code: z.number(),
+    message: z.string(),
+  })).nullish(),
+  result: z.unknown(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Zones Schema.
+ *
+ * Validates the zone list returned when deploy looks up the zone, and the
+ * account that owns it, for the base domain.
+ *
+ * @since 2.2.0
+ */
+const cloudflareZonesSchema = z.array(z.object({
+  id: z.string(),
+  name: z.string(),
+  account: z.object({
+    id: z.string(),
+  }),
+}));
+
+/**
+ * Lib - Schema - Cloudflare Worker Domains Schema.
+ *
+ * Validates the Workers custom domains on a zone, so deploy can confirm the
+ * base domain is attached to the Worker after publishing.
+ *
+ * @since 2.2.0
+ */
+const cloudflareWorkerDomainsSchema = z.array(z.object({
+  hostname: z.string(),
+  service: z.string(),
+}));
+
+/**
+ * Lib - Schema - DNS Over HTTPS Answer Schema.
+ *
+ * Validates a public resolver's JSON answer, of which the response code and each
+ * answer's type and data matter, so deploy can see the records the world sees.
+ *
+ * @since 2.2.0
+ */
+const dnsOverHttpsAnswerSchema = z.object({
+  Status: z.number(),
+  Answer: z.array(z.object({
+    type: z.number(),
+    data: z.string(),
+  })).optional(),
+});
 
 export {
   appAccessKeySchema,
   appAccessSchema,
   appAccessUserSchema,
+  appriseNotifierSchema,
+  cloudflareEnvelopeSchema,
+  cloudflareWorkerDomainsSchema,
+  cloudflareZonesSchema,
   configSchema,
+  discordNotifierSchema,
+  dnsOverHttpsAnswerSchema,
+  emailNotifierSchema,
   facebookTrackerSchema,
   ga4TrackerSchema,
+  gotifyNotifierSchema,
   linkItemSchema,
   linksSchema,
+  matrixNotifierSchema,
+  notifierEventSchema,
+  notifierEvents,
+  notifierEventsSchema,
+  notifierSchema,
+  notifiersSchema,
+  ntfyNotifierSchema,
+  ntfyReverseProxyNotifierSchema,
   ntfyReverseProxyTrackerSchema,
   ntfyTrackerSchema,
   plainTextTrackerSchema,
   posthogTrackerSchema,
+  pushoverNotifierSchema,
   settingsSchema,
+  slackNotifierSchema,
+  telegramNotifierSchema,
   trackerSchema,
+  webhookNotifierSchema,
 };

@@ -49,7 +49,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSp
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Points Main At The Bundled Entry And Writes No Vars.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBundledEntryAndWritesNoVars_Output = string;
 
@@ -58,7 +58,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_PointsMainAtTheBund
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Resolves The Worker Import From A Symlinked Config Folder.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ResolvesTheWorkerImportFromASymlinkedConfigFolder_RealDir = string;
 
@@ -89,9 +89,20 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBas
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_Output = string;
 
 /**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes Email Binding For Email Notifiers.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfigContent = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_Output = string;
+
+/**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes Next To The Config File By Default.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_WranglerTomlPath = string;
 
@@ -100,7 +111,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConf
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes The Config And An Entry That Imports The Worker.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleDir = string;
 

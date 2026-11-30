@@ -17,3 +17,13 @@ export const PATTERN_GLOBAL_PROPS_INTERFACE = /\tinterface GlobalProps \{[^}]*\}
  * @since 2.0.0
  */
 export const PATTERN_CLOUDFLARE_API_TOKEN = /CLOUDFLARE_API_TOKEN=["']?([^\s"']+)["']?/;
+
+/**
+ * Lib - Regex - Pattern Plain Command Argument.
+ *
+ * Matches a command argument made only of word characters and the flag, path,
+ * and name punctuation that the Windows command shell reads literally.
+ *
+ * @since 0.0.0
+ */
+export const PATTERN_PLAIN_COMMAND_ARGUMENT = /^[\w./:=@-]+$/;

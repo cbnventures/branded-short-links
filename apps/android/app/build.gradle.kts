@@ -4,6 +4,21 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
+val uploadStoreFile = providers.gradleProperty("BSL_UPLOAD_STORE_FILE")
+  .orElse(providers.environmentVariable("BSL_UPLOAD_STORE_FILE"))
+val uploadStorePassword = providers.gradleProperty("BSL_UPLOAD_STORE_PASSWORD")
+  .orElse(providers.environmentVariable("BSL_UPLOAD_STORE_PASSWORD"))
+val uploadKeyAlias = providers.gradleProperty("BSL_UPLOAD_KEY_ALIAS")
+  .orElse(providers.environmentVariable("BSL_UPLOAD_KEY_ALIAS"))
+val uploadKeyPassword = providers.gradleProperty("BSL_UPLOAD_KEY_PASSWORD")
+  .orElse(providers.environmentVariable("BSL_UPLOAD_KEY_PASSWORD"))
+val uploadSigningConfigured = listOf(
+  uploadStoreFile,
+  uploadStorePassword,
+  uploadKeyAlias,
+  uploadKeyPassword,
+).all { property -> property.isPresent }
+
 android {
   namespace = "io.cbnventures.brandedshortlinks"
   compileSdk = 36
@@ -12,12 +27,24 @@ android {
     applicationId = "io.cbnventures.brandedshortlinks"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "2.1.2"
+    versionCode = 10
+    versionName = "2.2.0"
+  }
+
+  signingConfigs {
+    if (uploadSigningConfigured) {
+      create("upload") {
+        storeFile = file(uploadStoreFile.get())
+        storePassword = uploadStorePassword.get()
+        keyAlias = uploadKeyAlias.get()
+        keyPassword = uploadKeyPassword.get()
+      }
+    }
   }
 
   buildTypes {
     release {
+      signingConfig = signingConfigs.findByName("upload")
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
@@ -63,6 +90,13 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
+
+  // QR code scanning through Google Play services (no camera permission).
+  implementation(libs.play.services.code.scanner)
+
+  // Serialization.
+  implementation(libs.kotlinx.serialization.json)
+
   // Tooling.
   debugImplementation(libs.androidx.compose.ui.tooling)
 

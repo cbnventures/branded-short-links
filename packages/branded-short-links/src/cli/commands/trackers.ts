@@ -147,7 +147,7 @@ function removeTracker(configPath: Cli_Commands_Trackers_RemoveTracker_ConfigPat
  *
  * @returns {Cli_Commands_Trackers_ReplaceTracker_Returns}
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 function replaceTracker(configPath: Cli_Commands_Trackers_ReplaceTracker_ConfigPath, name: Cli_Commands_Trackers_ReplaceTracker_Name, tracker: Cli_Commands_Trackers_ReplaceTracker_Tracker): Cli_Commands_Trackers_ReplaceTracker_Returns {
   const config: Cli_Commands_Trackers_ReplaceTracker_Config = configSchema.parse(loadConfig(configPath));

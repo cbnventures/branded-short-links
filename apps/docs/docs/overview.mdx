@@ -1,7 +1,7 @@
 ---
 id: overview
 title: Project Overview
-description: Deploy custom-domain redirects on Cloudflare Workers with server-side analytics, an interactive CLI, and no origin server needed.
+description: Deploy custom-domain redirects on Cloudflare Workers with click tracking, operational notifications, and an interactive CLI.
 sidebar_position: 1
 keywords:
   - branded short links
@@ -10,6 +10,7 @@ keywords:
   - server-side analytics
   - custom domain
   - redirect tracking
+  - operational notifications
   - edge deployment
   - cli tool
 tags:
@@ -21,19 +22,20 @@ tags:
 
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-Set up Branded Short Links on your own domain in minutes with an interactive CLI and <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology>.
+Set up Branded Short Links on your own domain in minutes with an interactive CLI and <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.
 
 ## Why Use Branded Short Links?
 
-- Direct analytics tracking via server-side APIs (<Terminology title="Google Analytics 4 tracker type" to="/docs/reference/terminology#ga4">GA4</Terminology>, <Terminology title="Meta Pixel PageView tracker type" to="/docs/reference/terminology#facebook">Facebook</Terminology>, <Terminology title="PostHog event capture tracker type" to="/docs/reference/terminology#posthog">PostHog</Terminology>, <Terminology title="push notification tracker type" to="/docs/reference/terminology#ntfy">ntfy</Terminology>, <Terminology title="single-URL ntfy notification tracker type" to="/docs/reference/terminology#reverse-proxy-for-ntfy">Reverse Proxy for ntfy</Terminology>, <Terminology title="plain-text webhook tracker type" to="/docs/reference/terminology#plain-text">plain-text</Terminology>) so you don't depend on client-side JavaScript that browsers may block.
-- Runs on <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology> at the edge so redirects are fast and globally distributed with no origin server required.
+- Direct analytics tracking via server-side APIs (<Terminology title="Counts each click as a Google Analytics event" to="/docs/reference/terminology#trackers">GA4</Terminology>, <Terminology title="Credits clicks to your Meta ads, no pixel script needed" to="/docs/reference/terminology#trackers">Facebook</Terminology>, <Terminology title="Records each click as an event in PostHog" to="/docs/reference/terminology#trackers">PostHog</Terminology>, <Terminology title="A push alert on your phone each time a link is opened" to="/docs/reference/terminology#trackers">ntfy</Terminology>, <Terminology title="ntfy alerts sent through one proxy URL instead" to="/docs/reference/terminology#trackers">Reverse Proxy for ntfy</Terminology>, <Terminology title="Click details as plain text to any webhook you choose" to="/docs/reference/terminology#trackers">plain-text</Terminology>) so you don't depend on client-side JavaScript that browsers may block.
+- Operational notifications through 11 services for rejected app sign-ins, unknown short links, invalid Worker configuration, and failed tracker deliveries, selected per notifier.
+- Runs on <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> at the edge so redirects are fast and globally distributed with no origin server required.
 - Interactive CLI manages your entire configuration so you never hand-edit JSON or TOML files.
-- <Terminology title="Workers route bound to the full path" to="/docs/reference/terminology#custom-domain">Custom domain</Terminology> support so you can run short links like `yourdomain.com/github` that look professional and memorable.
-- Lightweight single-<Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> deployment so there are no databases, admin panels, or user management overhead.
+- <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">Custom domain</Terminology> support so you can run short links like `yourdomain.com/github` that look professional and memorable.
+- Lightweight single-<Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> deployment so there are no databases, admin panels, or user management overhead.
 
 ## How It Works
 
-When a request arrives at your <Terminology title="Workers route bound to the full path" to="/docs/reference/terminology#custom-domain">custom domain</Terminology>, the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Worker</Terminology> matches the path against your configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology>. If a match is found, it fires all configured analytics <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology> in the background and immediately returns a redirect response.
+When a request arrives at your <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">custom domain</Terminology>, the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Worker</Terminology> matches the path against your configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology>. If a match is found, it fires all configured analytics <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology> in the background and immediately returns a redirect response. Operational problems fan out through the separate notifier list without changing the visitor response.
 
 ```mermaid
 graph TD
@@ -53,15 +55,15 @@ graph TD
     Root --> RootNo(["Other path"]):::muted --> NotFound[404 page]
 ```
 
-| Request                          | Result                                                                                                                                                                                                                                                                                 |
-|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `https://yourdomain.com/github`  | Fires <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>, redirects to destination                                                                                                                        |
-| `https://yourdomain.com/resume`  | Fires <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>, redirects to destination                                                                                                                        |
-| `https://yourdomain.com/unknown` | Redirects to <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback URL</Terminology> (if configured)                                                                                                                     |
-| `https://yourdomain.com/`        | Redirects to <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology>, or shows <Terminology title="branded page served at the root" to="/docs/reference/terminology#landing-page">landing page</Terminology> |
-| `https://yourdomain.com/missing` | Redirects to <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology>, or shows <Terminology title="page shown when nothing else matches" to="/docs/reference/terminology#404-page">404 page</Terminology>    |
+| Request                          | Result                                                                                                                                                                                                                                                                                                                                                                          |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `https://yourdomain.com/github`  | Fires <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, redirects to destination                                                                                                                                                                                               |
+| `https://yourdomain.com/resume`  | Fires <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, redirects to destination                                                                                                                                                                                               |
+| `https://yourdomain.com/unknown` | Redirects to <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback URL</Terminology> (if configured)                                                                                                                                                                                              |
+| `https://yourdomain.com/`        | Redirects to <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback</Terminology>, or shows <Terminology title="What visitors see at the bare root of your domain" to="/docs/reference/terminology#links-and-routing">landing page</Terminology>                                                   |
+| `https://yourdomain.com/missing` | Redirects to <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback</Terminology>, or shows a <Terminology title="The branded page for a short link that doesn't exist" to="/docs/reference/terminology#links-and-routing">404 page</Terminology> and schedules `unknown-short-link` notifications |
 
-<Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">Tracker</Terminology> events fire in the background so the redirect response is never delayed by analytics. <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">Trackers</Terminology> are optional — you can deploy with an empty `"trackers": []` array and add them later.
+<Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Tracker</Terminology> events and notifier deliveries run in the background. Both lanes are optional: deploy with empty `"trackers": []` and `"notifiers": []` arrays, then add either later.
 
 ## Prerequisites
 
@@ -74,5 +76,6 @@ You'll also need a Cloudflare account with a registered domain. Cloudflare offer
 ## Next Steps
 
 - [Quick Start](/docs/getting-started/quick-start/) walks you through installation and first deployment.
-- [Configuration](/docs/configuration/settings/) covers all <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file options.
+- [Configuration](/docs/configuration/settings/) covers all <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file options.
 - [Trackers](/docs/configuration/trackers/) explains each analytics integration.
+- [Notifications](/docs/configuration/notifications/) covers operational events and notifier services.

@@ -29,9 +29,16 @@
   justify-content: flex-start;
 }
 
-.installWrap {
-  position: relative;
-  z-index: 1;
+/* =====================================================================
+   Companion Apps
+   ===================================================================== */
+
+section.companionSpotlight {
+  margin-bottom: 0;
+}
+
+section.companionBadges {
+  margin-top: 1.5rem;
 }
 
 /* =====================================================================

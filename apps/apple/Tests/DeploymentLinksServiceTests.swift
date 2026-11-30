@@ -9,7 +9,7 @@ import Testing;
 /// Covers the links endpoint contract without a network: request shape,
 /// body decoding, tracker handling, and how each status code is reported.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentLinksServiceTests {
     ///
@@ -18,7 +18,7 @@ internal struct DeploymentLinksServiceTests {
     /// Body shaped like the Worker's app API answer, including tracker
     /// entries with secrets the app must not need.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let sampleResponseBody: String = """
     {
@@ -66,7 +66,7 @@ internal struct DeploymentLinksServiceTests {
     /// A real-shaped body must decode every link field and the deployment
     /// summary, with a null fallback URL read as nil.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func decodesLinksResponse() throws {
@@ -92,7 +92,7 @@ internal struct DeploymentLinksServiceTests {
     /// A deployment with a fallback configured must surface it, and a body
     /// with no trackers key at all must still decode.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func decodesFallbackURL() throws {
@@ -120,7 +120,7 @@ internal struct DeploymentLinksServiceTests {
     /// Each status the endpoint documents, plus redirects and anything else,
     /// must map to the error that explains it to the person.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func reportsErrorStatuses() {
@@ -149,7 +149,7 @@ internal struct DeploymentLinksServiceTests {
     /// A 200 answer that is not the links JSON, such as an HTML page, must be
     /// reported as unreadable instead of crashing or showing nothing.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsUnreadableBody() {
@@ -166,7 +166,7 @@ internal struct DeploymentLinksServiceTests {
     /// A body from a newer app API must ask for an app update even when the
     /// rest of its shape no longer matches this build.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsNewerAPIVersion() {
@@ -183,17 +183,17 @@ internal struct DeploymentLinksServiceTests {
     /// The request must be an uncached GET to the links endpoint carrying
     /// the Basic authorization header and a JSON accept header.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func buildsAuthenticatedRequest() throws {
-        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jacky", accessKey: "artist-cactus-forest-magnet-river");
+        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jane", accessKey: "artist-cactus-forest-magnet-river");
         let request = DeploymentLinksService.makeRequest(credentials: credentials);
         let requestURL = try #require(request.url);
 
         #expect(requestURL.absoluteString == "https://example.com/__bsl/links");
         #expect(request.httpMethod == "GET");
-        #expect(request.value(forHTTPHeaderField: "Authorization") == "Basic amFja3k6YXJ0aXN0LWNhY3R1cy1mb3Jlc3QtbWFnbmV0LXJpdmVy");
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Basic amFuZTphcnRpc3QtY2FjdHVzLWZvcmVzdC1tYWduZXQtcml2ZXI=");
         #expect(request.value(forHTTPHeaderField: "Accept") == "application/json");
         #expect(request.cachePolicy == .reloadIgnoringLocalAndRemoteCacheData);
     }
@@ -204,7 +204,7 @@ internal struct DeploymentLinksServiceTests {
     /// Common connection errors must read as plain advice, and every error
     /// must carry a description for the sign-in form.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func describesConnectionFailures() throws {

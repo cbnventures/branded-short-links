@@ -31,6 +31,7 @@ import type {
 
 const validConfig: Tests_Cli_Commands_ConfigIo_ValidConfig = {
   links: {
+    root_page: true,
     fallback_url: 'https://example.com',
     items: [{
       shortcode: '/gh',
@@ -39,6 +40,7 @@ const validConfig: Tests_Cli_Commands_ConfigIo_ValidConfig = {
     }],
   },
   trackers: [],
+  notifiers: [],
   app_access: {
     users: [{
       username: 'test-user',

@@ -7,7 +7,7 @@ import SwiftUI;
 /// with its address, name, username, and link count, every added Worker with
 /// Remove, and Add Worker, or Exit Demo during the demo.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct MacOS_WorkersPane: View {
     ///
@@ -16,7 +16,7 @@ internal struct MacOS_WorkersPane: View {
     /// Shared store that supplies the Workers and removes them or ends the
     /// demo.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -26,7 +26,7 @@ internal struct MacOS_WorkersPane: View {
     /// Worker the removal confirmation asks about. Removing a Worker deletes
     /// its saved access key, so it is confirmed first.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var workerPendingRemoval: DeploymentCredentials? = nil;
 
@@ -35,7 +35,7 @@ internal struct MacOS_WorkersPane: View {
     ///
     /// Whether the Add Worker sheet is open, toggled by Add Worker.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var isShowingAddWorker: Bool = false;
 
@@ -45,7 +45,7 @@ internal struct MacOS_WorkersPane: View {
     /// Presents the removal confirmation while a Worker is pending and clears
     /// it when the confirmation closes.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private var removalConfirmationBinding: Binding<Bool> {
         return Binding(
@@ -66,7 +66,7 @@ internal struct MacOS_WorkersPane: View {
     /// Question the confirmation asks, naming the Worker the person is about
     /// to remove.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private var removalConfirmationTitle: String {
         guard let workerPendingRemoval = self.workerPendingRemoval else {
@@ -82,7 +82,7 @@ internal struct MacOS_WorkersPane: View {
     /// Shows the demo section during the demo, or the Worker on screen, the
     /// Workers list, and Add Worker, in a grouped form.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
         Form {
@@ -105,7 +105,7 @@ internal struct MacOS_WorkersPane: View {
 
             Button("Cancel", role: .cancel) {};
         } message: { _ in
-            Text("The access key saved on this Mac is removed. You'll need it to add this Worker again.");
+            Text("Its access key is removed from all your Apple devices through iCloud Keychain. You'll need it to add this Worker again.");
         }
         .sheet(isPresented: self.$isShowingAddWorker) {
             MacOS_AddWorkerView(isFirstWorker: false)
@@ -119,7 +119,7 @@ internal struct MacOS_WorkersPane: View {
     /// Address, Worker name, username, link count, and last update of the
     /// Worker in the main window, skipping anything not known yet.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var showingSection: some View {
@@ -154,7 +154,7 @@ internal struct MacOS_WorkersPane: View {
     /// Each added Worker with a Remove button, followed by Add Worker and a
     /// note that removing deletes the saved access key.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var workersSection: some View {
@@ -194,7 +194,7 @@ internal struct MacOS_WorkersPane: View {
         } header: {
             Text("Workers");
         } footer: {
-            Text("Removing a Worker deletes its access key from this Mac's Keychain.");
+            Text("Removing a Worker deletes its access key from all your Apple devices through iCloud Keychain.");
         }
     }
 
@@ -204,7 +204,7 @@ internal struct MacOS_WorkersPane: View {
     /// The demo's mode and link count, with Exit Demo and a note that the
     /// demo never connects to a Worker.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var demoSection: some View {

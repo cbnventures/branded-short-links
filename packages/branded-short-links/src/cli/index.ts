@@ -8,11 +8,17 @@ import { Command } from 'commander';
 import { APP_NAME } from '../lib/item.js';
 import { getConfigSamplePath, getPackageVersion } from '../lib/package-runtime.js';
 import {
-  addAccessUser, removeAccessUser, resolveAccessKeyFormat, rotateAccessKey,
+  addAccessUser,
+  getAddWorkerUrl,
+  printAddWorkerQrCode,
+  removeAccessUser,
+  resolveAccessKeyFormat,
+  rotateAccessKey,
 } from './commands/access.js';
 import { deploy } from './commands/deploy.js';
 import { generateWranglerToml, getWranglerTomlPath } from './commands/generate.js';
 import { removeLink } from './commands/links.js';
+import { createNotifierCommand } from './commands/notifier-command.js';
 import { removeTracker } from './commands/trackers.js';
 import { validateConfig } from './commands/validate.js';
 import { interactiveMenu } from './menu/interactive.js';
@@ -29,12 +35,17 @@ import type {
   Cli_Index_Main_AddFormat,
   Cli_Index_Main_AddOptions,
   Cli_Index_Main_AddUsername,
+  Cli_Index_Main_AddWorkerUrl,
   Cli_Index_Main_ConfigDirs,
   Cli_Index_Main_ConfigPath,
   Cli_Index_Main_LinksCommand,
+  Cli_Index_Main_NotifierCommand,
+  Cli_Index_Main_QrAddWorkerUrl,
+  Cli_Index_Main_QrUsername,
   Cli_Index_Main_RemoveUsername,
   Cli_Index_Main_Result,
   Cli_Index_Main_Returns,
+  Cli_Index_Main_RotatedAddWorkerUrl,
   Cli_Index_Main_RotatedUser,
   Cli_Index_Main_RotateFormat,
   Cli_Index_Main_RotateOptions,
@@ -148,6 +159,10 @@ async function main(): Cli_Index_Main_Returns {
 
       Logger.info(`App access user "${addedUser['username']}" added. Access key: ${addedUser['access_key']}`);
 
+      const addWorkerUrl: Cli_Index_Main_AddWorkerUrl = getAddWorkerUrl(configPath, addedUser['username']);
+
+      printAddWorkerQrCode(addWorkerUrl);
+
       return;
     });
 
@@ -162,6 +177,22 @@ async function main(): Cli_Index_Main_Returns {
       const rotatedUser: Cli_Index_Main_RotatedUser = rotateAccessKey(configPath, rotateUsername, rotateFormat);
 
       Logger.info(`Access key for "${rotatedUser['username']}" rotated. New access key: ${rotatedUser['access_key']}`);
+
+      const rotatedAddWorkerUrl: Cli_Index_Main_RotatedAddWorkerUrl = getAddWorkerUrl(configPath, rotatedUser['username']);
+
+      printAddWorkerQrCode(rotatedAddWorkerUrl);
+
+      return;
+    });
+
+  accessCommand
+    .command('qr <username>')
+    .description('Show the QR code that adds this Worker in the app')
+    .action((username) => {
+      const qrUsername: Cli_Index_Main_QrUsername = username;
+      const qrAddWorkerUrl: Cli_Index_Main_QrAddWorkerUrl = getAddWorkerUrl(configPath, qrUsername);
+
+      printAddWorkerQrCode(qrAddWorkerUrl);
 
       return;
     });
@@ -195,6 +226,7 @@ async function main(): Cli_Index_Main_Returns {
     });
 
   const trackersCommand: Cli_Index_Main_TrackersCommand = new Command('trackers').description('Manage trackers');
+  const notifierCommand: Cli_Index_Main_NotifierCommand = createNotifierCommand(configPath);
 
   trackersCommand
     .command('remove <name>')
@@ -211,6 +243,7 @@ async function main(): Cli_Index_Main_Returns {
 
   program.addCommand(accessCommand);
   program.addCommand(linksCommand);
+  program.addCommand(notifierCommand);
   program.addCommand(trackersCommand);
 
   program

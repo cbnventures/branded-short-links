@@ -6,7 +6,7 @@ import Foundation;
 /// Detects when the app is only hosting the unit tests, so launch work that
 /// reads the Keychain or calls a deployment is skipped during test runs.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum UnitTestRuntime {
     ///
@@ -19,7 +19,7 @@ internal enum UnitTestRuntime {
     ///
     /// - Returns: Whether the process is hosting a test run.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func isActive(environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
         return environment["XCTestConfigurationFilePath"] != nil

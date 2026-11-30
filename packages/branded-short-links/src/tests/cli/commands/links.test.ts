@@ -10,7 +10,7 @@ import {
 
 import { loadConfig } from '../../../cli/commands/config-io.js';
 import {
-  addLink, editLink, getFallbackUrl, listLinks, removeLink, setFallbackUrl,
+  addLink, editLink, getFallbackUrl, getRootPage, listLinks, removeLink, setFallbackUrl, setRootPage,
 } from '../../../cli/commands/links.js';
 import { configSchema } from '../../../lib/schema.js';
 
@@ -29,6 +29,7 @@ import type {
   Tests_Cli_Commands_Links_EditLink_MergesUpdatesIntoTheMatchingLink_Items,
   Tests_Cli_Commands_Links_EditLink_RejectsAnInvalidShortcodeUpdateBeforeSaving_Items,
   Tests_Cli_Commands_Links_GetFallbackUrl_ReturnsTheFallbackURL_Url,
+  Tests_Cli_Commands_Links_GetRootPage_ReturnsCurrentValue_Enabled,
   Tests_Cli_Commands_Links_ListLinks_ReturnsCorrectNumberOfItems_Items,
   Tests_Cli_Commands_Links_ListLinks_ReturnsEmptyArrayWhenNoItems_EmptyConfig,
   Tests_Cli_Commands_Links_ListLinks_ReturnsEmptyArrayWhenNoItems_Items,
@@ -39,6 +40,7 @@ import type {
   Tests_Cli_Commands_Links_SetFallbackUrl_DoesNotAffectLinkItems_Config,
   Tests_Cli_Commands_Links_SetFallbackUrl_PersistsTheFallbackURLToFile_Config,
   Tests_Cli_Commands_Links_SetFallbackUrl_UpdatesTheFallbackURL_Url,
+  Tests_Cli_Commands_Links_SetRootPage_PersistsDisabledValue_Config,
   Tests_Cli_Commands_Links_TempDir,
   Tests_Cli_Commands_Links_TempDirPath,
   Tests_Cli_Commands_Links_ValidConfig,
@@ -51,6 +53,7 @@ const validConfig: Tests_Cli_Commands_Links_ValidConfig = {
     show_response_output: false,
   },
   links: {
+    root_page: true,
     fallback_url: 'https://example.com',
     items: [
       {
@@ -393,6 +396,43 @@ describe('getFallbackUrl', () => {
   return;
 });
 
+describe('getRootPage', () => {
+  let tempDir: Tests_Cli_Commands_Links_TempDir = undefined;
+  let configPath: Tests_Cli_Commands_Links_ConfigPath = undefined;
+
+  beforeEach(() => {
+    const osTmpDir: Tests_Cli_Commands_Links_OsTmpDir = tmpdir();
+    const tempDirPath: Tests_Cli_Commands_Links_TempDirPath = join(osTmpDir, 'bsl-test-');
+
+    tempDir = mkdtempSync(tempDirPath);
+    configPath = join(tempDir, 'config.json');
+
+    const configJson: Tests_Cli_Commands_Links_ConfigJson = JSON.stringify(validConfig, null, 2);
+
+    writeFileSync(configPath, configJson);
+
+    return;
+  });
+
+  afterEach(() => {
+    if (tempDir !== undefined && existsSync(tempDir) === true) {
+      rmSync(tempDir, { recursive: true });
+    }
+
+    return;
+  });
+
+  it('returns current value', () => {
+    const enabled: Tests_Cli_Commands_Links_GetRootPage_ReturnsCurrentValue_Enabled = getRootPage(configPath!);
+
+    expect(enabled).toBe(true);
+
+    return;
+  });
+
+  return;
+});
+
 describe('setFallbackUrl', () => {
   let tempDir: Tests_Cli_Commands_Links_TempDir = undefined;
   let configPath: Tests_Cli_Commands_Links_ConfigPath = undefined;
@@ -445,6 +485,45 @@ describe('setFallbackUrl', () => {
     const config: Tests_Cli_Commands_Links_SetFallbackUrl_DoesNotAffectLinkItems_Config = configSchema.parse(loadConfig(configPath!));
 
     expect(config['links']['items']).toEqual(validConfig['links']['items']);
+
+    return;
+  });
+
+  return;
+});
+
+describe('setRootPage', () => {
+  let tempDir: Tests_Cli_Commands_Links_TempDir = undefined;
+  let configPath: Tests_Cli_Commands_Links_ConfigPath = undefined;
+
+  beforeEach(() => {
+    const osTmpDir: Tests_Cli_Commands_Links_OsTmpDir = tmpdir();
+    const tempDirPath: Tests_Cli_Commands_Links_TempDirPath = join(osTmpDir, 'bsl-test-');
+
+    tempDir = mkdtempSync(tempDirPath);
+    configPath = join(tempDir, 'config.json');
+
+    const configJson: Tests_Cli_Commands_Links_ConfigJson = JSON.stringify(validConfig, null, 2);
+
+    writeFileSync(configPath, configJson);
+
+    return;
+  });
+
+  afterEach(() => {
+    if (tempDir !== undefined && existsSync(tempDir) === true) {
+      rmSync(tempDir, { recursive: true });
+    }
+
+    return;
+  });
+
+  it('persists disabled value', () => {
+    setRootPage(configPath!, false);
+
+    const config: Tests_Cli_Commands_Links_SetRootPage_PersistsDisabledValue_Config = configSchema.parse(loadConfig(configPath!));
+
+    expect(config['links']['root_page']).toBe(false);
 
     return;
   });

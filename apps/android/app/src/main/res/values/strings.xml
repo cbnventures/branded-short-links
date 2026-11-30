@@ -1,3 +1,176 @@
 <resources>
-    <string name="app_name">BSL</string>
+    <string name="app_name">Branded Short Links</string>
+    <string name="launcher_name">BSL</string>
+    <string name="brand_name">Branded Short Links</string>
+    <string name="brand_creator">A CBN Ventures Creation</string>
+    <string name="brand_mark_action">Celebrate</string>
+
+    <!-- Actions -->
+    <string name="action_add_worker">Add Worker</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear_search">Clear Search</string>
+    <string name="action_copied">Copied</string>
+    <string name="action_copy_short_link">Copy Short Link</string>
+    <string name="action_copy_destination">Copy Destination</string>
+    <string name="action_exit_demo">Exit Demo</string>
+    <string name="action_hide_access_key">Hide Access Key</string>
+    <string name="action_more_actions">More Actions</string>
+    <string name="action_ok">OK</string>
+    <string name="action_open">Open</string>
+    <string name="action_open_destination">Open Destination</string>
+    <string name="action_open_short_link">Open Short Link</string>
+    <string name="action_show_details">Show Details</string>
+    <string name="action_switch_workers">Switch Workers</string>
+    <string name="action_remove_named_worker">Remove %1$s</string>
+    <string name="action_remove_worker">Remove Worker</string>
+    <string name="action_scan_qr_code">Scan QR Code</string>
+    <string name="action_set_up_app_access">Set Up App Access</string>
+    <string name="action_share">Share</string>
+    <string name="action_share_short_link">Share Short Link</string>
+    <string name="action_show_access_key">Show Access Key</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_try_demo">Try the Demo</string>
+    <string name="copied_toast">Copied</string>
+    <string name="copied_value_toast">Copied %1$s</string>
+    <string name="open_link_failed">No app on this device can open that link.</string>
+
+    <!-- Add Worker -->
+    <string name="welcome_title">Your short links,\none tap away.</string>
+    <string name="welcome_subtitle">A companion for the Branded Short Links Workers you run on Cloudflare.</string>
+    <string name="welcome_app_access_link">Need credentials? Set Up App Access</string>
+    <string name="action_connect_worker">Connect a Worker</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_change">Change</string>
+    <string name="action_change_worker_url">Change Worker URL</string>
+    <string name="step_one_of_two">Step 1 of 2</string>
+    <string name="step_two_of_two">Step 2 of 2</string>
+    <string name="address_title">Where is your Worker?</string>
+    <string name="address_subtitle">Enter the domain your short links use.</string>
+    <string name="address_scheme" translatable="false">https://</string>
+    <string name="access_title">Enter app access</string>
+    <string name="access_footer">From your Worker\'s app access settings.</string>
+    <string name="field_worker_url">Worker URL</string>
+    <string name="field_worker_url_placeholder">example.com</string>
+    <string name="field_username">Username</string>
+    <string name="field_username_placeholder">your-username</string>
+    <string name="field_access_key">Access Key</string>
+    <string name="field_access_key_placeholder">Paste access key</string>
+
+    <!-- Issues -->
+    <string name="issue_missing_deployment_address">Enter your Worker URL.</string>
+    <string name="issue_insecure_deployment_address">The Worker URL must use HTTPS.</string>
+    <string name="issue_invalid_deployment_address">Enter a valid Worker URL, such as example.com.</string>
+    <string name="issue_missing_username">Enter your username.</string>
+    <string name="issue_missing_access_key">Enter your access key.</string>
+    <string name="issue_unrecognized_setup_code">This QR code isn\'t a Branded Short Links setup code.</string>
+    <string name="issue_invalid_credentials">The username or access key is incorrect.</string>
+    <string name="issue_app_access_unavailable">App access isn\'t turned on for this Worker, or the URL isn\'t a Branded Short Links Worker.</string>
+    <string name="issue_redirected">The Worker URL redirected somewhere else (HTTP %1$d). Enter the base domain your short links use.</string>
+    <string name="issue_unexpected_status">The Worker returned an unexpected response (HTTP %1$d).</string>
+    <string name="issue_unreadable_response">The Worker\'s response couldn\'t be read.</string>
+    <string name="issue_unsupported_api_version">This Worker uses a newer app API (version %1$d). Update the app to continue.</string>
+    <string name="issue_host_not_found">Couldn\'t find that Worker. Check the URL and your connection, then try again.</string>
+    <string name="issue_cannot_connect">Couldn\'t connect to the Worker. Try again in a moment.</string>
+    <string name="issue_timed_out">The Worker took too long to respond. Try again in a moment.</string>
+    <string name="issue_secure_connection_failed">Couldn\'t make a secure connection to the Worker.</string>
+    <string name="issue_connection_other">Couldn\'t reach the Worker (%1$s).</string>
+    <string name="storage_issue_title">Workers Not Saved</string>
+    <string name="storage_issue_message">Your Workers couldn\'t be saved on this device, so you\'ll need to add them again next time.</string>
+
+    <!-- Links -->
+    <string name="links_title">Links</string>
+    <string name="links_loading">Loading Links…</string>
+    <string name="links_load_failed_title">Couldn\'t Load Links</string>
+    <string name="links_empty_title">No Links Yet</string>
+    <string name="links_empty_message">This Worker doesn\'t have any short links. Add one with the CLI, then redeploy.</string>
+    <string name="links_summary_loading">Loading links…</string>
+    <string name="links_summary_with_status">%1$s · %2$s</string>
+    <string name="links_summary_updating">Updating…</string>
+    <string name="links_summary_sample_data">Sample data</string>
+    <string name="links_summary_just_now">Updated just now</string>
+    <string name="links_updated_at">Updated %1$s</string>
+    <plurals name="links_summary_count">
+        <item quantity="one">%1$d link</item>
+        <item quantity="other">%1$d links</item>
+    </plurals>
+    <string name="search_links_prompt">Search shortcodes or destinations</string>
+    <string name="search_links_label">Search Links</string>
+    <string name="search_no_results_title">No Results</string>
+    <string name="search_no_results_message">Nothing matches “%1$s”. Try another shortcode or destination.</string>
+    <string name="status_badge_description">%1$s, %2$s redirect</string>
+    <string name="worker_offline_demo">Offline Demo</string>
+    <string name="demo_banner_title">Demo Worker</string>
+    <string name="demo_banner_message">Sample links on this device. Nothing is sent over the network.</string>
+    <string name="refresh_issue_title">Couldn\'t Refresh</string>
+    <string name="workers_title">Workers</string>
+    <string name="worker_showing">Showing</string>
+    <plurals name="link_count">
+        <item quantity="one">%1$d Link</item>
+        <item quantity="other">%1$d Links</item>
+    </plurals>
+
+    <!-- Link Detail -->
+    <string name="detail_destination_header">Destination</string>
+    <string name="detail_redirect_header">Redirect</string>
+    <string name="detail_worker_header">Worker</string>
+    <string name="detail_demo_footer">Demo short links use example.com, so they don\'t redirect anywhere.</string>
+    <string name="redirect_title_301">Moved Permanently</string>
+    <string name="redirect_title_302">Found</string>
+    <string name="redirect_title_303">See Other</string>
+    <string name="redirect_title_307">Temporary Redirect</string>
+    <string name="redirect_title_308">Permanent Redirect</string>
+    <string name="redirect_title_other">Redirect</string>
+    <string name="redirect_permanent">Permanent</string>
+    <string name="redirect_temporary">Temporary</string>
+    <string name="redirect_summary_301">Permanent redirect. Search engines transfer link equity to the destination.</string>
+    <string name="redirect_summary_302">Temporary redirect. The short link keeps its SEO value.</string>
+    <string name="redirect_summary_303">Redirect after a form post. Visitors reach the destination with a GET request.</string>
+    <string name="redirect_summary_307">Temporary redirect that keeps the original HTTP method.</string>
+    <string name="redirect_summary_308">Permanent redirect that keeps the original HTTP method.</string>
+    <string name="redirect_summary_other">Sends visitors to the destination.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_workers_footer">Removing a Worker deletes its access key from this device.</string>
+    <string name="settings_demo_footer">The demo uses sample links on this device and never connects to a Worker.</string>
+    <string name="settings_mode">Mode</string>
+    <string name="settings_mode_demo">Demo</string>
+    <string name="settings_links">Links</string>
+    <string name="settings_customization_header">App Customization</string>
+    <string name="settings_help_header">Help</string>
+    <string name="settings_documentation">Documentation</string>
+    <string name="settings_legal_header">Legal</string>
+    <string name="settings_terms_of_use">Terms of Use</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_versions_header">Versions</string>
+    <string name="settings_app_version">App Version</string>
+    <string name="settings_channel">Channel</string>
+    <string name="channel_debug">Debug</string>
+    <string name="channel_release">Release</string>
+    <string name="remove_worker_title">Remove %1$s?</string>
+    <string name="remove_worker_message">The access key saved on this device is removed. You\'ll need it to add this Worker again.</string>
+
+    <!-- Appearance -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">Open Source Licenses</string>
+    <string name="licenses_footer">Branded Short Links is built with these open source libraries. Tap one to read its license.</string>
+    <string name="license_apache_2">Apache License 2.0</string>
+    <string name="license_supporting">%1$s\n%2$s</string>
+    <string name="license_holder_android">Copyright © The Android Open Source Project</string>
+    <string name="license_holder_kotlin">Copyright © JetBrains s.r.o. and Kotlin Programming Language contributors</string>
+    <string name="license_holder_jetbrains">Copyright © JetBrains s.r.o.</string>
+    <string name="library_androidx_activity">AndroidX Activity</string>
+    <string name="library_androidx_core">AndroidX Core</string>
+    <string name="library_androidx_lifecycle">AndroidX Lifecycle</string>
+    <string name="library_androidx_navigation3">Jetpack Navigation 3</string>
+    <string name="library_jetpack_compose">Jetpack Compose</string>
+    <string name="library_kotlin_stdlib">Kotlin Standard Library</string>
+    <string name="library_kotlinx_coroutines">kotlinx.coroutines</string>
+    <string name="library_kotlinx_serialization">kotlinx.serialization</string>
 </resources>

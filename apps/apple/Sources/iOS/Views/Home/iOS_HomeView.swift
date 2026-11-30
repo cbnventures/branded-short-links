@@ -3,22 +3,41 @@ import SwiftUI;
 ///
 /// Home View.
 ///
-/// Searchable list of the shown Worker's short links in a navigation stack,
-/// with pull-to-refresh, a settings button at the leading edge, and a
-/// Workers menu at the trailing edge.
+/// The shown Worker's short links in a navigation stack: the links column,
+/// with link details pushed onto the stack and Settings, Workers, and Add
+/// Worker opened as sheets.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct iOS_HomeView: View {
     ///
     /// Home View - Deployment store.
     ///
-    /// Shared store that supplies the links, refresh state, and demo flag
-    /// the list draws from.
+    /// Shared store that supplies the shown Worker and loads its links.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
+
+    ///
+    /// Home View - Copy feedback store.
+    ///
+    /// Copies short links from the rows and drives the checkmark, toast, and
+    /// haptic that confirm it.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @StateObject private var copyFeedbackStore: CopyFeedbackStore = CopyFeedbackStore();
+
+    ///
+    /// Home View - Navigation path.
+    ///
+    /// Links pushed onto the stack, so tapping a row opens its detail and
+    /// switching Workers returns to the list.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @State private var navigationPath: [DeploymentLink] = [];
 
     ///
     /// Home View - Search text.
@@ -26,7 +45,7 @@ internal struct iOS_HomeView: View {
     /// Text typed into the search field, matched against each link's
     /// shortcode and destination.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var searchText: String = "";
 
@@ -34,184 +53,135 @@ internal struct iOS_HomeView: View {
     /// Home View - Is showing settings.
     ///
     /// Whether the settings sheet is open, toggled by the gear button in
-    /// the navigation bar.
+    /// the header.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var isShowingSettings: Bool = false;
 
     ///
+    /// Home View - Is showing worker switcher.
+    ///
+    /// Whether the Workers sheet is open, toggled by the Worker identity
+    /// button in the header.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @State private var isShowingWorkerSwitcher: Bool = false;
+
+    ///
+    /// Home View - Is add worker pending.
+    ///
+    /// Set by Add Worker in the Workers sheet, so the Add Worker sheet opens
+    /// once the Workers sheet has closed.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @State private var isAddWorkerPending: Bool = false;
+
+    ///
     /// Home View - Is showing add worker.
     ///
-    /// Whether the Add Worker sheet is open, toggled by Add Worker in the
-    /// Workers menu.
+    /// Whether the Add Worker sheet is open.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var isShowingAddWorker: Bool = false;
 
     ///
-    /// Home View - Selected worker binding.
+    /// Home View - Constructor.
     ///
-    /// Binds the Workers menu's picker to the store, so picking a Worker
-    /// switches the list to its links.
+    /// Starts on the list with nothing open. A Debug screenshot scene starts
+    /// on its own detail, search text, or sheet instead.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    private var selectedWorkerBinding: Binding<DeploymentCredentials.ID> {
-        return Binding(
-            get: {
-                return self.deploymentStore.selectedWorkerID ?? "";
-            },
-            set: { workerID in
-                self.deploymentStore.selectWorker(workerID);
-            }
-        );
-    }
+    internal init() {
+        #if DEBUG
+        guard let screenshotScene = ScreenshotScene.active else {
+            return;
+        }
 
-    ///
-    /// Home View - Visible links.
-    ///
-    /// Loaded links narrowed by the search text, kept in the shortcode order
-    /// the store sorted them into.
-    ///
-    /// - Since: 2.1.2
-    ///
-    private var visibleLinks: [DeploymentLink] {
-        return DeploymentLink.filtered(self.deploymentStore.links, matching: self.searchText);
+        if let initialDetailLink = screenshotScene.initialDetailLink {
+            self._navigationPath = State(initialValue: [initialDetailLink]);
+        }
+
+        self._searchText = State(initialValue: screenshotScene.initialSearchText);
+        self._isShowingSettings = State(initialValue: screenshotScene.isShowingSettings);
+        self._isShowingWorkerSwitcher = State(initialValue: screenshotScene.isShowingWorkerSwitcher);
+        #endif
     }
 
     ///
     /// Home View - Body.
     ///
-    /// Wraps the list in a navigation stack that pushes link details and
-    /// presents settings and Add Worker as sheets. Picking another Worker
-    /// loads its links.
+    /// Shows the links column at the root of the stack. Link details push
+    /// onto the stack, and Settings, Workers, and Add Worker open as sheets.
+    /// Picking another Worker loads its links.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
-        NavigationStack {
-            self.linksList
-                .navigationTitle(self.deploymentStore.navigationTitle)
-                .searchable(text: self.$searchText, prompt: "Search Links")
-                .refreshable {
-                    await self.deploymentStore.refresh();
+        NavigationStack(path: self.$navigationPath) {
+            iOS_LinksColumnView(
+                copyFeedbackStore: self.copyFeedbackStore,
+                searchText: self.$searchText,
+                onOpenLink: { link in
+                    self.navigationPath.append(link);
+                },
+                onSwitchWorker: {
+                    self.isShowingWorkerSwitcher = true;
+                },
+                onOpenSettings: {
+                    self.isShowingSettings = true;
                 }
-                .navigationDestination(for: DeploymentLink.self) { link in
-                    iOS_LinkDetailView(link: link);
-                }
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            self.isShowingSettings = true;
-                        } label: {
-                            Image(systemName: "gearshape");
-                        }
-                        .accessibilityLabel("Settings");
-                    }
-
-                    if !self.deploymentStore.isDemo {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            self.workersMenu;
-                        }
-                    }
-                }
-                .sheet(isPresented: self.$isShowingSettings) {
-                    NavigationStack {
-                        iOS_SettingsView();
-                    };
-                }
-                .sheet(isPresented: self.$isShowingAddWorker) {
-                    iOS_AddWorkerView(isFirstWorker: false)
-                        .environmentObject(self.deploymentStore);
-                }
-                .task(id: self.deploymentStore.selectedWorkerID) {
-                    await self.deploymentStore.refreshIfNeeded();
+            )
+            .sensoryFeedback(.success, trigger: self.copyFeedbackStore.copyCount)
+            .navigationTitle(self.deploymentStore.workerTitle)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: DeploymentLink.self) { link in
+                iOS_LinkDetailView(link: link);
+            }
+            .sheet(isPresented: self.$isShowingSettings) {
+                NavigationStack {
+                    iOS_SettingsView();
                 };
+            }
+            .sheet(isPresented: self.$isShowingWorkerSwitcher, onDismiss: self.openPendingAddWorker) {
+                iOS_WorkerSwitcherView {
+                    self.isAddWorkerPending = true;
+                    self.isShowingWorkerSwitcher = false;
+                }
+                .environmentObject(self.deploymentStore);
+            }
+            .sheet(isPresented: self.$isShowingAddWorker) {
+                iOS_AddWorkerView(isFirstWorker: false)
+                    .environmentObject(self.deploymentStore);
+            }
+            .onChange(of: self.deploymentStore.selectedWorkerID) {
+                self.navigationPath = [];
+                self.searchText = "";
+            }
+            .task(id: self.deploymentStore.selectedWorkerID) {
+                await self.deploymentStore.refreshIfNeeded();
+            };
         }
     }
 
     ///
-    /// Home View - Workers menu.
+    /// Home View - Open pending add worker.
     ///
-    /// Picker of the added Workers, checked on the one showing, followed by
-    /// Add Worker.
+    /// Opens the Add Worker sheet after the Workers sheet closes, when Add
+    /// Worker was pressed there.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    private var workersMenu: some View {
-        Menu {
-            Picker("Worker", selection: self.selectedWorkerBinding) {
-                ForEach(self.deploymentStore.workers) { worker in
-                    Text(verbatim: worker.deploymentHost)
-                        .tag(worker.id);
-                }
-            };
-
-            Divider();
-
-            Button {
-                self.isShowingAddWorker = true;
-            } label: {
-                Label("Add Worker", systemImage: "plus");
-            };
-        } label: {
-            Image(systemName: "server.rack");
+    private func openPendingAddWorker() {
+        guard self.isAddWorkerPending else {
+            return;
         }
-        .accessibilityLabel("Workers");
-    }
 
-    ///
-    /// Home View - Links list.
-    ///
-    /// Demo banner, refresh problem, and the links themselves, with the
-    /// empty, loading, and no-results states drawn on top.
-    ///
-    /// - Since: 2.1.2
-    ///
-    private var linksList: some View {
-        List {
-            if self.deploymentStore.isDemo {
-                Section {
-                    DemoModeBanner {
-                        self.deploymentStore.exitDemo();
-                    };
-                }
-            }
-
-            if self.deploymentStore.hasLoadedLinks, let refreshIssue = self.deploymentStore.refreshIssue {
-                Section {
-                    RefreshIssueBanner(message: refreshIssue) {
-                        Task {
-                            await self.deploymentStore.refresh();
-                        };
-                    };
-                }
-            }
-
-            if !self.visibleLinks.isEmpty {
-                Section {
-                    ForEach(self.visibleLinks) { link in
-                        NavigationLink(value: link) {
-                            LinkRowView(link: link);
-                        }
-                        .contextMenu {
-                            LinkContextMenuItems(link: link);
-                        };
-                    }
-                } header: {
-                    Text(verbatim: self.deploymentStore.linkCountLabel);
-                } footer: {
-                    if let lastUpdatedLabel = self.deploymentStore.lastUpdatedLabel {
-                        Text(verbatim: lastUpdatedLabel);
-                    }
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .overlay {
-            LinksPlaceholderView(searchText: self.searchText, visibleLinkCount: self.visibleLinks.count);
-        };
+        self.isAddWorkerPending = false;
+        self.isShowingAddWorker = true;
     }
 }

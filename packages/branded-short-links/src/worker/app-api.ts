@@ -1,3 +1,5 @@
+import { sendEventNotification } from './notify.js';
+
 import type {
   Worker_AppApi_HandleAppLinksRequest_AccessKey,
   Worker_AppApi_HandleAppLinksRequest_AppAccess,
@@ -5,7 +7,9 @@ import type {
   Worker_AppApi_HandleAppLinksRequest_BaseUrl,
   Worker_AppApi_HandleAppLinksRequest_Config,
   Worker_AppApi_HandleAppLinksRequest_Credentials,
+  Worker_AppApi_HandleAppLinksRequest_Ctx,
   Worker_AppApi_HandleAppLinksRequest_DecodedCredentials,
+  Worker_AppApi_HandleAppLinksRequest_EmailBinding,
   Worker_AppApi_HandleAppLinksRequest_EncodedCredentials,
   Worker_AppApi_HandleAppLinksRequest_MatchedUser,
   Worker_AppApi_HandleAppLinksRequest_Request,
@@ -14,6 +18,12 @@ import type {
   Worker_AppApi_HandleAppLinksRequest_Returns,
   Worker_AppApi_HandleAppLinksRequest_SeparatorIndex,
   Worker_AppApi_HandleAppLinksRequest_Username,
+  Worker_AppApi_UnauthorizedResponse_Config,
+  Worker_AppApi_UnauthorizedResponse_Ctx,
+  Worker_AppApi_UnauthorizedResponse_EmailBinding,
+  Worker_AppApi_UnauthorizedResponse_NotificationPromise,
+  Worker_AppApi_UnauthorizedResponse_Request,
+  Worker_AppApi_UnauthorizedResponse_RequestUrl,
   Worker_AppApi_UnauthorizedResponse_Returns,
 } from '../types/worker/app-api.d.ts';
 
@@ -23,11 +33,25 @@ import type {
  * Returns a generic Basic authentication challenge without revealing whether
  * the submitted username or access key was incorrect.
  *
+ * @param {Worker_AppApi_UnauthorizedResponse_Request}      request      - Request.
+ * @param {Worker_AppApi_UnauthorizedResponse_Config}       config       - Config.
+ * @param {Worker_AppApi_UnauthorizedResponse_Ctx}          ctx          - Ctx.
+ * @param {Worker_AppApi_UnauthorizedResponse_EmailBinding} emailBinding - Email binding.
+ *
  * @returns {Worker_AppApi_UnauthorizedResponse_Returns}
  *
  * @since 2.1.0
  */
-function unauthorizedResponse(): Worker_AppApi_UnauthorizedResponse_Returns {
+function unauthorizedResponse(request: Worker_AppApi_UnauthorizedResponse_Request, config: Worker_AppApi_UnauthorizedResponse_Config, ctx?: Worker_AppApi_UnauthorizedResponse_Ctx, emailBinding?: Worker_AppApi_UnauthorizedResponse_EmailBinding): Worker_AppApi_UnauthorizedResponse_Returns {
+  const requestUrl: Worker_AppApi_UnauthorizedResponse_RequestUrl = new URL(request['url']);
+  const notificationPromise: Worker_AppApi_UnauthorizedResponse_NotificationPromise = sendEventNotification(config['notifiers'] ?? [], 'app-sign-in-rejected', {
+    path: requestUrl['pathname'],
+  }, emailBinding);
+
+  if (ctx !== undefined) {
+    ctx.waitUntil(notificationPromise);
+  }
+
   return new Response(JSON.stringify({
     status: 'error',
     message: 'Unauthorized',
@@ -47,14 +71,16 @@ function unauthorizedResponse(): Worker_AppApi_UnauthorizedResponse_Returns {
  * Authenticates a configured app-access user and returns the deployment's link
  * destinations and tracker configuration without returning login credentials.
  *
- * @param {Worker_AppApi_HandleAppLinksRequest_Request} request - Request.
- * @param {Worker_AppApi_HandleAppLinksRequest_Config}  config  - Config.
+ * @param {Worker_AppApi_HandleAppLinksRequest_Request}      request      - Request.
+ * @param {Worker_AppApi_HandleAppLinksRequest_Config}       config       - Config.
+ * @param {Worker_AppApi_HandleAppLinksRequest_Ctx}          ctx          - Ctx.
+ * @param {Worker_AppApi_HandleAppLinksRequest_EmailBinding} emailBinding - Email binding.
  *
  * @returns {Worker_AppApi_HandleAppLinksRequest_Returns}
  *
  * @since 2.1.0
  */
-function handleAppLinksRequest(request: Worker_AppApi_HandleAppLinksRequest_Request, config: Worker_AppApi_HandleAppLinksRequest_Config): Worker_AppApi_HandleAppLinksRequest_Returns {
+function handleAppLinksRequest(request: Worker_AppApi_HandleAppLinksRequest_Request, config: Worker_AppApi_HandleAppLinksRequest_Config, ctx?: Worker_AppApi_HandleAppLinksRequest_Ctx, emailBinding?: Worker_AppApi_HandleAppLinksRequest_EmailBinding): Worker_AppApi_HandleAppLinksRequest_Returns {
   const appAccess: Worker_AppApi_HandleAppLinksRequest_AppAccess = config['app_access'];
 
   if (appAccess === undefined || appAccess['users']['length'] === 0) {
@@ -87,7 +113,7 @@ function handleAppLinksRequest(request: Worker_AppApi_HandleAppLinksRequest_Requ
   const authorization: Worker_AppApi_HandleAppLinksRequest_Authorization = request['headers'].get('Authorization');
 
   if (authorization === null || authorization.toLowerCase().startsWith('basic ') === false) {
-    return unauthorizedResponse();
+    return unauthorizedResponse(request, config, ctx, emailBinding);
   }
 
   const encodedCredentials: Worker_AppApi_HandleAppLinksRequest_EncodedCredentials = authorization.slice(6);
@@ -96,13 +122,13 @@ function handleAppLinksRequest(request: Worker_AppApi_HandleAppLinksRequest_Requ
   try {
     decodedCredentials = atob(encodedCredentials);
   } catch {
-    return unauthorizedResponse();
+    return unauthorizedResponse(request, config, ctx, emailBinding);
   }
 
   const separatorIndex: Worker_AppApi_HandleAppLinksRequest_SeparatorIndex = decodedCredentials.indexOf(':');
 
   if (separatorIndex < 1) {
-    return unauthorizedResponse();
+    return unauthorizedResponse(request, config, ctx, emailBinding);
   }
 
   const credentials: Worker_AppApi_HandleAppLinksRequest_Credentials = {
@@ -116,7 +142,7 @@ function handleAppLinksRequest(request: Worker_AppApi_HandleAppLinksRequest_Requ
   });
 
   if (matchedUser === undefined) {
-    return unauthorizedResponse();
+    return unauthorizedResponse(request, config, ctx, emailBinding);
   }
 
   const baseUrl: Worker_AppApi_HandleAppLinksRequest_BaseUrl = `https://${config['settings']['base_domain']}`;

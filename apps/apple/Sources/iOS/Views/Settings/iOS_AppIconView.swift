@@ -4,20 +4,20 @@ import UIKit;
 ///
 /// App Icon View.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct iOS_AppIconView: View {
     ///
     /// App Icon View - Selected theme.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var selectedTheme: AppIconTheme = AppIconTheme.current;
 
     ///
     /// App Icon View - Body.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
         List {
@@ -35,6 +35,13 @@ internal struct iOS_AppIconView: View {
         }
         .accessibilityIdentifier("app_icon_screen")
         .navigationTitle("App Icon")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("App Icon")
+                    .font(.headline);
+            }
+        }
         .onAppear {
             selectedTheme = AppIconTheme.current;
         };
@@ -45,7 +52,7 @@ internal struct iOS_AppIconView: View {
     ///
     /// - Parameter theme: Icon theme to apply.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private func applyIconTheme(_ theme: AppIconTheme) {
         theme.apply { error in
@@ -61,34 +68,34 @@ internal struct iOS_AppIconView: View {
 ///
 /// App Icon Theme Row.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 private struct AppIconThemeRow: View {
     ///
     /// App Icon Theme Row - Theme.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let theme: AppIconTheme;
 
     ///
     /// App Icon Theme Row - Is selected.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let isSelected: Bool;
 
     ///
     /// App Icon Theme Row - On select.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let onSelect: () -> Void;
 
     ///
     /// App Icon Theme Row - Body.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
         Button(action: onSelect) {
@@ -122,7 +129,7 @@ private struct AppIconThemeRow: View {
     ///
     /// App Icon Theme Row - Icon preview.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var iconPreview: some View {
@@ -143,7 +150,7 @@ private struct AppIconThemeRow: View {
     ///
     /// - Returns: Icon image.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private func loadIconImage(for name: String) -> UIImage? {
         return UIImage(named: "\(name)Preview") ?? UIImage(named: name);

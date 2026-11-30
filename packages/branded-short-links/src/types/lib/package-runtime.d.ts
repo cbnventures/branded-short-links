@@ -63,6 +63,6 @@ export type Lib_PackageRuntime_GetWorkerEntryPath_WorkerEntryPath = string;
 /**
  * Lib - Package Runtime - Get Wrangler CLI Path.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Lib_PackageRuntime_GetWranglerCliPath_Returns = string;

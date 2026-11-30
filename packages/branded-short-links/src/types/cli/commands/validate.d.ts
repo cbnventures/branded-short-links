@@ -23,12 +23,15 @@ export type Cli_Commands_Validate_ValidateConfig_Config_Links = Lib_Schema_Confi
 
 export type Cli_Commands_Validate_ValidateConfig_Config_Trackers = Lib_Schema_Config['trackers'];
 
+export type Cli_Commands_Validate_ValidateConfig_Config_Notifiers = NonNullable<Lib_Schema_Config['notifiers']>;
+
 export type Cli_Commands_Validate_ValidateConfig_Config_AppAccess = Lib_Schema_Config['app_access'];
 
 export type Cli_Commands_Validate_ValidateConfig_Config = {
   settings: Cli_Commands_Validate_ValidateConfig_Config_Settings;
   links: Cli_Commands_Validate_ValidateConfig_Config_Links;
   trackers: Cli_Commands_Validate_ValidateConfig_Config_Trackers;
+  notifiers?: Cli_Commands_Validate_ValidateConfig_Config_Notifiers;
   app_access?: Cli_Commands_Validate_ValidateConfig_Config_AppAccess;
 };
 
@@ -53,6 +56,16 @@ export type Cli_Commands_Validate_ValidateConfig_ExistingTrackerCount = number |
 export type Cli_Commands_Validate_ValidateConfig_NewTrackerCount = number;
 
 export type Cli_Commands_Validate_ValidateConfig_Entry = [string, number];
+
+export type Cli_Commands_Validate_ValidateConfig_NotifierNameCounts = Map<string, number>;
+
+export type Cli_Commands_Validate_ValidateConfig_Notifiers = NonNullable<Lib_Schema_Config['notifiers']>;
+
+export type Cli_Commands_Validate_ValidateConfig_ExistingNotifierCount = number | undefined;
+
+export type Cli_Commands_Validate_ValidateConfig_NewNotifierCount = number;
+
+export type Cli_Commands_Validate_ValidateConfig_NotifierEntry = [string, number];
 
 export type Cli_Commands_Validate_ValidateConfig_AppAccess = Lib_Schema_Config['app_access'];
 

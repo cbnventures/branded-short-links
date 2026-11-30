@@ -120,7 +120,7 @@ export type Tests_Cli_Commands_Trackers_RemoveTracker_ThrowsIfTrackerNameNotFoun
 /**
  * Tests - CLI - Commands - Trackers - Replace Tracker - Leaves The Original Intact When Replacement Validation Fails.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWhenReplacementValidationFails_InvalidReplacement = Record<string, unknown>;
 
@@ -131,7 +131,7 @@ export type Tests_Cli_Commands_Trackers_ReplaceTracker_LeavesTheOriginalIntactWh
 /**
  * Tests - CLI - Commands - Trackers - Replace Tracker - Replaces A Tracker Atomically.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Trackers_ReplaceTracker_ReplacesATrackerAtomically_Replacement = Lib_Schema_Config['trackers'][number];
 

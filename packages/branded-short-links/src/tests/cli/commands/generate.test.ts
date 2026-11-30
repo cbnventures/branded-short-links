@@ -40,6 +40,9 @@ import type {
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDirPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ValidConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfigContent,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_BundleEntryPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesNextToTheConfigFileByDefault_WranglerTomlPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleConfigPath,
@@ -197,6 +200,33 @@ describe('generateWranglerToml', () => {
     const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_Output = readFileSync(customPath, 'utf-8');
 
     expect(output).toContain('name = "test-worker"');
+
+    return;
+  });
+
+  it('writes email binding for email notifiers', () => {
+    const emailConfig: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfig = {
+      ...validConfig,
+      notifiers: [{
+        type: 'email',
+        name: 'operations-email',
+        from: 'alerts@example.com',
+        to: 'owner@example.net',
+      }],
+    };
+    const emailConfigContent: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfigContent = JSON.stringify(emailConfig, null, 2);
+
+    writeFileSync(configPath!, emailConfigContent);
+
+    generateWranglerToml(configPath!, outputPath);
+
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_Output = readFileSync(outputPath!, 'utf-8');
+
+    expect(output).toContain('[[send_email]]');
+
+    expect(output).toContain('name = "BRANDED_SHORT_LINKS_EMAIL"');
+
+    expect(output).toContain('allowed_destination_addresses = ["owner@example.net"]');
 
     return;
   });

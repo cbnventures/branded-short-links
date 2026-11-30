@@ -3,10 +3,11 @@ import SwiftUI;
 ///
 /// Link Row View.
 ///
-/// One row of the links list: the shortcode, its redirect status code, and
-/// the destination it points to, used by the iOS list and the macOS sidebar.
+/// One row of the links list: the path and its redirect status badge over
+/// the destination, with a Copy button on the trailing side. Used by the
+/// iPhone list, the iPad sidebar, and the macOS sidebar.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct LinkRowView: View {
     ///
@@ -15,29 +16,85 @@ internal struct LinkRowView: View {
     /// Link the row describes. Its values are drawn verbatim because they
     /// come from the deployment's config, not from localized copy.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let link: DeploymentLink;
 
     ///
+    /// Link Row View - Is copied.
+    ///
+    /// Whether this link was just copied, which turns the Copy button into a
+    /// lime checkmark.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal let isCopied: Bool;
+
+    ///
+    /// Link Row View - On copy.
+    ///
+    /// Action run by the Copy button, which copies the full short link.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal let onCopy: () -> Void;
+
+    ///
+    /// Link Row View - On open.
+    ///
+    /// Action run by tapping the row's texts, which opens the link's detail
+    /// on iOS. Nil on macOS, where the list selection does that.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var onOpen: (() -> Void)? = nil;
+
+    ///
     /// Link Row View - Body.
     ///
-    /// Stacks the shortcode and status badge over the shortened destination,
-    /// truncating long values in the middle.
+    /// Places the texts beside the Copy button, wrapping the texts in a
+    /// plain button when the row opens the detail itself.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
+        HStack(spacing: 12) {
+            if let onOpen = self.onOpen {
+                Button(action: onOpen) {
+                    self.texts
+                        .contentShape(Rectangle());
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows details");
+            } else {
+                self.texts;
+            }
+
+            LinkCopyButton(isCopied: self.isCopied, action: self.onCopy);
+        };
+    }
+
+    ///
+    /// Link Row View - Texts.
+    ///
+    /// Path and badge on the first line, destination on the second,
+    /// truncating long values in the middle. VoiceOver still reads the full
+    /// short link in place of the path.
+    ///
+    /// - Since: 2.2.0
+    ///
+    private var texts: some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: self.link.shortcode)
+            HStack(alignment: .center, spacing: 8) {
+                Text(verbatim: self.link.displayTitle)
                     .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
-                    .truncationMode(.middle);
+                    .truncationMode(.middle)
+                    .accessibilityLabel(Text(verbatim: self.link.displayBrandedURL));
 
-                Spacer(minLength: 4);
-
-                RedirectStatusBadge(httpResponse: self.link.httpResponse);
+                RedirectStatusBadge(httpResponse: self.link.httpResponse)
+                    .fixedSize();
             }
 
             Text(verbatim: self.link.displayRedirectURL)
@@ -46,18 +103,96 @@ internal struct LinkRowView: View {
                 .lineLimit(1)
                 .truncationMode(.middle);
         }
-        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine);
+    }
+}
+
+///
+/// Link Copy Button.
+///
+/// Rounded-square button on a link row: a tonal lime copy symbol that turns
+/// into a filled lime checkmark with dark ink while the copy is confirmed.
+///
+/// - Since: 2.2.0
+///
+internal struct LinkCopyButton: View {
+    ///
+    /// Link Copy Button - Is copied.
+    ///
+    /// Whether to show the checkmark instead of the copy symbol.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal let isCopied: Bool;
+
+    ///
+    /// Link Copy Button - Action.
+    ///
+    /// Copies the short link.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal let action: () -> Void;
+
+    ///
+    /// Link Copy Button - Side.
+    ///
+    /// Side length: 42 points on iOS for a comfortable tap target and 30
+    /// points in the denser macOS sidebar.
+    ///
+    /// - Since: 2.2.0
+    ///
+    private var side: CGFloat {
+        #if os(iOS)
+        return 42;
+        #else
+        return 30;
+        #endif
+    }
+
+    ///
+    /// Link Copy Button - Body.
+    ///
+    /// Draws the symbol on the rounded square, swapping fill and symbol when
+    /// copied.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var body: some View {
+        let symbolName = (self.isCopied) ? "checkmark" : "doc.on.doc";
+        let symbolColor = (self.isCopied) ? BrandPalette.ink : BrandPalette.accent;
+        let fillColor = (self.isCopied) ? BrandPalette.lime : BrandPalette.tonalFill;
+        let accessibilityTitle: LocalizedStringKey = (self.isCopied) ? "Copied" : "Copy Short Link";
+
+        let tile = Image(systemName: symbolName)
+            .font(.system(size: self.side * 0.4, weight: .semibold))
+            .foregroundStyle(symbolColor)
+            .frame(width: self.side, height: self.side)
+            .background(
+                RoundedRectangle(cornerRadius: self.side * 0.29, style: .continuous)
+                    .fill(fillColor)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: self.side * 0.29, style: .continuous))
+            .contentTransition(.symbolEffect(.replace));
+
+        return Button(action: self.action) {
+            tile;
+        }
+        .buttonStyle(.borderless)
+        .animation(.easeOut(duration: 0.15), value: self.isCopied)
+        .accessibilityLabel(accessibilityTitle)
+        .help("Copy Short Link");
     }
 }
 
 ///
 /// Redirect Status Badge.
 ///
-/// Small capsule showing a link's redirect status code, so permanent and
-/// temporary redirects can be told apart while scanning the list.
+/// Small monospaced badge showing a link's redirect status code: lime for
+/// permanent redirects (301, 308) and amber for temporary ones.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct RedirectStatusBadge: View {
     ///
@@ -66,7 +201,7 @@ internal struct RedirectStatusBadge: View {
     /// Redirect status code to show, such as 301 or 302, exactly as the link
     /// is configured on the deployment.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let httpResponse: Int;
 
@@ -76,7 +211,7 @@ internal struct RedirectStatusBadge: View {
     /// Status code as plain digits, kept out of localization so it never
     /// picks up grouping separators.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private var statusCodeLabel: String {
         return String(self.httpResponse);
@@ -85,19 +220,29 @@ internal struct RedirectStatusBadge: View {
     ///
     /// Redirect Status Badge - Body.
     ///
-    /// Draws the code in small monospaced digits on a tinted capsule that
-    /// reads as metadata rather than a control.
+    /// Draws the code in small monospaced digits on a tinted rounded
+    /// rectangle, read by VoiceOver as, for example, "301, permanent
+    /// redirect".
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
-        Text(verbatim: self.statusCodeLabel)
-            .font(.caption2.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.secondary)
+        let isPermanent = DeploymentLink.isPermanentRedirect(httpResponse: self.httpResponse);
+        let textColor = (isPermanent) ? BrandPalette.accent : BrandPalette.amber;
+        let fillColor = (isPermanent) ? BrandPalette.tonalFill : BrandPalette.amberFill;
+        let permanenceLabel = DeploymentLink.redirectPermanenceTitle(httpResponse: self.httpResponse).lowercased();
+        let accessibilityText = "\(self.statusCodeLabel), \(permanenceLabel) redirect";
+
+        return Text(verbatim: self.statusCodeLabel)
+            .font(.caption2.monospaced().weight(.semibold))
+            .foregroundStyle(textColor)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Color.secondary.opacity(0.12), in: Capsule())
-            .accessibilityLabel("Status \(self.statusCodeLabel)");
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(fillColor)
+            )
+            .accessibilityLabel(Text(verbatim: accessibilityText));
     }
 }
 
@@ -107,7 +252,7 @@ internal struct RedirectStatusBadge: View {
 /// Copy, share, and open actions for a link, shown when a row is long
 /// pressed on iOS or secondary clicked on macOS.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct LinkContextMenuItems: View {
     ///
@@ -116,7 +261,7 @@ internal struct LinkContextMenuItems: View {
     /// Read to leave out Open Short Link during the demo, whose example.com
     /// links do not redirect anywhere.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -126,7 +271,7 @@ internal struct LinkContextMenuItems: View {
     /// System action that opens the short link or its destination in the
     /// person's default browser.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Environment(\.openURL) private var openURL;
 
@@ -136,9 +281,19 @@ internal struct LinkContextMenuItems: View {
     /// Link the menu acts on, supplied by the list row that was long pressed
     /// or secondary clicked.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let link: DeploymentLink;
+
+    ///
+    /// Link Context Menu Items - On copy short link.
+    ///
+    /// Copies the short link with the list's confirmation, or nil to copy it
+    /// without one.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var onCopyShortLink: (() -> Void)? = nil;
 
     ///
     /// Link Context Menu Items - Body.
@@ -146,11 +301,15 @@ internal struct LinkContextMenuItems: View {
     /// Lists the copy and share actions first, then the open actions after a
     /// divider, skipping any URL that cannot be parsed.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
         Button {
-            PlatformClipboard.copy(self.link.brandedURL);
+            if let onCopyShortLink = self.onCopyShortLink {
+                onCopyShortLink();
+            } else {
+                PlatformClipboard.copy(self.link.brandedURL);
+            }
         } label: {
             Label("Copy Short Link", systemImage: "doc.on.doc");
         }
@@ -162,7 +321,7 @@ internal struct LinkContextMenuItems: View {
         }
 
         if let brandedURL = self.link.openableBrandedURL {
-            ShareLink(item: brandedURL) {
+            PlatformShareButton(url: brandedURL, presentationDelay: .milliseconds(350)) {
                 Label("Share Short Link", systemImage: "square.and.arrow.up");
             }
         }

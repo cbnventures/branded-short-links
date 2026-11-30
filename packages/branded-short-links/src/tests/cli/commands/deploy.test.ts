@@ -4,17 +4,27 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { Bootstrap } from '@cbnventures/nova/toolkit';
+import { Bootstrap, Logger } from '@cbnventures/nova/toolkit';
 import {
   afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
 import { APP_NAME } from '../../../lib/item.js';
+import { Runner as PublicDnsUnreachableError } from '../../../lib/public-dns-unreachable-error.js';
+import { Runner as PublicDnsAdapter } from '../../../lib/public-dns.js';
 
 import type {
   Tests_Cli_Commands_Deploy_Chalk_ChalkDefault,
   Tests_Cli_Commands_Deploy_ChalkIdentity_Returns,
   Tests_Cli_Commands_Deploy_ChalkIdentity_S,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_FetchSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_InfoSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_PendingSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_InfoSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_WarnSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsAboutHostsThatAreNotAttachedOrDoNotResolveYet_WarnSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_PendingSpy,
+  Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_WarnSpy,
   Tests_Cli_Commands_Deploy_ConfigDir,
   Tests_Cli_Commands_Deploy_DeployModule,
   Tests_Cli_Commands_Deploy_EnvFilePath,
@@ -498,6 +508,153 @@ describe('printLinksSummary', () => {
     const output: Tests_Cli_Commands_Deploy_PrintLinksSummary_DoesNotPrintUndefinedWhenTheFallbackURLIsMissing_Output = getWrittenOutput();
 
     expect(output).not.toContain('undefined');
+
+    return;
+  });
+
+  return;
+});
+
+describe('checkCustomDomains', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('confirms attached custom domains that resolve publicly', async () => {
+    const fetchSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_FetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [
+        {
+          hostname: 'example.com',
+          service: 'bsl',
+        },
+        {
+          hostname: 'www.example.com',
+          service: 'bsl',
+        },
+      ],
+    })));
+    const pendingSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_PendingSpy = vi.spyOn(PublicDnsAdapter, 'findPendingRecords').mockResolvedValue([]);
+    const infoSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_InfoSpy = vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
+
+    await deployModule!.checkCustomDomains('token', {
+      zoneId: 'zone-id',
+      accountId: 'account-id',
+      zoneName: 'example.com',
+    }, 'bsl', 'example.com');
+
+    expect(String(fetchSpy.mock.calls[0]![0])).toBe('https://api.cloudflare.com/client/v4/accounts/account-id/workers/domains?zone_id=zone-id');
+
+    expect(pendingSpy).toHaveBeenCalledWith([
+      {
+        type: 'A',
+        name: 'example.com',
+        content: undefined,
+      },
+      {
+        type: 'A',
+        name: 'www.example.com',
+        content: undefined,
+      },
+    ]);
+
+    expect(infoSpy).toHaveBeenCalledWith('Custom domains are attached to the Worker and resolve publicly.');
+
+    return;
+  });
+
+  it('warns about hosts that are not attached or do not resolve yet', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [{
+        hostname: 'example.com',
+        service: 'bsl',
+      }],
+    })));
+
+    vi.spyOn(PublicDnsAdapter, 'findPendingRecords').mockResolvedValue(['A example.com']);
+
+    vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
+
+    const warnSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsAboutHostsThatAreNotAttachedOrDoNotResolveYet_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+    await deployModule!.checkCustomDomains('token', {
+      zoneId: 'zone-id',
+      accountId: 'account-id',
+      zoneName: 'example.com',
+    }, 'bsl', 'example.com');
+
+    expect(warnSpy).toHaveBeenCalledWith('"www.example.com" is not attached to the "bsl" Worker. Check Workers & Pages > bsl > Settings > Domains & Routes in the Cloudflare dashboard.');
+
+    expect(warnSpy).toHaveBeenCalledWith('These custom domains don\'t resolve on public DNS yet: A example.com. Short links there start working once they do; deploy again later to check.');
+
+    return;
+  });
+
+  it('warns when cloudflare cannot list the custom domains', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({
+      success: false,
+      errors: [{
+        code: 10000,
+        message: 'Authentication error',
+      }],
+      result: null,
+    }), { status: 403 }));
+
+    vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
+
+    const pendingSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_PendingSpy = vi.spyOn(PublicDnsAdapter, 'findPendingRecords');
+    const warnSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+    await deployModule!.checkCustomDomains('token', {
+      zoneId: 'zone-id',
+      accountId: 'account-id',
+      zoneName: 'example.com',
+    }, 'bsl', 'example.com');
+
+    expect(warnSpy.mock.calls[0]![0]).toContain('Could not read the Worker\'s custom domains from Cloudflare');
+
+    expect(pendingSpy).not.toHaveBeenCalled();
+
+    return;
+  });
+
+  it('skips the dns check when public dns cannot be reached', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [
+        {
+          hostname: 'example.com',
+          service: 'bsl',
+        },
+        {
+          hostname: 'www.example.com',
+          service: 'bsl',
+        },
+      ],
+    })));
+
+    vi.spyOn(PublicDnsAdapter, 'findPendingRecords').mockRejectedValue(new PublicDnsUnreachableError('cloudflare-dns.com'));
+
+    const infoSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_InfoSpy = vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
+    const warnSpy: Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+    await deployModule!.checkCustomDomains('token', {
+      zoneId: 'zone-id',
+      accountId: 'account-id',
+      zoneName: 'example.com',
+    }, 'bsl', 'example.com');
+
+    expect(warnSpy).toHaveBeenCalledWith('Couldn\'t reach public DNS (cloudflare-dns.com), so the custom domain check was skipped.');
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+
+    expect(infoSpy).not.toHaveBeenCalledWith('Custom domains are attached to the Worker and resolve publicly.');
 
     return;
   });

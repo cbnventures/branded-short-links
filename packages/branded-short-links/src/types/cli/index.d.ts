@@ -58,6 +58,8 @@ export type Cli_Index_Main_AddedUser = {
   access_key: Cli_Index_Main_AddedUser_AccessKey;
 };
 
+export type Cli_Index_Main_AddWorkerUrl = string;
+
 export type Cli_Index_Main_RotateUsername = string;
 
 export type Cli_Index_Main_RotateOptions_Format = string;
@@ -77,6 +79,12 @@ export type Cli_Index_Main_RotatedUser = {
   access_key: Cli_Index_Main_RotatedUser_AccessKey;
 };
 
+export type Cli_Index_Main_RotatedAddWorkerUrl = string;
+
+export type Cli_Index_Main_QrUsername = string;
+
+export type Cli_Index_Main_QrAddWorkerUrl = string;
+
 export type Cli_Index_Main_RemoveUsername = string;
 
 export type Cli_Index_Main_LinksCommand = Command;
@@ -84,6 +92,8 @@ export type Cli_Index_Main_LinksCommand = Command;
 export type Cli_Index_Main_TypedShortcode = string;
 
 export type Cli_Index_Main_TrackersCommand = Command;
+
+export type Cli_Index_Main_NotifierCommand = Command;
 
 export type Cli_Index_Main_TypedName = string;
 

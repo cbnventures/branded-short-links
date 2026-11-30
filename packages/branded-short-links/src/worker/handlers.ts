@@ -1,24 +1,31 @@
 import { APP_LINKS_API_PATH } from '../lib/item.js';
 import { trailingSlashPattern } from '../lib/regex.js';
 import { handleAppLinksRequest } from './app-api.js';
-import { landingPage, notFoundPage } from './landing/page.js';
+import { landingPage, notFoundPage, redirectPage } from './landing/page.js';
+import { sendEventNotification } from './notify.js';
 import { fireTrackers } from './trackers.js';
 
 import type {
   Worker_Handlers_HandleRequest_Config,
   Worker_Handlers_HandleRequest_Ctx,
+  Worker_Handlers_HandleRequest_EmailBinding,
   Worker_Handlers_HandleRequest_FallbackLogPayload,
   Worker_Handlers_HandleRequest_FallbackResponse,
   Worker_Handlers_HandleRequest_FallbackUrl,
   Worker_Handlers_HandleRequest_FireTrackersPromise,
+  Worker_Handlers_HandleRequest_NotFoundBody,
   Worker_Handlers_HandleRequest_Pathname,
+  Worker_Handlers_HandleRequest_PathNotificationPromise,
   Worker_Handlers_HandleRequest_RedirectLogPayload,
   Worker_Handlers_HandleRequest_RedirectResponse,
   Worker_Handlers_HandleRequest_Request,
   Worker_Handlers_HandleRequest_RequestUrl,
   Worker_Handlers_HandleRequest_Returns,
   Worker_Handlers_HandleRequest_RootLogPayload,
+  Worker_Handlers_HandleRequest_RootNotificationPromise,
+  Worker_Handlers_HandleRequest_RootPage,
   Worker_Handlers_HandleRequest_RootResponse,
+  Worker_Handlers_HandleRequest_RootStatus,
   Worker_Handlers_HandleRequest_Shortcode,
 } from '../types/worker/handlers.d.ts';
 
@@ -36,6 +43,7 @@ async function handleRequest(
   request: Worker_Handlers_HandleRequest_Request,
   config: Worker_Handlers_HandleRequest_Config,
   ctx: Worker_Handlers_HandleRequest_Ctx,
+  emailBinding?: Worker_Handlers_HandleRequest_EmailBinding,
 ): Worker_Handlers_HandleRequest_Returns {
   const requestUrl: Worker_Handlers_HandleRequest_RequestUrl = new URL(request['url']);
 
@@ -43,7 +51,7 @@ async function handleRequest(
   const pathname: Worker_Handlers_HandleRequest_Pathname = requestUrl['pathname'].replace(trailingSlashPattern, '') || '/';
 
   if (pathname === APP_LINKS_API_PATH) {
-    return handleAppLinksRequest(request, config);
+    return handleAppLinksRequest(request, config, ctx, emailBinding);
   }
 
   const shortcode: Worker_Handlers_HandleRequest_Shortcode = config['links']['items'].find((item) => pathname === item['shortcode']);
@@ -51,25 +59,53 @@ async function handleRequest(
   // GET/HEAD → landing page, not found, fallback, or redirect.
   if (request['method'] === 'GET' || request['method'] === 'HEAD') {
     if (shortcode === undefined) {
+      const rootPage: Worker_Handlers_HandleRequest_RootPage = config['links']['root_page'] ?? true;
+
       // No fallback URL configured.
       if (config['links']['fallback_url'] === undefined) {
         if (pathname === '/' || pathname === '') {
-          return landingPage(config);
+          if (rootPage === true) {
+            return landingPage(config);
+          }
+
+          const notFoundBody: Worker_Handlers_HandleRequest_NotFoundBody = JSON.stringify({
+            status: 'error',
+            message: 'Not found',
+          }, null, 2);
+          const rootNotificationPromise: Worker_Handlers_HandleRequest_RootNotificationPromise = sendEventNotification(config['notifiers'] ?? [], 'unknown-short-link', {
+            path: pathname,
+            shortcode: pathname,
+          }, emailBinding);
+
+          ctx.waitUntil(rootNotificationPromise);
+
+          return new Response((request['method'] === 'HEAD') ? null : notFoundBody, {
+            status: 404,
+            headers: { 'Content-Type': 'application/json' },
+          });
         }
 
-        return notFoundPage(config);
+        const pathNotificationPromise: Worker_Handlers_HandleRequest_PathNotificationPromise = sendEventNotification(config['notifiers'] ?? [], 'unknown-short-link', {
+          path: pathname,
+          shortcode: pathname,
+        }, emailBinding);
+
+        ctx.waitUntil(pathNotificationPromise);
+
+        return notFoundPage(config, requestUrl);
       }
 
       // Fallback URL configured → redirect.
       const fallbackUrl: Worker_Handlers_HandleRequest_FallbackUrl = new URL(config['links']['fallback_url']);
 
       if (pathname === '/' || pathname === '') {
-        const rootResponse: Worker_Handlers_HandleRequest_RootResponse = Response.redirect(fallbackUrl['origin'], 301);
+        const rootStatus: Worker_Handlers_HandleRequest_RootStatus = (rootPage === true) ? 200 : 301;
+        const rootResponse: Worker_Handlers_HandleRequest_RootResponse = (rootPage === true) ? redirectPage(config, fallbackUrl['origin']) : Response.redirect(fallbackUrl['origin'], 301);
 
         const rootLogPayload: Worker_Handlers_HandleRequest_RootLogPayload = JSON.stringify({
           shortcode: null,
           redirect_url: fallbackUrl['origin'],
-          http_response: 301,
+          http_response: rootStatus,
           trackers: [],
         });
 
@@ -96,7 +132,7 @@ async function handleRequest(
     }
 
     // Fire trackers in background, redirect immediately.
-    const fireTrackersPromise: Worker_Handlers_HandleRequest_FireTrackersPromise = fireTrackers(config['trackers'], request, shortcode);
+    const fireTrackersPromise: Worker_Handlers_HandleRequest_FireTrackersPromise = fireTrackers(config['trackers'], request, shortcode, config['notifiers'] ?? [], emailBinding);
 
     ctx.waitUntil(fireTrackersPromise);
 

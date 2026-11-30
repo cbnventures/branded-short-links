@@ -1,6 +1,13 @@
-import type { vi } from 'vitest';
+import type { Logger } from '@cbnventures/nova/toolkit';
+import type { MockInstance, vi } from 'vitest';
 
-import type { loadEnvToken, printLinksSummary, saveEnvToken } from '../../../../cli/commands/deploy.js';
+import type {
+  checkCustomDomains,
+  loadEnvToken,
+  printLinksSummary,
+  saveEnvToken,
+} from '../../../../cli/commands/deploy.js';
+import type { Runner as PublicDnsAdapter } from '../../../../lib/public-dns.js';
 import type { Lib_Schema_Config } from '../../../lib/schema.d.ts';
 
 /**
@@ -20,6 +27,8 @@ export type Tests_Cli_Commands_Deploy_OriginalXdgConfigHome = string | undefined
 
 export type Tests_Cli_Commands_Deploy_TempConfigHome = string | undefined;
 
+export type Tests_Cli_Commands_Deploy_DeployModule_CheckCustomDomains = typeof checkCustomDomains;
+
 export type Tests_Cli_Commands_Deploy_DeployModule_LoadEnvToken = typeof loadEnvToken;
 
 export type Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken = typeof saveEnvToken;
@@ -27,6 +36,7 @@ export type Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken = typeof saveEnv
 export type Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary = typeof printLinksSummary;
 
 export type Tests_Cli_Commands_Deploy_DeployModule = {
+  checkCustomDomains: Tests_Cli_Commands_Deploy_DeployModule_CheckCustomDomains;
   loadEnvToken: Tests_Cli_Commands_Deploy_DeployModule_LoadEnvToken;
   saveEnvToken: Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken;
   printLinksSummary: Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary;
@@ -55,6 +65,42 @@ export type Tests_Cli_Commands_Deploy_Chalk_ChalkDefault = Record<string, (input
 export type Tests_Cli_Commands_Deploy_ChalkIdentity_S = string;
 
 export type Tests_Cli_Commands_Deploy_ChalkIdentity_Returns = string;
+
+/**
+ * Tests - CLI - Commands - Deploy - Check Custom Domains - Confirms Attached Custom Domains That Resolve Publicly.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_PendingSpy = MockInstance<typeof PublicDnsAdapter['findPendingRecords']>;
+
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_ConfirmsAttachedCustomDomainsThatResolvePublicly_InfoSpy = MockInstance<typeof Logger['info']>;
+
+/**
+ * Tests - CLI - Commands - Deploy - Check Custom Domains - Skips The Dns Check When Public Dns Cannot Be Reached.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_InfoSpy = MockInstance<typeof Logger['info']>;
+
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_SkipsTheDnsCheckWhenPublicDnsCannotBeReached_WarnSpy = MockInstance<typeof Logger['warn']>;
+
+/**
+ * Tests - CLI - Commands - Deploy - Check Custom Domains - Warns About Hosts That Are Not Attached Or Do Not Resolve Yet.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsAboutHostsThatAreNotAttachedOrDoNotResolveYet_WarnSpy = MockInstance<typeof Logger['warn']>;
+
+/**
+ * Tests - CLI - Commands - Deploy - Check Custom Domains - Warns When Cloudflare Cannot List The Custom Domains.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_PendingSpy = MockInstance<typeof PublicDnsAdapter['findPendingRecords']>;
+
+export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_WarnSpy = MockInstance<typeof Logger['warn']>;
 
 /**
  * Tests - CLI - Commands - Deploy - Get Written Output.

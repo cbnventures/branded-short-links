@@ -1,5 +1,6 @@
 {
   "links": {
+    "root_page": true,
     "fallback_url": "https://example.com",
     "items": [
       {
@@ -10,6 +11,7 @@
     ]
   },
   "trackers": [],
+  "notifiers": [],
   "app_access": {
     "users": []
   },

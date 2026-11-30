@@ -341,6 +341,17 @@ export type Tests_Worker_Landing_Page_MaskConfig_OmitsFallbackUrlWhenUndefined_M
 export type Tests_Worker_Landing_Page_MaskConfig_OmitsFallbackUrlWhenUndefined_Links = Record<string, unknown>;
 
 /**
+ * Tests - Worker - Landing - Page - Mask Config - Omits Notifier Credentials From Debug Config.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_NotifierConfig = Lib_Schema_Config & {};
+
+export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Masked = Record<string, unknown>;
+
+export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers = Array<Record<string, unknown>>;
+
+/**
  * Tests - Worker - Landing - Page - Mask Config - Preserves Fallback Url Unmasked.
  *
  * @since 2.0.0
@@ -403,3 +414,12 @@ export type Tests_Worker_Landing_Page_NotFoundPage_ContainsShortcodeNotFoundText
 export type Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_Response = Response;
 
 export type Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_ContentType = string | null;
+
+/**
+ * Tests - Worker - Landing - Page - Redirect Page - Renders Countdown Redirect Page Safely.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Response = Response;
+
+export type Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Body = string;

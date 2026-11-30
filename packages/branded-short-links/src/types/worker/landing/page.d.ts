@@ -9,9 +9,7 @@ export type Worker_Landing_Page_SharedStyles = string;
 
 export type Worker_Landing_Page_GithubIcon = string;
 
-export type Worker_Landing_Page_LinkIcon = string;
-
-export type Worker_Landing_Page_AlertIcon = string;
+export type Worker_Landing_Page_LogoIcon = string;
 
 /**
  * Worker - Landing - Page - Escape Html.
@@ -62,10 +60,41 @@ export type Worker_Landing_Page_MaskValue_Returns = string;
  */
 export type Worker_Landing_Page_NotFoundPage_Config = Lib_Schema_Config;
 
+export type Worker_Landing_Page_NotFoundPage_RequestUrl = URL;
+
 export type Worker_Landing_Page_NotFoundPage_Returns = Response;
+
+export type Worker_Landing_Page_NotFoundPage_RequestedLocation = string;
+
+export type Worker_Landing_Page_NotFoundPage_SiteOrigin = string;
+
+export type Worker_Landing_Page_NotFoundPage_SiteHost = string;
 
 export type Worker_Landing_Page_NotFoundPage_MaskedJson = string;
 
 export type Worker_Landing_Page_NotFoundPage_DebugHtml = string;
 
 export type Worker_Landing_Page_NotFoundPage_Html = string;
+
+/**
+ * Worker - Landing - Page - Redirect Page.
+ *
+ * @since 2.2.0
+ */
+export type Worker_Landing_Page_RedirectPage_Config = Lib_Schema_Config;
+
+export type Worker_Landing_Page_RedirectPage_Destination = string;
+
+export type Worker_Landing_Page_RedirectPage_Returns = Response;
+
+export type Worker_Landing_Page_RedirectPage_DestinationUrl = URL;
+
+export type Worker_Landing_Page_RedirectPage_DestinationHost = string;
+
+export type Worker_Landing_Page_RedirectPage_DestinationHref = string;
+
+export type Worker_Landing_Page_RedirectPage_MaskedJson = string;
+
+export type Worker_Landing_Page_RedirectPage_DebugHtml = string;
+
+export type Worker_Landing_Page_RedirectPage_Html = string;

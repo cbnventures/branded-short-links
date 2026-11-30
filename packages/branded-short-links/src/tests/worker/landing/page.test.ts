@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  landingPage, maskConfig, maskValue, notFoundPage,
+  landingPage, maskConfig, maskValue, notFoundPage, redirectPage,
 } from '../../../worker/landing/page.js';
 
 import type {
@@ -44,6 +44,9 @@ import type {
   Tests_Worker_Landing_Page_MaskConfig_OmitsFallbackUrlWhenUndefined_Links,
   Tests_Worker_Landing_Page_MaskConfig_OmitsFallbackUrlWhenUndefined_Masked,
   Tests_Worker_Landing_Page_MaskConfig_OmitsFallbackUrlWhenUndefined_NoFallbackConfig,
+  Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Masked,
+  Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_NotifierConfig,
+  Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers,
   Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links,
   Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Masked,
   Tests_Worker_Landing_Page_MaskConfig_PreservesSettingsUnmasked_Masked,
@@ -58,6 +61,8 @@ import type {
   Tests_Worker_Landing_Page_NotFoundPage_ContainsShortcodeNotFoundText_Response,
   Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_ContentType,
   Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_Response,
+  Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Body,
+  Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Response,
 } from '../../../types/tests/worker/landing/page.test.d.ts';
 
 const mockConfig: Tests_Worker_Landing_Page_MockConfig = {
@@ -114,6 +119,14 @@ describe('landingPage', () => {
 
     expect(body).toContain('Branded Short Links');
 
+    expect(body).toContain('Operational');
+
+    expect(body).toContain('https://bsl.cbnventures.io/');
+
+    expect(body).toContain('class="logo"');
+
+    expect(body).not.toContain('<script>');
+
     return;
   });
 
@@ -131,6 +144,7 @@ describe('landingPage', () => {
       ...mockConfig,
       settings: {
         ...mockConfig['settings'],
+        base_domain: '<img src=x onerror=alert(1)>',
         show_response_output: true,
       },
     };
@@ -140,7 +154,9 @@ describe('landingPage', () => {
 
     expect(body).toContain('class="debug"');
 
-    expect(body).toContain('bsl.example.com');
+    expect(body).toContain('&lt;img src=x onerror=alert(1)&gt;');
+
+    expect(body).not.toContain('<img src=x onerror=alert(1)>');
 
     expect(body).not.toContain('https://github.com/example');
 
@@ -169,7 +185,7 @@ describe('landingPage', () => {
 
 describe('notFoundPage', () => {
   it('returns 404 with correct content type', () => {
-    const response: Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_Response = notFoundPage(mockConfig);
+    const response: Tests_Worker_Landing_Page_NotFoundPage_Returns404WithCorrectContentType_Response = notFoundPage(mockConfig, new URL('https://bsl.example.com/missing'));
 
     expect(response['status']).toBe(404);
 
@@ -181,19 +197,60 @@ describe('notFoundPage', () => {
   });
 
   it('contains "Shortcode Not Found" text', async () => {
-    const response: Tests_Worker_Landing_Page_NotFoundPage_ContainsShortcodeNotFoundText_Response = notFoundPage(mockConfig);
+    const response: Tests_Worker_Landing_Page_NotFoundPage_ContainsShortcodeNotFoundText_Response = notFoundPage(mockConfig, new URL('https://bsl.example.com/missing'));
     const body: Tests_Worker_Landing_Page_NotFoundPage_ContainsShortcodeNotFoundText_Body = await response.text();
 
-    expect(body).toContain('Shortcode Not Found');
+    expect(body).toContain('Link not found');
+
+    expect(body).not.toContain('<script>');
 
     return;
   });
 
   it('contains 404 badge', async () => {
-    const response: Tests_Worker_Landing_Page_NotFoundPage_Contains404Badge_Response = notFoundPage(mockConfig);
+    const response: Tests_Worker_Landing_Page_NotFoundPage_Contains404Badge_Response = notFoundPage(mockConfig, new URL('https://bsl.example.com/missing'));
     const body: Tests_Worker_Landing_Page_NotFoundPage_Contains404Badge_Body = await response.text();
 
     expect(body).toContain('404');
+
+    return;
+  });
+
+  return;
+});
+
+describe('redirectPage', () => {
+  it('renders countdown redirect page safely', async () => {
+    const response: Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Response = redirectPage(mockConfig, 'https://www.example.com/path?ignored=true');
+    const body: Tests_Worker_Landing_Page_RedirectPage_RendersCountdownRedirectPageSafely_Body = await response.text();
+
+    expect(response['status']).toBe(200);
+
+    expect(body).toContain('<meta name="robots" content="noindex">');
+
+    expect(body).toContain('role="status" aria-live="polite"');
+
+    expect(body).toContain('Taking you to <strong>www.example.com</strong>');
+
+    expect(body).toContain('data-countdown-seconds>5</span>s');
+
+    expect(body).toContain('href="https://www.example.com"');
+
+    expect(body).toContain('Stay here');
+
+    expect(body).toContain('redirectDelay = 5000');
+
+    expect(body).toContain('Redirect cancelled.');
+
+    expect(body).toContain('prefers-reduced-motion: reduce');
+
+    expect(body).toContain('hostname.endsWith(\'.localhost\')');
+
+    expect(body).toContain('hostname === \'127.0.0.1\'');
+
+    expect(body).toContain('hostname === \'[::1]\'');
+
+    expect(body).toContain('hostname === \'0.0.0.0\'');
 
     return;
   });
@@ -376,6 +433,33 @@ describe('maskConfig', () => {
     expect(trackers[0]!['url']).not.toBe('https://webhook.example.com');
 
     expect('token' in trackers[0]!).toBe(false);
+
+    return;
+  });
+
+  it('omits notifier credentials from debug config', () => {
+    const notifierConfig: Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_NotifierConfig = {
+      ...mockConfig,
+      notifiers: [{
+        type: 'webhook',
+        name: 'operations',
+        url: 'https://webhook.example.com/operations',
+        token: 'example-secret-token',
+        events: ['config-error'],
+      }],
+    };
+    const masked: Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Masked = maskConfig(notifierConfig);
+    const notifiers: Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers = masked['notifiers'] as Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers;
+
+    expect(notifiers).toEqual([{
+      type: 'webhook',
+      name: 'operations',
+      events: ['config-error'],
+    }]);
+
+    expect(JSON.stringify(masked)).not.toContain('example-secret-token');
+
+    expect(JSON.stringify(masked)).not.toContain('https://webhook.example.com/operations');
 
     return;
   });

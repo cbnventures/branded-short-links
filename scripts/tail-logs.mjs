@@ -12,6 +12,7 @@ import { dirname, join, resolve } from 'node:path';
 import prompts from 'prompts';
 
 import { PATTERN_CLOUDFLARE_API_TOKEN } from './lib/regex.mjs';
+import { buildWindowsCommandLine } from './lib/windows-command.mjs';
 
 /**
  * Tail Logs - Toolkit.
@@ -645,12 +646,23 @@ async function startTail(token, accountId, scriptName) {
 
   writeFileSync(join(tailDir, 'wrangler.toml'), `name = "${scriptName}"\n`);
 
-  const tail = spawn('npx', [
+  const tailArguments = [
     'wrangler',
     'tail',
     '--format',
     'json',
-  ], {
+  ];
+
+  // Windows ships npx as "npx.cmd", which only a shell can start, so the arguments are quoted into one command line.
+  const tail = (process.platform === 'win32') ? spawn(buildWindowsCommandLine('npx', tailArguments), {
+    stdio: [
+      'ignore',
+      'pipe',
+      'pipe',
+    ],
+    cwd: tailDir,
+    shell: true,
+  }) : spawn('npx', tailArguments, {
     stdio: [
       'ignore',
       'pipe',

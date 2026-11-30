@@ -1,0 +1,351 @@
+---
+id: notifications
+title: Notifications
+description: Send operational problem alerts through Apprise, Discord, email, Gotify, Matrix, ntfy, Reverse Proxy for ntfy, Pushover, Slack, Telegram, or webhooks.
+sidebar_position: 3
+keywords:
+  - branded short links
+  - notifications
+  - notifiers
+  - webhook
+  - ntfy
+  - alerts
+  - tracker failure
+tags:
+  - configuration
+  - notifications
+  - integrations
+---
+
+Send operational problem alerts through the service you already use. Notifications are a separate lane from [trackers](/docs/configuration/trackers/): trackers report ordinary short-link clicks, while notifications report rejected app sign-ins, unknown short links, invalid Worker configuration, and failed trackers.
+
+## Events
+
+Every notifier has an optional `events` array. Omit it to receive all four events, or list only the event IDs that notifier should receive.
+
+| Event ID               | When It Fires                                                                                                                                              |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `app-sign-in-rejected` | The private mobile-app links API returns `401` because its Basic authentication token is missing or wrong.                                                 |
+| `unknown-short-link`   | A visitor requests a short code that does not exist and the Worker returns an HTML or JSON `404`. A configured fallback redirect does not fire this event. |
+| `config-error`         | The Worker cannot load its bundled configuration and returns `500`.                                                                                        |
+| `tracker-failed`       | A click tracker fails to deliver. The notification includes the tracker's name, type, short code, path, and error.                                         |
+
+Unknown event IDs fail configuration validation. This example sends one notifier only the two visitor-facing events:
+
+```json title="config.json"
+{
+  "type": "webhook",
+  "name": "security-and-routing",
+  "url": "https://alerts.example.com/branded-short-links",
+  "token": "example-bearer-token",
+  "events": [
+    "app-sign-in-rejected",
+    "unknown-short-link"
+  ]
+}
+```
+
+## Supported Services
+
+Add any number of entries to the top-level `notifiers` list. Every entry needs a unique `name`, a supported `type`, its provider fields, and optionally `events`.
+
+| Type                 | Delivery Method                                                        |
+|----------------------|------------------------------------------------------------------------|
+| `apprise`            | Apprise API JSON request                                               |
+| `discord`            | Discord incoming webhook embed                                         |
+| `email`              | Cloudflare `send_email` binding                                        |
+| `gotify`             | Gotify message API                                                     |
+| `matrix`             | Matrix client-server room message API                                  |
+| `ntfy`               | ntfy JSON publish API                                                  |
+| `ntfy-reverse-proxy` | Versioned Branded Short Links JSON with optional bearer authentication |
+| `pushover`           | Pushover message API                                                   |
+| `slack`              | Slack incoming webhook                                                 |
+| `telegram`           | Telegram Bot API                                                       |
+| `webhook`            | Versioned Branded Short Links JSON with optional bearer authentication |
+
+Run `bsl deploy` after adding, editing, or removing a notifier. Notifier credentials remain in `config.json` and the generated `.wrangler/branded-short-links/config.json`, so keep both files private. Public debug output shows only notifier names, types, and event selections. The private app links API does not return notifiers.
+
+## Common Fields
+
+| Field    | Type       | Required | Description |
+|----------|:----------:|:--------:|-------------|
+| `type`   | `string`   | Yes | One of the supported service IDs. |
+| `name`   | `string`   | Yes | Unique notifier name. |
+| `events` | `string[]` | No | Event IDs to receive. Defaults to all four events. |
+
+## Apprise
+
+| Field  | Type     | Required | Description |
+|--------|:--------:|:--------:|-------------|
+| `url`  | `string` | Yes | HTTPS Apprise notification endpoint. |
+| `urls` | `string` | No | Apprise notification URLs passed to the API. |
+
+```bash
+bsl notifier add-apprise apprise \
+  --url https://apprise.example.com/notify/branded-short-links \
+  --urls 'discord://webhook-id/example-token'
+bsl notifier test apprise
+```
+
+Branded Short Links posts Apprise's `body`, `title`, `type`, and optional `urls` fields.
+
+## Discord
+
+| Field         | Type     | Required | Description |
+|---------------|:--------:|:--------:|-------------|
+| `webhook_url` | `string` | Yes | Discord incoming webhook URL under `discord.com/api/webhooks/` or `discordapp.com/api/webhooks/`. |
+
+```bash
+bsl notifier add-discord discord \
+  --webhook-url https://discord.com/api/webhooks/webhook-id/example-token
+bsl notifier test discord
+```
+
+The notification arrives as an embed containing the title, message, color, and occurrence time.
+
+## Email
+
+| Field  | Type     | Required | Description |
+|--------|:--------:|:--------:|-------------|
+| `from` | `string` | Yes | Sender on a domain configured for Cloudflare Email Sending. |
+| `to`   | `string` | Yes | Verified Cloudflare Email Routing destination. |
+
+```bash
+bsl notifier add-email email \
+  --from alerts@example.com \
+  --to owner@example.net
+```
+
+The generated `wrangler.toml` contains a `BRANDED_SHORT_LINKS_EMAIL` `send_email` binding and allows every unique configured email destination. The Worker sends a structured plain-text message through that binding.
+
+:::warning
+`bsl notifier test email` cannot send a message because the local Node.js CLI cannot access a deployed Worker's Cloudflare binding. Verify the sender domain, recipient, generated binding, and a real operational event after deployment.
+:::
+
+## Gotify
+
+| Field   | Type     | Required | Description |
+|---------|:--------:|:--------:|-------------|
+| `url`   | `string` | Yes | HTTPS Gotify server URL. |
+| `token` | `string` | Yes | Gotify application token. |
+
+```bash
+bsl notifier add-gotify gotify \
+  --url https://gotify.example.com \
+  --token example-application-token
+bsl notifier test gotify
+```
+
+The Worker posts `title`, `message`, and `priority` to the server's `/message` endpoint with `X-Gotify-Key` authentication.
+
+## Matrix
+
+| Field            | Type     | Required | Description |
+|------------------|:--------:|:--------:|-------------|
+| `homeserver_url` | `string` | Yes | HTTPS Matrix homeserver URL. |
+| `room_id`        | `string` | Yes | Canonical room ID beginning with `!`. |
+| `access_token`   | `string` | Yes | Access token for an account that can post to the room. |
+
+```bash
+bsl notifier add-matrix matrix \
+  --homeserver-url https://matrix.example.com \
+  --room-id '!room-id:example.com' \
+  --access-token example-access-token
+bsl notifier test matrix
+```
+
+The Worker sends an `m.text` event with a unique transaction ID and bearer authentication.
+
+## ntfy
+
+| Field    | Type     | Required | Description |
+|----------|:--------:|:--------:|-------------|
+| `server` | `string` | Yes | HTTPS ntfy server URL. |
+| `topic`  | `string` | Yes | Topic to publish to. |
+| `token`  | `string` | Yes | ntfy access token beginning with `tk_`. |
+
+```bash
+bsl notifier add-ntfy phone \
+  --server https://ntfy.example.com \
+  --topic branded-short-links \
+  --token tk_example123
+bsl notifier test phone
+```
+
+The Worker posts ntfy's `topic`, `title`, `message`, `priority`, and `tags` fields with bearer authentication. This notifier does not replace or change the `ntfy` click tracker; both types can appear in their separate lists.
+
+## Reverse Proxy for ntfy
+
+| Field   | Type     | Required | Description |
+|---------|:--------:|:--------:|-------------|
+| `url`   | `string` | Yes | HTTPS Reverse Proxy for ntfy context URL. |
+| `token` | `string` | No | Context bearer token. |
+
+```bash
+bsl notifier add-reverse-proxy reverse-proxy \
+  --url https://notifications.example.com/branded-short-links \
+  --token example-context-token
+bsl notifier test reverse-proxy
+```
+
+The Worker sends the [versioned payload](#versioned-payload) with `Content-Type: application/json` and optional bearer authentication. This notifier is separate from the `ntfy-reverse-proxy` click tracker.
+
+## Pushover
+
+| Field       | Type     | Required | Description |
+|-------------|:--------:|:--------:|-------------|
+| `user_key`  | `string` | Yes | Pushover user or group key. |
+| `app_token` | `string` | Yes | Pushover application API token. |
+
+```bash
+bsl notifier add-pushover pushover \
+  --user-key example-user-key \
+  --app-token example-application-token
+bsl notifier test pushover
+```
+
+The Worker posts Pushover's `user`, `token`, `title`, `message`, and `priority` fields.
+
+## Slack
+
+| Field         | Type     | Required | Description |
+|---------------|:--------:|:--------:|-------------|
+| `webhook_url` | `string` | Yes | Slack incoming webhook URL under `hooks.slack.com/`. |
+
+```bash
+bsl notifier add-slack slack \
+  --webhook-url https://hooks.slack.com/services/workspace/channel/example-secret
+bsl notifier test slack
+```
+
+The Worker posts Slack's `text` field and escapes `&`, `<`, and `>` before Slack formats the message.
+
+## Telegram
+
+| Field       | Type     | Required | Description |
+|-------------|:--------:|:--------:|-------------|
+| `bot_token` | `string` | Yes | Telegram bot token. |
+| `chat_id`   | `string` | Yes | Destination chat ID. |
+
+```bash
+bsl notifier add-telegram telegram \
+  --bot-token 123456789:example-token \
+  --chat-id -1001234567890
+bsl notifier test telegram
+```
+
+The Worker calls the Bot API's `sendMessage` method with disabled link previews.
+
+## Webhook
+
+| Field   | Type     | Required | Description |
+|---------|:--------:|:--------:|-------------|
+| `url`   | `string` | Yes | HTTPS webhook URL. |
+| `token` | `string` | No | Bearer token sent in the `Authorization` header. |
+
+```bash
+bsl notifier add-webhook automation \
+  --url https://automation.example.com/branded-short-links \
+  --token example-bearer-token \
+  --events config-error,tracker-failed
+bsl notifier test automation
+```
+
+The Worker posts the [versioned payload](#versioned-payload) as JSON.
+
+## Versioned Payload
+
+`webhook` and `ntfy-reverse-proxy` receive a version 1 JSON contract. This example shows a failed tracker with fake data:
+
+```json
+{
+  "version": 1,
+  "app": "branded-short-links",
+  "event": "tracker-failed",
+  "title": "Branded Short Links tracker delivery failed",
+  "message": "Event: tracker-failed\nPath: /docs\nShort code: /docs\nTracker: click analytics\nTracker type: plain-text\nError: Error: endpoint unavailable\nTime: 2026-11-17T12:00:00.000Z",
+  "priority": 3,
+  "tags": [
+    "warning",
+    "tracker-failed"
+  ],
+  "occurredAt": "2026-11-17T12:00:00.000Z",
+  "details": {
+    "path": "/docs",
+    "shortcode": "/docs",
+    "trackerName": "click analytics",
+    "trackerType": "plain-text",
+    "error": "Error: endpoint unavailable",
+    "suppressed": 0
+  }
+}
+```
+
+| Field                 | Version 1 Contract                                                                                 |
+|-----------------------|----------------------------------------------------------------------------------------------------|
+| `version`             | The number `1`.                                                                                    |
+| `app`                 | The string `branded-short-links`.                                                                  |
+| `event`               | One of the four operational event IDs, or `test` for a CLI test.                                   |
+| `title`               | Service-friendly event title.                                                                      |
+| `message`             | Plain-text event, path, optional short code or tracker context, error, time, and suppressed count. |
+| `priority`            | The number `3`.                                                                                    |
+| `tags`                | `warning` and the event ID for operational events; `test` for a CLI test.                          |
+| `occurredAt`          | ISO 8601 UTC timestamp.                                                                            |
+| `details.path`        | Request path associated with the event.                                                            |
+| `details.shortcode`   | Short code when the event concerns link routing or a tracker.                                      |
+| `details.trackerName` | Tracker name for `tracker-failed`.                                                                 |
+| `details.trackerType` | Tracker type for `tracker-failed`.                                                                 |
+| `details.error`       | Safe error description for `config-error` or `tracker-failed`.                                     |
+| `details.suppressed`  | Visitor-controlled events suppressed since the previous delivered notification.                    |
+
+Consumers should ignore unknown fields within version 1 and reject unsupported top-level versions.
+
+## Rate Limiting
+
+The Worker limits `unknown-short-link` and `app-sign-in-rejected` to at most one notification per event per minute in each Worker isolate. Repeated requests during that minute are counted but do not fan out. The next eligible notification includes the suppressed count in its message and `details.suppressed` field.
+
+Cloudflare can run several isolates, so this is an abuse guard rather than a global counter. `config-error` and `tracker-failed` are not visitor-controlled and are not rate-limited.
+
+## Delivery Behavior
+
+The Worker decides and returns the visitor response first while notifier delivery continues through background execution. Notifications never delay or change a redirect, `401`, `404`, or `500` response. Each notifier has its own 10-second timeout, and notifiers fan out independently.
+
+A notifier failure produces one safe warning containing its name, type, and error. It never triggers another notification, and credentials are not written to the warning.
+
+## Full Config Example
+
+```json title="config.json"
+{
+  "links": {
+    "root_page": true,
+    "items": [
+      {
+        "shortcode": "/docs",
+        "http_response": 302,
+        "redirect_url": "https://example.com/docs"
+      }
+    ]
+  },
+  "trackers": [],
+  "notifiers": [
+    {
+      "type": "ntfy",
+      "name": "operations",
+      "server": "https://ntfy.example.com",
+      "topic": "branded-short-links",
+      "token": "tk_example123",
+      "events": [
+        "app-sign-in-rejected",
+        "unknown-short-link",
+        "config-error",
+        "tracker-failed"
+      ]
+    }
+  ],
+  "settings": {
+    "worker_name": "branded-short-links",
+    "base_domain": "go.example.com",
+    "show_response_output": false
+  }
+}
+```

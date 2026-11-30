@@ -1,4 +1,5 @@
 import { lineBreakPattern } from '../lib/regex.js';
+import { sendEventNotification } from './notify.js';
 
 import type {
   Worker_Trackers_FireFacebook_Returns,
@@ -39,9 +40,14 @@ import type {
   Worker_Trackers_FirePosthog_Returns,
   Worker_Trackers_FirePosthog_Shortcode,
   Worker_Trackers_FirePosthog_Tracker,
+  Worker_Trackers_FireTrackers_EmailBinding,
+  Worker_Trackers_FireTrackers_Error,
   Worker_Trackers_FireTrackers_Index,
+  Worker_Trackers_FireTrackers_NotificationPromises,
+  Worker_Trackers_FireTrackers_Notifiers,
   Worker_Trackers_FireTrackers_Promises,
   Worker_Trackers_FireTrackers_Request,
+  Worker_Trackers_FireTrackers_RequestUrl,
   Worker_Trackers_FireTrackers_Result,
   Worker_Trackers_FireTrackers_Results,
   Worker_Trackers_FireTrackers_Returns,
@@ -382,6 +388,8 @@ async function fireTrackers(
   trackers: Worker_Trackers_FireTrackers_Trackers,
   request: Worker_Trackers_FireTrackers_Request,
   shortcode: Worker_Trackers_FireTrackers_Shortcode,
+  notifiers: Worker_Trackers_FireTrackers_Notifiers = [],
+  emailBinding?: Worker_Trackers_FireTrackers_EmailBinding,
 ): Worker_Trackers_FireTrackers_Returns {
   const promises: Worker_Trackers_FireTrackers_Promises = trackers.map((tracker) => {
     switch (tracker['type']) {
@@ -416,20 +424,33 @@ async function fireTrackers(
   });
 
   const results: Worker_Trackers_FireTrackers_Results = await Promise.allSettled(promises);
+  const notificationPromises: Worker_Trackers_FireTrackers_NotificationPromises = [];
+  const requestUrl: Worker_Trackers_FireTrackers_RequestUrl = new URL(request['url']);
 
   for (let i: Worker_Trackers_FireTrackers_Index = 0; i < results['length']; i += 1) {
     const result: Worker_Trackers_FireTrackers_Result = results[i];
 
     if (result !== undefined && result['status'] === 'rejected') {
       const tracker: Worker_Trackers_FireTrackers_Tracker = trackers[i];
+      const error: Worker_Trackers_FireTrackers_Error = String(result['reason']);
 
       console.info(JSON.stringify({
         tracker: (tracker !== undefined) ? tracker['name'] : 'unknown',
         type: (tracker !== undefined) ? tracker['type'] : 'unknown',
-        error: String(result['reason']),
+        error,
       }));
+
+      notificationPromises.push(sendEventNotification(notifiers, 'tracker-failed', {
+        path: requestUrl['pathname'],
+        shortcode: shortcode['shortcode'],
+        trackerName: (tracker !== undefined) ? tracker['name'] : 'unknown',
+        trackerType: (tracker !== undefined) ? tracker['type'] : 'unknown',
+        error,
+      }, emailBinding));
     }
   }
+
+  await Promise.all(notificationPromises);
 
   return;
 }

@@ -47,11 +47,15 @@ export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_EditLink = ReturnType<
 
 export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetFallbackUrl = ReturnType<typeof vi['fn']>;
 
+export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetRootPage = ReturnType<typeof vi['fn']>;
+
 export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_ListLinks = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_RemoveLink = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetFallbackUrl = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetRootPage = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - Cli Commands Settings Js.
@@ -199,17 +203,17 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoB
  *
  * @since 2.0.0
  */
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Prompts_Default = typeof prompts;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts_Default = typeof prompts;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Prompts = {
-  default: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Prompts_Default;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts_Default;
 };
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_PromptsDefaultUnknown = unknown;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown = unknown;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_MockPrompts = ReturnType<typeof vi['fn']>;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts = ReturnType<typeof vi['fn']>;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Call = Record<string, unknown>;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call = Record<string, unknown>;
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Navigates To Links Submenu And Back.
@@ -290,7 +294,7 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerEditSelectIncludes
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Tracker Type Change Replaces The Existing Tracker.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_Prompts_Default = typeof prompts;
 
@@ -309,6 +313,25 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplaces
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_AddTrackerMock = ReturnType<typeof vi['fn']>;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Updates Root Page From Links Submenu.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_LinksModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_SetRootPageMock = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - Prompts.

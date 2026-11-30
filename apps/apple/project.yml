@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "2.1.2"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "2.2.0"
+    CURRENT_PROJECT_VERSION: "10"
     GENERATE_INFOPLIST_FILE: YES
 targets:
   Apple:
@@ -27,16 +27,40 @@ targets:
         group: Sources
         destinationFilters: [macOS]
       - AppIcon.icon
+    info:
+      path: Supporting/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: io.cbnventures.brandedshortlinks
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes:
+              - bsl
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphoneos*]": AppIconUltraviolet AppIconInfrared AppIconPlasma AppIconNeon AppIconIon AppIconArc AppIconFlare AppIconBeacon AppIconStatic
         "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphonesimulator*]": AppIconUltraviolet AppIconInfrared AppIconPlasma AppIconNeon AppIconIon AppIconArc AppIconFlare AppIconBeacon AppIconStatic
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
-        PRODUCT_NAME: BSL
+        PRODUCT_NAME: Branded Short Links
+        PRODUCT_MODULE_NAME: BSL
+        "INFOPLIST_KEY_CFBundleDisplayName[sdk=iphoneos*]": BSL
+        "INFOPLIST_KEY_CFBundleDisplayName[sdk=iphonesimulator*]": BSL
+        "INFOPLIST_KEY_CFBundleDisplayName[sdk=macosx*]": Branded Short Links
+        INFOPLIST_KEY_NSCameraUsageDescription: Branded Short Links uses the camera only to scan a QR code from your Worker's app access setup.
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": BrandedShortLinks-macOS.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_HARDENED_RUNTIME: YES
         PRODUCT_BUNDLE_IDENTIFIER: io.cbnventures.brandedshortlinks
         ENABLE_PREVIEWS: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown"
   AppleTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
@@ -46,7 +70,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.cbnventures.brandedshortlinks.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/BSL.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BSL
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Branded Short Links.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Branded Short Links"
         BUNDLE_LOADER: $(TEST_HOST)
     dependencies:
       - target: Apple

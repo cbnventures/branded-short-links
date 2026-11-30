@@ -13,6 +13,10 @@ export type Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Valid = Recor
 
 export type Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Result = z.ZodSafeParseResult<unknown>;
 
+export type Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Input = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Result = z.ZodSafeParseResult<unknown>;
+
 export type Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Invalid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Result = z.ZodSafeParseResult<unknown>;
@@ -28,6 +32,10 @@ export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidHTTPResponseCode_Result 
 export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidRedirectUrl_Invalid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidRedirectUrl_Result = z.ZodSafeParseResult<unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Invalid = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Result = z.ZodSafeParseResult<unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Invalid = Record<string, unknown>;
 

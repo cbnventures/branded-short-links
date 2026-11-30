@@ -1,31 +1,52 @@
+import { spawnSync } from 'node:child_process';
 import {
   existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import {
   afterEach, beforeEach, describe, expect, it,
 } from 'vitest';
 
 import {
-  addAccessUser, generateAccessKey, removeAccessUser, rotateAccessKey,
+  addAccessUser,
+  buildAddWorkerUrl,
+  generateAccessKey,
+  getAddWorkerUrl,
+  removeAccessUser,
+  renderAddWorkerQrCode,
+  rotateAccessKey,
 } from '../../../cli/commands/access.js';
 import { loadConfig } from '../../../cli/commands/config-io.js';
 import { generateWranglerToml } from '../../../cli/commands/generate.js';
 import { validateConfig } from '../../../cli/commands/validate.js';
-import { compactAccessKeyPattern, memorableAccessKeyPattern, randomAccessKeyPattern } from '../../../lib/regex.js';
+import {
+  compactAccessKeyPattern,
+  memorableAccessKeyPattern,
+  qrCodeBlockCharacterPattern,
+  randomAccessKeyPattern,
+} from '../../../lib/regex.js';
 import { configSchema } from '../../../lib/schema.js';
 
 import type {
   Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_SavedConfig,
   Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_User,
+  Tests_Cli_Commands_Access_AccessCommands_BuildsAPercentEncodedAddWorkerUrl_AddWorkerUrl,
   Tests_Cli_Commands_Access_AccessCommands_ConfigPath,
   Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_CompactKey,
   Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_MemorableKey,
   Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_RandomKey,
   Tests_Cli_Commands_Access_AccessCommands_OsTmpDir,
+  Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_CliPath,
+  Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_Result,
+  Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User,
+  Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_AddWorkerUrl,
+  Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_ParsedUrl,
+  Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User,
   Tests_Cli_Commands_Access_AccessCommands_RemovesTheAppAccessSectionWithTheLastUser_SavedConfig,
+  Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines,
+  Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_InitialUser,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedUser,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_SavedConfig,
@@ -39,6 +60,7 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_Output,
   Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath,
   Tests_Cli_Commands_Access_BaseConfig,
+  Tests_Cli_Commands_Access_TsxLoader,
 } from '../../../types/tests/cli/commands/access.test.d.ts';
 
 const baseConfig: Tests_Cli_Commands_Access_BaseConfig = {
@@ -57,6 +79,8 @@ const baseConfig: Tests_Cli_Commands_Access_BaseConfig = {
   },
   trackers: [],
 };
+
+const tsxLoader: Tests_Cli_Commands_Access_TsxLoader = import.meta.resolve('tsx');
 
 describe('access commands', () => {
   let tempDir: Tests_Cli_Commands_Access_AccessCommands_TempDir = undefined;
@@ -154,6 +178,81 @@ describe('access commands', () => {
     expect(bundledConfig).toContain('"app_access"');
 
     expect(bundledConfig).toContain('jacky');
+
+    return;
+  });
+
+  it('builds a percent-encoded add worker url', () => {
+    const addWorkerUrl: Tests_Cli_Commands_Access_AccessCommands_BuildsAPercentEncodedAddWorkerUrl_AddWorkerUrl = buildAddWorkerUrl('go.example.com', 'jane.doe', 'bsl_a+b/c=d&e');
+
+    expect(addWorkerUrl).toBe('bsl://add-worker?url=go.example.com&username=jane.doe&key=bsl_a%2Bb%2Fc%3Dd%26e');
+
+    return;
+  });
+
+  it('reads the add worker url from the config', () => {
+    const user: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User = addAccessUser(configPath!, 'jacky', 'random');
+    const addWorkerUrl: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_AddWorkerUrl = getAddWorkerUrl(configPath!, ' JACKY ');
+    const parsedUrl: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_ParsedUrl = new URL(addWorkerUrl);
+
+    expect(parsedUrl['protocol']).toBe('bsl:');
+
+    expect(parsedUrl['host']).toBe('add-worker');
+
+    expect(parsedUrl['searchParams'].get('url')).toBe('bsl.example.com');
+
+    expect(parsedUrl['searchParams'].get('username')).toBe('jacky');
+
+    expect(parsedUrl['searchParams'].get('key')).toBe(user['access_key']);
+
+    return;
+  });
+
+  it('rejects an add worker url for an unknown user', () => {
+    expect(() => getAddWorkerUrl(configPath!, 'nobody')).toThrow('not found');
+
+    return;
+  });
+
+  it('renders the add worker qr code', () => {
+    const qrCode: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode = renderAddWorkerQrCode('bsl://add-worker?url=go.example.com&username=jane&key=abc');
+    const lines: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines = qrCode.split('\n');
+
+    expect(lines['length']).toBeGreaterThan(10);
+
+    expect(qrCode).toMatch(qrCodeBlockCharacterPattern);
+
+    return;
+  });
+
+  it('prints the qr code from the qr subcommand', () => {
+    const user: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User = addAccessUser(configPath!, 'jacky', 'compact');
+    const cliPath: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_CliPath = resolve('src/cli/index.ts');
+    const result: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_Result = spawnSync(process.execPath, [
+      '--import',
+      tsxLoader,
+      cliPath,
+      'access',
+      'qr',
+      user['username'],
+    ], {
+      cwd: tempDir!,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        NO_COLOR: '1',
+        FORCE_COLOR: '0',
+        XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
+      },
+    });
+
+    expect(result['status']).toBe(0);
+
+    expect(result['stdout']).toContain('Scan with the Branded Short Links app, or the Camera app.');
+
+    expect(result['stdout']).toMatch(qrCodeBlockCharacterPattern);
+
+    expect(result['stdout']).toContain('bsl://add-worker?url=bsl.example.com&username=jacky&key=');
 
     return;
   });

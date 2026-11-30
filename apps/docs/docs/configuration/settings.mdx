@@ -1,7 +1,7 @@
 ---
 id: settings
 title: Configuration Settings
-description: Define your short links, analytics trackers, private app access, and worker settings through a single JSON configuration file managed by the CLI.
+description: Define short links, click trackers, operational notifications, private app access, and Worker settings in one JSON configuration file.
 sidebar_position: 1
 keywords:
   - branded short links
@@ -11,6 +11,8 @@ keywords:
   - shortcode
   - fallback url
   - config validation
+  - notifications
+  - notifiers
   - app access
   - access key
   - environment variables
@@ -23,7 +25,7 @@ tags:
 
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-Define your short links, analytics <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology>, private app access, and <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> settings through a single JSON configuration file managed by the CLI.
+Define your short links, click <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, operational notifications, private app access, and <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> settings through a single JSON configuration file managed by the CLI.
 
 ## Config File Location
 
@@ -33,16 +35,17 @@ The CLI resolves `config.json` by checking these locations in order:
 2. Project root (detected by `package.json`)
 3. User config directory (`~/.config/branded-short-links/`)
 
-If no <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file exists, the CLI copies the starter template bundled with the npm package into the user config directory.
+If no <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file exists, the CLI copies the starter template bundled with the npm package into the user config directory.
 
 ## Structure
 
-The <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> file has three required top-level sections and one optional `app_access` section:
+The <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file normally has four top-level sections and one optional `app_access` section. Existing configs that omit `notifiers` remain valid and default to an empty list.
 
 ```json title="config.json"
 {
   "links": { ... },
   "trackers": [ ... ],
+  "notifiers": [ ... ],
   "app_access": { ... },
   "settings": { ... }
 }
@@ -50,13 +53,13 @@ The <Terminology title="the config.json deployment settings file" to="/docs/refe
 
 ## Settings
 
-Controls <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> identity and debug behavior.
+Controls <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> identity and debug behavior.
 
 | Field                  | Type      | Required | Description                                                  |
 |------------------------|:---------:|----------|--------------------------------------------------------------|
-| `worker_name`          | `string`  |    Yes   | Name of the <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Worker</Terminology> deployment. |
-| `base_domain`          | `string`  |    Yes   | <Terminology title="domain your shortcodes live on" to="/docs/reference/terminology#base-domain">Base domain</Terminology> for short links (e.g., `example.com`). |
-| `show_response_output` | `boolean` |    Yes   | Show masked <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> on the <Terminology title="branded page served at the root" to="/docs/reference/terminology#landing-page">landing</Terminology> and <Terminology title="page shown when nothing else matches" to="/docs/reference/terminology#404-page">404</Terminology> pages for debugging. |
+| `worker_name`          | `string`  |    Yes   | Name of the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Worker</Terminology> deployment. |
+| `base_domain`          | `string`  |    Yes   | <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">Base domain</Terminology> for short links (e.g., `example.com`). |
+| `show_response_output` | `boolean` |    Yes   | Show masked <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> on the root, redirect, and <Terminology title="The branded page for a short link that doesn't exist" to="/docs/reference/terminology#links-and-routing">404</Terminology> pages for debugging. |
 
 ```json title="config.json"
 {
@@ -70,16 +73,17 @@ Controls <Terminology title="edge function that serves your redirects" to="/docs
 
 ## Links
 
-Defines the <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology>-to-URL mappings and an optional <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology>.
+Defines the <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology>-to-URL mappings and an optional <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback</Terminology>.
 
-| Field          | Type     | Required | Description                                               |
-|----------------|:--------:|----------|-----------------------------------------------------------|
-| `fallback_url` | `string` |    No    | Default redirect for unmatched <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology>. Must be a valid URL. |
-| `items`        | `array`  |    Yes   | Array of <Terminology title="single shortcode-to-URL config entry" to="/docs/reference/terminology#link-item">link items</Terminology> (see below). |
+| Field          | Type      | Required | Description                                               |
+|----------------|:---------:|----------|-----------------------------------------------------------|
+| `root_page`    | `boolean` |    No    | Show a service or five-second redirect page at `/`. Defaults to `true`. |
+| `fallback_url` | `string`  |    No    | Default redirect for unmatched <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology>. Must be a valid URL. |
+| `items`        | `array`   |    Yes   | Array of <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">link items</Terminology> (see below). |
 
 ### Link Item
 
-Each <Terminology title="single shortcode-to-URL config entry" to="/docs/reference/terminology#link-item">item</Terminology> maps a <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> path to a destination URL with a specific redirect status.
+Each <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">item</Terminology> maps a <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> path to a destination URL with a specific redirect status.
 
 | Field           | Type     | Required | Description                                                    |
 |-----------------|:--------:|----------|----------------------------------------------------------------|
@@ -90,6 +94,7 @@ Each <Terminology title="single shortcode-to-URL config entry" to="/docs/referen
 ```json title="config.json"
 {
   "links": {
+    "root_page": true,
     "fallback_url": "https://example.com",
     "items": [
       {
@@ -119,33 +124,37 @@ Each <Terminology title="single shortcode-to-URL config entry" to="/docs/referen
 
 ### Shortcode Matching
 
-Configured <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> cannot contain spaces, query strings, fragments, repeated slash separators, dot-only segments, percent escapes, or a trailing slash. The <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology> strips a trailing slash from incoming requests before matching, so a request for `/github/` still matches the configured `/github` shortcode. Query strings and hash fragments are not used for matching and are not forwarded to the redirect destination for matched shortcodes — the redirect always goes to the exact `redirect_url` from your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology>.
+Configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology> cannot contain spaces, query strings, fragments, repeated slash separators, dot-only segments, percent escapes, or a trailing slash. The <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> strips a trailing slash from incoming requests before matching, so a request for `/github/` still matches the configured `/github` shortcode. Query strings and hash fragments are not used for matching and are not forwarded to the redirect destination for matched shortcodes — the redirect always goes to the exact `redirect_url` from your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>.
 
-This differs from <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology> redirects, which do preserve the original path, query, and hash (see below).
+This differs from <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback</Terminology> redirects, which do preserve the original path, query, and hash (see below).
 
-| Request                                  | Matched Shortcode | Redirect Destination                                                                                                                                                                                                                                                |
-|------------------------------------------|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `https://example.com/github`             | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                       |
-| `https://example.com/github?ref=twitter` | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                       |
-| `https://example.com/github/`            | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                       |
-| `https://example.com/unknown`            | (none)            | <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">Fallback URL</Terminology> or <Terminology title="page shown when nothing else matches" to="/docs/reference/terminology#404-page">404 page</Terminology> |
+| Request                                  | Matched Shortcode | Redirect Destination                                                                                                                                                                                                                                                                                         |
+|------------------------------------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `https://example.com/github`             | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                                                                |
+| `https://example.com/github?ref=twitter` | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                                                                |
+| `https://example.com/github/`            | `/github`         | `https://github.com/yourname`                                                                                                                                                                                                                                                                                |
+| `https://example.com/unknown`            | (none)            | <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">Fallback URL</Terminology> or <Terminology title="The branded page for a short link that doesn't exist" to="/docs/reference/terminology#links-and-routing">404 page</Terminology> |
 
 ### Fallback URL Behavior
 
-When a request doesn't match any <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> and a `fallback_url` is configured, the redirect behavior depends on the request path:
+The `root_page` setting controls the entire response at `/`. It does not change the five-second wait independently.
 
-- **Root path (`/`)** — Redirects to the <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback URL</Terminology>'s origin only (e.g., `https://example.com`). The original path, query string, and hash are not forwarded.
-- **Any other path** — Redirects to the <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback URL</Terminology>'s origin with the original pathname, query string, and hash fragment preserved (e.g., `/about?ref=home#section` appended to the <Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">fallback</Terminology> origin).
+| `root_page` | `fallback_url` | Root response |
+|:-----------:|:--------------:|---------------|
+| `true` (default) | Set | `200` redirect page with a five-second countdown to the fallback origin. |
+| `true` (default) | Not set | `200` service page. |
+| `false` | Set | Immediate `301` redirect to the fallback origin. |
+| `false` | Not set | JSON `404` error response. |
 
-<Terminology title="redirect used when no shortcode matches" to="/docs/reference/terminology#fallback-url">Fallback</Terminology> redirects always use HTTP status `301` (Moved Permanently). This is not configurable — only <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> redirects use the per-link `http_response` setting.
+Other unmatched paths are unaffected by `root_page`. With a `fallback_url`, they redirect immediately with HTTP status `301` to the fallback origin with the original pathname, query string, and hash fragment preserved. Without a `fallback_url`, they serve the branded <Terminology title="The branded page for a short link that doesn't exist" to="/docs/reference/terminology#links-and-routing">404 page</Terminology>.
 
-When no `fallback_url` is configured, the root path serves the <Terminology title="branded page served at the root" to="/docs/reference/terminology#landing-page">landing page</Terminology> and all other unmatched paths serve a <Terminology title="page shown when nothing else matches" to="/docs/reference/terminology#404-page">404 page</Terminology>.
+The redirect page counts down for exactly five seconds, provides a direct destination link when JavaScript is unavailable, and lets a visitor cancel the redirect with **Stay here**. Automatic redirects are disabled on local development hosts.
 
 ## Trackers
 
-An array of analytics integrations. Each <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> has a `type` field that determines which additional fields are required. All <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">trackers</Terminology> fire in parallel on every matched <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology> redirect.
+An array of analytics integrations. Each <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> has a `type` field that determines which additional fields are required. All <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology> fire in parallel on every matched <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> redirect.
 
-See [Trackers](/docs/configuration/trackers/) for the full reference on each <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> type.
+See [Trackers](/docs/configuration/trackers/) for the full reference on each <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> type.
 
 ### Quick Reference
 
@@ -158,16 +167,42 @@ See [Trackers](/docs/configuration/trackers/) for the full reference on each <Te
 | `posthog`            | `name`, `host`, `api_key`              |
 | `plain-text`         | `name`, `url`; optional: `token`       |
 
+## Notifications
+
+The top-level `notifiers` list sends operational problem alerts independently of click trackers. Trackers report matched short-link clicks; notifications report rejected app sign-ins, unknown short links, invalid Worker configuration, and failed tracker deliveries.
+
+Each notifier requires a unique `name`, a supported `type`, and provider-specific fields. Its optional `events` array selects which event IDs it receives; omitting `events` selects all four.
+
+See [Notifications](/docs/configuration/notifications/) for event behavior, rate limiting, provider fields, payloads, and examples.
+
+### Quick Reference
+
+| Type                 | Required Fields                                     |
+|----------------------|-----------------------------------------------------|
+| `apprise`            | `name`, `url`; optional: `urls`                     |
+| `discord`            | `name`, `webhook_url`                               |
+| `email`              | `name`, `from`, `to`                                |
+| `gotify`             | `name`, `url`, `token`                              |
+| `matrix`             | `name`, `homeserver_url`, `room_id`, `access_token` |
+| `ntfy`               | `name`, `server`, `topic`, `token`                  |
+| `ntfy-reverse-proxy` | `name`, `url`; optional: `token`                    |
+| `pushover`           | `name`, `user_key`, `app_token`                     |
+| `slack`              | `name`, `webhook_url`                               |
+| `telegram`           | `name`, `bot_token`, `chat_id`                      |
+| `webhook`            | `name`, `url`; optional: `token`                    |
+
+All types also accept optional `events`.
+
 ## App Access
 
-The optional `app_access` section enables the private read-only endpoint at `https://<base_domain>/__bsl/links`. A native client signs in with the deployment URL, a configured username, and its <Terminology title="deployer-managed credential for the private app API" to="/docs/reference/terminology#access-key">access key</Terminology> over HTTPS Basic authentication.
+The optional `app_access` section enables the private read-only endpoint at `https://<base_domain>/__bsl/links`. A native client signs in with the deployment URL, a configured username, and its <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology> over HTTPS Basic authentication.
 
 ```json title="config.json"
 {
   "app_access": {
     "users": [
       {
-        "username": "jacky",
+        "username": "jane",
         "access_key": "artist-cactus-forest-magnet-river"
       }
     ]
@@ -192,8 +227,18 @@ The CLI supports three cryptographically random key formats:
 Credentials are intentionally stored as plain text in `config.json` because the app is read-only and configuration changes require a redeploy. Keep the config private. The authenticated response includes branded URLs, redirect destinations, response codes, fallback URL, and tracker configuration, but never includes the `app_access` section. Public landing and 404 debug output also omit the entire section.
 
 :::warning Cloudflare WAF Rules
-If a Cloudflare <Terminology title="Cloudflare's Web Application Firewall" to="/docs/reference/terminology#waf">WAF</Terminology> rule limits which paths reach your <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">worker</Terminology>, it needs to let `/__bsl/links` through, or Cloudflare blocks the app before the request arrives. The [WAF rule setup](/docs/reference/troubleshooting#waf-rule-setup) shows where to add it.
+If a Cloudflare <Terminology title="Cloudflare's firewall to block scanners probing your domain" to="/docs/reference/terminology#cloudflare-and-deploy">WAF</Terminology> rule limits which paths reach your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>, it needs to let `/__bsl/links` through, or Cloudflare blocks the app before the request arrives. The [WAF rule setup](/docs/reference/troubleshooting#waf-rule-setup) shows where to add it.
 :::
+
+### Add a Worker with a QR Code
+
+`bsl access add` and `bsl access rotate` print a QR code under the new credential, and `bsl access qr <username>` shows it again later. Scanning it opens Add Worker at Step 2 with everything filled in.
+
+- **iPhone and iPad** — Tap **Scan QR Code** in Add Worker, or point the Camera app at the code.
+- **Android** — Tap **Scan QR Code** in Add Worker, which uses the Google Play services code scanner.
+- **Mac** — Copy the `bsl://add-worker` link printed under the QR code and choose **Paste Link** in Add Worker.
+
+The code holds a `bsl://add-worker?url=<base_domain>&username=<username>&key=<access key>` link. The app still checks the key with your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> when you tap **Add Worker**, and typing the details by hand keeps working.
 
 ## Sample Config
 
@@ -202,6 +247,7 @@ The full sample configuration file:
 ```json title="config.json"
 {
   "links": {
+    "root_page": true,
     "fallback_url": "https://example.com",
     "items": [
       {
@@ -219,6 +265,7 @@ The full sample configuration file:
       "api_secret": ""
     }
   ],
+  "notifiers": [],
   "app_access": {
     "users": []
   },
@@ -232,7 +279,7 @@ The full sample configuration file:
 
 ## Validation
 
-Run the validate command to check your <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> against the schema:
+Run the validate command to check your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> against the schema:
 
 ```bash
 bsl validate
@@ -242,28 +289,30 @@ Validation checks:
 
 - All required fields are present and correctly typed.
 - URLs are valid format.
-- <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">Shortcodes</Terminology> are canonical URL paths with non-empty, URL-safe segments and no trailing slash.
+- <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">Shortcodes</Terminology> are canonical URL paths with non-empty, URL-safe segments and no trailing slash.
 - HTTP response codes are one of the allowed values.
-- No duplicate <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcodes</Terminology> exist.
-- No duplicate <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">tracker</Terminology> names exist.
+- No duplicate <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology> exist.
+- No duplicate <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> names exist.
+- No duplicate notifier names exist.
+- Notifier event IDs are supported and provider-specific fields match the declared type.
 - No duplicate app-access usernames exist.
-- The reserved `/__bsl/links` path is not used as a <Terminology title="path segment that maps to a URL" to="/docs/reference/terminology#shortcode">shortcode</Terminology>.
-- App usernames and <Terminology title="deployer-managed credential for the private app API" to="/docs/reference/terminology#access-key">access keys</Terminology> match their supported formats.
-- <Terminology title="background analytics integration on a link" to="/docs/reference/terminology#tracker">Tracker</Terminology>-specific fields match the declared type (extra fields are rejected).
+- The reserved `/__bsl/links` path is not used as a <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology>.
+- App usernames and <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access keys</Terminology> match their supported formats.
+- <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Tracker</Terminology>-specific fields match the declared type (extra fields are rejected).
 
 ## Environment Variables
 
-The CLI resolves `.env` by checking these locations in order (same as <Terminology title="the config.json deployment settings file" to="/docs/reference/terminology#config">config</Terminology> resolution):
+The CLI resolves `.env` by checking these locations in order (same as <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> resolution):
 
 1. Current working directory
 2. Project root (detected by `package.json`)
 3. User config directory (`~/.config/branded-short-links/`)
 
-The first `.env` file found is loaded automatically. During first deploy, the CLI saves new <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">tokens</Terminology> to `~/.config/branded-short-links/.env`.
+The first `.env` file found is loaded automatically. During first deploy, the CLI saves new <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">tokens</Terminology> to `~/.config/branded-short-links/.env`.
 
-| Variable               | Purpose                                                                                                                                                                                                                                                                                                     |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `CLOUDFLARE_API_TOKEN` | <Terminology title="Cloudflare credential authorizing CLI deployments" to="/docs/reference/terminology#api-token">API token</Terminology> for <Terminology title="edge function that serves your redirects" to="/docs/reference/terminology#cloudflare-worker">Cloudflare Workers</Terminology> deployment. |
-| `NODE_ENV`             | Node.js environment setting.                                                                                                                                                                                                                                                                                |
-| `LOG_LEVEL`            | Controls CLI log verbosity.                                                                                                                                                                                                                                                                                 |
-| `LOG_TIME`             | Enables timestamps in CLI log output.                                                                                                                                                                                                                                                                       |
+| Variable               | Purpose                                                                                                                                                                                                                                                                                                                                           |
+|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `CLOUDFLARE_API_TOKEN` | <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> for <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> deployment. |
+| `NODE_ENV`             | Node.js environment setting.                                                                                                                                                                                                                                                                                                                      |
+| `LOG_LEVEL`            | Controls CLI log verbosity.                                                                                                                                                                                                                                                                                                                       |
+| `LOG_TIME`             | Enables timestamps in CLI log output.                                                                                                                                                                                                                                                                                                             |

@@ -6,7 +6,7 @@ import Foundation;
 /// Decoded body of the private links endpoint. The tracker list is never
 /// decoded, so tracker secrets are dropped instead of kept in memory.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
     ///
@@ -15,7 +15,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
     /// Version of the app API that shaped this body. The client only accepts
     /// the version it was built against.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let apiVersion: Int;
 
@@ -25,7 +25,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
     /// Worker name, base URL, and fallback URL describing the deployment the
     /// links belong to.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let deployment: DeploymentSummary;
 
@@ -35,7 +35,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
     /// Every link item configured on the deployment, in the order the Worker
     /// returned them.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let links: [DeploymentLink];
 
@@ -45,7 +45,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
     /// Maps the decoded properties to the endpoint's snake case keys and
     /// leaves the "trackers" key out on purpose.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -54,7 +54,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
         /// Reads the app API version from the "api_version" key of the
         /// endpoint's body.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case apiVersion = "api_version";
 
@@ -64,7 +64,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
         /// Reads the deployment summary from the "deployment" key of the
         /// endpoint's body.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case deployment = "deployment";
 
@@ -74,7 +74,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
         /// Reads every configured link item from the "links" array of the
         /// endpoint's body.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case links = "links";
     }
@@ -86,7 +86,7 @@ internal struct DeploymentLinksResponse: Decodable, Hashable, Sendable {
 /// Describes the deployment behind a links response so the app can name it
 /// in titles and the account details.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     ///
@@ -95,7 +95,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Cloudflare Worker name from the deployment's settings, such as
     /// branded-short-links.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let name: String;
 
@@ -105,7 +105,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// HTTPS origin built from the deployment's base domain, which every
     /// branded short link starts with.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let baseURL: String;
 
@@ -115,7 +115,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Redirect used when a request matches no shortcode, or nil when the
     /// deployment has no fallback configured.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let fallbackURL: String?;
 
@@ -125,7 +125,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Maps the summary properties to the snake case keys of the endpoint's
     /// deployment object.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -134,7 +134,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// Reads the Cloudflare Worker name from the "name" key of the
         /// deployment object.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case name = "name";
 
@@ -144,7 +144,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// Reads the deployment origin from the "base_url" key of the
         /// deployment object.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case baseURL = "base_url";
 
@@ -154,7 +154,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// Reads the optional fallback redirect from the "fallback_url" key,
         /// which the Worker sends as null when it is unset.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case fallbackURL = "fallback_url";
     }
@@ -165,7 +165,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Host name of the base URL for titles, such as example.com, falling
     /// back to the raw base URL when it cannot be parsed.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var displayHost: String {
         guard let baseAddress = URL(string: self.baseURL) else {
@@ -186,7 +186,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
 /// One configured short link: the shortcode, the destination it redirects
 /// to, the redirect status code, and the full branded URL.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
@@ -195,7 +195,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Path the link answers on, such as /github. Shortcodes are unique per
     /// deployment, so the shortcode also identifies the link.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let shortcode: String;
 
@@ -205,7 +205,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Redirect status code the Worker answers the shortcode with, which the
     /// deployment schema limits to 301, 302, 303, 307, or 308.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let httpResponse: Int;
 
@@ -215,7 +215,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Destination the short link sends visitors to, kept exactly as written
     /// in the deployment's config.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let redirectURL: String;
 
@@ -225,7 +225,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Full short link people share, made from the deployment's base URL and
     /// the shortcode, such as https://example.com/github.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let brandedURL: String;
 
@@ -235,7 +235,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Maps the link properties to the snake case keys of each item in the
     /// endpoint's links array.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -244,7 +244,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the path the link answers on from the "shortcode" key of a
         /// link item.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case shortcode = "shortcode";
 
@@ -254,7 +254,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the redirect status code from the "http_response" key of a
         /// link item.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case httpResponse = "http_response";
 
@@ -264,7 +264,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the configured destination from the "redirect_url" key of a
         /// link item.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case redirectURL = "redirect_url";
 
@@ -274,7 +274,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the full short link from the "branded_url" key the Worker
         /// adds to each link item.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case brandedURL = "branded_url";
     }
@@ -285,7 +285,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Uses the shortcode as the identity, which keeps list selection stable
     /// across refreshes of the same deployment.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var id: String {
         return self.shortcode;
@@ -297,7 +297,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Branded URL parsed for opening and sharing, or nil in the unlikely case
     /// the string is not a valid URL.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var openableBrandedURL: URL? {
         return URL(string: self.brandedURL);
@@ -309,7 +309,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Destination parsed for opening, or nil when the configured string is
     /// not a URL Foundation can open.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var openableRedirectURL: URL? {
         return URL(string: self.redirectURL);
@@ -321,26 +321,80 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Destination shortened for list rows by dropping the scheme and a
     /// trailing slash, such as github.com/cbnventures.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var displayRedirectURL: String {
-        let lowercasedRedirectURL = self.redirectURL.lowercased();
-        let schemePrefixes = [
-            "https://",
-            "http://",
-        ];
-        let matchedSchemePrefix = schemePrefixes.first { schemePrefix in lowercasedRedirectURL.hasPrefix(schemePrefix) };
-        var displayValue = self.redirectURL;
+        return DeploymentLink.withoutScheme(self.redirectURL);
+    }
 
-        if let matchedSchemePrefix {
-            displayValue = String(displayValue.dropFirst(matchedSchemePrefix.count));
+    ///
+    /// Deployment Link - Display branded URL.
+    ///
+    /// Short link shortened for list rows and toasts by dropping the scheme
+    /// and a trailing slash, such as example.com/github.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var displayBrandedURL: String {
+        return DeploymentLink.withoutScheme(self.brandedURL);
+    }
+
+    ///
+    /// Deployment Link - Display title.
+    ///
+    /// Shortcode alone, such as /github, for list rows and the welcome
+    /// screen's sample rows, because the screen already names the host. The
+    /// short link without its scheme is the fallback when a link has no
+    /// shortcode.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var displayTitle: String {
+        guard !self.shortcode.isEmpty else {
+            return self.displayBrandedURL;
         }
 
-        if displayValue.hasSuffix("/") {
-            displayValue = String(displayValue.dropLast());
-        }
+        return self.shortcode;
+    }
 
-        return displayValue;
+    ///
+    /// Deployment Link - Is permanent redirect.
+    ///
+    /// Whether the status code tells browsers and search engines the move is
+    /// permanent (301 or 308). Every other code is treated as temporary.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var isPermanentRedirect: Bool {
+        return DeploymentLink.isPermanentRedirect(httpResponse: self.httpResponse);
+    }
+
+    ///
+    /// Deployment Link - Redirect permanence title.
+    ///
+    /// "Permanent" or "Temporary", shown beside the status name on the
+    /// detail screen.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var redirectPermanenceTitle: String {
+        return DeploymentLink.redirectPermanenceTitle(httpResponse: self.httpResponse);
+    }
+
+    ///
+    /// Deployment Link - Redirect status line.
+    ///
+    /// Code, standard name, and permanence on one line, such as
+    /// "301 Moved Permanently · Permanent".
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal var redirectStatusLine: String {
+        let statusCode = String(self.httpResponse);
+        let statusTitle = self.redirectStatusTitle;
+        let permanenceTitle = self.redirectPermanenceTitle;
+
+        return "\(statusCode) \(statusTitle) · \(permanenceTitle)";
     }
 
     ///
@@ -349,7 +403,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Standard name of the redirect status code, as listed in the
     /// configuration docs' redirect status table.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var redirectStatusTitle: String {
         switch self.httpResponse {
@@ -374,7 +428,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// One-sentence use case for the redirect status code, adapted from the
     /// configuration docs' redirect status table.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var redirectStatusSummary: String {
         switch self.httpResponse {
@@ -403,7 +457,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// - Returns: Whether the link belongs in the search results.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal func matches(searchQuery: String) -> Bool {
         let trimmedSearchQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines);
@@ -430,7 +484,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// - Returns: The links that match the query.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func filtered(_ links: [DeploymentLink], matching searchQuery: String) -> [DeploymentLink] {
         return links.filter { link in link.matches(searchQuery: searchQuery) };
@@ -446,11 +500,86 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// - Returns: The links in shortcode order.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func sortedByShortcode(_ links: [DeploymentLink]) -> [DeploymentLink] {
         return links.sorted { firstLink, secondLink in
             return firstLink.shortcode.localizedStandardCompare(secondLink.shortcode) == .orderedAscending;
         };
+    }
+
+    ///
+    /// Deployment Link - Is permanent redirect.
+    ///
+    /// Classifies a redirect status code: 301 and 308 are permanent, and
+    /// 302, 303, 307, or anything unexpected is temporary.
+    ///
+    /// - Parameter httpResponse: HTTP response.
+    ///
+    /// - Returns: Whether the redirect is permanent.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static func isPermanentRedirect(httpResponse: Int) -> Bool {
+        switch httpResponse {
+            case 301, 308: do {
+                return true;
+            }
+
+            default: do {
+                return false;
+            }
+        }
+    }
+
+    ///
+    /// Deployment Link - Redirect permanence title.
+    ///
+    /// Names a redirect status code's permanence for labels.
+    ///
+    /// - Parameter httpResponse: HTTP response.
+    ///
+    /// - Returns: "Permanent" or "Temporary".
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static func redirectPermanenceTitle(httpResponse: Int) -> String {
+        if DeploymentLink.isPermanentRedirect(httpResponse: httpResponse) {
+            return "Permanent";
+        }
+
+        return "Temporary";
+    }
+
+    ///
+    /// Deployment Link - Without scheme.
+    ///
+    /// Drops a leading http:// or https:// (in any case) and one trailing
+    /// slash, so an address reads like a short link.
+    ///
+    /// - Parameter address: Address.
+    ///
+    /// - Returns: The address without its scheme.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static func withoutScheme(_ address: String) -> String {
+        let lowercasedAddress = address.lowercased();
+        let schemePrefixes = [
+            "https://",
+            "http://",
+        ];
+        let matchedSchemePrefix = schemePrefixes.first { schemePrefix in lowercasedAddress.hasPrefix(schemePrefix) };
+        var displayValue = address;
+
+        if let matchedSchemePrefix {
+            displayValue = String(displayValue.dropFirst(matchedSchemePrefix.count));
+        }
+
+        if displayValue.hasSuffix("/") {
+            displayValue = String(displayValue.dropLast());
+        }
+
+        return displayValue;
     }
 }

@@ -45,10 +45,39 @@ export type Tests_Worker_Handlers_HandleRequest_CallsWaitUntilWithFireTrackersFo
 export type Tests_Worker_Handlers_HandleRequest_CallsWaitUntilWithFireTrackersForValidShortcode_Ctx = ExecutionContext;
 
 /**
+ * Tests - Worker - Handlers - Handle Request - Redirects Root Immediately When Root Page Is Disabled.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_ConsoleInfoSpy = ReturnType<typeof vi.spyOn>;
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Settings = Lib_Schema_Config['settings'];
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Links = Lib_Schema_Config['links'];
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Trackers = Lib_Schema_Config['trackers'];
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config = {
+  settings: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Settings;
+  links: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Links;
+  trackers: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config_Trackers;
+};
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Request = Request;
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Ctx = ExecutionContext;
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Response = Response;
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Location = string | null;
+
+/**
  * Tests - Worker - Handlers - Handle Request - Redirects Root To Fallback Url When Fallback Is Set.
  *
  * @since 2.0.3
  */
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_ConsoleInfoSpy = ReturnType<typeof vi.spyOn>;
+
 export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Request = Request;
 
 export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Ctx = ExecutionContext;
@@ -56,6 +85,8 @@ export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFa
 export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Response = Response;
 
 export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Location = string | null;
+
+export type Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Body = string;
 
 /**
  * Tests - Worker - Handlers - Handle Request - Redirects Unknown Path To Fallback Url Preserving Path Query Hash.
@@ -115,6 +146,40 @@ export type Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_Respons
 export type Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_ContentType = string | null;
 
 export type Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_Body = Record<string, string>;
+
+/**
+ * Tests - Worker - Handlers - Handle Request - Returns JSON 404 For GET When Root Page Is Disabled Without Fallback.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Config = Lib_Schema_Config & {};
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Request = Request;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Ctx = ExecutionContext;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Response = Response;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_ContentType = string | null;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Body = string;
+
+/**
+ * Tests - Worker - Handlers - Handle Request - Returns JSON 404 For HEAD When Root Page Is Disabled Without Fallback.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Config = Lib_Schema_Config & {};
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Request = Request;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Ctx = ExecutionContext;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Response = Response;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_ContentType = string | null;
+
+export type Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Body = string;
 
 /**
  * Tests - Worker - Handlers - Handle Request - Returns Landing Page HTML For GET To Root When No Fallback Url.

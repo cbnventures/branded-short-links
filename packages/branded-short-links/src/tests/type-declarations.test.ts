@@ -14,5 +14,8 @@ registerTypeDeclarationSuite({
   vitest,
   enable: 'all',
   typeRoots: ['src'],
-  standaloneTypeFiles: ['/fetch-response.d.ts'],
+  standaloneTypeFiles: [
+    '/fetch-response.d.ts',
+    '/shared.d.ts',
+  ],
 });

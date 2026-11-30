@@ -146,7 +146,7 @@ function getWorkerEntryPath(): Lib_PackageRuntime_GetWorkerEntryPath_Returns {
  *
  * @returns {Lib_PackageRuntime_GetWranglerCliPath_Returns}
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 function getWranglerCliPath(): Lib_PackageRuntime_GetWranglerCliPath_Returns {
   return createRequire(import.meta.url).resolve('wrangler');

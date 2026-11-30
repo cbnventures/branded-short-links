@@ -3,43 +3,61 @@ package io.cbnventures.brandedshortlinks.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Purple 80.
+ * Lime 80.
  *
- * @since 2.1.2
+ * Serves as the dark-mode primary color, a lighter shade of the lime in
+ * the app icon.
+ *
+ * @since 2.2.0
  */
-public val Purple80: Color = Color(0xFFD0BCFF)
+public val Lime80: Color = Color(0xFFBEF264)
 
 /**
- * Purple Grey 80.
+ * Lime Grey 80.
  *
- * @since 2.1.2
+ * Serves as the dark-mode secondary color, a muted green-grey that sits
+ * quietly beside the primary.
+ *
+ * @since 2.2.0
  */
-public val PurpleGrey80: Color = Color(0xFFCCC2DC)
+public val LimeGrey80: Color = Color(0xFFC5CBB3)
 
 /**
- * Pink 80.
+ * Teal 80.
  *
- * @since 2.1.2
+ * Serves as the dark-mode tertiary color for the rare accents Material
+ * components draw.
+ *
+ * @since 2.2.0
  */
-public val Pink80: Color = Color(0xFFEFB8C8)
+public val Teal80: Color = Color(0xFF99F6E4)
 
 /**
- * Purple 40.
+ * Lime 40.
  *
- * @since 2.1.2
+ * Serves as the light-mode primary color, a deep lime that keeps contrast
+ * on white surfaces.
+ *
+ * @since 2.2.0
  */
-public val Purple40: Color = Color(0xFF6650a4)
+public val Lime40: Color = Color(0xFF4D7C0F)
 
 /**
- * Purple Grey 40.
+ * Lime Grey 40.
  *
- * @since 2.1.2
+ * Serves as the light-mode secondary color, a muted green-grey that sits
+ * quietly beside the primary.
+ *
+ * @since 2.2.0
  */
-public val PurpleGrey40: Color = Color(0xFF625b71)
+public val LimeGrey40: Color = Color(0xFF586249)
 
 /**
- * Pink 40.
+ * Teal 40.
  *
- * @since 2.1.2
+ * Serves as the light-mode tertiary color for the rare accents Material
+ * components draw.
+ *
+ * @since 2.2.0
  */
-public val Pink40: Color = Color(0xFF7D5260)
+public val Teal40: Color = Color(0xFF0F766E)

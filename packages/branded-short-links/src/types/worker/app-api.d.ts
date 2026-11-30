@@ -14,6 +14,10 @@ export type Worker_AppApi_HandleAppLinksRequest_Request = Request;
 
 export type Worker_AppApi_HandleAppLinksRequest_Config = Lib_Schema_Config;
 
+export type Worker_AppApi_HandleAppLinksRequest_Ctx = ExecutionContext | undefined;
+
+export type Worker_AppApi_HandleAppLinksRequest_EmailBinding = SendEmail | undefined;
+
 export type Worker_AppApi_HandleAppLinksRequest_Returns = Response;
 
 export type Worker_AppApi_HandleAppLinksRequest_AppAccess = Lib_Schema_AppAccessConfig | undefined;
@@ -76,9 +80,23 @@ export type Worker_AppApi_HandleAppLinksRequest_ResponseBody = {
 
 export type Worker_AppApi_HandleAppLinksRequest_ResponseJson = string;
 
+export type Worker_AppApi_HandleAppLinksRequest_RequestUrl = URL;
+
 /**
  * Worker - App API - Unauthorized Response.
  *
  * @since 2.1.0
  */
 export type Worker_AppApi_UnauthorizedResponse_Returns = Response;
+
+export type Worker_AppApi_UnauthorizedResponse_Request = Request;
+
+export type Worker_AppApi_UnauthorizedResponse_Config = Lib_Schema_Config;
+
+export type Worker_AppApi_UnauthorizedResponse_Ctx = ExecutionContext | undefined;
+
+export type Worker_AppApi_UnauthorizedResponse_EmailBinding = SendEmail | undefined;
+
+export type Worker_AppApi_UnauthorizedResponse_RequestUrl = URL;
+
+export type Worker_AppApi_UnauthorizedResponse_NotificationPromise = Promise<void>;

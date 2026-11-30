@@ -9,7 +9,7 @@ import Testing;
 /// Covers the link helpers the list relies on: search matching, shortcode
 /// sorting, the shortened destination, and the redirect status names.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentLinkTests {
     ///
@@ -24,7 +24,7 @@ internal struct DeploymentLinkTests {
     ///
     /// - Returns: The test link.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func makeLink(shortcode: String, httpResponse: Int = 301, redirectURL: String = "https://example.org/") -> DeploymentLink {
         return DeploymentLink(
@@ -41,7 +41,7 @@ internal struct DeploymentLinkTests {
     /// Search must match either the shortcode or the destination, ignoring
     /// case, and an empty query must keep every link.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func filtersByShortcodeAndDestination() {
@@ -67,7 +67,7 @@ internal struct DeploymentLinkTests {
     /// Numbered shortcodes must sort by value, so /docs2 lands before /docs10
     /// the way Finder orders names.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func sortsShortcodesNaturally() {
@@ -87,7 +87,7 @@ internal struct DeploymentLinkTests {
     /// Rows drop the scheme and a trailing slash from the destination, while
     /// the stored value stays exactly as configured.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func shortensDisplayRedirectURL() {
@@ -105,7 +105,7 @@ internal struct DeploymentLinkTests {
     /// Each status code must show its standard name from the configuration
     /// docs, with a generic name for anything unexpected.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func namesRedirectStatuses() {
@@ -124,5 +124,69 @@ internal struct DeploymentLinkTests {
             #expect(link.redirectStatusTitle == expectedTitle);
             #expect(!link.redirectStatusSummary.isEmpty);
         }
+    }
+
+    ///
+    /// Deployment Link Tests - Classifies redirect permanence.
+    ///
+    /// 301 and 308 must read as permanent, and 302, 303, 307, or anything
+    /// unexpected as temporary, which picks the badge color.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @Test
+    internal func classifiesRedirectPermanence() {
+        let expectedPermanence: [Int: Bool] = [
+            301: true,
+            302: false,
+            303: false,
+            307: false,
+            308: true,
+            399: false,
+        ];
+
+        for (statusCode, isPermanent) in expectedPermanence {
+            let link = DeploymentLinkTests.makeLink(shortcode: "/status", httpResponse: statusCode);
+            let expectedTitle = (isPermanent) ? "Permanent" : "Temporary";
+
+            #expect(link.isPermanentRedirect == isPermanent);
+            #expect(DeploymentLink.isPermanentRedirect(httpResponse: statusCode) == isPermanent);
+            #expect(link.redirectPermanenceTitle == expectedTitle);
+        }
+    }
+
+    ///
+    /// Deployment Link Tests - Builds the redirect status line.
+    ///
+    /// The detail screen's redirect row must join the code, its standard
+    /// name, and its permanence.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @Test
+    internal func buildsRedirectStatusLine() {
+        let permanentLink = DeploymentLinkTests.makeLink(shortcode: "/github", httpResponse: 301);
+        let temporaryLink = DeploymentLinkTests.makeLink(shortcode: "/careers", httpResponse: 307);
+
+        #expect(permanentLink.redirectStatusLine == "301 Moved Permanently · Permanent");
+        #expect(temporaryLink.redirectStatusLine == "307 Temporary Redirect · Temporary");
+    }
+
+    ///
+    /// Deployment Link Tests - Shortens the short link for rows.
+    ///
+    /// Rows and the copy toast show the short link without its scheme, while
+    /// the stored value keeps it for copying.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @Test
+    internal func shortensDisplayBrandedURL() {
+        let link = DeploymentLinkTests.makeLink(shortcode: "/github");
+
+        #expect(link.displayBrandedURL == "example.com/github");
+        #expect(link.brandedURL == "https://example.com/github");
+        #expect(DeploymentLink.withoutScheme("HTTP://example.com/") == "example.com");
+        #expect(DeploymentLink.withoutScheme("example.com/docs") == "example.com/docs");
     }
 }

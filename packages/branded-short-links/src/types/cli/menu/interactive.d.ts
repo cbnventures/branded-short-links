@@ -351,6 +351,18 @@ export type Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString = string;
 
 export type Cli_Menu_Interactive_LinksMenu_RemoveErrorMessage = string;
 
+export type Cli_Menu_Interactive_LinksMenu_CurrentRootPage = boolean;
+
+export type Cli_Menu_Interactive_LinksMenu_RootPageResponse = Record<string, unknown>;
+
+export type Cli_Menu_Interactive_LinksMenu_RootPage = unknown;
+
+export type Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean = boolean;
+
+export type Cli_Menu_Interactive_LinksMenu_RootPageState = 'enabled' | 'disabled';
+
+export type Cli_Menu_Interactive_LinksMenu_RootPageErrorMessage = string;
+
 export type Cli_Menu_Interactive_LinksMenu_CurrentFallback = Lib_Schema_Config['links']['fallback_url'];
 
 export type Cli_Menu_Interactive_LinksMenu_FallbackMessage = string;
@@ -379,7 +391,7 @@ export type Cli_Menu_Interactive_LinksMenu_FallbackErrorMessage = string;
 /**
  * CLI - Menu - Interactive - Persist Tracker.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Cli_Menu_Interactive_PersistTracker_ConfigPath = string;
 

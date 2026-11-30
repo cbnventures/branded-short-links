@@ -9,7 +9,7 @@ import Testing;
 /// Checks that the built-in demo looks like a real deployment: valid
 /// shortcodes, Worker-style branded URLs, and every redirect status.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DemoDeploymentServiceTests {
     ///
@@ -18,7 +18,7 @@ internal struct DemoDeploymentServiceTests {
     /// Demo links must live on example.com so they can never be mistaken for,
     /// or collide with, a live deployment.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func usesReservedExampleDomain() {
@@ -36,7 +36,7 @@ internal struct DemoDeploymentServiceTests {
     /// Every branded URL must be the base URL followed by the shortcode,
     /// exactly as the Worker builds it for real deployments.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func buildsBrandedURLsLikeWorker() {
@@ -56,7 +56,7 @@ internal struct DemoDeploymentServiceTests {
     /// Shortcodes must be unique root paths, and every destination must be
     /// an HTTPS URL the app can open.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func usesValidShortcodesAndDestinations() {
@@ -80,7 +80,7 @@ internal struct DemoDeploymentServiceTests {
     /// The demo should show each status the schema allows, and nothing else,
     /// so every redirect title appears somewhere.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func coversEveryRedirectStatus() {

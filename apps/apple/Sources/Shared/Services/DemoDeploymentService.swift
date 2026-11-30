@@ -6,7 +6,7 @@ import Foundation;
 /// Builds the sample deployment behind "Try the Demo", shaped like a real
 /// links response but made on the device without any network request.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum DemoDeploymentService {
     ///
@@ -15,7 +15,7 @@ internal enum DemoDeploymentService {
     /// Reserved example domain the sample short links use, so a demo link can
     /// never be mistaken for a live deployment.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static let baseURL: String = "https://example.com";
 
@@ -25,7 +25,7 @@ internal enum DemoDeploymentService {
     /// Worker name shown for the sample deployment, matching the default
     /// worker_name in the configuration docs.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static let workerName: String = "branded-short-links";
 
@@ -35,7 +35,7 @@ internal enum DemoDeploymentService {
     /// Complete sample links response, using the same types the links
     /// endpoint decodes into.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static var response: DeploymentLinksResponse {
         let deployment = DeploymentSummary(
@@ -58,7 +58,7 @@ internal enum DemoDeploymentService {
     /// Short links to public CBN Ventures pages, spread across every redirect
     /// status code and including nested shortcodes.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static var sampleLinks: [DeploymentLink] {
         return [
@@ -88,7 +88,7 @@ internal enum DemoDeploymentService {
     ///
     /// - Returns: The sample link.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func makeLink(shortcode: String, httpResponse: Int, redirectURL: String) -> DeploymentLink {
         let brandedURL = "\(DemoDeploymentService.baseURL)\(shortcode)";

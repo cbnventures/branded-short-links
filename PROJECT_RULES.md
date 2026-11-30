@@ -57,9 +57,13 @@ packages/branded-short-links/src/
 │   │   └── validate.ts         — Configuration validation
 │   └── menu/interactive.ts     — Interactive management UI
 ├── lib/
-│   ├── schema.ts               — Zod configuration schemas
+│   ├── schema.ts               — Zod configuration and API response schemas
 │   ├── regex.ts                — Shared regex patterns
 │   ├── item.ts                 — Shared enumerations and item data
+│   ├── cloudflare.ts           — Cloudflare API client (token, zone, permissions, custom domains)
+│   ├── public-dns.ts           — Public DNS over HTTPS adapter (custom domain readiness)
+│   ├── notification.ts         — Versioned notification payloads
+│   ├── notifiers/              — Notifier interface: one file per service, registry.ts picks one
 │   └── package-runtime.ts      — Installed-package path and version resolution
 ├── types/                      — Declarations mirroring package source
 └── tests/                      — Package tests mirroring runtime behavior
@@ -134,6 +138,7 @@ Nova supplies `NODE_ENV`, `LOG_LEVEL`, and `LOG_TIME` in generated dotenv files.
 - Mask sensitive values (tokens, API keys, measurement IDs) in any user-visible output.
 - Mirror package source structure in `packages/branded-short-links/src/types/` and `packages/branded-short-links/src/tests/` exactly.
 - Fire trackers directly via server-side APIs (GA4 Measurement Protocol, Meta Pixel, PostHog capture, ntfy publish, Reverse Proxy for ntfy, plain-text webhooks). No client-side JavaScript or GTM.
+- Keep third-party API code (URLs, auth, request and response shapes) inside its adapter: `lib/cloudflare.ts` for the Cloudflare API, `lib/public-dns.ts` for public DNS lookups, one file per notifier service in `lib/notifiers/`, and `worker/trackers.ts` for trackers. Deploy, the Worker, and CLI commands only call the adapters' project-owned methods, and pick a notifier through `lib/notifiers/registry.ts`.
 
 **Don't:**
 - Don't put Cloudflare-specific settings (compatibility_date, routes) in the user-facing config. Those are generated.

@@ -1,0 +1,59 @@
+package io.cbnventures.brandedshortlinks.data
+
+/**
+ * App Settings Storage.
+ *
+ * Abstracts the plain, non-secret preferences: which Worker is showing and
+ * the chosen appearance, so tests can keep them in memory.
+ *
+ * @since 2.2.0
+ */
+public interface AppSettingsStorage {
+    /**
+     * App Settings Storage - Load Selected Worker ID.
+     *
+     * Returns the ID of the Worker shown last, or null when none was saved;
+     * suspends so the disk read happens off the main thread.
+     *
+     * @return String?
+     *
+     * @since 2.2.0
+     */
+    public suspend fun loadSelectedWorkerId(): String?
+
+    /**
+     * App Settings Storage - Save Selected Worker ID.
+     *
+     * Remembers the Worker being shown for the next launch, null clears it;
+     * implementations write in the background and return at once.
+     *
+     * @param workerId - Worker ID.
+     *
+     * @since 2.2.0
+     */
+    public fun saveSelectedWorkerId(workerId: String?)
+
+    /**
+     * App Settings Storage - Load Appearance.
+     *
+     * Returns the saved appearance, defaulting to System; a plain preference
+     * read with no crypto, so the theme is known before the first frame.
+     *
+     * @return AppAppearance
+     *
+     * @since 2.2.0
+     */
+    public fun loadAppearance(): AppAppearance
+
+    /**
+     * App Settings Storage - Save Appearance.
+     *
+     * Persists the appearance picked in Settings for the next launch,
+     * writing in the background and returning at once.
+     *
+     * @param appearance - Appearance.
+     *
+     * @since 2.2.0
+     */
+    public fun saveAppearance(appearance: AppAppearance)
+}

@@ -47,7 +47,7 @@ export type Tests_Cli_Commands_Links_AddLink_PersistsTheAddedLinkToFile_Config =
 /**
  * Tests - CLI - Commands - Links - Add Link - Rejects An Invalid Shortcode Before Saving.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Links_AddLink_RejectsAnInvalidShortcodeBeforeSaving_InvalidLink = Lib_Schema_Config['links']['items'][number];
 
@@ -70,7 +70,7 @@ export type Tests_Cli_Commands_Links_EditLink_MergesUpdatesIntoTheMatchingLink_I
 /**
  * Tests - CLI - Commands - Links - Edit Link - Rejects An Invalid Shortcode Update Before Saving.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Links_EditLink_RejectsAnInvalidShortcodeUpdateBeforeSaving_Items = Lib_Schema_Config['links']['items'];
 
@@ -87,6 +87,13 @@ export type Tests_Cli_Commands_Links_EditLink_ThrowsIfShortcodeNotFound_NotFound
  * @since 2.0.0
  */
 export type Tests_Cli_Commands_Links_GetFallbackUrl_ReturnsTheFallbackURL_Url = Lib_Schema_Config['links']['fallback_url'];
+
+/**
+ * Tests - CLI - Commands - Links - Get Root Page - Returns Current Value.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Links_GetRootPage_ReturnsCurrentValue_Enabled = boolean;
 
 /**
  * Tests - CLI - Commands - Links - List Links - Returns Correct Number Of Items.
@@ -152,3 +159,10 @@ export type Tests_Cli_Commands_Links_SetFallbackUrl_PersistsTheFallbackURLToFile
  * @since 2.0.0
  */
 export type Tests_Cli_Commands_Links_SetFallbackUrl_UpdatesTheFallbackURL_Url = Lib_Schema_Config['links']['fallback_url'];
+
+/**
+ * Tests - CLI - Commands - Links - Set Root Page - Persists Disabled Value.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Links_SetRootPage_PersistsDisabledValue_Config = Lib_Schema_Config & {};

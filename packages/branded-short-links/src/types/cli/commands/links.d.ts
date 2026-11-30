@@ -3,6 +3,7 @@ import type {
   Lib_Schema_LinkItemConfig,
   Lib_Schema_LinksConfig_FallbackUrl,
   Lib_Schema_LinksConfig_Items,
+  Lib_Schema_LinksConfig_RootPage,
 } from '../../lib/schema.d.ts';
 
 /**
@@ -103,6 +104,27 @@ export type Cli_Commands_Links_GetFallbackUrl_Config = {
 };
 
 /**
+ * CLI - Commands - Links - Get Root Page.
+ *
+ * @since 2.2.0
+ */
+export type Cli_Commands_Links_GetRootPage_ConfigPath = string;
+
+export type Cli_Commands_Links_GetRootPage_Returns = Lib_Schema_LinksConfig_RootPage;
+
+export type Cli_Commands_Links_GetRootPage_Config_Settings = Lib_Schema_Config['settings'];
+
+export type Cli_Commands_Links_GetRootPage_Config_Links = Lib_Schema_Config['links'];
+
+export type Cli_Commands_Links_GetRootPage_Config_Trackers = Lib_Schema_Config['trackers'];
+
+export type Cli_Commands_Links_GetRootPage_Config = {
+  settings: Cli_Commands_Links_GetRootPage_Config_Settings;
+  links: Cli_Commands_Links_GetRootPage_Config_Links;
+  trackers: Cli_Commands_Links_GetRootPage_Config_Trackers;
+};
+
+/**
  * CLI - Commands - Links.
  *
  * @since 2.0.0
@@ -169,4 +191,27 @@ export type Cli_Commands_Links_SetFallbackUrl_Config = {
   settings: Cli_Commands_Links_SetFallbackUrl_Config_Settings;
   links: Cli_Commands_Links_SetFallbackUrl_Config_Links;
   trackers: Cli_Commands_Links_SetFallbackUrl_Config_Trackers;
+};
+
+/**
+ * CLI - Commands - Links - Set Root Page.
+ *
+ * @since 2.2.0
+ */
+export type Cli_Commands_Links_SetRootPage_ConfigPath = string;
+
+export type Cli_Commands_Links_SetRootPage_Enabled = Lib_Schema_LinksConfig_RootPage;
+
+export type Cli_Commands_Links_SetRootPage_Returns = void;
+
+export type Cli_Commands_Links_SetRootPage_Config_Settings = Lib_Schema_Config['settings'];
+
+export type Cli_Commands_Links_SetRootPage_Config_Links = Lib_Schema_Config['links'];
+
+export type Cli_Commands_Links_SetRootPage_Config_Trackers = Lib_Schema_Config['trackers'];
+
+export type Cli_Commands_Links_SetRootPage_Config = {
+  settings: Cli_Commands_Links_SetRootPage_Config_Settings;
+  links: Cli_Commands_Links_SetRootPage_Config_Links;
+  trackers: Cli_Commands_Links_SetRootPage_Config_Trackers;
 };

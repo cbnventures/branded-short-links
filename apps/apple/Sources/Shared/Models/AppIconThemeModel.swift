@@ -6,83 +6,83 @@ import UIKit;
 ///
 /// App Icon Theme.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum AppIconTheme: String, CaseIterable, Identifiable {
     ///
     /// App Icon Theme - Default.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case `default` = "Default";
 
     ///
     /// App Icon Theme - Ultraviolet.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case ultraviolet = "Ultraviolet";
 
     ///
     /// App Icon Theme - Infrared.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case infrared = "Infrared";
 
     ///
     /// App Icon Theme - Plasma.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case plasma = "Plasma";
 
     ///
     /// App Icon Theme - Neon.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case neon = "Neon";
 
     ///
     /// App Icon Theme - Ion.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case ion = "Ion";
 
     ///
     /// App Icon Theme - Arc.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case arc = "Arc";
 
     ///
     /// App Icon Theme - Flare.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case flare = "Flare";
 
     ///
     /// App Icon Theme - Beacon.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case beacon = "Beacon";
 
     ///
     /// App Icon Theme - Static.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case `static` = "Static";
 
     ///
     /// App Icon Theme - ID.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var id: String { rawValue; }
 
@@ -91,7 +91,7 @@ internal enum AppIconTheme: String, CaseIterable, Identifiable {
     ///
     /// - Returns: Alternate icon name.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var alternateIconName: String? {
         switch self {
@@ -124,7 +124,7 @@ internal enum AppIconTheme: String, CaseIterable, Identifiable {
     /// Reads the alternate icons the asset catalog compiler listed in the
     /// app's "Info.plist".
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var isAvailable: Bool {
         #if os(iOS)
@@ -151,7 +151,7 @@ internal enum AppIconTheme: String, CaseIterable, Identifiable {
     ///
     /// - Returns: Current theme.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @MainActor
     internal static var current: AppIconTheme {
@@ -174,7 +174,7 @@ internal enum AppIconTheme: String, CaseIterable, Identifiable {
     ///
     /// - Parameter completion: Completion receiving the system icon-change error.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @MainActor
     internal func apply(completion: @escaping @MainActor @Sendable (Error?) -> Void = { _ in }) {

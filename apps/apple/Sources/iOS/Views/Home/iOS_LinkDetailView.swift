@@ -3,10 +3,11 @@ import SwiftUI;
 ///
 /// Link Detail View.
 ///
-/// Pushed screen for one short link, showing the shared detail sections in
-/// a grouped list with a share button in the navigation bar.
+/// Pushed screen for one short link: the hero card with its copy, share,
+/// and open actions over the labeled destination, redirect, and Worker
+/// card. The back button names the Worker.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct iOS_LinkDetailView: View {
     ///
@@ -15,31 +16,29 @@ internal struct iOS_LinkDetailView: View {
     /// Link chosen in the list, passed in by the navigation stack when its
     /// row is tapped.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let link: DeploymentLink;
 
     ///
     /// Link Detail View - Body.
     ///
-    /// Shows the link's sections under its shortcode, with the branded URL
-    /// offered to the system share sheet from the toolbar.
+    /// Scrolls the shared detail cards on the page background with an
+    /// untitled inline navigation bar, since the hero card names the link.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
-        List {
-            LinkDetailSections(link: self.link);
+        ScrollView {
+            LinkDetailSections(link: self.link)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity);
         }
-        .listStyle(.insetGrouped)
-        .navigationTitle(self.link.shortcode)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let brandedURL = self.link.openableBrandedURL {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: brandedURL);
-                }
-            }
-        };
+        .background(BrandSurfaces.pageBackground.ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline);
     }
 }

@@ -1,11 +1,15 @@
 # branded-short-links-app-android
 
-## 2.1.2 (2) - 2026-11-01
+## 2.2.0 (10) - 2026-11-30
 
-### UPDATED
-- Branded the Android starter application as BSL with refreshed colors, typography, and launcher icons.
+### ADDED
+- The Branded Short Links app, with a searchable list of a Worker's short links, link details that explain each redirect type, and copy, share and open actions for short links and destinations.
+- Worker setup from a Welcome screen in two steps (Worker URL, then username and access key), from a `bsl://add-worker` link, or from Scan QR Code, which uses Google Play services and needs no camera permission, plus a `bsl://demo` link and an offline demo with sample links.
+- Multiple Workers with a switcher, access keys kept in the Android Keystore, and removing a Worker deletes its key.
+- Settings with Workers, Appearance (System, Light or Dark), documentation, Terms of Use, Privacy Policy, open source licenses, and the app version.
+- BSL branding with its own colors and launcher icons, and "BSL" as the home screen name.
 
 ## 2.1.1 (1) - 2026-10-18
 
 ### ADDED
-- Added the initial native Android application workspace with Compose source, tests, and Gradle configuration.
+- The initial native Android application workspace with Compose source, tests, and Gradle configuration.

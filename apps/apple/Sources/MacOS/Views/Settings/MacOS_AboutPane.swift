@@ -4,19 +4,19 @@ import SwiftUI;
 ///
 /// macOS About Pane.
 ///
-/// Settings pane with the app icon, name, and credit over the version and a
-/// link to the documentation site.
+/// Settings pane with the app icon, name, and credit over the version,
+/// channel, a link to the documentation site, and the legal pages.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct MacOS_AboutPane: View {
     ///
     /// macOS About Pane - Body.
     ///
-    /// Stacks the branding section above the Versions and Resources sections
-    /// in a grouped form.
+    /// Stacks the branding section above the Versions, Help, and Legal
+    /// sections in a grouped form.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var body: some View {
         Form {
@@ -24,17 +24,34 @@ internal struct MacOS_AboutPane: View {
 
             Section("Versions") {
                 LabeledContent("App Version", value: AppVersionInfo.label);
+
+                LabeledContent("Channel", value: AppVersionInfo.channelLabel);
             }
 
             if let documentationURL = ProductLinks.documentationURL {
-                Section("Resources") {
+                Section("Help") {
                     Link(destination: documentationURL) {
                         Label("Documentation", systemImage: "book");
                     };
                 }
             }
+
+            Section("Legal") {
+                if let termsOfUseURL = ProductLinks.termsOfUseURL {
+                    Link(destination: termsOfUseURL) {
+                        Label("Terms of Use", systemImage: "newspaper");
+                    };
+                }
+
+                if let privacyPolicyURL = ProductLinks.privacyPolicyURL {
+                    Link(destination: privacyPolicyURL) {
+                        Label("Privacy Policy", systemImage: "lock.shield");
+                    };
+                }
+            }
         }
         .formStyle(.grouped)
+        .tint(BrandPalette.accent)
         .navigationTitle("About");
     }
 
@@ -44,7 +61,7 @@ internal struct MacOS_AboutPane: View {
     /// Centers the app icon as the system shows it in the Dock and Finder,
     /// then the app name and the CBN Ventures credit.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var heroSection: some View {

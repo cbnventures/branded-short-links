@@ -1,3 +1,5 @@
+import type { SpawnSyncReturns } from 'node:child_process';
+
 import type { validateConfig } from '../../../../cli/commands/validate.js';
 import type {
   Lib_Schema_AppAccessUserConfig,
@@ -10,6 +12,8 @@ import type {
  * @since 2.1.0
  */
 export type Tests_Cli_Commands_Access_BaseConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Access_TsxLoader = string;
 
 /**
  * Tests - CLI - Commands - Access - Access Commands.
@@ -34,6 +38,13 @@ export type Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUs
 export type Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_SavedConfig = Lib_Schema_Config & {};
 
 /**
+ * Tests - CLI - Commands - Access - Access Commands - Builds A Percent Encoded Add Worker Url.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_BuildsAPercentEncodedAddWorkerUrl_AddWorkerUrl = string;
+
+/**
  * Tests - CLI - Commands - Access - Access Commands - Generates All Supported Key Formats.
  *
  * @since 2.1.0
@@ -43,6 +54,35 @@ export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFor
 export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_CompactKey = string;
 
 export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_RandomKey = string;
+
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Prints The Qr Code From The Qr Subcommand.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User = Lib_Schema_AppAccessUserConfig & {};
+
+export type Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_CliPath = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_Result = SpawnSyncReturns<string>;
+
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Reads The Add Worker Url From The Config.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User = Lib_Schema_AppAccessUserConfig & {};
+
+export type Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_AddWorkerUrl = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_ParsedUrl = URL;
+
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Rejects An Add Worker Url For An Unknown User.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_RejectsAnAddWorkerUrlForAnUnknownUser_Returns = void;
 
 /**
  * Tests - CLI - Commands - Access - Access Commands - Rejects Duplicate Access Users.
@@ -57,6 +97,15 @@ export type Tests_Cli_Commands_Access_AccessCommands_RejectsDuplicateAccessUsers
  * @since 2.1.0
  */
 export type Tests_Cli_Commands_Access_AccessCommands_RemovesTheAppAccessSectionWithTheLastUser_SavedConfig = Lib_Schema_Config & {};
+
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Renders The Add Worker Qr Code.
+ *
+ * @since 2.2.0
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines = string[];
 
 /**
  * Tests - CLI - Commands - Access - Access Commands - Rotates An Access Key.
@@ -83,7 +132,7 @@ export type Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndT
 /**
  * Tests - CLI - Commands - Access - Access Commands - Writes App Access To The Bundled Config.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath = string;
 

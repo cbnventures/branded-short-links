@@ -1,9 +1,12 @@
 import {
+  AppMarketDownload,
   BlogPreview,
   Canvas,
   Features,
   InstallStrip,
-  Stats,
+  Showcase,
+  Spotlight,
+  TerminalFrame,
 } from '@cbnventures/docusaurus-preset-nova/blocks';
 
 import Head from '@docusaurus/Head';
@@ -13,11 +16,87 @@ import Layout from '@theme/Layout';
 
 import styles from './index.module.css';
 
+import type {
+  Pages_Index_FrameMarkers,
+  Pages_Index_Home_Shots,
+  Pages_Index_PromptMarkers,
+  Pages_Index_TerminalLineTone_FirstCharacter,
+  Pages_Index_TerminalLineTone_Line,
+  Pages_Index_TerminalLineTone_Returns,
+} from '../types/pages/index.d.ts';
+
+/**
+ * Pages - Prompt Markers.
+ *
+ * First characters that the prompts library prints before a question, a
+ * selected choice, or an answered question, colored like a prompt.
+ *
+ * @since 0.11.0
+ */
+const promptMarkers: Pages_Index_PromptMarkers = [
+  '❯',
+  '?',
+  '✔',
+];
+
+/**
+ * Pages - Frame Markers.
+ *
+ * First characters of the CLI banner box and the wrangler divider, colored
+ * as muted frame lines.
+ *
+ * @since 0.11.0
+ */
+const frameMarkers: Pages_Index_FrameMarkers = [
+  '╭',
+  '│',
+  '╰',
+  '─',
+];
+
+/**
+ * Pages - Terminal Line Tone.
+ *
+ * Picks the color class for one line of captured CLI output, so the terminal
+ * window reads like the real thing without an ANSI parser.
+ *
+ * @param {Pages_Index_TerminalLineTone_Line} line - Line.
+ *
+ * @returns {Pages_Index_TerminalLineTone_Returns}
+ *
+ * @since 0.11.0
+ */
+function terminalLineTone(line: Pages_Index_TerminalLineTone_Line): Pages_Index_TerminalLineTone_Returns {
+  if (line.startsWith('INFO') === true) {
+    return 'nova-terminal-frame-line-info';
+  }
+
+  const firstCharacter: Pages_Index_TerminalLineTone_FirstCharacter = line.slice(0, 1);
+
+  if (promptMarkers.includes(firstCharacter) === true) {
+    return 'nova-terminal-frame-line-prompt';
+  }
+
+  if (frameMarkers.includes(firstCharacter) === true) {
+    return 'nova-terminal-frame-line-muted';
+  }
+
+  if (line.startsWith(' ⛅️') === true) {
+    return 'nova-terminal-frame-line-muted';
+  }
+
+  if (line.endsWith(':') === true) {
+    return 'nova-terminal-frame-line-heading';
+  }
+
+  return 'nova-terminal-frame-line-body';
+}
+
 /**
  * Pages - Home.
  *
  * Root landing page that composes the hero header, install strip, feature grid,
- * stats, and blog preview using theme components.
+ * spotlights, companion app downloads, and blog preview using theme components.
  *
  * @constructor
  *
@@ -26,6 +105,122 @@ import styles from './index.module.css';
  * @since 0.11.0
  */
 function Home() {
+  const shots: Pages_Index_Home_Shots = [
+    {
+      key: 'trackers',
+      label: 'Trackers',
+      heading: 'Every click, tracked from the edge',
+      description: (
+        <>
+          The worker fires GA4, Meta Pixel, PostHog, ntfy, and webhook
+          trackers in the background while the redirect goes out. The
+          visitor never waits, and no browser script can block it.
+        </>
+      ),
+      linkTo: '/docs/configuration/trackers/',
+      linkLabel: 'Set Up Trackers',
+      alt: 'Tracker integrations attached to a short link',
+      terminalTitle: 'links — bsl — 80×24',
+      output: [
+        '✔ What would you like to do? › Manage Trackers',
+        '✔ Manage Trackers › Add',
+        '? Tracker type: › - Use arrow-keys. Return to submit.',
+        '❯   Google Analytics 4 (ga4)',
+        '    Facebook Pixel (facebook)',
+        '    ntfy',
+        '    Reverse Proxy for ntfy (ntfy-reverse-proxy)',
+        '    Plain Text',
+        '    PostHog',
+      ].join('\n'),
+    },
+    {
+      key: 'cli',
+      label: 'CLI',
+      heading: 'Manage it all from one CLI',
+      description: (
+        <>
+          Add links, attach trackers, change settings, and deploy from
+          interactive menus or direct commands. Run it as
+          {' '}
+          <code>branded-short-links</code>
+          {' '}
+          or the shorter
+          {' '}
+          <code>bsl</code>
+          .
+        </>
+      ),
+      linkTo: '/docs/reference/cli/',
+      linkLabel: 'Read the CLI Reference',
+      alt: 'The branded-short-links interactive CLI menu',
+      terminalTitle: 'links — bsl — 80×24',
+      output: [
+        '╭────────────────────────────────────────────────╮',
+        '│              Branded Short Links               │',
+        '│            A CBN Ventures Creation             │',
+        '╰────────────────────────────────────────────────╯',
+        '',
+        '? What would you like to do? › - Use arrow-keys. Return to submit.',
+        '❯   Manage Links',
+        '    Manage Trackers',
+        '    Settings',
+        '    Deploy',
+        '    Exit',
+      ].join('\n'),
+    },
+    {
+      key: 'deploy',
+      label: 'Deploy',
+      heading: 'One command to deploy',
+      description: (
+        <>
+          The deploy command checks your API token, validates your config,
+          verifies permissions, and publishes the worker to Cloudflare
+          Workers on your own domain.
+        </>
+      ),
+      linkTo: '/docs/deployment/cloudflare/',
+      linkLabel: 'Deploy to Cloudflare',
+      alt: 'A deployment to Cloudflare Workers from the CLI',
+      terminalTitle: 'links — bsl deploy — 80×36',
+      output: [
+        'INFO Checking authentication...',
+        'INFO Authenticated.',
+        'INFO Validating config...',
+        'INFO Config is valid.',
+        'INFO Verifying API token permissions...',
+        'INFO Permissions verified.',
+        'INFO Generating wrangler.toml...',
+        'INFO Generated "wrangler.toml".',
+        'INFO Deploying worker...',
+        ' ⛅️ wrangler',
+        '────────────',
+        'Total Upload: 594.44 KiB / gzip: 89.86 KiB',
+        'Uploaded branded-short-links',
+        'Deployed branded-short-links triggers',
+        '  https://example.com',
+        'INFO Worker deployed.',
+        '',
+        'Links summary:',
+        '',
+        '  Fallback URL: https://example.com',
+        '',
+        '  /launch',
+        '    URL:      https://example.com/launch',
+        '    Redirect: https://example.com/spring-launch (301)',
+        '  /docs',
+        '    URL:      https://example.com/docs',
+        '    Redirect: https://example.com/documentation (302)',
+        '',
+        '  Trackers:',
+        '    - Campaign Analytics (ga4)',
+        '    - Launch Pixel (facebook)',
+        '',
+        'INFO Deploy complete.',
+      ].join('\n'),
+    },
+  ];
+
   return (
     <Layout description="Self-hosted, branded short links on Cloudflare Workers with server-side analytics tracking">
       <Head>
@@ -44,14 +239,11 @@ function Home() {
               trackers server-side. No client-side JavaScript, no ad blockers.
             </p>
             <div className={`nova-hero-actions ${styles['heroActions']}`}>
-              <Link className="nova-cta-primary" to="/docs/overview/">
+              <Link className="nova-cta-primary" to="/docs/getting-started/quick-start/">
                 Get Started
               </Link>
-              <Link
-                className="nova-cta-secondary"
-                to="https://github.com/cbnventures/branded-short-links"
-              >
-                View on GitHub
+              <Link className="nova-cta-secondary" to="/docs/overview/">
+                Learn More
               </Link>
             </div>
           </div>
@@ -132,11 +324,9 @@ function Home() {
             </div>
           </div>
         </div>
-        <div className={styles['installWrap']}>
-          <InstallStrip command="npx branded-short-links" copyTarget="block" />
-        </div>
       </Canvas>
       <main>
+        <InstallStrip command="npx branded-short-links" copyTarget="block" />
         <Features
           items={[
             {
@@ -171,36 +361,54 @@ function Home() {
             },
           ]}
         />
-        <Stats
-          heading="By the Numbers"
-          items={[
-            {
-              value: '6',
-              label: 'Tracker types',
-              color: 'primary',
-            },
-            {
-              value: '180+',
-              label: 'Edge regions',
-              color: 'accent',
-            },
-            {
-              value: '0',
-              label: 'Client-side scripts',
-              color: 'primary',
-            },
-            {
-              value: '0',
-              label: 'Origin servers',
-              color: 'accent',
-            },
-          ]}
-        />
+        <Spotlight heading="A closer look" surface="alt">
+          <Showcase
+            tabsLabel="Branded Short Links features"
+            items={shots.map((shot) => ({
+              label: shot['label'],
+              heading: shot['heading'],
+              description: shot['description'],
+              link: {
+                label: shot['linkLabel'],
+                to: shot['linkTo'],
+              },
+              content: (
+                <TerminalFrame title={shot['terminalTitle']} label={shot['alt']}>
+                  {shot['output'].split('\n').map((line, index) => (
+                    <span key={`${shot['key']}-${String(index)}`} className={terminalLineTone(line)}>
+                      {(line === '') ? ' ' : line}
+                    </span>
+                  ))}
+                </TerminalFrame>
+              ),
+            }))}
+          />
+        </Spotlight>
+        <div id="download">
+          <Spotlight heading="Your Links in Your Pocket" className={styles['companionSpotlight']}>
+            <p className="nova-section-description">
+              BSL, the companion app for iPhone, iPad, Mac, and Android, browses,
+              searches, and shares every short link on the Workers you run.
+              Switch between Workers, copy a short link or its destination, and
+              try the built-in demo before you connect your own. Access keys stay
+              in your device&apos;s secure storage, synced with iCloud Keychain on
+              Apple devices, and the app talks only to the Workers you add.
+            </p>
+          </Spotlight>
+          <AppMarketDownload
+            className={styles['companionBadges']}
+            label="Available for iOS, macOS, and Android"
+            appStoreUrl="https://apps.apple.com/us/developer/cbn-ventures/id1398042618"
+            googlePlayUrl="https://play.google.com/store/apps/dev?id=6419450160526226105"
+          />
+        </div>
         <BlogPreview
           heading="From the Blog"
-          description="Release notes, integration guides, and the patterns hiding in your click streams."
+          description="Launches, milestones, and what's new in Branded Short Links."
           auto={true}
           limit={3}
+          sort="newest"
+          surface="alt"
         />
       </main>
     </Layout>

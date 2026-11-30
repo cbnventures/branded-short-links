@@ -35,6 +35,7 @@ const validConfig: Tests_Cli_Commands_Settings_ValidConfig = {
     show_response_output: false,
   },
   links: {
+    root_page: true,
     fallback_url: 'https://example.com',
     items: [],
   },

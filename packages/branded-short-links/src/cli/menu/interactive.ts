@@ -11,9 +11,11 @@ import {
   addLink,
   editLink,
   getFallbackUrl,
+  getRootPage,
   listLinks,
   removeLink,
   setFallbackUrl,
+  setRootPage,
 } from '../commands/links.js';
 import { getSettings, updateSettings } from '../commands/settings.js';
 import {
@@ -23,6 +25,7 @@ import {
   removeTracker,
   replaceTracker,
 } from '../commands/trackers.js';
+import { notifiersMenu } from './notifiers.js';
 
 import type {
   Cli_Menu_Interactive_AddTrackerFlow_ConfigPath,
@@ -157,6 +160,7 @@ import type {
   Cli_Menu_Interactive_LinksMenu_CurrentFallback,
   Cli_Menu_Interactive_LinksMenu_CurrentHttpResponse,
   Cli_Menu_Interactive_LinksMenu_CurrentRedirectUrl,
+  Cli_Menu_Interactive_LinksMenu_CurrentRootPage,
   Cli_Menu_Interactive_LinksMenu_EditErrorMessage,
   Cli_Menu_Interactive_LinksMenu_EditParsedUrl,
   Cli_Menu_Interactive_LinksMenu_EditUpdates,
@@ -179,6 +183,11 @@ import type {
   Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString,
   Cli_Menu_Interactive_LinksMenu_RemoveShortcodeResponse,
   Cli_Menu_Interactive_LinksMenu_Returns,
+  Cli_Menu_Interactive_LinksMenu_RootPage,
+  Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean,
+  Cli_Menu_Interactive_LinksMenu_RootPageErrorMessage,
+  Cli_Menu_Interactive_LinksMenu_RootPageResponse,
+  Cli_Menu_Interactive_LinksMenu_RootPageState,
   Cli_Menu_Interactive_LinksMenu_Shortcode,
   Cli_Menu_Interactive_LinksMenu_ShortcodeAsString,
   Cli_Menu_Interactive_LinksMenu_ShortcodeResponse,
@@ -233,7 +242,7 @@ import type {
  *
  * @returns {Cli_Menu_Interactive_PersistTracker_Returns}
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_ConfigPath, tracker: Cli_Menu_Interactive_PersistTracker_Tracker, replacementName?: Cli_Menu_Interactive_PersistTracker_ReplacementName): Cli_Menu_Interactive_PersistTracker_Returns {
   if (replacementName === undefined) {
@@ -251,7 +260,7 @@ function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_ConfigPa
  * CLI - Menu - Interactive - Menu.
  *
  * Displays the main interactive menu for the Branded Short Links CLI.
- * Allows the user to manage links, trackers, settings, or deploy.
+ * Allows the user to manage links, trackers, notifiers, settings, or deploy.
  *
  * @param {Cli_Menu_Interactive_InteractiveMenu_ConfigDirs} configDirs - Config dirs.
  *
@@ -316,6 +325,10 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
           value: 'trackers',
         },
         {
+          title: 'Manage Notifiers',
+          value: 'notifiers',
+        },
+        {
           title: 'Settings',
           value: 'settings',
         },
@@ -341,6 +354,8 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
       await linksMenu(configPath);
     } else if (action === 'trackers') {
       await trackersMenu(configPath);
+    } else if (action === 'notifiers') {
+      await notifiersMenu(configPath);
     } else if (action === 'settings') {
       await settingsFlow(configPath);
     } else if (action === 'deploy') {
@@ -360,8 +375,8 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
 /**
  * CLI - Menu - Interactive - Links Menu.
  *
- * Handles the links submenu for adding, editing, removing,
- * and setting fallback URLs for branded short links.
+ * Handles the links submenu for adding, editing, removing, setting fallback
+ * URLs, and controlling the root page for branded short links.
  *
  * @param {Cli_Menu_Interactive_LinksMenu_ConfigPath} configPath - Config path.
  *
@@ -393,6 +408,10 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
         {
           title: 'Set Fallback URL',
           value: 'fallback',
+        },
+        {
+          title: 'Set Root Page',
+          value: 'root-page',
         },
         {
           title: chalk.dim('Go back'),
@@ -661,6 +680,31 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
         const removeErrorMessage: Cli_Menu_Interactive_LinksMenu_RemoveErrorMessage = (error instanceof Error) ? error.message : String(error);
 
         Logger.error(`Error: ${removeErrorMessage}`);
+      }
+    } else if (action === 'root-page') {
+      try {
+        const currentRootPage: Cli_Menu_Interactive_LinksMenu_CurrentRootPage = getRootPage(configPath);
+
+        const rootPageResponse: Cli_Menu_Interactive_LinksMenu_RootPageResponse = await prompts({
+          type: 'confirm',
+          name: 'rootPage',
+          message: 'Show the service or redirect page at the root?',
+          initial: currentRootPage,
+        });
+
+        const rootPage: Cli_Menu_Interactive_LinksMenu_RootPage = rootPageResponse['rootPage'];
+
+        if (rootPage !== undefined) {
+          setRootPage(configPath, rootPage as Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean);
+
+          const rootPageState: Cli_Menu_Interactive_LinksMenu_RootPageState = (rootPage === true) ? 'enabled' : 'disabled';
+
+          Logger.info(`Root page ${rootPageState}.`);
+        }
+      } catch (error) {
+        const rootPageErrorMessage: Cli_Menu_Interactive_LinksMenu_RootPageErrorMessage = (error instanceof Error) ? error.message : String(error);
+
+        Logger.error(`Error: ${rootPageErrorMessage}`);
       }
     } else if (action === 'fallback') {
       try {

@@ -9,7 +9,7 @@ import Testing;
 /// Covers how sign-in input becomes credentials: address normalization, field
 /// validation, the Basic authorization header, and the Keychain payload.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct DeploymentCredentialsTests {
     ///
@@ -18,7 +18,7 @@ internal struct DeploymentCredentialsTests {
     /// A bare domain is the most common input, so it must become the HTTPS
     /// origin without the person typing a scheme.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func addsHTTPSToBareDomain() throws {
@@ -33,7 +33,7 @@ internal struct DeploymentCredentialsTests {
     /// Pasted links often carry spaces, capitals, a path, a query, or a
     /// fragment, and all of them must reduce to the lowercase origin.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func normalizesCaseWhitespaceAndPath() throws {
@@ -48,7 +48,7 @@ internal struct DeploymentCredentialsTests {
     /// A deployment reached on a non-standard HTTPS port must keep that port,
     /// or every request would go to the wrong place.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func keepsCustomPort() throws {
@@ -63,7 +63,7 @@ internal struct DeploymentCredentialsTests {
     /// Credentials typed into the address are dropped, so they never ride
     /// along with the request in the URL.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func dropsUserInfo() throws {
@@ -78,7 +78,7 @@ internal struct DeploymentCredentialsTests {
     /// A blank or whitespace-only address must ask for the deployment URL
     /// instead of failing later as a bad URL.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsEmptyAddress() {
@@ -93,7 +93,7 @@ internal struct DeploymentCredentialsTests {
     /// The access key must never travel over plain HTTP, so an explicit
     /// http:// address is refused rather than upgraded.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsInsecureScheme() {
@@ -108,7 +108,7 @@ internal struct DeploymentCredentialsTests {
     /// Single labels, edge hyphens, and characters outside the base domain
     /// pattern can never be a deployment, so they fail before any request.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test(arguments: [
         "localhost",
@@ -130,18 +130,18 @@ internal struct DeploymentCredentialsTests {
     /// The username is trimmed and lowercased like the Worker does, while the
     /// access key is only trimmed because its case matters.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func normalizesFormFields() throws {
         let credentials = try DeploymentCredentials(
             deploymentAddress: "Example.com",
-            username: "  Jacky ",
+            username: "  Jane ",
             accessKey: " ABCD-EFGH-JKMN-PQRS-TVWX \n"
         );
 
         #expect(credentials.deploymentURL.absoluteString == "https://example.com");
-        #expect(credentials.username == "jacky");
+        #expect(credentials.username == "jane");
         #expect(credentials.accessKey == "ABCD-EFGH-JKMN-PQRS-TVWX");
     }
 
@@ -151,7 +151,7 @@ internal struct DeploymentCredentialsTests {
     /// A blank username must be reported as the field to fix once the address
     /// above it is valid.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsMissingUsername() {
@@ -166,12 +166,12 @@ internal struct DeploymentCredentialsTests {
     /// A blank access key must be reported as the field to fix once the
     /// address and username are valid.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func rejectsMissingAccessKey() {
         #expect(throws: WorkerValidationError.missingAccessKey) {
-            try DeploymentCredentials(deploymentAddress: "example.com", username: "jacky", accessKey: "\n");
+            try DeploymentCredentials(deploymentAddress: "example.com", username: "jane", accessKey: "\n");
         };
     }
 
@@ -181,24 +181,24 @@ internal struct DeploymentCredentialsTests {
     /// The header must be "Basic" plus base64 of "username:key", compared
     /// with values encoded outside the app.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func buildsBasicAuthorizationHeader() throws {
         let deploymentURL = try #require(URL(string: "https://example.com"));
         let memorableCredentials = DeploymentCredentials(
             deploymentURL: deploymentURL,
-            username: "jacky",
+            username: "jane",
             accessKey: "artist-cactus-forest-magnet-river"
         );
         let randomCredentials = DeploymentCredentials(
             deploymentURL: deploymentURL,
-            username: "jacky",
+            username: "jane",
             accessKey: "bsl_Ab3-_xYz"
         );
 
-        #expect(memorableCredentials.authorizationHeaderValue == "Basic amFja3k6YXJ0aXN0LWNhY3R1cy1mb3Jlc3QtbWFnbmV0LXJpdmVy");
-        #expect(randomCredentials.authorizationHeaderValue == "Basic amFja3k6YnNsX0FiMy1feFl6");
+        #expect(memorableCredentials.authorizationHeaderValue == "Basic amFuZTphcnRpc3QtY2FjdHVzLWZvcmVzdC1tYWduZXQtcml2ZXI=");
+        #expect(randomCredentials.authorizationHeaderValue == "Basic amFuZTpic2xfQWIzLV94WXo=");
     }
 
     ///
@@ -207,12 +207,12 @@ internal struct DeploymentCredentialsTests {
     /// The endpoint must sit at the deployment root under /__bsl/links,
     /// including when the deployment uses a custom port.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func buildsLinksEndpointURL() throws {
-        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jacky", accessKey: "key");
-        let portCredentials = try DeploymentCredentials(deploymentAddress: "example.com:8443/github", username: "jacky", accessKey: "key");
+        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jane", accessKey: "key");
+        let portCredentials = try DeploymentCredentials(deploymentAddress: "example.com:8443/github", username: "jane", accessKey: "key");
 
         #expect(credentials.linksEndpointURL.absoluteString == "https://example.com/__bsl/links");
         #expect(portCredentials.linksEndpointURL.absoluteString == "https://example.com:8443/__bsl/links");
@@ -225,11 +225,11 @@ internal struct DeploymentCredentialsTests {
     /// The JSON kept in the Keychain must use snake case keys and decode
     /// back to the same credentials on the next launch.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func roundTripsKeychainPayload() throws {
-        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jacky", accessKey: "artist-cactus-forest-magnet-river");
+        let credentials = try DeploymentCredentials(deploymentAddress: "example.com", username: "jane", accessKey: "artist-cactus-forest-magnet-river");
         let encoder = JSONEncoder();
         let decoder = JSONDecoder();
         let payload = try encoder.encode(credentials);
@@ -238,7 +238,7 @@ internal struct DeploymentCredentialsTests {
         let decodedCredentials = try decoder.decode(DeploymentCredentials.self, from: payload);
 
         #expect(payloadDictionary["deployment_url"] as? String == "https://example.com");
-        #expect(payloadDictionary["username"] as? String == "jacky");
+        #expect(payloadDictionary["username"] as? String == "jane");
         #expect(payloadDictionary["access_key"] as? String == "artist-cactus-forest-magnet-river");
         #expect(decodedCredentials == credentials);
     }

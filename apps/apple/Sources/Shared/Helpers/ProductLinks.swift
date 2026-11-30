@@ -6,7 +6,7 @@ import Foundation;
 /// Documentation pages the app points to from Add Worker and the About
 /// screens, kept in one place so every surface links to the same page.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum ProductLinks {
     ///
@@ -15,7 +15,7 @@ internal enum ProductLinks {
     /// Home page of the Branded Short Links documentation site, linked from
     /// the About screens.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static let documentationURL: URL? = URL(string: "https://bsl.cbnventures.io/");
 
@@ -25,7 +25,27 @@ internal enum ProductLinks {
     /// Configuration docs section that explains app access users and access
     /// keys, linked from the Add Worker screens.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static let appAccessGuideURL: URL? = URL(string: "https://bsl.cbnventures.io/docs/configuration/settings#app-access");
+
+    ///
+    /// Product Links - Terms of use URL.
+    ///
+    /// Terms of Use page on the documentation site, linked from the Legal
+    /// section of Settings.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static let termsOfUseURL: URL? = URL(string: "https://bsl.cbnventures.io/terms-of-use/");
+
+    ///
+    /// Product Links - Privacy policy URL.
+    ///
+    /// Privacy Policy page on the documentation site, linked from the Legal
+    /// section of Settings.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static let privacyPolicyURL: URL? = URL(string: "https://bsl.cbnventures.io/privacy-policy/");
 }

@@ -2,6 +2,8 @@ import { Buffer } from 'node:buffer';
 import { randomBytes, randomInt } from 'node:crypto';
 
 import { wordlist } from '@scure/bip39/wordlists/english.js';
+import chalk from 'chalk';
+import { encode, renderUnicodeCompact } from 'uqr';
 
 import { appAccessUsernamePattern } from '../../lib/regex.js';
 import { configSchema } from '../../lib/schema.js';
@@ -18,15 +20,34 @@ import type {
   Cli_Commands_Access_AddAccessUser_User,
   Cli_Commands_Access_AddAccessUser_Username,
   Cli_Commands_Access_AddAccessUser_Users,
+  Cli_Commands_Access_BuildAddWorkerUrl_AccessKey,
+  Cli_Commands_Access_BuildAddWorkerUrl_EncodedAccessKey,
+  Cli_Commands_Access_BuildAddWorkerUrl_EncodedHost,
+  Cli_Commands_Access_BuildAddWorkerUrl_EncodedUsername,
+  Cli_Commands_Access_BuildAddWorkerUrl_Host,
+  Cli_Commands_Access_BuildAddWorkerUrl_Returns,
+  Cli_Commands_Access_BuildAddWorkerUrl_Username,
   Cli_Commands_Access_CompactAccessKeyAlphabet,
   Cli_Commands_Access_GenerateAccessKey_CompactSegments,
   Cli_Commands_Access_GenerateAccessKey_Format,
   Cli_Commands_Access_GenerateAccessKey_MemorableSegments,
   Cli_Commands_Access_GenerateAccessKey_RandomValue,
   Cli_Commands_Access_GenerateAccessKey_Returns,
+  Cli_Commands_Access_GetAddWorkerUrl_Config,
+  Cli_Commands_Access_GetAddWorkerUrl_ConfigPath,
+  Cli_Commands_Access_GetAddWorkerUrl_NormalizedUsername,
+  Cli_Commands_Access_GetAddWorkerUrl_Returns,
+  Cli_Commands_Access_GetAddWorkerUrl_User,
+  Cli_Commands_Access_GetAddWorkerUrl_Username,
+  Cli_Commands_Access_GetAddWorkerUrl_Users,
   Cli_Commands_Access_NormalizeAccessUsername_NormalizedUsername,
   Cli_Commands_Access_NormalizeAccessUsername_Returns,
   Cli_Commands_Access_NormalizeAccessUsername_Username,
+  Cli_Commands_Access_PrintAddWorkerQrCode_AddWorkerUrl,
+  Cli_Commands_Access_PrintAddWorkerQrCode_Lines,
+  Cli_Commands_Access_PrintAddWorkerQrCode_Output,
+  Cli_Commands_Access_PrintAddWorkerQrCode_QrCode,
+  Cli_Commands_Access_PrintAddWorkerQrCode_Returns,
   Cli_Commands_Access_RemoveAccessUser_AppAccess,
   Cli_Commands_Access_RemoveAccessUser_Config,
   Cli_Commands_Access_RemoveAccessUser_ConfigPath,
@@ -34,6 +55,15 @@ import type {
   Cli_Commands_Access_RemoveAccessUser_NormalizedUsername,
   Cli_Commands_Access_RemoveAccessUser_Returns,
   Cli_Commands_Access_RemoveAccessUser_Username,
+  Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl,
+  Cli_Commands_Access_RenderAddWorkerQrCode_BottomModule,
+  Cli_Commands_Access_RenderAddWorkerQrCode_BottomModules,
+  Cli_Commands_Access_RenderAddWorkerQrCode_Cells,
+  Cli_Commands_Access_RenderAddWorkerQrCode_Foreground,
+  Cli_Commands_Access_RenderAddWorkerQrCode_Lines,
+  Cli_Commands_Access_RenderAddWorkerQrCode_QrCode,
+  Cli_Commands_Access_RenderAddWorkerQrCode_Returns,
+  Cli_Commands_Access_RenderAddWorkerQrCode_TopModules,
   Cli_Commands_Access_ResolveAccessKeyFormat_Format,
   Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat,
   Cli_Commands_Access_ResolveAccessKeyFormat_Returns,
@@ -261,12 +291,136 @@ function removeAccessUser(configPath: Cli_Commands_Access_RemoveAccessUser_Confi
   return;
 }
 
+/**
+ * CLI - Commands - Access - Build Add Worker URL.
+ *
+ * Builds the bsl://add-worker link the native apps open to fill in Add Worker
+ * with the Worker domain, username, and access key, each percent-encoded.
+ *
+ * @param {Cli_Commands_Access_BuildAddWorkerUrl_Host}      host      - Host.
+ * @param {Cli_Commands_Access_BuildAddWorkerUrl_Username}  username  - Username.
+ * @param {Cli_Commands_Access_BuildAddWorkerUrl_AccessKey} accessKey - Access key.
+ *
+ * @returns {Cli_Commands_Access_BuildAddWorkerUrl_Returns}
+ *
+ * @since 2.2.0
+ */
+function buildAddWorkerUrl(host: Cli_Commands_Access_BuildAddWorkerUrl_Host, username: Cli_Commands_Access_BuildAddWorkerUrl_Username, accessKey: Cli_Commands_Access_BuildAddWorkerUrl_AccessKey): Cli_Commands_Access_BuildAddWorkerUrl_Returns {
+  const encodedHost: Cli_Commands_Access_BuildAddWorkerUrl_EncodedHost = encodeURIComponent(host);
+  const encodedUsername: Cli_Commands_Access_BuildAddWorkerUrl_EncodedUsername = encodeURIComponent(username);
+  const encodedAccessKey: Cli_Commands_Access_BuildAddWorkerUrl_EncodedAccessKey = encodeURIComponent(accessKey);
+
+  return `bsl://add-worker?url=${encodedHost}&username=${encodedUsername}&key=${encodedAccessKey}`;
+}
+
+/**
+ * CLI - Commands - Access - Get Add Worker URL.
+ *
+ * Reads the base domain and a user's current access key from the config so
+ * the add, rotate, and qr commands all share one Add Worker link.
+ *
+ * @param {Cli_Commands_Access_GetAddWorkerUrl_ConfigPath} configPath - Config path.
+ * @param {Cli_Commands_Access_GetAddWorkerUrl_Username}   username   - Username.
+ *
+ * @returns {Cli_Commands_Access_GetAddWorkerUrl_Returns}
+ *
+ * @since 2.2.0
+ */
+function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigPath, username: Cli_Commands_Access_GetAddWorkerUrl_Username): Cli_Commands_Access_GetAddWorkerUrl_Returns {
+  const config: Cli_Commands_Access_GetAddWorkerUrl_Config = configSchema.parse(loadConfig(configPath));
+  const normalizedUsername: Cli_Commands_Access_GetAddWorkerUrl_NormalizedUsername = normalizeAccessUsername(username);
+  const users: Cli_Commands_Access_GetAddWorkerUrl_Users = (config['app_access'] === undefined) ? [] : config['app_access']['users'];
+  const user: Cli_Commands_Access_GetAddWorkerUrl_User = users.find((configUser) => configUser['username'] === normalizedUsername);
+
+  if (user === undefined) {
+    throw new Error(`App access user "${normalizedUsername}" not found.`);
+  }
+
+  return buildAddWorkerUrl(config['settings']['base_domain'], user['username'], user['access_key']);
+}
+
+/**
+ * CLI - Commands - Access - Render Add Worker Qr Code.
+ *
+ * Draws the Add Worker link as a QR code with half-block characters, using
+ * explicit black and white colors so it scans on light and dark terminals.
+ *
+ * @param {Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl} addWorkerUrl - Add worker url.
+ *
+ * @returns {Cli_Commands_Access_RenderAddWorkerQrCode_Returns}
+ *
+ * @since 2.2.0
+ */
+function renderAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl): Cli_Commands_Access_RenderAddWorkerQrCode_Returns {
+  // Without color support, fall back to plain blocks that read as light modules.
+  if (chalk.level === 0) {
+    return renderUnicodeCompact(addWorkerUrl, {
+      ecc: 'M',
+      border: 2,
+    });
+  }
+
+  const qrCode: Cli_Commands_Access_RenderAddWorkerQrCode_QrCode = encode(addWorkerUrl, {
+    ecc: 'M',
+    border: 2,
+  });
+  const lines: Cli_Commands_Access_RenderAddWorkerQrCode_Lines = [];
+
+  for (let row = 0; row < qrCode['size']; row += 2) {
+    const topModules: Cli_Commands_Access_RenderAddWorkerQrCode_TopModules = qrCode['data'][row] ?? [];
+    const bottomModules: Cli_Commands_Access_RenderAddWorkerQrCode_BottomModules = qrCode['data'][row + 1] ?? [];
+    const cells: Cli_Commands_Access_RenderAddWorkerQrCode_Cells = topModules.map((topModule, column) => {
+      const bottomModule: Cli_Commands_Access_RenderAddWorkerQrCode_BottomModule = bottomModules[column] ?? false;
+      const foreground: Cli_Commands_Access_RenderAddWorkerQrCode_Foreground = (topModule === true) ? chalk.black : chalk.whiteBright;
+
+      return (bottomModule === true) ? foreground.bgBlack('▀') : foreground.bgWhiteBright('▀');
+    });
+
+    lines.push(cells.join(''));
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * CLI - Commands - Access - Print Add Worker Qr Code.
+ *
+ * Writes the QR code, a scanning hint, and the link for Paste Link on a Mac
+ * straight to the terminal, never to a logger, because both carry the key.
+ *
+ * @param {Cli_Commands_Access_PrintAddWorkerQrCode_AddWorkerUrl} addWorkerUrl - Add worker url.
+ *
+ * @returns {Cli_Commands_Access_PrintAddWorkerQrCode_Returns}
+ *
+ * @since 2.2.0
+ */
+function printAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_PrintAddWorkerQrCode_AddWorkerUrl): Cli_Commands_Access_PrintAddWorkerQrCode_Returns {
+  const qrCode: Cli_Commands_Access_PrintAddWorkerQrCode_QrCode = renderAddWorkerQrCode(addWorkerUrl);
+  const lines: Cli_Commands_Access_PrintAddWorkerQrCode_Lines = [
+    '',
+    qrCode,
+    '',
+    'Scan with the Branded Short Links app, or the Camera app.',
+    `On a Mac, copy this link and choose Paste Link in Add Worker: ${addWorkerUrl}`,
+    '',
+  ];
+  const output: Cli_Commands_Access_PrintAddWorkerQrCode_Output = lines.join('\n');
+
+  process.stdout.write(`${output}\n`);
+
+  return;
+}
+
 export {
   accessKeyFormats,
   addAccessUser,
+  buildAddWorkerUrl,
   generateAccessKey,
+  getAddWorkerUrl,
   normalizeAccessUsername,
+  printAddWorkerQrCode,
   removeAccessUser,
+  renderAddWorkerQrCode,
   resolveAccessKeyFormat,
   rotateAccessKey,
 };

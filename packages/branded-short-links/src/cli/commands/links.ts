@@ -18,6 +18,9 @@ import type {
   Cli_Commands_Links_GetFallbackUrl_Config,
   Cli_Commands_Links_GetFallbackUrl_ConfigPath,
   Cli_Commands_Links_GetFallbackUrl_Returns,
+  Cli_Commands_Links_GetRootPage_Config,
+  Cli_Commands_Links_GetRootPage_ConfigPath,
+  Cli_Commands_Links_GetRootPage_Returns,
   Cli_Commands_Links_ListLinks_Config,
   Cli_Commands_Links_ListLinks_ConfigPath,
   Cli_Commands_Links_ListLinks_Returns,
@@ -30,6 +33,10 @@ import type {
   Cli_Commands_Links_SetFallbackUrl_ConfigPath,
   Cli_Commands_Links_SetFallbackUrl_Returns,
   Cli_Commands_Links_SetFallbackUrl_Url,
+  Cli_Commands_Links_SetRootPage_Config,
+  Cli_Commands_Links_SetRootPage_ConfigPath,
+  Cli_Commands_Links_SetRootPage_Enabled,
+  Cli_Commands_Links_SetRootPage_Returns,
 } from '../../types/cli/commands/links.d.ts';
 
 /**
@@ -118,6 +125,24 @@ function getFallbackUrl(configPath: Cli_Commands_Links_GetFallbackUrl_ConfigPath
 }
 
 /**
+ * CLI - Commands - Links - Get Root Page.
+ *
+ * Reads whether the root service or redirect page is enabled so interactive
+ * configuration can show the current value.
+ *
+ * @param {Cli_Commands_Links_GetRootPage_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_Links_GetRootPage_Returns}
+ *
+ * @since 2.2.0
+ */
+function getRootPage(configPath: Cli_Commands_Links_GetRootPage_ConfigPath): Cli_Commands_Links_GetRootPage_Returns {
+  const config: Cli_Commands_Links_GetRootPage_Config = configSchema.parse(loadConfig(configPath));
+
+  return config['links']['root_page'] ?? true;
+}
+
+/**
  * CLI - Commands - Links - List Links.
  *
  * Retrieves all link items from the configuration file
@@ -190,11 +215,36 @@ function setFallbackUrl(configPath: Cli_Commands_Links_SetFallbackUrl_ConfigPath
   return;
 }
 
+/**
+ * CLI - Commands - Links - Set Root Page.
+ *
+ * Enables or disables the root service or redirect page in the links
+ * configuration.
+ *
+ * @param {Cli_Commands_Links_SetRootPage_ConfigPath} configPath - Config path.
+ * @param {Cli_Commands_Links_SetRootPage_Enabled}    enabled    - Enabled.
+ *
+ * @returns {Cli_Commands_Links_SetRootPage_Returns}
+ *
+ * @since 2.2.0
+ */
+function setRootPage(configPath: Cli_Commands_Links_SetRootPage_ConfigPath, enabled: Cli_Commands_Links_SetRootPage_Enabled): Cli_Commands_Links_SetRootPage_Returns {
+  const config: Cli_Commands_Links_SetRootPage_Config = configSchema.parse(loadConfig(configPath));
+
+  Reflect.set(config['links'], 'root_page', enabled);
+
+  saveConfig(configPath, config);
+
+  return;
+}
+
 export {
   addLink,
   editLink,
   getFallbackUrl,
+  getRootPage,
   listLinks,
   removeLink,
   setFallbackUrl,
+  setRootPage,
 };

@@ -8,14 +8,19 @@ import type {
   Cli_Commands_Validate_ValidateConfig_ConfigPath,
   Cli_Commands_Validate_ValidateConfig_Entry,
   Cli_Commands_Validate_ValidateConfig_Errors,
+  Cli_Commands_Validate_ValidateConfig_ExistingNotifierCount,
   Cli_Commands_Validate_ValidateConfig_ExistingShortcodeCount,
   Cli_Commands_Validate_ValidateConfig_ExistingTrackerCount,
   Cli_Commands_Validate_ValidateConfig_ExistingUsernameCount,
   Cli_Commands_Validate_ValidateConfig_Items,
   Cli_Commands_Validate_ValidateConfig_Links,
+  Cli_Commands_Validate_ValidateConfig_NewNotifierCount,
   Cli_Commands_Validate_ValidateConfig_NewShortcodeCount,
   Cli_Commands_Validate_ValidateConfig_NewTrackerCount,
   Cli_Commands_Validate_ValidateConfig_NewUsernameCount,
+  Cli_Commands_Validate_ValidateConfig_NotifierEntry,
+  Cli_Commands_Validate_ValidateConfig_NotifierNameCounts,
+  Cli_Commands_Validate_ValidateConfig_Notifiers,
   Cli_Commands_Validate_ValidateConfig_ParseResult,
   Cli_Commands_Validate_ValidateConfig_Raw,
   Cli_Commands_Validate_ValidateConfig_Returns,
@@ -31,7 +36,7 @@ import type {
  * CLI - Commands - Validate - Config.
  *
  * Parses and validates a configuration file against the schema,
- * then checks for duplicate shortcodes and tracker names.
+ * then checks for duplicate shortcodes, tracker names, and notifier names.
  *
  * @param {Cli_Commands_Validate_ValidateConfig_ConfigPath} configPath - Config path.
  *
@@ -96,6 +101,24 @@ function validateConfig(configPath: Cli_Commands_Validate_ValidateConfig_ConfigP
 
     if (entry[1] > 1) {
       errors.push(`Duplicate tracker name "${entry[0]}" found in trackers.`);
+    }
+  }
+
+  const notifierNameCounts: Cli_Commands_Validate_ValidateConfig_NotifierNameCounts = new Map<string, number>();
+  const notifiers: Cli_Commands_Validate_ValidateConfig_Notifiers = config['notifiers'] ?? [];
+
+  for (const notifier of notifiers) {
+    const existingNotifierCount: Cli_Commands_Validate_ValidateConfig_ExistingNotifierCount = notifierNameCounts.get(notifier['name']);
+    const newNotifierCount: Cli_Commands_Validate_ValidateConfig_NewNotifierCount = (existingNotifierCount ?? 0) + 1;
+
+    notifierNameCounts.set(notifier['name'], newNotifierCount);
+  }
+
+  for (const notifierEntryValue of notifierNameCounts) {
+    const notifierEntry: Cli_Commands_Validate_ValidateConfig_NotifierEntry = notifierEntryValue as Cli_Commands_Validate_ValidateConfig_NotifierEntry;
+
+    if (notifierEntry[1] > 1) {
+      errors.push(`Duplicate notifier name "${notifierEntry[0]}" found in notifiers.`);
     }
   }
 

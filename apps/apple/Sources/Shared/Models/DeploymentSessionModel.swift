@@ -7,7 +7,7 @@ import Foundation;
 /// demo, or is showing one of the added Workers, which decides between the
 /// Add Worker and links screens.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum DeploymentSession: Equatable, Sendable {
     ///
@@ -16,7 +16,7 @@ internal enum DeploymentSession: Equatable, Sendable {
     /// No Worker is added and no demo is running, so each platform shows its
     /// Add Worker screen.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case noWorker;
 
@@ -26,7 +26,7 @@ internal enum DeploymentSession: Equatable, Sendable {
     /// Built-in sample deployment loaded on the device with no network access
     /// and nothing written to the Keychain.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case demo;
 
@@ -36,7 +36,7 @@ internal enum DeploymentSession: Equatable, Sendable {
     /// Added Worker whose links are showing, reached with the attached
     /// credentials, which the Keychain keeps with the other Workers.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case worker(DeploymentCredentials);
 }

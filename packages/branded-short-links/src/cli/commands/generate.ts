@@ -15,6 +15,7 @@ import type {
   Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate,
   Cli_Commands_Generate_GenerateWranglerToml_Config,
   Cli_Commands_Generate_GenerateWranglerToml_ConfigPath,
+  Cli_Commands_Generate_GenerateWranglerToml_EmailDestinations,
   Cli_Commands_Generate_GenerateWranglerToml_EntryLines,
   Cli_Commands_Generate_GenerateWranglerToml_Lines,
   Cli_Commands_Generate_GenerateWranglerToml_OutputDir,
@@ -26,6 +27,8 @@ import type {
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryImportPath,
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryPath,
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryRelativePath,
+  Cli_Commands_Generate_GetCustomDomainHostnames_BaseDomain,
+  Cli_Commands_Generate_GetCustomDomainHostnames_Returns,
   Cli_Commands_Generate_GetWranglerTomlPath_ConfigPath,
   Cli_Commands_Generate_GetWranglerTomlPath_Returns,
 } from '../../types/cli/commands/generate.d.ts';
@@ -36,7 +39,7 @@ import type {
  * Folder beside wrangler.toml that holds the generated Worker entry and config. It sits
  * inside .wrangler, which projects already ignore, so tokens in the config stay out of Git.
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 const BUNDLE_DIRECTORY = '.wrangler/branded-short-links';
 
@@ -50,10 +53,29 @@ const BUNDLE_DIRECTORY = '.wrangler/branded-short-links';
  *
  * @returns {Cli_Commands_Generate_GetWranglerTomlPath_Returns}
  *
- * @since 2.1.2
+ * @since 2.2.0
  */
 function getWranglerTomlPath(configPath: Cli_Commands_Generate_GetWranglerTomlPath_ConfigPath): Cli_Commands_Generate_GetWranglerTomlPath_Returns {
   return resolve(dirname(configPath), 'wrangler.toml');
+}
+
+/**
+ * CLI - Commands - Generate - Get Custom Domain Hostnames.
+ *
+ * The hosts the Worker serves as custom domains: the base domain, plus its www host
+ * when the base domain is an apex. Deploy checks the same list after publishing.
+ *
+ * @param {Cli_Commands_Generate_GetCustomDomainHostnames_BaseDomain} baseDomain - Base domain.
+ *
+ * @returns {Cli_Commands_Generate_GetCustomDomainHostnames_Returns}
+ *
+ * @since 2.2.0
+ */
+function getCustomDomainHostnames(baseDomain: Cli_Commands_Generate_GetCustomDomainHostnames_BaseDomain): Cli_Commands_Generate_GetCustomDomainHostnames_Returns {
+  return [
+    baseDomain,
+    ...((baseDomain.split('.').length === 2) ? [`www.${baseDomain}`] : []),
+  ];
 }
 
 /**
@@ -78,6 +100,7 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
   const bundleDir: Cli_Commands_Generate_GenerateWranglerToml_BundleDir = resolve(outputDir, BUNDLE_DIRECTORY);
   const bundleConfigPath: Cli_Commands_Generate_GenerateWranglerToml_BundleConfigPath = resolve(bundleDir, 'config.json');
   const bundleEntryPath: Cli_Commands_Generate_GenerateWranglerToml_BundleEntryPath = resolve(bundleDir, 'worker.js');
+  const emailDestinations: Cli_Commands_Generate_GenerateWranglerToml_EmailDestinations = [...new Set((config['notifiers'] ?? []).filter((notifier) => notifier['type'] === 'email').map((notifier) => notifier['to']))];
 
   mkdirSync(bundleDir, { recursive: true });
 
@@ -107,9 +130,17 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
     '#### Routes ####',
     '################',
     'routes = [',
-    `  { pattern = "${settings['base_domain']}", custom_domain = true },`,
-    ...((settings['base_domain'].split('.').length === 2) ? [`  { pattern = "www.${settings['base_domain']}", custom_domain = true },`] : []),
+    ...getCustomDomainHostnames(settings['base_domain']).map((hostname) => `  { pattern = "${hostname}", custom_domain = true },`),
     ']',
+    ...((emailDestinations.length === 0) ? [] : [
+      '',
+      '###################',
+      '#### Email Send ####',
+      '###################',
+      '[[send_email]]',
+      'name = "BRANDED_SHORT_LINKS_EMAIL"',
+      `allowed_destination_addresses = ${JSON.stringify(emailDestinations)}`,
+    ]),
     '',
     '################',
     '#### Config ####',
@@ -128,5 +159,6 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
 
 export {
   generateWranglerToml,
+  getCustomDomainHostnames,
   getWranglerTomlPath,
 };

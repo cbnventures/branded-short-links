@@ -1,0 +1,139 @@
+---
+title: Privacy Policy
+description: Review how the BSL app stores Worker credentials on your device, talks only to the Workers you add, and collects nothing for CBN Ventures.
+keywords:
+  - branded short links
+  - bsl
+  - privacy policy
+  - local data
+  - worker credentials
+tags:
+  - legal
+  - privacy
+  - security
+---
+
+# BSL — Privacy Policy Addendum
+
+Review how the BSL app handles Worker credentials, the links it loads from your Workers, and the data it keeps on your device.
+
+**Effective Date:** November 28, 2026
+
+This Privacy Policy Addendum ("Addendum") supplements the CBN Ventures Privacy Policy available at [cbnventures.io/privacy](https://www.cbnventures.io/privacy/) (the "General Policy"). This Addendum applies specifically to the BSL application for iOS, macOS, and Android ("App"), the companion app for Branded Short Links.
+
+Where this Addendum is silent, the General Policy governs.
+
+By downloading, installing, or using the App, you agree to both the General Policy and this Addendum.
+
+---
+
+## 1. Overview
+
+The App does not collect, transmit, or store personal information on a CBN Ventures server. It does not maintain user accounts or include analytics, telemetry, advertising, or crash reporting.
+
+The App talks only to the Branded Short Links Workers you add. A Worker is software you deploy to your own Cloudflare account, so the App's network requests go to infrastructure you control, not to CBN Ventures.
+
+The demo runs entirely on your device with sample links and makes no network requests.
+
+The Branded Short Links website is separate from the App. When you choose **Documentation**, **Terms of Use**, or **Privacy Policy** in the App, it asks your default browser to open the corresponding page on `bsl.cbnventures.io`. Website activity occurs outside the App and is governed by the General Policy.
+
+## 2. What the App Sends to Your Workers
+
+When you add a Worker or refresh its links, the App sends one HTTPS request to that Worker's `/__bsl/links` address. The request carries the username and access key you entered, using HTTP Basic authentication.
+
+The App does not follow redirects with your credentials attached, and it does not send requests over unencrypted HTTP.
+
+Your Worker answers with its name, base address, fallback address, and short links. The App keeps that response in memory while it runs and does not save it to disk.
+
+What your Worker does with a request — including any trackers or notifiers you configured, such as a notification when a sign-in is rejected — is set by your Worker's configuration and Cloudflare's services. CBN Ventures has no access to your Workers or their data.
+
+## 3. Data Stored on Your Device
+
+| Category            | What Is Stored                                  | Where                                                                                         | Purpose                               |
+|---------------------|-------------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------|
+| Worker credentials  | Worker address, username, access key            | Apple Keychain (synced with iCloud Keychain when it's on) or Android Keystore-encrypted storage | Load links from your Workers          |
+| Selected Worker     | Which Worker you viewed last                    | On-device app preferences                                                                     | Reopen the App on the same Worker     |
+| App preferences     | Appearance, app icon (iOS), Settings pane (Mac) | On-device app preferences                                                                     | Personalize the App                   |
+
+## 4. Data Not Collected by CBN Ventures
+
+The App does **not** collect any of the following:
+
+- Your Workers' addresses, usernames, access keys, or short links
+- Device identifiers, advertising IDs, or hardware fingerprints
+- Location data
+- Personal information such as names, email addresses, or phone numbers
+- Usage analytics, session data, or behavioral patterns
+
+## 5. Device Permissions
+
+On Android, the App uses the standard Internet permission, which Android grants at install, to reach your Workers.
+
+**Camera (iPhone and iPad)** — The App asks for camera access only when you tap **Scan QR Code** in Add Worker, to read the setup QR code that the Branded Short Links CLI prints. The camera feed is processed on your device, and no image is stored or sent anywhere.
+
+Typing the details by hand works without camera access, and you can turn access off at any time in Settings.
+
+**Code scanner (Android)** — **Scan QR Code** uses the Google Play services code scanner, which runs in Google Play services rather than in the App, so the App never requests the camera permission. The scanner returns only the text of the code it reads, and the App neither stores nor sends any image.
+
+The details a setup QR code or `bsl://add-worker` link carries — your Worker's address, a username, and an access key — fill in Add Worker on your device. They are saved only when you tap **Add Worker**, the same as details you type.
+
+## 6. Copying, Sharing, and Opening Links
+
+When you copy a short link or destination, the App places it on your device's clipboard. Your operating system may make clipboard contents available to other apps or devices, such as through Universal Clipboard.
+
+When you share a link, the system share sheet sends it to the destination you choose. When you open a link, your default browser handles it. CBN Ventures does not receive any of this.
+
+## 7. Third-Party Services and SDKs
+
+On Apple platforms, the App uses only Apple-provided system frameworks, including VisionKit for **Scan QR Code**. On Android, it uses Google's Android Jetpack and Kotlin libraries, which are open source, and the Google Play services code scanner for **Scan QR Code**.
+
+Google's handling of data in Google Play services is governed by Google's own privacy policy.
+
+The App does not integrate any third-party analytics, advertising, tracking, or data collection SDKs, and it does not sell, share, rent, or disclose locally stored data to third parties.
+
+## 8. Data Retention and Deletion
+
+| Data               | Retention Period          | How to Delete                         |
+|--------------------|---------------------------|---------------------------------------|
+| Worker credentials | Until you remove a Worker | Remove the Worker in Settings         |
+| Loaded links       | While the App is running  | Close the App                         |
+| App preferences    | Indefinite                | Uninstall the App                     |
+
+Removing a Worker deletes its access key from your device and, on Apple devices, from your other devices through iCloud Keychain. Uninstalling the App on Android removes all of its data. Apple platforms may keep Keychain items after an app is removed, so remove your Workers in the App first when complete removal is required.
+
+To stop a key from working anywhere, rotate or remove it on your Worker with the Branded Short Links CLI and deploy again.
+
+## 9. Children's Privacy
+
+The App does not knowingly collect personal information from children under the age of 13, as defined by the Children's Online Privacy Protection Act (COPPA), or from users under the age of 18, as defined by the New York Child Data Protection Act.
+
+Since the App does not collect personal information from any user regardless of age, no age verification or parental consent mechanism is required. If you believe a child has provided personal information through the App, please contact CBN Ventures using the contact information in the General Policy.
+
+## 10. International Users
+
+The App is available through the Apple App Store and Google Play. Regardless of your location, the App's data stays on your devices and, on Apple devices, in your end-to-end encrypted iCloud Keychain, and its requests go only to the Workers you add.
+
+Since the App does not collect, process, or store personal data on a CBN Ventures server, the obligations that typically arise under international privacy frameworks — such as the GDPR, the UK GDPR, PIPEDA, or the LGPD — are addressed by the App's local-only design. Where your Workers run is determined by your Cloudflare account.
+
+## 11. Security
+
+- **Credential storage** — Access keys are stored in the Apple Keychain, which syncs them end-to-end encrypted through iCloud Keychain when it's turned on, or in storage encrypted with a key held by the Android Keystore.
+- **Encrypted connections** — The App connects to Workers over HTTPS only.
+- **No credential forwarding** — The App does not follow redirects with your credentials attached.
+- **No external transmission** — Credentials and links are never sent to CBN Ventures or any third party.
+
+These measures are consistent with the security safeguard requirements of the New York SHIELD Act (General Business Law Section 899-bb), appropriate to the App's local-only design.
+
+## 12. Data Breach Notification
+
+In the unlikely event of a security incident that compromises private information of New York residents, CBN Ventures will provide notification in accordance with New York General Business Law Section 899-aa.
+
+## 13. Your Rights
+
+You can remove any Worker and its access key in the App at any time, and uninstall the App to remove its preferences. Since the App does not store data on any CBN Ventures server, there is no server-side data to request access to or deletion of.
+
+## 14. Changes to This Addendum
+
+CBN Ventures reserves the right to update or modify this Addendum at any time. Changes are effective upon posting.
+
+Your continued use of the App after any changes constitutes acceptance of the revised Addendum. Material changes will be reflected by an updated effective date at the top of this document.

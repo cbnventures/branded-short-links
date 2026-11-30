@@ -6,7 +6,7 @@ import Foundation;
 /// Explains why the links endpoint could not be read, in words that point the
 /// person at the deployment URL, their credentials, or their connection.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     ///
@@ -15,7 +15,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The Worker answered 401, which it sends for any wrong username or
     /// access key without saying which one was wrong.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case invalidCredentials;
 
@@ -25,7 +25,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The Worker answered 404, meaning app access is off or the URL is not a
     /// Branded Short Links deployment.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case appAccessUnavailable;
 
@@ -35,7 +35,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The address answered with a redirect. The app refuses to follow it so
     /// the access key is never sent to a different host.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case redirected(Int);
 
@@ -45,7 +45,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// Any other HTTP status the endpoint does not document, such as a 5xx
     /// from Cloudflare or a 405 from a proxy.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case unexpectedStatus(Int);
 
@@ -55,7 +55,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The endpoint answered 200 but the body did not match the app API's
     /// links response shape.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case unreadableResponse;
 
@@ -65,7 +65,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The deployment speaks a newer app API than this build understands, so
     /// the app asks for an update instead of guessing.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case unsupportedAPIVersion(Int);
 
@@ -75,7 +75,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The request never got an HTTP answer, carrying the URL loading error
     /// code that describes why.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     case connectionFailed(URLError.Code);
 
@@ -85,7 +85,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// Supplies the sentence shown on the Add Worker form or the links list
     /// when a request fails.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal var errorDescription: String? {
         switch self {
@@ -116,7 +116,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     ///
     /// - Returns: The sentence describing the connection problem.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func connectionMessage(for errorCode: URLError.Code) -> String {
         switch errorCode {
@@ -144,7 +144,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
 /// Reads the private links endpoint with HTTPS Basic authentication and
 /// turns its answer into links or a plain error.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal enum DeploymentLinksService {
     ///
@@ -153,7 +153,7 @@ internal enum DeploymentLinksService {
     /// App API version this build understands, matching the api_version the
     /// Worker sends today.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static let supportedAPIVersion: Int = 1;
 
@@ -163,7 +163,7 @@ internal enum DeploymentLinksService {
     /// Seconds to wait for the deployment before giving up, short enough
     /// that adding a Worker never appears stuck.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let requestTimeout: TimeInterval = 20;
 
@@ -173,7 +173,7 @@ internal enum DeploymentLinksService {
     /// Ephemeral URL session with no cache, cookies, or credential storage,
     /// so nothing about the deployment is written to disk.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static let session: URLSession = DeploymentLinksService.makeSession();
 
@@ -189,7 +189,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Throws: A links service error describing what went wrong.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func fetchLinks(credentials: DeploymentCredentials) async throws -> DeploymentLinksResponse {
         let request = DeploymentLinksService.makeRequest(credentials: credentials);
@@ -222,7 +222,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Returns: The request to send.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func makeRequest(credentials: DeploymentCredentials) -> URLRequest {
         var request = URLRequest(
@@ -251,7 +251,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Throws: A links service error for any status or body the app rejects.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal static func decodeResponse(data: Data, statusCode: Int) throws -> DeploymentLinksResponse {
         switch statusCode {
@@ -295,7 +295,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Returns: The configured URL session.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private static func makeSession() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral;
@@ -319,7 +319,7 @@ internal enum DeploymentLinksService {
 /// Reads only the api_version field, so a newer body shape is reported as
 /// an unsupported version rather than as an unreadable response.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 private struct DeploymentAPIVersionEnvelope: Decodable {
     ///
@@ -328,7 +328,7 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
     /// Version of the app API that shaped the body, read before anything
     /// else is decoded.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     fileprivate let apiVersion: Int;
 
@@ -338,7 +338,7 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
     /// Maps the version property to the endpoint's snake case key and
     /// ignores every other key in the body.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -347,7 +347,7 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
         /// Reads the app API version from the "api_version" key of the
         /// endpoint's body.
         ///
-        /// - Since: 2.1.2
+        /// - Since: 2.2.0
         ///
         case apiVersion = "api_version";
     }
@@ -359,7 +359,7 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
 /// Task delegate that stops URL loading from following redirects, so the
 /// Basic authorization header never reaches a host the person did not type.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 private final class DeploymentRedirectBlocker: NSObject, URLSessionTaskDelegate, Sendable {
     ///
@@ -375,7 +375,7 @@ private final class DeploymentRedirectBlocker: NSObject, URLSessionTaskDelegate,
     ///
     /// - Returns: Nil, so the redirect is not followed.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     fileprivate func urlSession(
         _ session: URLSession,

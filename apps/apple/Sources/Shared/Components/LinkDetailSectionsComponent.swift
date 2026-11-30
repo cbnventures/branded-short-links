@@ -3,19 +3,20 @@ import SwiftUI;
 ///
 /// Link Detail Sections.
 ///
-/// Sections describing one link: the branded short link with copy, share,
-/// and open actions, its destination, and its redirect status code.
+/// Cards describing one link: a hero card with the shortcode, its status
+/// badge, the full short link, and the copy, share, and open actions, then
+/// a card of labeled rows for the destination, redirect, and Worker.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct LinkDetailSections: View {
     ///
     /// Link Detail Sections - Deployment store.
     ///
-    /// Read to disable opening the short link during the demo, whose
-    /// example.com links do not redirect anywhere.
+    /// Read for the Worker's host and to disable opening the short link
+    /// during the demo, whose example.com links do not redirect anywhere.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -25,7 +26,7 @@ internal struct LinkDetailSections: View {
     /// System action that opens the short link or the destination in the
     /// default browser.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Environment(\.openURL) private var openURL;
 
@@ -35,138 +36,239 @@ internal struct LinkDetailSections: View {
     /// Value copied most recently, which turns its Copy button into a brief
     /// "Copied" confirmation.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @State private var copiedValue: String? = nil;
 
     ///
+    /// Link Detail Sections - Copy count.
+    ///
+    /// Bumped on every copy to play the success haptic.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @State private var copyCount: Int = 0;
+
+    ///
     /// Link Detail Sections - Link.
     ///
-    /// Link the sections describe, chosen from the list on iOS or the
-    /// sidebar on macOS.
+    /// Link the cards describe, chosen from the list on iOS or the sidebar
+    /// on macOS.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     internal let link: DeploymentLink;
 
     ///
-    /// Link Detail Sections - Status code label.
+    /// Link Detail Sections - Body.
     ///
-    /// Redirect status code as plain digits, kept out of localization so it
-    /// never picks up grouping separators.
+    /// Stacks the hero card over the labeled card.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    private var statusCodeLabel: String {
-        return String(self.link.httpResponse);
+    internal var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            self.heroCard;
+
+            self.infoCard;
+        }
+        .sensoryFeedback(.success, trigger: self.copyCount);
     }
 
     ///
-    /// Link Detail Sections - Body.
+    /// Link Detail Sections - Hero card.
     ///
-    /// Lays out the short link, destination, and redirect sections for a
-    /// grouped list on iOS or a grouped form on macOS.
+    /// Shortcode and badge, the full short link, a lime Copy Short Link
+    /// button, and tonal Share and Open buttons, on a card with a soft lime
+    /// glow at the top.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
-    internal var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
+    private var heroCard: some View {
+        let isShortLinkCopied = self.copiedValue == self.link.brandedURL;
+        let copyTitle: LocalizedStringKey = (isShortLinkCopied) ? "Copied" : "Copy Short Link";
+        let copySymbol = (isShortLinkCopied) ? "checkmark" : "doc.on.doc";
+
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 10) {
                 Text(verbatim: self.link.shortcode)
-                    .font(.title2.weight(.semibold))
+                    .font(.title.bold())
+                    .lineLimit(2)
                     .textSelection(.enabled);
 
-                Text(verbatim: self.link.brandedURL)
-                    .font(.callout.monospaced())
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled);
+                RedirectStatusBadge(httpResponse: self.link.httpResponse)
+                    .fixedSize();
             }
-            .padding(.vertical, 4);
 
-            HStack(spacing: 10) {
-                self.copyButton(for: self.link.brandedURL);
+            Text(verbatim: self.link.brandedURL)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .padding(.top, 6);
 
-                if let brandedURL = self.link.openableBrandedURL {
-                    ShareLink(item: brandedURL) {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity);
+            Button {
+                self.copy(self.link.brandedURL);
+            } label: {
+                Label(copyTitle, systemImage: copySymbol)
+                    .contentTransition(.symbolEffect(.replace));
+            }
+            .buttonStyle(BrandPrimaryButtonStyle())
+            .shadow(color: BrandPalette.lime.opacity(0.3), radius: 14, y: 4)
+            .padding(.top, 18);
+
+            if let brandedURL = self.link.openableBrandedURL {
+                HStack(spacing: 10) {
+                    PlatformShareButton(url: brandedURL) {
+                        Label("Share", systemImage: "square.and.arrow.up");
                     }
+                    .buttonStyle(BrandTonalButtonStyle());
 
                     Button {
                         self.openURL(brandedURL);
                     } label: {
-                        Label("Open", systemImage: "safari")
-                            .frame(maxWidth: .infinity);
+                        Label("Open", systemImage: "arrow.up.right.square");
                     }
-                    .disabled(self.deploymentStore.isDemo);
+                    .buttonStyle(BrandTonalButtonStyle())
+                    .disabled(self.deploymentStore.isDemo)
+                    .opacity(self.deploymentStore.isDemo ? 0.45 : 1);
                 }
+                .padding(.top, 10);
             }
-            .buttonStyle(.bordered);
-        } header: {
-            Text("Short Link");
-        } footer: {
+
             if self.deploymentStore.isDemo {
-                Text("Demo short links use example.com, so they don't redirect anywhere.");
+                Text("Demo short links use example.com, so they don't redirect anywhere.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12);
             }
         }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                BrandSurfaces.cardBackground;
 
-        Section {
-            Text(verbatim: self.link.redirectURL)
-                .textSelection(.enabled);
+                RadialGradient(
+                    colors: [
+                        BrandPalette.lime.opacity(0.18),
+                        BrandPalette.lime.opacity(0),
+                    ],
+                    center: .top,
+                    startRadius: 0,
+                    endRadius: 260
+                );
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous));
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+        );
+    }
 
-            HStack(spacing: 10) {
-                self.copyButton(for: self.link.redirectURL);
+    ///
+    /// Link Detail Sections - Info card.
+    ///
+    /// Labeled rows for the destination (with copy and open buttons), the
+    /// redirect status, and the Worker.
+    ///
+    /// - Since: 2.2.0
+    ///
+    private var infoCard: some View {
+        return BrandCard {
+            self.destinationRow;
+
+            Divider();
+
+            self.redirectRow;
+
+            Divider();
+
+            self.workerRow;
+        };
+    }
+
+    ///
+    /// Link Detail Sections - Destination row.
+    ///
+    /// The full destination, wrapping and selectable, with its copy and open
+    /// buttons on the trailing side.
+    ///
+    /// - Since: 2.2.0
+    ///
+    private var destinationRow: some View {
+        let isDestinationCopied = self.copiedValue == self.link.redirectURL;
+        let destinationCopySymbol = (isDestinationCopied) ? "checkmark" : "doc.on.doc";
+        let destinationCopyTitle: LocalizedStringKey = (isDestinationCopied) ? "Copied" : "Copy Destination";
+
+        return LinkDetailRow(title: "Destination") {
+            HStack(alignment: .center, spacing: 14) {
+                Text(verbatim: self.link.redirectURL)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading);
+
+                Button {
+                    self.copy(self.link.redirectURL);
+                } label: {
+                    Image(systemName: destinationCopySymbol)
+                        .foregroundStyle(BrandPalette.accent)
+                        .contentTransition(.symbolEffect(.replace));
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(destinationCopyTitle)
+                .help("Copy Destination");
 
                 if let redirectURL = self.link.openableRedirectURL {
                     Button {
                         self.openURL(redirectURL);
                     } label: {
-                        Label("Open", systemImage: "arrow.up.right.square")
-                            .frame(maxWidth: .infinity);
+                        Image(systemName: "arrow.up.right.square")
+                            .foregroundStyle(BrandPalette.accent);
                     }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Open Destination")
+                    .help("Open Destination");
                 }
-            }
-            .buttonStyle(.bordered);
-        } header: {
-            Text("Destination");
-        }
-
-        Section {
-            LabeledContent("Status Code") {
-                Text(verbatim: self.statusCodeLabel)
-                    .monospacedDigit();
-            }
-
-            LabeledContent("Redirect Type", value: self.link.redirectStatusTitle);
-        } header: {
-            Text("Redirect");
-        } footer: {
-            Text(self.link.redirectStatusSummary);
-        }
+            };
+        };
     }
 
     ///
-    /// Link Detail Sections - Copy button.
+    /// Link Detail Sections - Redirect row.
     ///
-    /// Builds a Copy button for one value that reads "Copied" for a moment
-    /// after it is pressed.
+    /// The redirect status line over a short note on what the status code
+    /// tells browsers.
     ///
-    /// - Parameter value: Value.
+    /// - Since: 2.2.0
     ///
-    /// - Returns: The copy button.
-    ///
-    /// - Since: 2.1.2
-    ///
-    private func copyButton(for value: String) -> some View {
-        let isCopied = self.copiedValue == value;
-        let copyTitle: LocalizedStringKey = (isCopied) ? "Copied" : "Copy";
-        let copySymbol = (isCopied) ? "checkmark" : "doc.on.doc";
+    private var redirectRow: some View {
+        return LinkDetailRow(title: "Redirect") {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: self.link.redirectStatusLine);
 
-        return Button {
-            self.copy(value);
-        } label: {
-            Label(copyTitle, systemImage: copySymbol)
-                .frame(maxWidth: .infinity);
+                Text(verbatim: self.link.redirectStatusSummary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true);
+            }
+        };
+    }
+
+    ///
+    /// Link Detail Sections - Worker row.
+    ///
+    /// Host of the Worker serving the link, or the demo's title while the
+    /// demo is showing.
+    ///
+    /// - Since: 2.2.0
+    ///
+    private var workerRow: some View {
+        let workerHost = self.deploymentStore.deploymentDisplayHost ?? self.deploymentStore.workerTitle;
+
+        return LinkDetailRow(title: "Worker") {
+            Text(verbatim: workerHost)
+                .textSelection(.enabled);
         };
     }
 
@@ -178,12 +280,13 @@ internal struct LinkDetailSections: View {
     ///
     /// - Parameter value: Value.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     private func copy(_ value: String) {
         PlatformClipboard.copy(value);
 
         self.copiedValue = value;
+        self.copyCount += 1;
 
         Task {
             do {
@@ -196,5 +299,56 @@ internal struct LinkDetailSections: View {
                 self.copiedValue = nil;
             }
         };
+    }
+}
+
+///
+/// Link Detail Row.
+///
+/// One labeled row of the detail card: a small uppercase label over its
+/// value.
+///
+/// - Since: 2.2.0
+///
+private struct LinkDetailRow<Value: View>: View {
+    ///
+    /// Link Detail Row - Title.
+    ///
+    /// Label above the value.
+    ///
+    /// - Since: 2.2.0
+    ///
+    fileprivate let title: LocalizedStringKey;
+
+    ///
+    /// Link Detail Row - Value.
+    ///
+    /// The row's content.
+    ///
+    /// - Since: 2.2.0
+    ///
+    @ViewBuilder fileprivate let value: () -> Value;
+
+    ///
+    /// Link Detail Row - Body.
+    ///
+    /// Stacks the label over the value with even padding.
+    ///
+    /// - Since: 2.2.0
+    ///
+    fileprivate var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(self.title)
+                .font(.caption.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(.secondary);
+
+            self.value()
+                .font(.body)
+                .foregroundStyle(.primary);
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12);
     }
 }

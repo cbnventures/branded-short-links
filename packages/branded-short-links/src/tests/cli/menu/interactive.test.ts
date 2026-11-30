@@ -18,9 +18,11 @@ import type {
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_AddLink,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_EditLink,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetFallbackUrl,
+  Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetRootPage,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_ListLinks,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_RemoveLink,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetFallbackUrl,
+  Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetRootPage,
   Tests_Cli_Menu_Interactive_CliCommandsSettingsJs_GetSettings,
   Tests_Cli_Menu_Interactive_CliCommandsSettingsJs_UpdateSettings,
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_AddTracker,
@@ -55,10 +57,10 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_MockPrompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_Prompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_PromptsDefaultUnknown,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Call,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_MockPrompts,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Prompts,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_PromptsDefaultUnknown,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_ExpectedChoices,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_LinksMenuCall,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_MockPrompts,
@@ -89,6 +91,11 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_RemoveTrackerMock,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_ReplaceTrackerMock,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TrackerTypeChangeReplacesTheExistingTracker_TrackersModule,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_LinksModule,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_MockPrompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_Prompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_PromptsDefaultUnknown,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_SetRootPageMock,
   Tests_Cli_Menu_Interactive_Prompts_PromptsDefault,
   Tests_Cli_Menu_Interactive_ValidConfig,
 } from '../../../types/tests/cli/menu/interactive.test.d.ts';
@@ -137,6 +144,8 @@ vi.mock('../../../cli/commands/links.js', () => {
 
   const getFallbackUrl: Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetFallbackUrl = vi.fn().mockReturnValue('https://example.com/fallback');
 
+  const getRootPage: Tests_Cli_Menu_Interactive_CliCommandsLinksJs_GetRootPage = vi.fn().mockReturnValue(true);
+
   const listLinks: Tests_Cli_Menu_Interactive_CliCommandsLinksJs_ListLinks = vi.fn().mockReturnValue([{
     shortcode: '/gh',
     http_response: 302 as const,
@@ -147,13 +156,17 @@ vi.mock('../../../cli/commands/links.js', () => {
 
   const setFallbackUrl: Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetFallbackUrl = vi.fn();
 
+  const setRootPage: Tests_Cli_Menu_Interactive_CliCommandsLinksJs_SetRootPage = vi.fn();
+
   return {
     addLink,
     editLink,
     getFallbackUrl,
+    getRootPage,
     listLinks,
     removeLink,
     setFallbackUrl,
+    setRootPage,
   };
 });
 
@@ -204,6 +217,7 @@ const validConfig: Tests_Cli_Menu_Interactive_ValidConfig = {
     show_response_output: false,
   },
   links: {
+    root_page: true,
     fallback_url: 'https://example.com',
     items: [{
       shortcode: '/gh',
@@ -305,18 +319,18 @@ describe('interactiveMenu', () => {
     return;
   });
 
-  it('main menu has exactly 5 choices', async () => {
-    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Prompts = await import('prompts');
-    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_PromptsDefaultUnknown = prompts['default'];
-    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_MockPrompts;
+  it('main menu has exactly 6 choices', async () => {
+    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts = await import('prompts');
+    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown = prompts['default'];
+    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts;
 
     mockPrompts.mockResolvedValueOnce({ action: 'exit' });
 
     await interactiveMenu([tempDir!]);
 
-    const call: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Call = mockPrompts.mock.calls[0]![0] as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly5Choices_Call;
+    const call: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call = mockPrompts.mock.calls[0]![0] as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call;
 
-    expect(call['choices']).toHaveLength(5);
+    expect(call['choices']).toHaveLength(6);
 
     return;
   });
@@ -355,12 +369,38 @@ describe('interactiveMenu', () => {
         value: 'fallback',
       }),
       expect.objectContaining({
+        title: 'Set Root Page',
+        value: 'root-page',
+      }),
+      expect.objectContaining({
         title: 'Go back',
         value: 'back',
       }),
     ]);
 
     expect(linksMenuCall['choices']).toEqual(expectedChoices);
+
+    return;
+  });
+
+  it('updates root page from links submenu', async () => {
+    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_Prompts = await import('prompts');
+    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_PromptsDefaultUnknown = prompts['default'];
+    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_MockPrompts;
+
+    mockPrompts
+      .mockResolvedValueOnce({ action: 'links' })
+      .mockResolvedValueOnce({ action: 'root-page' })
+      .mockResolvedValueOnce({ rootPage: false })
+      .mockResolvedValueOnce({ action: 'back' })
+      .mockResolvedValueOnce({ action: 'exit' });
+
+    await interactiveMenu([tempDir!]);
+
+    const linksModule: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_LinksModule = await import('../../../cli/commands/links.js');
+    const setRootPageMock: Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_SetRootPageMock = linksModule['setRootPage'] as Tests_Cli_Menu_Interactive_InteractiveMenu_UpdatesRootPageFromLinksSubmenu_SetRootPageMock;
+
+    expect(setRootPageMock).toHaveBeenCalledWith(expect.any(String), false);
 
     return;
   });

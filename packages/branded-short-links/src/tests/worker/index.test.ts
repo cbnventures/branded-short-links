@@ -42,6 +42,7 @@ const mockConfig: Tests_Worker_Index_MockConfig = {
     show_response_output: false,
   },
   links: {
+    root_page: true,
     fallback_url: 'https://example.com',
     items: [
       {
@@ -138,7 +139,7 @@ describe('createWorker', () => {
     const firstResponse: Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_FirstResponse = await worker.fetch(new Request('https://bsl.example.com/'), {}, ctx);
     const secondResponse: Tests_Worker_Index_CreateWorker_ValidatesTheConfigOnceInsteadOfOnEveryRequest_SecondResponse = await worker.fetch(new Request('https://bsl.example.com/unknown'), {}, ctx);
 
-    expect(firstResponse['status']).toBe(301);
+    expect(firstResponse['status']).toBe(200);
 
     expect(secondResponse['status']).toBe(301);
 

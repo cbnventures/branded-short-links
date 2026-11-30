@@ -5,7 +5,7 @@ import Testing
 ///
 /// Apple Tests.
 ///
-/// - Since: 2.1.2
+/// - Since: 2.2.0
 ///
 internal struct AppleTests {
     ///
@@ -13,7 +13,7 @@ internal struct AppleTests {
     ///
     /// Confirms the test target can load the application module.
     ///
-    /// - Since: 2.1.2
+    /// - Since: 2.2.0
     ///
     @Test
     internal func applicationLoads() {

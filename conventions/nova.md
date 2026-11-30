@@ -45,6 +45,12 @@ check and build remain the final repository contract.
 - Do not place secrets, tokens, private keys, or credential paths in
   `nova.config.json`. Use the vendor's official credential location or the
   environment contract documented for that integration.
+- Environment keys are declared without their namespace. The environment
+  manager adds the project, workspace, or workflow prefix when it syncs a value
+  to GitHub, so `RELEASE_SIGNING_KEY` under a `PFSENSE_` workspace is stored
+  and read as `PFSENSE_RELEASE_SIGNING_KEY`. Generator setup lists show the
+  declared key, not the GitHub name; run `nova utility configure --status` to
+  see the GitHub names.
 
 ## Command Boundaries
 
@@ -106,7 +112,9 @@ new aliases, categories, or command semantics from memory.
 - `0.0.0` is the reserved freezable sentinel. Do not reuse it as a generic
   starting version for trackable or distributable workspaces.
 - Add `UNRELEASED` annotations only in syntaxes the Nova stamper supports and
-  only where the declaration convention requires one.
+  only on new declarations (or declarations missing a `since` tag); keep the
+  original released version on existing declarations without stacking or
+  replacing it.
 - A release command does not authorize commit, tag, push, publish, deployment,
   or consumer rollout. Those remain separate user decisions.
 

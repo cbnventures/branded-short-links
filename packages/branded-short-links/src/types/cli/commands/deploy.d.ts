@@ -1,6 +1,7 @@
 import type { SpawnSyncReturns } from 'node:child_process';
 
 import type { Lib_Schema_Config } from '../../lib/schema.d.ts';
+import type { Shared_CloudflareWorkerDomain, Shared_CloudflareZone } from '../../shared.d.ts';
 import type { Cli_Commands_Validate_ValidateConfig_Returns } from './validate.d.ts';
 
 /**
@@ -8,13 +9,42 @@ import type { Cli_Commands_Validate_ValidateConfig_Returns } from './validate.d.
  *
  * @since 2.0.0
  */
-export type Cli_Commands_Deploy_CloudflareApiBase = string;
-
 export type Cli_Commands_Deploy_ConfigDir = string;
 
 export type Cli_Commands_Deploy_EnvFilePath = string;
 
 export type Cli_Commands_Deploy_EnvTokenKey = string;
+
+/**
+ * CLI - Commands - Deploy - Check Custom Domains.
+ *
+ * @since 2.2.0
+ */
+export type Cli_Commands_Deploy_CheckCustomDomains_Token = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_ZoneInfo = Shared_CloudflareZone;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_WorkerName = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_BaseDomain = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_Returns = Promise<void>;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_Hostname = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_Hostnames = Cli_Commands_Deploy_CheckCustomDomains_Hostname[];
+
+export type Cli_Commands_Deploy_CheckCustomDomains_Domains = Shared_CloudflareWorkerDomain[];
+
+export type Cli_Commands_Deploy_CheckCustomDomains_ErrorMessage = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_AttachedHostnames = Cli_Commands_Deploy_CheckCustomDomains_Hostname[];
+
+export type Cli_Commands_Deploy_CheckCustomDomains_UnattachedHostnames = Cli_Commands_Deploy_CheckCustomDomains_Hostname[];
+
+export type Cli_Commands_Deploy_CheckCustomDomains_PendingRecord = string;
+
+export type Cli_Commands_Deploy_CheckCustomDomains_PendingRecords = Cli_Commands_Deploy_CheckCustomDomains_PendingRecord[];
 
 /**
  * CLI - Commands - Deploy.
@@ -40,7 +70,7 @@ export type Cli_Commands_Deploy_Deploy_Result = {
 
 export type Cli_Commands_Deploy_Deploy_Settings = Lib_Schema_Config['settings'];
 
-export type Cli_Commands_Deploy_Deploy_AccountId = string;
+export type Cli_Commands_Deploy_Deploy_ZoneInfo = Shared_CloudflareZone;
 
 export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
 
@@ -68,19 +98,7 @@ export type Cli_Commands_Deploy_GetZoneInfo_Token = string;
 
 export type Cli_Commands_Deploy_GetZoneInfo_BaseDomain = string;
 
-export type Cli_Commands_Deploy_GetZoneInfo_Result_ZoneId = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_Result_AccountId = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_Result_ZoneName = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_Result = {
-  zoneId: Cli_Commands_Deploy_GetZoneInfo_Result_ZoneId;
-  accountId: Cli_Commands_Deploy_GetZoneInfo_Result_AccountId;
-  zoneName: Cli_Commands_Deploy_GetZoneInfo_Result_ZoneName;
-};
-
-export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Cli_Commands_Deploy_GetZoneInfo_Result>;
+export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Shared_CloudflareZone>;
 
 export type Cli_Commands_Deploy_GetZoneInfo_Parts = string[];
 
@@ -88,34 +106,7 @@ export type Cli_Commands_Deploy_GetZoneInfo_I = number;
 
 export type Cli_Commands_Deploy_GetZoneInfo_Candidate = string;
 
-export type Cli_Commands_Deploy_GetZoneInfo_Response = Response;
-
-export type Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Id = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Name = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Account_Id = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Account = {
-  id: Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Account_Id;
-};
-
-export type Cli_Commands_Deploy_GetZoneInfo_DataResultItem = {
-  id: Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Id;
-  name: Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Name;
-  account: Cli_Commands_Deploy_GetZoneInfo_DataResultItem_Account;
-};
-
-export type Cli_Commands_Deploy_GetZoneInfo_Data_Success = boolean;
-
-export type Cli_Commands_Deploy_GetZoneInfo_Data_Result = Cli_Commands_Deploy_GetZoneInfo_DataResultItem[];
-
-export type Cli_Commands_Deploy_GetZoneInfo_Data = {
-  success: Cli_Commands_Deploy_GetZoneInfo_Data_Success;
-  result: Cli_Commands_Deploy_GetZoneInfo_Data_Result;
-};
-
-export type Cli_Commands_Deploy_GetZoneInfo_FirstResult = Cli_Commands_Deploy_GetZoneInfo_DataResultItem | undefined;
+export type Cli_Commands_Deploy_GetZoneInfo_Zone = Shared_CloudflareZone | undefined;
 
 export type Cli_Commands_Deploy_GetZoneInfo_ZoneError = Error;
 
@@ -211,76 +202,15 @@ export type Cli_Commands_Deploy_SaveEnvToken_NewContent = string;
  *
  * @since 2.0.0
  */
-export type Cli_Commands_Deploy_VerifyApiToken_Token = string;
-
-export type Cli_Commands_Deploy_VerifyApiToken_Returns = Promise<boolean>;
-
-export type Cli_Commands_Deploy_VerifyApiToken_Response = Response;
-
-export type Cli_Commands_Deploy_VerifyApiToken_Data_Success = boolean;
-
-export type Cli_Commands_Deploy_VerifyApiToken_Data = {
-  success: Cli_Commands_Deploy_VerifyApiToken_Data_Success;
-};
-
-/**
- * CLI - Commands - Deploy.
- *
- * @since 2.0.0
- */
 export type Cli_Commands_Deploy_VerifyPermissions_Token = string;
 
 export type Cli_Commands_Deploy_VerifyPermissions_BaseDomain = string;
 
 export type Cli_Commands_Deploy_VerifyPermissions_Interactive = boolean;
 
-export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<string>;
+export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<Shared_CloudflareZone>;
 
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_ZoneId = string;
-
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_AccountId = string;
-
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_ZoneName = string;
-
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = {
-  zoneId: Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_ZoneId;
-  accountId: Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_AccountId;
-  zoneName: Cli_Commands_Deploy_VerifyPermissions_ZoneInfo_ZoneName;
-};
-
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneId = string;
-
-export type Cli_Commands_Deploy_VerifyPermissions_AccountId = string;
-
-export type Cli_Commands_Deploy_VerifyPermissions_HasWorkersScripts = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsResponse = Response;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData_Success = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData = {
-  success: Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData_Success;
-};
-
-export type Cli_Commands_Deploy_VerifyPermissions_HasWorkersRoutes = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesResponse = Response;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData_Success = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData = {
-  success: Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData_Success;
-};
-
-export type Cli_Commands_Deploy_VerifyPermissions_HasEmailRouting = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_EmailRoutingResponse = Response;
-
-export type Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData_Success = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData = {
-  success: Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData_Success;
-};
+export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = Shared_CloudflareZone;
 
 export type Cli_Commands_Deploy_VerifyPermissions_Missing = string[];
 

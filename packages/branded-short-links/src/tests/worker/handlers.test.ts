@@ -10,6 +10,14 @@ import type {
   Tests_Worker_Handlers_HandleRequest_CallsWaitUntilWithFireTrackersForValidShortcode_Ctx,
   Tests_Worker_Handlers_HandleRequest_CallsWaitUntilWithFireTrackersForValidShortcode_Request,
   Tests_Worker_Handlers_HandleRequest_MockFetchFn,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_ConsoleInfoSpy,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Ctx,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Location,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Request,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Response,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Body,
+  Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_ConsoleInfoSpy,
   Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Ctx,
   Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Location,
   Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Request,
@@ -29,6 +37,18 @@ import type {
   Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_Ctx,
   Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_Request,
   Tests_Worker_Handlers_HandleRequest_Returns405ForPOSTRequest_Response,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Body,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Config,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_ContentType,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Ctx,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Request,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Response,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Body,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Config,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_ContentType,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Ctx,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Request,
+  Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Response,
   Tests_Worker_Handlers_HandleRequest_ReturnsLandingPageHTMLForGETToRootWhenNoFallbackUrl_Body,
   Tests_Worker_Handlers_HandleRequest_ReturnsLandingPageHTMLForGETToRootWhenNoFallbackUrl_ContentType,
   Tests_Worker_Handlers_HandleRequest_ReturnsLandingPageHTMLForGETToRootWhenNoFallbackUrl_Ctx,
@@ -149,16 +169,64 @@ describe('handleRequest', () => {
   });
 
   it('redirects root to fallback_url when fallback is set', async () => {
+    const consoleInfoSpy: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_ConsoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
     const request: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Request = new Request('https://bsl.example.com/', { method: 'GET' });
     const ctx: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Ctx = createMockCtx();
 
     const response: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Response = await handleRequest(request, mockConfig, ctx);
 
-    expect(response['status']).toBe(301);
+    expect(response['status']).toBe(200);
 
     const location: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Location = response['headers'].get('Location');
 
+    expect(location).toBeNull();
+
+    const body: Tests_Worker_Handlers_HandleRequest_RedirectsRootToFallbackUrlWhenFallbackIsSet_Body = await response.text();
+
+    expect(body).toContain('<meta name="robots" content="noindex">');
+
+    expect(body).toContain('<script>');
+
+    expect(body).toContain('redirectDelay = 5000');
+
+    expect(consoleInfoSpy).toHaveBeenCalledWith(JSON.stringify({
+      shortcode: null,
+      redirect_url: 'https://example.com',
+      http_response: 200,
+      trackers: [],
+    }));
+
+    return;
+  });
+
+  it('redirects root immediately when root page is disabled', async () => {
+    const consoleInfoSpy: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_ConsoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    const config: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Config = {
+      ...mockConfig,
+      links: {
+        ...mockConfig['links'],
+        root_page: false,
+      },
+    };
+    const request: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Request = new Request('https://bsl.example.com/', { method: 'GET' });
+    const ctx: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Ctx = createMockCtx();
+
+    const response: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Response = await handleRequest(request, config, ctx);
+
+    expect(response['status']).toBe(301);
+
+    const location: Tests_Worker_Handlers_HandleRequest_RedirectsRootImmediatelyWhenRootPageIsDisabled_Location = response['headers'].get('Location');
+
     expect(location).toBe('https://example.com/');
+
+    expect(consoleInfoSpy).toHaveBeenCalledWith(JSON.stringify({
+      shortcode: null,
+      redirect_url: 'https://example.com',
+      http_response: 301,
+      trackers: [],
+    }));
 
     return;
   });
@@ -183,6 +251,67 @@ describe('handleRequest', () => {
 
     expect(body).toContain('Branded Short Links');
 
+    expect(body).toContain('Operational');
+
+    expect(body).not.toContain('<script>');
+
+    return;
+  });
+
+  it('returns JSON 404 for GET when root page is disabled without fallback', async () => {
+    const config: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Config = {
+      ...mockConfig,
+      links: {
+        root_page: false,
+        items: mockConfig['links']['items'],
+      },
+    };
+    const request: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Request = new Request('https://bsl.example.com/', { method: 'GET' });
+    const ctx: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Ctx = createMockCtx();
+
+    const response: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Response = await handleRequest(request, config, ctx);
+
+    expect(response['status']).toBe(404);
+
+    const contentType: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_ContentType = response['headers'].get('Content-Type');
+
+    expect(contentType).toBe('application/json');
+
+    const body: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForGETWhenRootPageIsDisabledWithoutFallback_Body = await response.text();
+
+    expect(body).toBe([
+      '{',
+      '  "status": "error",',
+      '  "message": "Not found"',
+      '}',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('returns JSON 404 for HEAD when root page is disabled without fallback', async () => {
+    const config: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Config = {
+      ...mockConfig,
+      links: {
+        root_page: false,
+        items: mockConfig['links']['items'],
+      },
+    };
+    const request: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Request = new Request('https://bsl.example.com/', { method: 'HEAD' });
+    const ctx: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Ctx = createMockCtx();
+
+    const response: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Response = await handleRequest(request, config, ctx);
+
+    expect(response['status']).toBe(404);
+
+    const contentType: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_ContentType = response['headers'].get('Content-Type');
+
+    expect(contentType).toBe('application/json');
+
+    const body: Tests_Worker_Handlers_HandleRequest_ReturnsJSON404ForHEADWhenRootPageIsDisabledWithoutFallback_Body = await response.text();
+
+    expect(body).toBe('');
+
     return;
   });
 
@@ -204,7 +333,9 @@ describe('handleRequest', () => {
 
     const body: Tests_Worker_Handlers_HandleRequest_Returns404NotFoundPageForUnknownPathWhenNoFallbackUrl_Body = await response.text();
 
-    expect(body).toContain('Shortcode Not Found');
+    expect(body).toContain('Link not found');
+
+    expect(body).not.toContain('<script>');
 
     return;
   });

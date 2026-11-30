@@ -7,6 +7,8 @@ import type {
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyItemsArray_Valid,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Result,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Valid,
+  Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Input,
+  Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidFallbackUrl_Invalid,
@@ -15,6 +17,8 @@ import type {
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidHTTPResponseCode_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidRedirectUrl_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidRedirectUrl_Result,
+  Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Invalid,
+  Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Invalid,
@@ -50,6 +54,27 @@ import type {
 } from '../../types/tests/lib/schema.test.d.ts';
 
 describe('configSchema', () => {
+  it('defaults root_page to true', () => {
+    const input: Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Input = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: { items: [] },
+      trackers: [],
+    };
+
+    const result: Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Result = configSchema.safeParse(input);
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { links: { root_page: true } },
+    });
+
+    return;
+  });
+
   it('validates a complete valid config', () => {
     const valid: Tests_Lib_Schema_ConfigSchema_ValidatesACompleteValidConfig_Valid = {
       settings: {
@@ -477,6 +502,27 @@ describe('configSchema', () => {
     };
 
     const result: Tests_Lib_Schema_ConfigSchema_RejectsInvalidFallbackUrl_Result = configSchema.safeParse(invalid);
+
+    expect(result['success']).toBe(false);
+
+    return;
+  });
+
+  it('rejects invalid root_page value', () => {
+    const invalid: Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Invalid = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: {
+        root_page: 'yes',
+        items: [],
+      },
+      trackers: [],
+    };
+
+    const result: Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Result = configSchema.safeParse(invalid);
 
     expect(result['success']).toBe(false);
 

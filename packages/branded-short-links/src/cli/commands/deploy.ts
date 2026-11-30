@@ -6,18 +6,30 @@ import { Bootstrap, Logger } from '@cbnventures/nova/toolkit';
 import chalk from 'chalk';
 import prompts from 'prompts';
 
+import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
 import { APP_NAME } from '../../lib/item.js';
 import { getWranglerCliPath } from '../../lib/package-runtime.js';
-import { generateWranglerToml, getWranglerTomlPath } from './generate.js';
+import { Runner as PublicDnsUnreachableError } from '../../lib/public-dns-unreachable-error.js';
+import { Runner as PublicDnsAdapter } from '../../lib/public-dns.js';
+import { generateWranglerToml, getCustomDomainHostnames, getWranglerTomlPath } from './generate.js';
 import { getFallbackUrl, listLinks } from './links.js';
 import { getSettings } from './settings.js';
 import { listTrackers } from './trackers.js';
 import { validateConfig } from './validate.js';
 
 import type {
-  Cli_Commands_Deploy_CloudflareApiBase,
+  Cli_Commands_Deploy_CheckCustomDomains_AttachedHostnames,
+  Cli_Commands_Deploy_CheckCustomDomains_BaseDomain,
+  Cli_Commands_Deploy_CheckCustomDomains_Domains,
+  Cli_Commands_Deploy_CheckCustomDomains_ErrorMessage,
+  Cli_Commands_Deploy_CheckCustomDomains_Hostnames,
+  Cli_Commands_Deploy_CheckCustomDomains_PendingRecords,
+  Cli_Commands_Deploy_CheckCustomDomains_Returns,
+  Cli_Commands_Deploy_CheckCustomDomains_Token,
+  Cli_Commands_Deploy_CheckCustomDomains_UnattachedHostnames,
+  Cli_Commands_Deploy_CheckCustomDomains_WorkerName,
+  Cli_Commands_Deploy_CheckCustomDomains_ZoneInfo,
   Cli_Commands_Deploy_ConfigDir,
-  Cli_Commands_Deploy_Deploy_AccountId,
   Cli_Commands_Deploy_Deploy_ConfigPath,
   Cli_Commands_Deploy_Deploy_Interactive,
   Cli_Commands_Deploy_Deploy_Result,
@@ -25,6 +37,7 @@ import type {
   Cli_Commands_Deploy_Deploy_Settings,
   Cli_Commands_Deploy_Deploy_Token,
   Cli_Commands_Deploy_Deploy_WranglerTomlPath,
+  Cli_Commands_Deploy_Deploy_ZoneInfo,
   Cli_Commands_Deploy_DeployWorker_DeployError,
   Cli_Commands_Deploy_DeployWorker_DeployResult,
   Cli_Commands_Deploy_DeployWorker_Returns,
@@ -34,13 +47,11 @@ import type {
   Cli_Commands_Deploy_EnvTokenKey,
   Cli_Commands_Deploy_GetZoneInfo_BaseDomain,
   Cli_Commands_Deploy_GetZoneInfo_Candidate,
-  Cli_Commands_Deploy_GetZoneInfo_Data,
-  Cli_Commands_Deploy_GetZoneInfo_FirstResult,
   Cli_Commands_Deploy_GetZoneInfo_I,
   Cli_Commands_Deploy_GetZoneInfo_Parts,
-  Cli_Commands_Deploy_GetZoneInfo_Response,
   Cli_Commands_Deploy_GetZoneInfo_Returns,
   Cli_Commands_Deploy_GetZoneInfo_Token,
+  Cli_Commands_Deploy_GetZoneInfo_Zone,
   Cli_Commands_Deploy_GetZoneInfo_ZoneError,
   Cli_Commands_Deploy_LoadEnvToken_Content,
   Cli_Commands_Deploy_LoadEnvToken_EnvTokenRegex,
@@ -71,17 +82,7 @@ import type {
   Cli_Commands_Deploy_SaveEnvToken_Replaced,
   Cli_Commands_Deploy_SaveEnvToken_Returns,
   Cli_Commands_Deploy_SaveEnvToken_Token,
-  Cli_Commands_Deploy_VerifyApiToken_Data,
-  Cli_Commands_Deploy_VerifyApiToken_Response,
-  Cli_Commands_Deploy_VerifyApiToken_Returns,
-  Cli_Commands_Deploy_VerifyApiToken_Token,
-  Cli_Commands_Deploy_VerifyPermissions_AccountId,
   Cli_Commands_Deploy_VerifyPermissions_BaseDomain,
-  Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData,
-  Cli_Commands_Deploy_VerifyPermissions_EmailRoutingResponse,
-  Cli_Commands_Deploy_VerifyPermissions_HasEmailRouting,
-  Cli_Commands_Deploy_VerifyPermissions_HasWorkersRoutes,
-  Cli_Commands_Deploy_VerifyPermissions_HasWorkersScripts,
   Cli_Commands_Deploy_VerifyPermissions_Interactive,
   Cli_Commands_Deploy_VerifyPermissions_Missing,
   Cli_Commands_Deploy_VerifyPermissions_MissingMessage,
@@ -90,23 +91,8 @@ import type {
   Cli_Commands_Deploy_VerifyPermissions_Ready,
   Cli_Commands_Deploy_VerifyPermissions_Returns,
   Cli_Commands_Deploy_VerifyPermissions_Token,
-  Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData,
-  Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesResponse,
-  Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData,
-  Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsResponse,
-  Cli_Commands_Deploy_VerifyPermissions_ZoneId,
   Cli_Commands_Deploy_VerifyPermissions_ZoneInfo,
 } from '../../types/cli/commands/deploy.d.ts';
-
-/**
- * CLI - Commands - Deploy - Cloudflare API Base.
- *
- * Base URL for all Cloudflare REST API requests made during
- * the deployment and permission verification workflow.
- *
- * @since 2.0.3
- */
-const cloudflareApiBase: Cli_Commands_Deploy_CloudflareApiBase = 'https://api.cloudflare.com/client/v4';
 
 /**
  * CLI - Commands - Deploy - Config Dir.
@@ -185,7 +171,7 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
 
   Logger.info('Verifying API token permissions...');
 
-  const accountId: Cli_Commands_Deploy_Deploy_AccountId = await verifyPermissions(token, settings['base_domain'], interactive);
+  const zoneInfo: Cli_Commands_Deploy_Deploy_ZoneInfo = await verifyPermissions(token, settings['base_domain'], interactive);
 
   Logger.info('Permissions verified.');
 
@@ -194,7 +180,7 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
 
   const wranglerTomlPath: Cli_Commands_Deploy_Deploy_WranglerTomlPath = getWranglerTomlPath(configPath);
 
-  generateWranglerToml(configPath, wranglerTomlPath, accountId);
+  generateWranglerToml(configPath, wranglerTomlPath, zoneInfo['accountId']);
 
   Logger.info(`Generated "wrangler.toml" at "${wranglerTomlPath}".`);
 
@@ -205,11 +191,84 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
 
   Logger.info('Worker deployed.');
 
-  /* Step 6: Print links summary. */
+  /* Step 6: Confirm the custom domains are attached and resolve publicly. */
+  await checkCustomDomains(token, zoneInfo, settings['worker_name'], settings['base_domain']);
+
+  /* Step 7: Print links summary. */
   printLinksSummary(configPath);
 
-  /* Step 7: Done. */
+  /* Step 8: Done. */
   Logger.info('Deploy complete.');
+
+  return;
+}
+
+/**
+ * CLI - Commands - Deploy - Check Custom Domains.
+ *
+ * Confirms each custom domain is attached to the Worker and resolves on public
+ * DNS, waiting a short, bounded time, and warns about any that are not ready.
+ * The DNS check is skipped with a warning when public DNS can't be reached.
+ *
+ * @param {Cli_Commands_Deploy_CheckCustomDomains_Token}      token      - Token.
+ * @param {Cli_Commands_Deploy_CheckCustomDomains_ZoneInfo}   zoneInfo   - Zone info.
+ * @param {Cli_Commands_Deploy_CheckCustomDomains_WorkerName} workerName - Worker name.
+ * @param {Cli_Commands_Deploy_CheckCustomDomains_BaseDomain} baseDomain - Base domain.
+ *
+ * @returns {Cli_Commands_Deploy_CheckCustomDomains_Returns}
+ *
+ * @since 2.2.0
+ */
+async function checkCustomDomains(token: Cli_Commands_Deploy_CheckCustomDomains_Token, zoneInfo: Cli_Commands_Deploy_CheckCustomDomains_ZoneInfo, workerName: Cli_Commands_Deploy_CheckCustomDomains_WorkerName, baseDomain: Cli_Commands_Deploy_CheckCustomDomains_BaseDomain): Cli_Commands_Deploy_CheckCustomDomains_Returns {
+  Logger.info('Checking custom domains...');
+
+  const hostnames: Cli_Commands_Deploy_CheckCustomDomains_Hostnames = getCustomDomainHostnames(baseDomain);
+  let domains: Cli_Commands_Deploy_CheckCustomDomains_Domains = [];
+
+  try {
+    domains = await CloudflareClient.listWorkerDomains(token, zoneInfo['accountId'], zoneInfo['zoneId']);
+  } catch (error) {
+    const errorMessage: Cli_Commands_Deploy_CheckCustomDomains_ErrorMessage = (error instanceof Error) ? error['message'] : String(error);
+
+    Logger.warn(`Could not read the Worker's custom domains from Cloudflare, so whether they are ready is unknown. (${errorMessage})`);
+
+    return;
+  }
+
+  const attachedHostnames: Cli_Commands_Deploy_CheckCustomDomains_AttachedHostnames = hostnames.filter((hostname) => domains.some((domain) => domain['hostname'] === hostname && domain['workerName'] === workerName));
+  const unattachedHostnames: Cli_Commands_Deploy_CheckCustomDomains_UnattachedHostnames = hostnames.filter((hostname) => attachedHostnames.includes(hostname) === false);
+
+  for (const unattachedHostname of unattachedHostnames) {
+    Logger.warn(`"${unattachedHostname}" is not attached to the "${workerName}" Worker. Check Workers & Pages > ${workerName} > Settings > Domains & Routes in the Cloudflare dashboard.`);
+  }
+
+  let pendingRecords: Cli_Commands_Deploy_CheckCustomDomains_PendingRecords = [];
+
+  try {
+    pendingRecords = await PublicDnsAdapter.findPendingRecords(attachedHostnames.map((attachedHostname) => ({
+      type: 'A',
+      name: attachedHostname,
+      content: undefined,
+    })));
+  } catch (error) {
+    if (error instanceof PublicDnsUnreachableError) {
+      Logger.warn(`${error['message']}, so the custom domain check was skipped.`);
+
+      return;
+    }
+
+    throw error;
+  }
+
+  if (pendingRecords.length > 0) {
+    Logger.warn(`These custom domains don't resolve on public DNS yet: ${pendingRecords.join(', ')}. Short links there start working once they do; deploy again later to check.`);
+
+    return;
+  }
+
+  if (unattachedHostnames.length === 0) {
+    Logger.info('Custom domains are attached to the Worker and resolve publicly.');
+  }
 
   return;
 }
@@ -266,25 +325,10 @@ async function getZoneInfo(token: Cli_Commands_Deploy_GetZoneInfo_Token, baseDom
 
   while (i < parts['length'] - 1) {
     const candidate: Cli_Commands_Deploy_GetZoneInfo_Candidate = parts.slice(i).join('.');
+    const zone: Cli_Commands_Deploy_GetZoneInfo_Zone = await CloudflareClient.findZone(token, candidate);
 
-    const response: Cli_Commands_Deploy_GetZoneInfo_Response = await fetch(`${cloudflareApiBase}/zones?name=${candidate}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const data: Cli_Commands_Deploy_GetZoneInfo_Data = await response.json<Cli_Commands_Deploy_GetZoneInfo_Data>();
-
-    const firstResult: Cli_Commands_Deploy_GetZoneInfo_FirstResult = data['result'][0];
-
-    if (
-      data['success'] === true
-      && data['result']['length'] > 0
-      && firstResult !== undefined
-    ) {
-      return {
-        zoneId: firstResult['id'],
-        accountId: firstResult['account']['id'],
-        zoneName: firstResult['name'],
-      };
+    if (zone !== undefined) {
+      return zone;
     }
 
     i += 1;
@@ -449,7 +493,7 @@ async function promptForApiToken(): Cli_Commands_Deploy_PromptForApiToken_Return
 
   const token: Cli_Commands_Deploy_PromptForApiToken_Token = apiToken.trim();
 
-  const verifyResult: Cli_Commands_Deploy_PromptForApiToken_VerifyResult = await verifyApiToken(token);
+  const verifyResult: Cli_Commands_Deploy_PromptForApiToken_VerifyResult = await CloudflareClient.verifyToken(token);
 
   if (verifyResult === false) {
     throw new Error('API token is invalid. Please check the token and try again.');
@@ -478,7 +522,7 @@ async function resolveApiToken(interactive: Cli_Commands_Deploy_ResolveApiToken_
   const envToken: Cli_Commands_Deploy_ResolveApiToken_EnvToken = loadEnvToken();
 
   if (envToken !== undefined) {
-    const envTokenValid: Cli_Commands_Deploy_ResolveApiToken_EnvTokenValid = await verifyApiToken(envToken);
+    const envTokenValid: Cli_Commands_Deploy_ResolveApiToken_EnvTokenValid = await CloudflareClient.verifyToken(envToken);
 
     if (envTokenValid === true) {
       return envToken;
@@ -542,32 +586,6 @@ function saveEnvToken(token: Cli_Commands_Deploy_SaveEnvToken_Token): Cli_Comman
 }
 
 /**
- * CLI - Commands - Deploy - Verify API Token.
- *
- * Sends a verification request to the Cloudflare API to
- * confirm whether the provided token is valid and active.
- *
- * @param {Cli_Commands_Deploy_VerifyApiToken_Token} token - Token.
- *
- * @returns {Cli_Commands_Deploy_VerifyApiToken_Returns}
- *
- * @since 2.0.0
- */
-async function verifyApiToken(token: Cli_Commands_Deploy_VerifyApiToken_Token): Cli_Commands_Deploy_VerifyApiToken_Returns {
-  try {
-    const response: Cli_Commands_Deploy_VerifyApiToken_Response = await fetch(`${cloudflareApiBase}/user/tokens/verify`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const data: Cli_Commands_Deploy_VerifyApiToken_Data = await response.json<Cli_Commands_Deploy_VerifyApiToken_Data>();
-
-    return data['success'];
-  } catch {
-    return false;
-  }
-}
-
-/**
  * CLI - Commands - Deploy - Verify Permissions.
  *
  * Checks that the API token has the required Cloudflare
@@ -583,73 +601,10 @@ async function verifyApiToken(token: Cli_Commands_Deploy_VerifyApiToken_Token): 
  */
 async function verifyPermissions(token: Cli_Commands_Deploy_VerifyPermissions_Token, baseDomain: Cli_Commands_Deploy_VerifyPermissions_BaseDomain, interactive: Cli_Commands_Deploy_VerifyPermissions_Interactive): Cli_Commands_Deploy_VerifyPermissions_Returns {
   const zoneInfo: Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = await getZoneInfo(token, baseDomain);
-  const zoneId: Cli_Commands_Deploy_VerifyPermissions_ZoneId = zoneInfo['zoneId'];
-  const accountId: Cli_Commands_Deploy_VerifyPermissions_AccountId = zoneInfo['accountId'];
-
-  /* Check Workers Scripts (Account level). */
-  let hasWorkersScripts: Cli_Commands_Deploy_VerifyPermissions_HasWorkersScripts = false;
-
-  try {
-    const workersScriptsResponse: Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsResponse = await fetch(`${cloudflareApiBase}/accounts/${accountId}/workers/scripts`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const workersScriptsData: Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData = await workersScriptsResponse.json<Cli_Commands_Deploy_VerifyPermissions_WorkersScriptsData>();
-
-    hasWorkersScripts = workersScriptsData['success'];
-  } catch {
-    hasWorkersScripts = false;
-  }
-
-  /* Check Workers Routes (Zone level). */
-  let hasWorkersRoutes: Cli_Commands_Deploy_VerifyPermissions_HasWorkersRoutes = false;
-
-  try {
-    const workersRoutesResponse: Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesResponse = await fetch(`${cloudflareApiBase}/zones/${zoneId}/workers/routes`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const workersRoutesData: Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData = await workersRoutesResponse.json<Cli_Commands_Deploy_VerifyPermissions_WorkersRoutesData>();
-
-    hasWorkersRoutes = workersRoutesData['success'];
-  } catch {
-    hasWorkersRoutes = false;
-  }
-
-  /*
-   * Check Email Routing Rules (Zone level).
-   * Required because the zone has email routing enabled (shared with ntfy-reverse-proxy).
-   */
-  let hasEmailRouting: Cli_Commands_Deploy_VerifyPermissions_HasEmailRouting = false;
-
-  try {
-    const emailRoutingResponse: Cli_Commands_Deploy_VerifyPermissions_EmailRoutingResponse = await fetch(`${cloudflareApiBase}/zones/${zoneId}/email/routing/rules`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const emailRoutingData: Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData = await emailRoutingResponse.json<Cli_Commands_Deploy_VerifyPermissions_EmailRoutingData>();
-
-    hasEmailRouting = emailRoutingData['success'];
-  } catch {
-    hasEmailRouting = false;
-  }
-
-  const missing: Cli_Commands_Deploy_VerifyPermissions_Missing = [];
-
-  if (hasWorkersScripts === false) {
-    missing.push('Account > Workers Scripts > Edit');
-  }
-
-  if (hasWorkersRoutes === false) {
-    missing.push('Zone > Workers Routes > Edit');
-  }
-
-  if (hasEmailRouting === false) {
-    missing.push('Zone > Email Routing Rules > Edit');
-  }
+  const missing: Cli_Commands_Deploy_VerifyPermissions_Missing = await CloudflareClient.findMissingPermissions(token, zoneInfo['zoneId'], zoneInfo['accountId']);
 
   if (missing['length'] === 0) {
-    return accountId;
+    return zoneInfo;
   }
 
   if (interactive === false) {
@@ -702,6 +657,7 @@ async function verifyPermissions(token: Cli_Commands_Deploy_VerifyPermissions_To
 }
 
 export {
+  checkCustomDomains,
   deploy,
   loadEnvToken,
   printLinksSummary,
