@@ -1,5 +1,10 @@
 # branded-short-links
 
+## 2.2.1 - 2026-11-30
+
+### FIXED
+- QR codes from `bsl access` draw every module as a solid square, so they scan in terminals that add spacing between lines, and the Paste Link link prints on its own line.
+
 ## 2.2.0 - 2026-11-30
 
 ### UPDATED

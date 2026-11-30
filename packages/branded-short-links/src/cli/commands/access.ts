@@ -3,7 +3,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 import chalk from 'chalk';
-import { encode, renderUnicodeCompact } from 'uqr';
+import { encode, renderUnicode } from 'uqr';
 
 import { appAccessUsernamePattern } from '../../lib/regex.js';
 import { configSchema } from '../../lib/schema.js';
@@ -56,14 +56,10 @@ import type {
   Cli_Commands_Access_RemoveAccessUser_Returns,
   Cli_Commands_Access_RemoveAccessUser_Username,
   Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl,
-  Cli_Commands_Access_RenderAddWorkerQrCode_BottomModule,
-  Cli_Commands_Access_RenderAddWorkerQrCode_BottomModules,
   Cli_Commands_Access_RenderAddWorkerQrCode_Cells,
-  Cli_Commands_Access_RenderAddWorkerQrCode_Foreground,
   Cli_Commands_Access_RenderAddWorkerQrCode_Lines,
   Cli_Commands_Access_RenderAddWorkerQrCode_QrCode,
   Cli_Commands_Access_RenderAddWorkerQrCode_Returns,
-  Cli_Commands_Access_RenderAddWorkerQrCode_TopModules,
   Cli_Commands_Access_ResolveAccessKeyFormat_Format,
   Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat,
   Cli_Commands_Access_ResolveAccessKeyFormat_Returns,
@@ -342,8 +338,9 @@ function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigP
 /**
  * CLI - Commands - Access - Render Add Worker Qr Code.
  *
- * Draws the Add Worker link as a QR code with half-block characters, using
- * explicit black and white colors so it scans on light and dark terminals.
+ * Draws the Add Worker link with one line per module row and two background
+ * colored spaces per module, since backgrounds fill the full line height and
+ * keep modules square where half-block drawings break up with line spacing.
  *
  * @param {Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl} addWorkerUrl - Add worker url.
  *
@@ -352,9 +349,9 @@ function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigP
  * @since 2.2.0
  */
 function renderAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_RenderAddWorkerQrCode_AddWorkerUrl): Cli_Commands_Access_RenderAddWorkerQrCode_Returns {
-  // Without color support, fall back to plain blocks that read as light modules.
+  // Without color support, fall back to full blocks that read as light modules.
   if (chalk.level === 0) {
-    return renderUnicodeCompact(addWorkerUrl, {
+    return renderUnicode(addWorkerUrl, {
       ecc: 'M',
       border: 2,
     });
@@ -364,20 +361,11 @@ function renderAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_RenderAddWorker
     ecc: 'M',
     border: 2,
   });
-  const lines: Cli_Commands_Access_RenderAddWorkerQrCode_Lines = [];
+  const lines: Cli_Commands_Access_RenderAddWorkerQrCode_Lines = qrCode['data'].map((modules) => {
+    const cells: Cli_Commands_Access_RenderAddWorkerQrCode_Cells = modules.map((module) => ((module === true) ? chalk.bgBlack('  ') : chalk.bgWhiteBright('  ')));
 
-  for (let row = 0; row < qrCode['size']; row += 2) {
-    const topModules: Cli_Commands_Access_RenderAddWorkerQrCode_TopModules = qrCode['data'][row] ?? [];
-    const bottomModules: Cli_Commands_Access_RenderAddWorkerQrCode_BottomModules = qrCode['data'][row + 1] ?? [];
-    const cells: Cli_Commands_Access_RenderAddWorkerQrCode_Cells = topModules.map((topModule, column) => {
-      const bottomModule: Cli_Commands_Access_RenderAddWorkerQrCode_BottomModule = bottomModules[column] ?? false;
-      const foreground: Cli_Commands_Access_RenderAddWorkerQrCode_Foreground = (topModule === true) ? chalk.black : chalk.whiteBright;
-
-      return (bottomModule === true) ? foreground.bgBlack('▀') : foreground.bgWhiteBright('▀');
-    });
-
-    lines.push(cells.join(''));
-  }
+    return cells.join('');
+  });
 
   return lines.join('\n');
 }
@@ -401,7 +389,8 @@ function printAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_PrintAddWorkerQr
     qrCode,
     '',
     'Scan with the Branded Short Links app, or the Camera app.',
-    `On a Mac, copy this link and choose Paste Link in Add Worker: ${addWorkerUrl}`,
+    'On a Mac, copy this link and choose Paste Link in Add Worker:',
+    addWorkerUrl,
     '',
   ];
   const output: Cli_Commands_Access_PrintAddWorkerQrCode_Output = lines.join('\n');

@@ -1,6 +1,6 @@
 {
   "name": "branded-short-links",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Branded short links on Cloudflare Workers, with server-side analytics you host yourself",
   "keywords": [
     "url-shortener",

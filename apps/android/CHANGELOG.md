@@ -1,5 +1,9 @@
 # branded-short-links-app-android
 
+## 2.2.1 (11) - 2026-11-30
+
+No changes.
+
 ## 2.2.0 (10) - 2026-11-30
 
 ### ADDED

@@ -1,4 +1,3 @@
-import type { ChalkInstance } from 'chalk';
 import type { QrCodeGenerateResult } from 'uqr';
 
 import type {
@@ -154,19 +153,9 @@ export type Cli_Commands_Access_RenderAddWorkerQrCode_Line = string;
 
 export type Cli_Commands_Access_RenderAddWorkerQrCode_Lines = Cli_Commands_Access_RenderAddWorkerQrCode_Line[];
 
-export type Cli_Commands_Access_RenderAddWorkerQrCode_TopModule = boolean;
-
-export type Cli_Commands_Access_RenderAddWorkerQrCode_TopModules = Cli_Commands_Access_RenderAddWorkerQrCode_TopModule[];
-
-export type Cli_Commands_Access_RenderAddWorkerQrCode_BottomModules = boolean[];
-
 export type Cli_Commands_Access_RenderAddWorkerQrCode_Cell = string;
 
 export type Cli_Commands_Access_RenderAddWorkerQrCode_Cells = Cli_Commands_Access_RenderAddWorkerQrCode_Cell[];
-
-export type Cli_Commands_Access_RenderAddWorkerQrCode_BottomModule = boolean;
-
-export type Cli_Commands_Access_RenderAddWorkerQrCode_Foreground = ChalkInstance;
 
 /**
  * CLI - Commands - Access - Resolve Access Key Format.
