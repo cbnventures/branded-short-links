@@ -430,9 +430,21 @@ async function fireTrackers(
   for (let i: Worker_Trackers_FireTrackers_Index = 0; i < results['length']; i += 1) {
     const result: Worker_Trackers_FireTrackers_Result = results[i];
 
+    let error: Worker_Trackers_FireTrackers_Error = undefined;
+
     if (result !== undefined && result['status'] === 'rejected') {
+      error = String(result['reason']);
+    } else if (
+      result !== undefined
+      && result['status'] === 'fulfilled'
+      && result['value'] !== undefined
+      && result['value']['ok'] === false
+    ) {
+      error = `Error: returned HTTP ${String(result['value']['status'])}.`;
+    }
+
+    if (error !== undefined) {
       const tracker: Worker_Trackers_FireTrackers_Tracker = trackers[i];
-      const error: Worker_Trackers_FireTrackers_Error = String(result['reason']);
 
       console.info(JSON.stringify({
         tracker: (tracker !== undefined) ? tracker['name'] : 'unknown',

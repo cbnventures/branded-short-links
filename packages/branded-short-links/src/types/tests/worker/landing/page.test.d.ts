@@ -105,6 +105,19 @@ export type Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_Tra
 export type Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_Trackers = Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_Trackers_Item[];
 
 /**
+ * Tests - Worker - Landing - Page - Mask Config - Masks Fallback Url.
+ *
+ * @since 2.0.0
+ */
+export type Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Masked = Record<string, unknown>;
+
+export type Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links_FallbackUrl = string;
+
+export type Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links = {
+  fallback_url: Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links_FallbackUrl;
+};
+
+/**
  * Tests - Worker - Landing - Page - Mask Config - Masks Ga4 Tracker Secrets.
  *
  * @since 2.0.0
@@ -350,19 +363,6 @@ export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDeb
 export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Masked = Record<string, unknown>;
 
 export type Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers = Array<Record<string, unknown>>;
-
-/**
- * Tests - Worker - Landing - Page - Mask Config - Preserves Fallback Url Unmasked.
- *
- * @since 2.0.0
- */
-export type Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Masked = Record<string, unknown>;
-
-export type Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links_FallbackUrl = string;
-
-export type Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links = {
-  fallback_url: Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links_FallbackUrl;
-};
 
 /**
  * Tests - Worker - Landing - Page - Mask Config - Preserves Settings Unmasked.

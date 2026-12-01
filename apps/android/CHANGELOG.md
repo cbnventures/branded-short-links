@@ -1,5 +1,13 @@
 # branded-short-links-app-android
 
+## 2.2.2 (12) - 2026-12-01
+
+### FIXED
+- Remove Worker on the Couldn't Load Links screen asks for confirmation before removing the Worker, like Settings.
+- Add Worker closes once the Worker is added, even when the device is rotated, folded or resized while the Worker is being checked.
+- Add Worker opened from Settings comes back on Step 1 instead of the Welcome screen after Android closes the app in the background.
+- Scanning a `bsl://demo` code in Add Worker opened from Settings closes Add Worker and shows the demo.
+
 ## 2.2.1 (11) - 2026-11-30
 
 No changes.

@@ -3,10 +3,12 @@ import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { Logger } from '@cbnventures/nova/toolkit';
 import {
   afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
+import { createNotifierCommand } from '../../../cli/commands/notifier-command.js';
 import {
   addNotifier, listNotifiers, removeNotifier, replaceNotifier, testNotifier,
 } from '../../../cli/commands/notifier.js';
@@ -17,6 +19,7 @@ import type {
   Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_FetchSpy,
   Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifiers,
   Tests_Cli_Commands_Notifier_NotifierCommands_ConfigJson,
+  Tests_Cli_Commands_Notifier_NotifierCommands_PrintsOneErrorLineWhenTheTestCommandFails_ErrorSpy,
   Tests_Cli_Commands_Notifier_NotifierCommands_ReplacesACompleteNotifierAndItsEventSelection_Configured,
   Tests_Cli_Commands_Notifier_NotifierCommands_ReplacesACompleteNotifierAndItsEventSelection_Replacement,
   Tests_Cli_Commands_Notifier_Notifiers,
@@ -197,6 +200,36 @@ describe('notifier commands', () => {
     const configured: Tests_Cli_Commands_Notifier_NotifierCommands_ReplacesACompleteNotifierAndItsEventSelection_Configured = listNotifiers(testConfigPath)[0];
 
     expect(configured).toEqual(replacement);
+
+    return;
+  });
+
+  it('prints one error line when the test command fails', async () => {
+    const errorSpy: Tests_Cli_Commands_Notifier_NotifierCommands_PrintsOneErrorLineWhenTheTestCommandFails_ErrorSpy = vi.spyOn(Logger, 'error').mockImplementation(() => undefined);
+
+    addNotifier(testConfigPath, notifiers[0]!);
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('unauthorized', { status: 401 }));
+
+    await createNotifierCommand(testConfigPath).parseAsync([
+      'test',
+      'apprise',
+    ], { from: 'user' });
+
+    await createNotifierCommand(testConfigPath).parseAsync([
+      'test',
+      'missing',
+    ], { from: 'user' });
+
+    expect(errorSpy).toHaveBeenCalledTimes(2);
+
+    expect(String(errorSpy['mock']['calls'][0]![0])).toContain('HTTP 401');
+
+    expect(String(errorSpy['mock']['calls'][1]![0])).toContain('does not exist');
+
+    expect(process.exitCode).toBe(1);
+
+    process.exitCode = undefined;
 
     return;
   });

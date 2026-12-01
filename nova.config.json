@@ -456,6 +456,19 @@
     "codex"
   ],
   "recipes": {
+    "docker": {
+      "sync-image": {
+        "enabled": true
+      }
+    },
+    "docker-hub": {
+      "sync-identity": {
+        "enabled": true
+      },
+      "sync-policies": {
+        "enabled": true
+      }
+    },
     "github": {
       "sync-actions": {
         "enabled": true
@@ -476,6 +489,11 @@
         "enabled": true
       },
       "sync-security": {
+        "enabled": true
+      }
+    },
+    "github-action": {
+      "sync-identity": {
         "enabled": true
       }
     },
@@ -509,6 +527,11 @@
         "enabled": true
       }
     },
+    "pfsense": {
+      "sync-identity": {
+        "enabled": true
+      }
+    },
     "read-me": {
       "update-badges": {
         "enabled": true
@@ -528,6 +551,11 @@
     },
     "tsconfig": {
       "sync-references": {
+        "enabled": true
+      }
+    },
+    "xcodegen": {
+      "exclude-agent-folders": {
         "enabled": true
       }
     },
@@ -784,11 +812,13 @@
       "workspaceOrder": [
         "branded-short-links",
         "branded-short-links-app-apple",
-        "branded-short-links-app-android"
+        "branded-short-links-app-android",
+        "branded-short-links-project",
+        "branded-short-links-docs"
       ]
     },
     "coverage": {
-      "minimum": 50
+      "minimum": 75
     },
     "lockStepVersioning": true,
     "runWorkspaces": {

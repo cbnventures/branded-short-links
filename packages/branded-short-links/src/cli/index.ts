@@ -293,7 +293,7 @@ async function main(): Cli_Index_Main_Returns {
       return;
     });
 
-  program.parse(process.argv);
+  await program.parseAsync(process.argv);
 
   return;
 }

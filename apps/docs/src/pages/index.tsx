@@ -398,8 +398,8 @@ function Home() {
           <AppMarketDownload
             className={styles['companionBadges']}
             label="Available for iOS, macOS, and Android"
-            appStoreUrl="https://apps.apple.com/us/developer/cbn-ventures/id1398042618"
-            googlePlayUrl="https://play.google.com/store/apps/dev?id=6419450160526226105"
+            appStoreUrl="https://apps.apple.com/us/app/bsl-self-hosted-url-shortener/id6840249997"
+            googlePlayUrl="https://play.google.com/store/apps/details?id=io.cbnventures.brandedshortlinks"
           />
         </div>
         <BlogPreview

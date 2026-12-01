@@ -550,7 +550,7 @@ const config: DocusaurusNovaConfig = {
         },
         {
           icon: 'ri:google-play-fill',
-          href: 'https://play.google.com/store/apps/dev?id=6419450160526226105',
+          href: 'https://play.google.com/store/apps/details?id=io.cbnventures.brandedshortlinks',
           label: 'Google Play',
         },
         {

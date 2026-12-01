@@ -38,6 +38,10 @@ import type {
   Tests_Worker_Trackers_FireTrackers_FiresPostHogPOSTWithAPIKeyInBody_Properties,
   Tests_Worker_Trackers_FireTrackers_FiresPostHogPOSTWithAPIKeyInBody_Trackers,
   Tests_Worker_Trackers_FireTrackers_FiresPostHogPOSTWithAPIKeyInBody_Url,
+  Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_FirstArg,
+  Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_InfoSpy,
+  Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Parsed,
+  Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Trackers,
   Tests_Worker_Trackers_FireTrackers_LogsRejectedTrackerErrorsWithTrackerNameAndType_FirstArg,
   Tests_Worker_Trackers_FireTrackers_LogsRejectedTrackerErrorsWithTrackerNameAndType_InfoSpy,
   Tests_Worker_Trackers_FireTrackers_LogsRejectedTrackerErrorsWithTrackerNameAndType_Parsed,
@@ -49,6 +53,11 @@ import type {
   Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4ApiSecret_Url,
   Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4MeasurementID_Trackers,
   Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4MeasurementID_Url,
+  Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_InfoSpy,
+  Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierOptions,
+  Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Notifiers,
+  Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierUrl,
+  Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Trackers,
   Tests_Worker_Trackers_MockRequest,
   Tests_Worker_Trackers_MockShortcode,
   Tests_Worker_Trackers_NormalizeNotificationValue_PreservesLiteralBackslashes_Input,
@@ -511,6 +520,84 @@ describe('fireTrackers', () => {
     await fireTrackers(trackers, mockRequest, mockShortcode);
 
     expect(infoSpy).not.toHaveBeenCalled();
+
+    infoSpy.mockRestore();
+
+    return;
+  });
+
+  it('logs HTTP error responses as tracker failures', async () => {
+    const infoSpy: Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_InfoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    mockFetch = vi.fn().mockResolvedValue(new Response('unauthorized', { status: 401 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const trackers: Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Trackers = [{
+      name: 'ntfy',
+      type: 'ntfy',
+      server: 'https://ntfy.example.com',
+      topic: 'bsl-clicks',
+      token: 'tk_revoked',
+    }];
+
+    await fireTrackers(trackers, mockRequest, mockShortcode);
+
+    expect(infoSpy).toHaveBeenCalledOnce();
+
+    const firstArg: Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_FirstArg = infoSpy['mock']['calls'][0]![0] as Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_FirstArg;
+
+    const parsed: Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Parsed = JSON.parse(firstArg) as Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Parsed;
+
+    expect(parsed['tracker']).toBe('ntfy');
+
+    expect(parsed['type']).toBe('ntfy');
+
+    expect(parsed['error']).toBe('Error: returned HTTP 401.');
+
+    infoSpy.mockRestore();
+
+    return;
+  });
+
+  it('sends a tracker-failed notification when a tracker returns HTTP 500', async () => {
+    const infoSpy: Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_InfoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    mockFetch = vi.fn()
+      .mockResolvedValueOnce(new Response('server error', { status: 500 }))
+      .mockResolvedValue(new Response('ok'));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const trackers: Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Trackers = [{
+      name: 'posthog',
+      type: 'posthog',
+      host: 'https://app.posthog.com',
+      api_key: 'phc_abc123',
+    }];
+
+    const notifiers: Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Notifiers = [{
+      type: 'webhook',
+      name: 'operations',
+      url: 'https://hooks.example.com/operations',
+      events: ['tracker-failed'],
+    }];
+
+    await fireTrackers(trackers, mockRequest, mockShortcode, notifiers);
+
+    expect(infoSpy).toHaveBeenCalledOnce();
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    const notifierUrl: Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierUrl = mockFetch['mock']['calls'][1]![0];
+
+    const notifierOptions: Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierOptions = mockFetch['mock']['calls'][1]![1];
+
+    expect(notifierUrl).toBe('https://hooks.example.com/operations');
+
+    expect(String(notifierOptions['body'])).toContain('tracker-failed');
+
+    expect(String(notifierOptions['body'])).toContain('returned HTTP 500.');
 
     infoSpy.mockRestore();
 

@@ -39,6 +39,13 @@ export type Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemove
 export type Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifiers = Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifier[];
 
 /**
+ * Tests - CLI - Commands - Notifier - Notifier Commands - Prints One Error Line When The Test Command Fails.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Cli_Commands_Notifier_NotifierCommands_PrintsOneErrorLineWhenTheTestCommandFails_ErrorSpy = MockInstance;
+
+/**
  * Tests - CLI - Commands - Notifier - Notifier Commands - Rejects Duplicate Names Missing Names And Failed Test Requests.
  *
  * @since 2.2.0

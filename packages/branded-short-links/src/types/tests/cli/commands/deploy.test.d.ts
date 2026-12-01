@@ -4,6 +4,7 @@ import type { MockInstance, vi } from 'vitest';
 import type {
   checkCustomDomains,
   loadEnvToken,
+  printAppAccessHint,
   printLinksSummary,
   saveEnvToken,
 } from '../../../../cli/commands/deploy.js';
@@ -35,11 +36,14 @@ export type Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken = typeof saveEnv
 
 export type Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary = typeof printLinksSummary;
 
+export type Tests_Cli_Commands_Deploy_DeployModule_PrintAppAccessHint = typeof printAppAccessHint;
+
 export type Tests_Cli_Commands_Deploy_DeployModule = {
   checkCustomDomains: Tests_Cli_Commands_Deploy_DeployModule_CheckCustomDomains;
   loadEnvToken: Tests_Cli_Commands_Deploy_DeployModule_LoadEnvToken;
   saveEnvToken: Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken;
   printLinksSummary: Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary;
+  printAppAccessHint: Tests_Cli_Commands_Deploy_DeployModule_PrintAppAccessHint;
 } | undefined;
 
 export type Tests_Cli_Commands_Deploy_EnvFilePath = string | undefined;
@@ -149,6 +153,41 @@ export type Tests_Cli_Commands_Deploy_LoadEnvToken_ReadsBackTheReplacedTokenAfte
  * @since 2.0.3
  */
 export type Tests_Cli_Commands_Deploy_LoadEnvToken_ReturnsUndefinedWhenTheEnvFileDoesNotExist_Result = ReturnType<typeof loadEnvToken>;
+
+/**
+ * Tests - CLI - Commands - Deploy - Print App Access Hint.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDir = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_OsTmpDir = string;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDirPath = string;
+
+/**
+ * Tests - CLI - Commands - Deploy - Print App Access Hint - Names Each App Access User And The Qr Command Without Printing Access Keys.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_AppAccessConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_ConfigContent = string;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_Output = string;
+
+/**
+ * Tests - CLI - Commands - Deploy - Print App Access Hint - Prints Nothing When App Access Has No Users.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_NoAppAccessConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_ConfigContent = string;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_Output = string;
 
 /**
  * Tests - CLI - Commands - Deploy - Print Links Summary.

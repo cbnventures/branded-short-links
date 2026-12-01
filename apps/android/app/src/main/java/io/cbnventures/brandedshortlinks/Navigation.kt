@@ -61,6 +61,9 @@ public fun MainNavigation(
     val hasRestoredWorkers = deploymentState.hasRestoredWorkers
     val hasNoWorker = deploymentState.hasNoWorker
     val isAddWorkerRequested by viewModel.isAddWorkerRequested.collectAsStateWithLifecycle()
+    val isWorkerAdded by viewModel.isWorkerAdded.collectAsStateWithLifecycle()
+    val isAddWorkerDismissRequested by viewModel.isAddWorkerDismissRequested.collectAsStateWithLifecycle()
+    val view = LocalView.current
 
     LaunchedEffect(hasRestoredWorkers, hasNoWorker) {
         if (hasRestoredWorkers && hasNoWorker) {
@@ -80,10 +83,34 @@ public fun MainNavigation(
         }
     }
 
+    LaunchedEffect(isWorkerAdded) {
+        if (!isWorkerAdded) {
+            return@LaunchedEffect
+        }
+
+        viewModel.consumeWorkerAdded()
+
+        val hapticConstant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
+
+        view.performHapticFeedback(hapticConstant)
+
+        backStack.remove(AddWorkerKey)
+    }
+
+    LaunchedEffect(isAddWorkerDismissRequested) {
+        if (!isAddWorkerDismissRequested) {
+            return@LaunchedEffect
+        }
+
+        viewModel.consumeAddWorkerDismissRequest()
+
+        backStack.remove(AddWorkerKey)
+    }
+
     if (!hasRestoredWorkers) {
         RestoringPage()
     } else if (hasNoWorker) {
-        AddWorkerFlowHost(viewModel = viewModel, isFirstRun = true, onCancel = null, onFinish = {})
+        AddWorkerFlowHost(viewModel = viewModel, isFirstRun = true, onCancel = null)
     } else {
         NavDisplay(
             backStack = backStack,
@@ -160,7 +187,6 @@ public fun MainNavigation(
 
                             viewModel.cancelAddWorkerFlow()
                         },
-                        onFinish = { backStack.remove(AddWorkerKey) },
                     )
                 }
 
@@ -200,13 +226,12 @@ public fun MainNavigation(
 /**
  * Add Worker Flow Host.
  *
- * Connects the Add Worker flow screens to the view model and plays the
- * success haptic when a Worker is added, like the Apple flow.
+ * Connects the Add Worker flow screens to the view model; navigation
+ * closes the screen and plays the success haptic when a Worker is added.
  *
  * @param viewModel - View model.
  * @param isFirstRun - Is first run.
  * @param onCancel - On cancel.
- * @param onFinish - On finish.
  *
  * @private
  * @since 2.2.0
@@ -216,17 +241,26 @@ private fun AddWorkerFlowHost(
     viewModel: AppViewModel,
     isFirstRun: Boolean,
     onCancel: (() -> Unit)?,
-    onFinish: () -> Unit,
 ) {
     val addWorkerFlow = viewModel.addWorkerFlow
     val storedFlowState by addWorkerFlow.state.collectAsStateWithLifecycle()
     val isStaleForFirstRun = isFirstRun && !storedFlowState.isFirstWorker
-    val flowState = if (isStaleForFirstRun) AddWorkerFlowState() else storedFlowState
-    val view = LocalView.current
+    val isStaleForAddedWorkers = !isFirstRun && storedFlowState.isFirstWorker
+    val flowState = when {
+        isStaleForFirstRun -> AddWorkerFlowState()
+        isStaleForAddedWorkers -> AddWorkerFlowState(isFirstWorker = false)
+        else -> storedFlowState
+    }
 
     LaunchedEffect(isStaleForFirstRun) {
         if (isStaleForFirstRun) {
             addWorkerFlow.reset(isFirstWorker = true)
+        }
+    }
+
+    LaunchedEffect(isStaleForAddedWorkers) {
+        if (isStaleForAddedWorkers) {
+            viewModel.startAddWorkerFlow()
         }
     }
     val actions = AddWorkerFlowActions(
@@ -239,17 +273,7 @@ private fun AddWorkerFlowHost(
         onContinue = { addWorkerFlow.continueToAccess() },
         onChangeAddress = { addWorkerFlow.changeAddress() },
         onGoBack = { addWorkerFlow.goBack() },
-        onSubmit = {
-            viewModel.submitAddWorker(
-                onAdded = {
-                    val hapticConstant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
-
-                    view.performHapticFeedback(hapticConstant)
-
-                    onFinish()
-                },
-            )
-        },
+        onSubmit = { viewModel.submitAddWorker() },
         onCancel = onCancel,
     )
 

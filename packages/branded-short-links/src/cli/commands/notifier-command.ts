@@ -366,9 +366,15 @@ function createNotifierCommand(configPath: Cli_Commands_NotifierCommand_CreateNo
     .command('test <name>')
     .description('Send a test notification')
     .action(async (name) => {
-      await testNotifier(configPath, name);
+      try {
+        await testNotifier(configPath, name);
 
-      Logger.info(`Notifier "${name}" accepted the test notification.`);
+        Logger.info(`Notifier "${name}" accepted the test notification.`);
+      } catch (error) {
+        Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+        process.exitCode = 1;
+      }
 
       return;
     });

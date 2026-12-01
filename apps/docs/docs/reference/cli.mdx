@@ -229,6 +229,7 @@ The deploy process runs these steps in order:
 4. **Generate `wrangler.toml`** — Writes the deployment configuration next to your `config.json` with account ID and routes, plus the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> entry and bundled <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> in `.wrangler/branded-short-links/` beside it.
 5. **Deploy <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>** — Runs `wrangler deploy` with the generated <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>.
 6. **Print summary** — Displays all configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology> with URLs, redirect codes, and active <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>.
+7. **Point to app setup** — When private app access has users, names each one and reminds you to run `bsl access qr <username>` to show their QR code. Access keys are never printed here.
 
 See [Deployment](/docs/deployment/cloudflare/) for the full walkthrough.
 

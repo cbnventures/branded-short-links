@@ -1,5 +1,13 @@
 # branded-short-links-app-apple
 
+## 2.2.2 (12) - 2026-12-01
+
+### UPDATED
+- Nova 0.56.0, which keeps AI agent folders such as `.claude` out of the XcodeGen source folders.
+
+### FIXED
+- Remove Worker on the Couldn't Load Links screen asks for confirmation before removing the Worker, like Settings.
+
 ## 2.2.1 (11) - 2026-11-30
 
 No changes.

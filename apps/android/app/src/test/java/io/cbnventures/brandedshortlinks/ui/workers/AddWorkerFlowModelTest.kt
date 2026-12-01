@@ -391,12 +391,11 @@ public class AddWorkerFlowModelTest {
 /**
  * Memory Credentials Vault.
  *
- * Keeps Workers in memory for the flow tests.
+ * Keeps Workers in memory for the flow and view model tests.
  *
- * @private
  * @since 2.2.0
  */
-private class MemoryCredentialsVault : CredentialsVault {
+internal class MemoryCredentialsVault : CredentialsVault {
     /**
      * Memory Credentials Vault - Workers.
      *
@@ -448,12 +447,11 @@ private class MemoryCredentialsVault : CredentialsVault {
 /**
  * Memory App Settings Storage.
  *
- * Keeps plain settings in memory for the flow tests.
+ * Keeps plain settings in memory for the flow and view model tests.
  *
- * @private
  * @since 2.2.0
  */
-private class MemoryAppSettingsStorage : AppSettingsStorage {
+internal class MemoryAppSettingsStorage : AppSettingsStorage {
     /**
      * Memory App Settings Storage - Selected Worker ID.
      *

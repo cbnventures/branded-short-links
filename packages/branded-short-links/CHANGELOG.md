@@ -1,5 +1,17 @@
 # branded-short-links
 
+## 2.2.2 - 2026-12-01
+
+### UPDATED
+- Nova 0.56.0, which points the support request form at the `SPONSOR_EXEMPT` file for heavy contributors.
+
+### FIXED
+- Trackers whose service answers with an HTTP error, such as `401` from a revoked ntfy token, count as failures, so the Worker logs them and sends `tracker-failed` notifications.
+- `bsl notifier test` reports a missing notifier or a failed test request as one error line with a failing exit status instead of a stack trace.
+
+### ADDED
+- A reminder at the end of `bsl deploy` that names each private app access user and the `bsl access qr <username>` command that shows their setup QR code, without printing access keys.
+
 ## 2.2.1 - 2026-11-30
 
 ### FIXED

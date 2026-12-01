@@ -50,6 +50,53 @@ internal struct LinksPlaceholderView: View {
     internal let onClearSearch: () -> Void;
 
     ///
+    /// Links Placeholder View - Worker pending removal.
+    ///
+    /// Worker the failed-load state asked to remove, held while the
+    /// confirmation is on screen.
+    ///
+    /// - Since: 2.2.2
+    ///
+    @State private var workerPendingRemoval: DeploymentCredentials? = nil;
+
+    ///
+    /// Links Placeholder View - Removal confirmation title.
+    ///
+    /// Question the confirmation asks, naming the Worker the person is about
+    /// to remove.
+    ///
+    /// - Since: 2.2.2
+    ///
+    private var removalConfirmationTitle: String {
+        guard let workerPendingRemoval = self.workerPendingRemoval else {
+            return "Remove Worker?";
+        }
+
+        return "Remove \(workerPendingRemoval.deploymentHost)?";
+    }
+
+    ///
+    /// Links Placeholder View - Removal confirmation binding.
+    ///
+    /// Presents the removal confirmation while a Worker is pending and clears
+    /// it when the confirmation closes.
+    ///
+    /// - Since: 2.2.2
+    ///
+    private var removalConfirmationBinding: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.workerPendingRemoval != nil;
+            },
+            set: { isPresented in
+                if !isPresented {
+                    self.workerPendingRemoval = nil;
+                }
+            }
+        );
+    }
+
+    ///
     /// Links Placeholder View - Body.
     ///
     /// Picks one placeholder, or nothing at all when links are on screen,
@@ -66,13 +113,26 @@ internal struct LinksPlaceholderView: View {
                     }
                     .buttonStyle(BrandPrimaryButtonStyle());
 
-                    if let selectedWorkerID = self.deploymentStore.selectedWorkerID {
+                    if let selectedWorker = self.deploymentStore.selectedWorker {
                         Button("Remove Worker", role: .destructive) {
-                            self.deploymentStore.removeWorker(selectedWorkerID);
+                            self.workerPendingRemoval = selectedWorker;
                         }
                         .buttonStyle(.borderless)
                         .font(.subheadline.weight(.medium));
                     }
+                }
+                .confirmationDialog(self.removalConfirmationTitle, isPresented: self.removalConfirmationBinding, titleVisibility: .visible, presenting: self.workerPendingRemoval) { worker in
+                    Button("Remove Worker", role: .destructive) {
+                        self.deploymentStore.removeWorker(worker.id);
+                    };
+
+                    Button("Cancel", role: .cancel) {};
+                } message: { _ in
+                    #if os(macOS)
+                    Text("Its access key is removed from all your Apple devices through iCloud Keychain. You'll need it to add this Worker again.");
+                    #else
+                    Text("Its access key will be deleted from iCloud Keychain on all your Apple devices. Your Worker and short links won't be affected.");
+                    #endif
                 };
             } else {
                 ProgressView("Loading Links…");

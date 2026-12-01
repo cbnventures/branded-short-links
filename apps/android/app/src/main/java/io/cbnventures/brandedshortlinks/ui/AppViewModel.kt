@@ -107,6 +107,48 @@ public class AppViewModel(
     public val isAddWorkerRequested: StateFlow<Boolean> = this.mutableIsAddWorkerRequested.asStateFlow()
 
     /**
+     * App View Model - Mutable Is Worker Added.
+     *
+     * Set when Add Worker saves a Worker, and cleared once navigation has
+     * played the success haptic and closed the screen.
+     *
+     * @private
+     * @since 2.2.2
+     */
+    private val mutableIsWorkerAdded: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+    /**
+     * App View Model - Is Worker Added.
+     *
+     * Tells navigation that Add Worker finished, so the screen on display
+     * closes even after a rotation or resize recreated it mid-check.
+     *
+     * @since 2.2.2
+     */
+    public val isWorkerAdded: StateFlow<Boolean> = this.mutableIsWorkerAdded.asStateFlow()
+
+    /**
+     * App View Model - Mutable Is Add Worker Dismiss Requested.
+     *
+     * Set when a bsl://demo link starts the demo while Add Worker is open
+     * over added Workers, and cleared once navigation closes it.
+     *
+     * @private
+     * @since 2.2.2
+     */
+    private val mutableIsAddWorkerDismissRequested: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+    /**
+     * App View Model - Is Add Worker Dismiss Requested.
+     *
+     * Tells navigation to close Add Worker because the demo took its place,
+     * like the Apple flow.
+     *
+     * @since 2.2.2
+     */
+    public val isAddWorkerDismissRequested: StateFlow<Boolean> = this.mutableIsAddWorkerDismissRequested.asStateFlow()
+
+    /**
      * App View Model - Init.
      *
      * Restores the saved Workers in the background when the view model is
@@ -208,6 +250,10 @@ public class AppViewModel(
             when (appLink) {
                 is AppLink.Demo -> {
                     this@AppViewModel.deploymentStore.showDemo()
+
+                    if (!this@AppViewModel.addWorkerFlow.state.value.isFirstWorker) {
+                        this@AppViewModel.mutableIsAddWorkerDismissRequested.value = true
+                    }
                 }
 
                 is AppLink.AddWorker -> {
@@ -249,6 +295,29 @@ public class AppViewModel(
      */
     public fun consumeAddWorkerRequest() {
         this.mutableIsAddWorkerRequested.value = false
+    }
+
+    /**
+     * App View Model - Consume Worker Added.
+     *
+     * Clears the added signal once navigation has closed Add Worker, so it
+     * isn't handled again after a configuration change.
+     *
+     * @since 2.2.2
+     */
+    public fun consumeWorkerAdded() {
+        this.mutableIsWorkerAdded.value = false
+    }
+
+    /**
+     * App View Model - Consume Add Worker Dismiss Request.
+     *
+     * Clears the dismiss request once navigation has closed Add Worker.
+     *
+     * @since 2.2.2
+     */
+    public fun consumeAddWorkerDismissRequest() {
+        this.mutableIsAddWorkerDismissRequested.value = false
     }
 
     /**
@@ -319,13 +388,11 @@ public class AppViewModel(
      * App View Model - Submit Add Worker.
      *
      * Checks and saves the Worker from Step 2 in the view model scope, then
-     * calls back and clears the typed access key on success.
-     *
-     * @param onAdded - On added.
+     * signals navigation and clears the typed access key on success.
      *
      * @since 2.2.0
      */
-    public fun submitAddWorker(onAdded: () -> Unit) {
+    public fun submitAddWorker() {
         if (this.addWorkerFlow.state.value.isAddingWorker) {
             return
         }
@@ -334,7 +401,7 @@ public class AppViewModel(
             val isAdded = this@AppViewModel.addWorkerFlow.submit(this@AppViewModel.deploymentStore)
 
             if (isAdded) {
-                onAdded()
+                this@AppViewModel.mutableIsWorkerAdded.value = true
 
                 val isFirstWorker = this@AppViewModel.addWorkerFlow.state.value.isFirstWorker
 

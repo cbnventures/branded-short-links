@@ -19,6 +19,8 @@ import type {
   Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_FacebookConfig,
   Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_Masked,
   Tests_Worker_Landing_Page_MaskConfig_MasksFacebookTrackerSecrets_Trackers,
+  Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links,
+  Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Masked,
   Tests_Worker_Landing_Page_MaskConfig_MasksGa4TrackerSecrets_Masked,
   Tests_Worker_Landing_Page_MaskConfig_MasksGa4TrackerSecrets_Trackers,
   Tests_Worker_Landing_Page_MaskConfig_MasksNtfyReverseProxyTrackerSecrets_Masked,
@@ -47,8 +49,6 @@ import type {
   Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Masked,
   Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_NotifierConfig,
   Tests_Worker_Landing_Page_MaskConfig_OmitsNotifierCredentialsFromDebugConfig_Notifiers,
-  Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links,
-  Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Masked,
   Tests_Worker_Landing_Page_MaskConfig_PreservesSettingsUnmasked_Masked,
   Tests_Worker_Landing_Page_MaskConfig_PreservesSettingsUnmasked_Settings,
   Tests_Worker_Landing_Page_MaskValue_FullyMasksAllValues_MaskedAbc,
@@ -473,9 +473,9 @@ describe('maskConfig', () => {
     return;
   });
 
-  it('preserves fallback_url unmasked', () => {
-    const masked: Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Masked = maskConfig(mockConfig);
-    const links: Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links = masked['links'] as Tests_Worker_Landing_Page_MaskConfig_PreservesFallbackUrlUnmasked_Links;
+  it('masks fallback_url', () => {
+    const masked: Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Masked = maskConfig(mockConfig);
+    const links: Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links = masked['links'] as Tests_Worker_Landing_Page_MaskConfig_MasksFallbackUrl_Links;
 
     expect(links['fallback_url']).toBe('••••••');
 

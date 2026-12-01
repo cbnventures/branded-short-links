@@ -130,6 +130,19 @@ export type Cli_Commands_Deploy_LoadEnvToken_Value = string;
 /**
  * CLI - Commands - Deploy.
  *
+ * @since 2.2.2
+ */
+export type Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath = string;
+
+export type Cli_Commands_Deploy_PrintAppAccessHint_Returns = void;
+
+export type Cli_Commands_Deploy_PrintAppAccessHint_Config = Lib_Schema_Config & {};
+
+export type Cli_Commands_Deploy_PrintAppAccessHint_Usernames = string[];
+
+/**
+ * CLI - Commands - Deploy.
+ *
  * @since 2.0.0
  */
 export type Cli_Commands_Deploy_PrintLinksSummary_ConfigPath = string;

@@ -166,9 +166,9 @@ export type Worker_Trackers_FireTrackers_Index = number;
 
 export type Worker_Trackers_FireTrackers_Result = PromiseSettledResult<Response | undefined> | undefined;
 
-export type Worker_Trackers_FireTrackers_Tracker = Lib_Schema_Config_Trackers[number] | undefined;
+export type Worker_Trackers_FireTrackers_Error = string | undefined;
 
-export type Worker_Trackers_FireTrackers_Error = string;
+export type Worker_Trackers_FireTrackers_Tracker = Lib_Schema_Config_Trackers[number] | undefined;
 
 /**
  * Worker - Trackers - Normalize Notification Value.

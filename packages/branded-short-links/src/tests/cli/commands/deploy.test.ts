@@ -40,6 +40,16 @@ import type {
   Tests_Cli_Commands_Deploy_LoadEnvToken_ReturnsUndefinedWhenTheEnvFileDoesNotExist_Result,
   Tests_Cli_Commands_Deploy_OriginalXdgConfigHome,
   Tests_Cli_Commands_Deploy_OsTmpDir,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_AppAccessConfig,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_ConfigContent,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_Output,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_OsTmpDir,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_ConfigContent,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_NoAppAccessConfig,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_Output,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDir,
+  Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDirPath,
   Tests_Cli_Commands_Deploy_PrintLinksSummary_ConfigPath,
   Tests_Cli_Commands_Deploy_PrintLinksSummary_DoesNotPrintUndefinedWhenTheFallbackURLIsMissing_ConfigContent,
   Tests_Cli_Commands_Deploy_PrintLinksSummary_DoesNotPrintUndefinedWhenTheFallbackURLIsMissing_NoFallbackConfig,
@@ -508,6 +518,99 @@ describe('printLinksSummary', () => {
     const output: Tests_Cli_Commands_Deploy_PrintLinksSummary_DoesNotPrintUndefinedWhenTheFallbackURLIsMissing_Output = getWrittenOutput();
 
     expect(output).not.toContain('undefined');
+
+    return;
+  });
+
+  return;
+});
+
+describe('printAppAccessHint', () => {
+  let tempDir: Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDir = undefined;
+  let configPath: Tests_Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath = undefined;
+
+  beforeEach(() => {
+    const osTmpDir: Tests_Cli_Commands_Deploy_PrintAppAccessHint_OsTmpDir = tmpdir();
+    const tempDirPath: Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDirPath = join(osTmpDir, 'bsl-test-');
+
+    tempDir = mkdtempSync(tempDirPath);
+    configPath = join(tempDir, 'config.json');
+
+    return;
+  });
+
+  afterEach(() => {
+    if (tempDir !== undefined && existsSync(tempDir) === true) {
+      rmSync(tempDir, { recursive: true });
+    }
+
+    return;
+  });
+
+  it('names each app access user and the qr command without printing access keys', () => {
+    const appAccessConfig: Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_AppAccessConfig = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: {
+        items: [],
+      },
+      trackers: [],
+      app_access: {
+        users: [
+          {
+            username: 'jane',
+            access_key: 'apple-river-stone-cloud-maple',
+          },
+          {
+            username: 'sam',
+            access_key: 'ocean-tiger-paper-lamp-frost',
+          },
+        ],
+      },
+    };
+
+    const configContent: Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_ConfigContent = JSON.stringify(appAccessConfig, null, 2);
+
+    writeFileSync(configPath!, configContent);
+
+    deployModule!.printAppAccessHint(configPath!);
+
+    const output: Tests_Cli_Commands_Deploy_PrintAppAccessHint_NamesEachAppAccessUserAndTheQrCommandWithoutPrintingAccessKeys_Output = getWrittenOutput();
+
+    expect(output).toContain('bsl access qr <username>');
+
+    expect(output).toContain('jane, sam');
+
+    expect(output).not.toContain('apple-river-stone-cloud-maple');
+
+    return;
+  });
+
+  it('prints nothing when app access has no users', () => {
+    const noAppAccessConfig: Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_NoAppAccessConfig = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: {
+        items: [],
+      },
+      trackers: [],
+    };
+
+    const configContent: Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_ConfigContent = JSON.stringify(noAppAccessConfig, null, 2);
+
+    writeFileSync(configPath!, configContent);
+
+    deployModule!.printAppAccessHint(configPath!);
+
+    const output: Tests_Cli_Commands_Deploy_PrintAppAccessHint_PrintsNothingWhenAppAccessHasNoUsers_Output = getWrittenOutput();
+
+    expect(output).toBe('');
 
     return;
   });

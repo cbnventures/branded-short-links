@@ -11,6 +11,8 @@ import { APP_NAME } from '../../lib/item.js';
 import { getWranglerCliPath } from '../../lib/package-runtime.js';
 import { Runner as PublicDnsUnreachableError } from '../../lib/public-dns-unreachable-error.js';
 import { Runner as PublicDnsAdapter } from '../../lib/public-dns.js';
+import { configSchema } from '../../lib/schema.js';
+import { loadConfig } from './config-io.js';
 import { generateWranglerToml, getCustomDomainHostnames, getWranglerTomlPath } from './generate.js';
 import { getFallbackUrl, listLinks } from './links.js';
 import { getSettings } from './settings.js';
@@ -59,6 +61,10 @@ import type {
   Cli_Commands_Deploy_LoadEnvToken_Match,
   Cli_Commands_Deploy_LoadEnvToken_Returns,
   Cli_Commands_Deploy_LoadEnvToken_Value,
+  Cli_Commands_Deploy_PrintAppAccessHint_Config,
+  Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath,
+  Cli_Commands_Deploy_PrintAppAccessHint_Returns,
+  Cli_Commands_Deploy_PrintAppAccessHint_Usernames,
   Cli_Commands_Deploy_PrintLinksSummary_ConfigPath,
   Cli_Commands_Deploy_PrintLinksSummary_FallbackUrl,
   Cli_Commands_Deploy_PrintLinksSummary_Links,
@@ -199,6 +205,9 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
 
   /* Step 8: Done. */
   Logger.info('Deploy complete.');
+
+  /* Step 9: Point app access users to their Add Worker QR codes. */
+  printAppAccessHint(configPath);
 
   return;
 }
@@ -374,6 +383,33 @@ function loadEnvToken(): Cli_Commands_Deploy_LoadEnvToken_Returns {
   const value: Cli_Commands_Deploy_LoadEnvToken_Value = match[1].trim();
 
   return (value !== '') ? value : undefined;
+}
+
+/**
+ * CLI - Commands - Deploy - Print App Access Hint.
+ *
+ * Names the app access users and the command that shows each one's Add Worker
+ * QR code, without printing access keys, so the app can be set up after deploy.
+ *
+ * @param {Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_Deploy_PrintAppAccessHint_Returns}
+ *
+ * @since 2.2.2
+ */
+function printAppAccessHint(configPath: Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath): Cli_Commands_Deploy_PrintAppAccessHint_Returns {
+  const config: Cli_Commands_Deploy_PrintAppAccessHint_Config = configSchema.parse(loadConfig(configPath));
+  const usernames: Cli_Commands_Deploy_PrintAppAccessHint_Usernames = (config['app_access'] === undefined) ? [] : config['app_access']['users'].map((user) => user['username']);
+
+  if (usernames['length'] === 0) {
+    return;
+  }
+
+  process.stdout.write('\n');
+
+  process.stdout.write(`To set up the BSL app, run "bsl access qr <username>" for: ${usernames.join(', ')}\n`);
+
+  return;
 }
 
 /**
@@ -660,6 +696,7 @@ export {
   checkCustomDomains,
   deploy,
   loadEnvToken,
+  printAppAccessHint,
   printLinksSummary,
   saveEnvToken,
 };

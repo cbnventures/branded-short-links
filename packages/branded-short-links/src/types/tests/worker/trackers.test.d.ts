@@ -130,6 +130,19 @@ export type Tests_Worker_Trackers_FireTrackers_FiresPostHogPOSTWithAPIKeyInBody_
 export type Tests_Worker_Trackers_FireTrackers_FiresPostHogPOSTWithAPIKeyInBody_Properties = Record<string, unknown>;
 
 /**
+ * Tests - Worker - Trackers - Fire Trackers - Logs HTTP Error Responses As Tracker Failures.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_InfoSpy = MockInstance;
+
+export type Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Trackers = Lib_Schema_Config['trackers'];
+
+export type Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_FirstArg = string;
+
+export type Tests_Worker_Trackers_FireTrackers_LogsHTTPErrorResponsesAsTrackerFailures_Parsed = Record<string, unknown>;
+
+/**
  * Tests - Worker - Trackers - Fire Trackers - Logs Rejected Tracker Errors With Tracker Name And Type.
  *
  * @since 2.0.3
@@ -168,6 +181,21 @@ export type Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4
 export type Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4MeasurementID_Trackers = Lib_Schema_Config['trackers'];
 
 export type Tests_Worker_Trackers_FireTrackers_PercentEncodesAnAmpersandInTheGA4MeasurementID_Url = string;
+
+/**
+ * Tests - Worker - Trackers - Fire Trackers - Sends A Tracker Failed Notification When A Tracker Returns HTTP 500.
+ *
+ * @since 2.2.2
+ */
+export type Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_InfoSpy = MockInstance;
+
+export type Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Trackers = Lib_Schema_Config['trackers'];
+
+export type Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_Notifiers = NonNullable<Lib_Schema_Config['notifiers']>;
+
+export type Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierUrl = string;
+
+export type Tests_Worker_Trackers_FireTrackers_SendsATrackerFailedNotificationWhenATrackerReturnsHTTP500_NotifierOptions = RequestInit;
 
 /**
  * Tests - Worker - Trackers - Normalize Notification Value - Preserves Literal Backslashes.
