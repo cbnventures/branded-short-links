@@ -6,12 +6,20 @@ plugins {
 
 val uploadStoreFile = providers.gradleProperty("BSL_UPLOAD_STORE_FILE")
   .orElse(providers.environmentVariable("BSL_UPLOAD_STORE_FILE"))
+  .orElse(providers.gradleProperty("ANDROID_UPLOAD_STORE_FILE"))
+  .orElse(providers.environmentVariable("ANDROID_UPLOAD_STORE_FILE"))
 val uploadStorePassword = providers.gradleProperty("BSL_UPLOAD_STORE_PASSWORD")
   .orElse(providers.environmentVariable("BSL_UPLOAD_STORE_PASSWORD"))
+  .orElse(providers.gradleProperty("ANDROID_UPLOAD_STORE_PASSWORD"))
+  .orElse(providers.environmentVariable("ANDROID_UPLOAD_STORE_PASSWORD"))
 val uploadKeyAlias = providers.gradleProperty("BSL_UPLOAD_KEY_ALIAS")
   .orElse(providers.environmentVariable("BSL_UPLOAD_KEY_ALIAS"))
+  .orElse(providers.gradleProperty("ANDROID_UPLOAD_KEY_ALIAS"))
+  .orElse(providers.environmentVariable("ANDROID_UPLOAD_KEY_ALIAS"))
 val uploadKeyPassword = providers.gradleProperty("BSL_UPLOAD_KEY_PASSWORD")
   .orElse(providers.environmentVariable("BSL_UPLOAD_KEY_PASSWORD"))
+  .orElse(providers.gradleProperty("ANDROID_UPLOAD_KEY_PASSWORD"))
+  .orElse(providers.environmentVariable("ANDROID_UPLOAD_KEY_PASSWORD"))
 val uploadSigningConfigured = listOf(
   uploadStoreFile,
   uploadStorePassword,
