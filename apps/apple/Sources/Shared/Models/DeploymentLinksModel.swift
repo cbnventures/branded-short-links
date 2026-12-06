@@ -450,8 +450,8 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Deployment Link - Matches.
     ///
-    /// Checks a search query against the shortcode and destination, ignoring
-    /// case. An empty query matches every link.
+    /// Checks a search query against the shortcode, the full short link, and
+    /// the destination, ignoring case. An empty query matches every link.
     ///
     /// - Parameter searchQuery: Search query.
     ///
@@ -467,6 +467,10 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         }
 
         if self.shortcode.localizedCaseInsensitiveContains(trimmedSearchQuery) {
+            return true;
+        }
+
+        if self.brandedURL.localizedCaseInsensitiveContains(trimmedSearchQuery) {
             return true;
         }
 

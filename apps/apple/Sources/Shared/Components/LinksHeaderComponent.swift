@@ -127,8 +127,8 @@ internal struct LinkSearchField: View {
     ///
     /// Link Search Field - Is focused.
     ///
-    /// Focus binding the iPad Search Links command (Command-F) moves into
-    /// the field, or nil where no command focuses it.
+    /// Focus binding the iPad and macOS Search Links command (Command-F)
+    /// moves into the field, or nil where no command focuses it.
     ///
     /// - Since: 2.2.0
     ///

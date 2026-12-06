@@ -446,8 +446,7 @@
         "!worker-configuration.d.ts",
         "wrangler.toml",
         "config.json",
-        "tail-logs.jsonl",
-        "graphify-out/"
+        "tail-logs.jsonl"
       ]
     }
   },

@@ -1,5 +1,13 @@
 # branded-short-links-app-apple
 
+## 2.2.3 (13) - 2026-12-06
+
+### FIXED
+- Searching links now matches full short URLs in addition to shortcodes and destinations.
+
+### ADDED
+- Search Links (⌘F) and Worker switching (⌘1 to ⌘9) keyboard shortcuts on Mac, matching iPad.
+
 ## 2.2.2 (12) - 2026-12-01
 
 ### UPDATED

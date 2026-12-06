@@ -62,6 +62,50 @@ internal struct DeploymentLinkTests {
     }
 
     ///
+    /// Deployment Link Tests - Matches the full short link.
+    ///
+    /// Search must match a pasted short link with its scheme, ignoring case,
+    /// while a short link on another path must not match.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Test
+    internal func matchesFullShortLink() {
+        let link = DeploymentLink(
+            shortcode: "/docs",
+            httpResponse: 302,
+            redirectURL: "https://bsl.cbnventures.io/",
+            brandedURL: "https://go.example.com/docs"
+        );
+
+        #expect(link.matches(searchQuery: "https://go.example.com/docs"));
+        #expect(link.matches(searchQuery: " HTTPS://GO.EXAMPLE.COM/DOCS "));
+        #expect(!link.matches(searchQuery: "https://go.example.com/blog"));
+    }
+
+    ///
+    /// Deployment Link Tests - Matches the short link host and path.
+    ///
+    /// Search must match the short link without its scheme, the way rows and
+    /// the copy toast show it.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Test
+    internal func matchesShortLinkHostAndPath() {
+        let link = DeploymentLink(
+            shortcode: "/docs",
+            httpResponse: 302,
+            redirectURL: "https://bsl.cbnventures.io/",
+            brandedURL: "https://go.example.com/docs"
+        );
+
+        #expect(link.matches(searchQuery: "go.example.com/docs"));
+        #expect(link.matches(searchQuery: "Go.Example.com"));
+        #expect(!link.matches(searchQuery: "go.example.com/blog"));
+    }
+
+    ///
     /// Deployment Link Tests - Sorts shortcodes naturally.
     ///
     /// Numbered shortcodes must sort by value, so /docs2 lands before /docs10

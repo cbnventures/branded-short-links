@@ -1,5 +1,10 @@
 # branded-short-links
 
+## 2.2.3 - 2026-12-06
+
+### UPDATED
+- Nova 0.57.0, Cloudflare deploy token secret naming in the publish workflow, and an Apple App Store link in the documentation footer.
+
 ## 2.2.2 - 2026-12-01
 
 ### UPDATED

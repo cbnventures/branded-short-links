@@ -226,8 +226,9 @@ public data class DeploymentLink(
     /**
      * Deployment Link - Matches.
      *
-     * Checks whether the shortcode or destination contains the search text,
-     * ignoring case; blank searches match every link.
+     * Checks whether the shortcode, the full short link, or the destination
+     * contains the search text, ignoring case; blank searches match every
+     * link.
      *
      * @param searchQuery - Search query.
      *
@@ -243,6 +244,10 @@ public data class DeploymentLink(
         }
 
         if (this.shortcode.contains(trimmedSearchQuery, ignoreCase = true)) {
+            return true
+        }
+
+        if (this.brandedUrl.contains(trimmedSearchQuery, ignoreCase = true)) {
             return true
         }
 

@@ -1,6 +1,6 @@
 {
   "name": "branded-short-links",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "Branded short links on Cloudflare Workers, with server-side analytics you host yourself",
   "keywords": [
     "url-shortener",
@@ -78,7 +78,7 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.56.0",
+    "@cbnventures/nova": "0.57.0",
     "@scure/bip39": "2.4.0",
     "chalk": "6.0.0",
     "commander": "15.0.0",

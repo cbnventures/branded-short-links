@@ -46,6 +46,50 @@ public class DeploymentLinkTest {
     }
 
     /**
+     * Deployment Link Test - Matches Full Short Link.
+     *
+     * Search matches a pasted short link with its scheme, ignoring case,
+     * but not a short link on another path.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun matchesFullShortLink() {
+        val link = DeploymentLink(
+            shortcode = "/docs",
+            httpResponse = 302,
+            redirectUrl = "https://bsl.cbnventures.io/",
+            brandedUrl = "https://go.example.com/docs",
+        )
+
+        assertTrue(link.matches("https://go.example.com/docs"))
+        assertTrue(link.matches(" HTTPS://GO.EXAMPLE.COM/DOCS "))
+        assertFalse(link.matches("https://go.example.com/blog"))
+    }
+
+    /**
+     * Deployment Link Test - Matches Short Link Host And Path.
+     *
+     * Search matches the short link without its scheme, the way rows show
+     * it.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun matchesShortLinkHostAndPath() {
+        val link = DeploymentLink(
+            shortcode = "/docs",
+            httpResponse = 302,
+            redirectUrl = "https://bsl.cbnventures.io/",
+            brandedUrl = "https://go.example.com/docs",
+        )
+
+        assertTrue(link.matches("go.example.com/docs"))
+        assertTrue(link.matches("Go.Example.com"))
+        assertFalse(link.matches("go.example.com/blog"))
+    }
+
+    /**
      * Deployment Link Test - Sorts By Shortcode Ignoring Case.
      *
      * Links come back alphabetically regardless of letter case.

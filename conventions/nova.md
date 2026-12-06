@@ -141,8 +141,10 @@ not a scaffold default or a requirement for third-party consumers.
 - Do not add it to generated scaffolds.
 - Do not add it to client or third-party repositories unless the user explicitly
   requests local Nova development there.
-- Before a consumer release, replace development-only linkage with the published
-  Nova version through the repository's approved rollout workflow.
+- Before cutting a consumer release, publish `@cbnventures/nova` first and
+  update the version pin in `package.json` to that published version, keeping
+  local `link-nova` development linkage intact on maintainer machines (do not
+  unlink `node_modules/@cbnventures/nova` or delete `scripts/link-nova.mjs`).
 
 ## Verification
 

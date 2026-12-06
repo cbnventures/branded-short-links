@@ -549,6 +549,11 @@ const config: DocusaurusNovaConfig = {
           label: 'GitHub',
         },
         {
+          icon: 'ri:app-store-fill',
+          href: 'https://apps.apple.com/us/app/bsl-self-hosted-url-shortener/id6840249997',
+          label: 'App Store',
+        },
+        {
           icon: 'ri:google-play-fill',
           href: 'https://play.google.com/store/apps/details?id=io.cbnventures.brandedshortlinks',
           label: 'Google Play',

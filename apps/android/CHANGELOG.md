@@ -1,5 +1,10 @@
 # branded-short-links-app-android
 
+## 2.2.3 (13) - 2026-12-06
+
+### FIXED
+- Searching links now matches full short URLs in addition to shortcodes and destinations.
+
 ## 2.2.2 (12) - 2026-12-01
 
 ### FIXED

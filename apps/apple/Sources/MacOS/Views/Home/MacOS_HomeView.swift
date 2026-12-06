@@ -61,6 +61,25 @@ internal struct MacOS_HomeView: View {
     @State private var isShowingAddWorker: Bool = false;
 
     ///
+    /// macOS Home View - Column visibility.
+    ///
+    /// Columns on screen, bound so Search Links (⌘F) can bring back a
+    /// hidden sidebar before focusing its search field.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var columnVisibility: NavigationSplitViewVisibility = .automatic;
+
+    ///
+    /// macOS Home View - Is search focused.
+    ///
+    /// Whether the keyboard is in the sidebar search field, set by ⌘F.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @FocusState private var isSearchFocused: Bool;
+
+    ///
     /// macOS Home View - Constructor.
     ///
     /// Starts with no link selected and no search. A Debug screenshot scene
@@ -130,16 +149,33 @@ internal struct MacOS_HomeView: View {
     }
 
     ///
+    /// macOS Home View - Command actions.
+    ///
+    /// Search action published to the menu bar commands.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var commandActions: MacOS_HomeCommandActions {
+        return MacOS_HomeCommandActions(
+            focusSearch: {
+                self.columnVisibility = .all;
+                self.isSearchFocused = true;
+            }
+        );
+    }
+
+    ///
     /// macOS Home View - Body.
     ///
     /// Splits the window into the links sidebar and the detail column, with
-    /// refresh and settings in the toolbar. Picking another Worker clears the
-    /// selected link and loads the new Worker's links.
+    /// refresh and settings in the toolbar and the search action published
+    /// to the menu bar. Picking another Worker clears the selected link and
+    /// loads the new Worker's links.
     ///
     /// - Since: 2.2.0
     ///
     internal var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: self.$columnVisibility) {
             self.sidebar
                 .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 420);
         } detail: {
@@ -170,6 +206,7 @@ internal struct MacOS_HomeView: View {
                 .help("Settings");
             }
         }
+        .focusedSceneValue(\.homeCommandActions, self.commandActions)
         .sheet(isPresented: self.$isShowingAddWorker) {
             MacOS_AddWorkerView(isFirstWorker: false)
                 .environmentObject(self.deploymentStore);
@@ -249,7 +286,7 @@ internal struct MacOS_HomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 6);
 
-            LinkSearchField(text: self.$searchText)
+            LinkSearchField(text: self.$searchText, isFocused: self.$isSearchFocused)
                 .padding(.horizontal, 12)
                 .padding(.top, 14)
                 .padding(.bottom, 8);

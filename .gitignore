@@ -174,15 +174,22 @@ keystore.properties
 #############################
 .aider*
 .amazonq/
+.antigravity/
 .claude/
 .cline/
 .codex/
+.codex-artifacts/
 .continue/
 .cursor/
 .gemini/
+.graphifyignore
 .junie/
+.kilocode/
+.opencode/
+.playwright-mcp/
 .roo/
 .windsurf/
+graphify-out/
 
 ###############################
 #### Tooling - Claude Code ####
@@ -248,4 +255,3 @@ firebase-debug.log
 wrangler.toml
 config.json
 tail-logs.jsonl
-graphify-out/
