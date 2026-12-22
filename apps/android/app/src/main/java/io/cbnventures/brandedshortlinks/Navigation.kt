@@ -2,11 +2,24 @@ package io.cbnventures.brandedshortlinks
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,8 +28,31 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import io.cbnventures.brandedshortlinks.billing.ActivityPurchaseHost
+import io.cbnventures.brandedshortlinks.data.DeploymentLink
+import io.cbnventures.brandedshortlinks.data.EditingIssue
+import io.cbnventures.brandedshortlinks.data.EditingPermission
+import io.cbnventures.brandedshortlinks.data.EditingSessionId
+import io.cbnventures.brandedshortlinks.ui.RescanIssue
+import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
+import io.cbnventures.brandedshortlinks.ui.common.SectionRow
+import io.cbnventures.brandedshortlinks.ui.common.deploymentIssueMessage
+import io.cbnventures.brandedshortlinks.ui.editing.AccessTokensScreen
+import io.cbnventures.brandedshortlinks.ui.editing.ClicksCard
+import io.cbnventures.brandedshortlinks.ui.editing.DatabaseNotices
+import io.cbnventures.brandedshortlinks.ui.editing.DestructiveConfirmDialog
+import io.cbnventures.brandedshortlinks.ui.editing.EditingIssueDialog
+import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorDialog
+import io.cbnventures.brandedshortlinks.ui.editing.TrackersScreen
+import io.cbnventures.brandedshortlinks.ui.editing.UnlockEditingSheet
+import io.cbnventures.brandedshortlinks.ui.editing.WorkerDetailsScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -30,6 +66,8 @@ import io.cbnventures.brandedshortlinks.ui.links.workerTitle
 import io.cbnventures.brandedshortlinks.ui.settings.AppearanceScreen
 import io.cbnventures.brandedshortlinks.ui.settings.LicensesScreen
 import io.cbnventures.brandedshortlinks.ui.settings.SettingsScreen
+import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessScreen
+import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessSettingsCard
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowActions
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowState
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowScreen
@@ -39,6 +77,8 @@ import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowScreen
  *
  * Shows the first-run Add Worker screen until a Worker or the demo is
  * active, then the Links back stack with its detail and Settings screens.
+ * On wide windows the Links list and a link's detail sit side by side in
+ * list and detail panes; compact windows show one screen at a time.
  *
  * @param viewModel - View model.
  * @param initialBackStack - Initial back stack.
@@ -47,6 +87,7 @@ import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowScreen
  *
  * @since 2.1.1
  */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 public fun MainNavigation(
     viewModel: AppViewModel,
@@ -64,6 +105,46 @@ public fun MainNavigation(
     val isWorkerAdded by viewModel.isWorkerAdded.collectAsStateWithLifecycle()
     val isAddWorkerDismissRequested by viewModel.isAddWorkerDismissRequested.collectAsStateWithLifecycle()
     val view = LocalView.current
+    val purchaseState by viewModel.purchaseState.collectAsStateWithLifecycle()
+    val rescanIssue by viewModel.rescanIssue.collectAsStateWithLifecycle()
+    val isEditInAppDismissed by viewModel.isEditInAppDismissed.collectAsStateWithLifecycle()
+    val isPurchased = purchaseState.isUnlocked
+    var isShowingUnlockSheet by rememberSaveable { mutableStateOf(false) }
+    var linkEditorTarget by remember { mutableStateOf<LinkEditorTarget?>(null) }
+    var linkPendingDeletion by remember { mutableStateOf<LinkEditorTarget?>(null) }
+    val activity = LocalActivity.current
+    val openUnlock = {
+        viewModel.loadProductIfNeeded()
+        viewModel.dismissPurchaseIssue()
+
+        isShowingUnlockSheet = true
+    }
+    val openLinkEditor = { link: DeploymentLink? ->
+        val sessionId = deploymentState.sessionId
+
+        if (deploymentState.canEdit(EditingPermission.EditLinks, isPurchased) || deploymentState.allowsEditing(sessionId, isPurchased, EditingPermission.EditLinks)) {
+            linkEditorTarget = LinkEditorTarget(sessionId = sessionId, link = link)
+        } else if (deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.EditLinks) == EditingIssue.EditingLocked) {
+            openUnlock()
+        }
+    }
+    val requestLinkDeletion = { link: DeploymentLink ->
+        val sessionId = deploymentState.sessionId
+
+        if (deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.EditLinks) == EditingIssue.EditingLocked) {
+            openUnlock()
+        } else {
+            linkPendingDeletion = LinkEditorTarget(sessionId = sessionId, link = link)
+        }
+    }
+    val role = deploymentState.role
+    val showsLinkEditing = role != null && role.canEditLinks
+    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+    val topKey = backStack.lastOrNull()
+    val selectedLinkKey = when (topKey) {
+        is LinkDetailKey -> topKey.listKey
+        else -> null
+    }
 
     LaunchedEffect(hasRestoredWorkers, hasNoWorker) {
         if (hasRestoredWorkers && hasNoWorker) {
@@ -115,8 +196,15 @@ public fun MainNavigation(
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
+            sceneStrategy = listDetailStrategy,
             entryProvider = entryProvider {
-                entry<LinksKey> {
+                entry<LinksKey>(
+                    metadata = ListDetailSceneStrategy.listPane(
+                        detailPlaceholder = {
+                            LinkDetailPlaceholder()
+                        },
+                    ),
+                ) {
                     LinksScreen(
                         deploymentState = deploymentState,
                         onRefresh = { viewModel.refresh() },
@@ -126,16 +214,37 @@ public fun MainNavigation(
                         onRemoveWorker = { workerId -> viewModel.removeWorker(workerId) },
                         onExitDemo = { viewModel.exitDemo() },
                         onOpenSettings = { backStack.add(SettingsKey) },
-                        onOpenLink = { link -> backStack.add(LinkDetailKey(link.shortcode)) },
+                        onOpenLink = { link -> openLinkDetail(backStack, link.listKey) },
                         initialSearchText = initialSearchText,
                         isShowingWorkerSwitcherInitially = isShowingWorkerSwitcherInitially,
+                        onAddLink = if (showsLinkEditing) ({ openLinkEditor(null) }) else null,
+                        onEditLink = if (showsLinkEditing) ({ link -> openLinkEditor(link) }) else null,
+                        onDeleteLink = if (showsLinkEditing) ({ link -> requestLinkDeletion(link) }) else null,
+                        notices = {
+                            DatabaseNotices(
+                                deploymentState = deploymentState,
+                                purchaseState = purchaseState,
+                                onUnlock = openUnlock,
+                                onScannedCode = { scannedText -> viewModel.rescanAccessKey(scannedText) },
+                                onRetry = { viewModel.refresh() },
+                                isEditInAppDismissed = isEditInAppDismissed,
+                                onDismissEditInApp = { viewModel.dismissEditInApp() },
+                            )
+                        },
+                        selectedLinkKey = selectedLinkKey,
                     )
                 }
 
-                entry<LinkDetailKey> { key ->
-                    val link = deploymentState.links.find { link -> link.shortcode == key.shortcode }
+                entry<LinkDetailKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                    val link = deploymentState.link(key.listKey)
 
-                    if (link == null) {
+                    if (link == null && !deploymentState.hasLoadedLinks) {
+                        // After a restore or a Worker switch the links are not loaded yet,
+                        // so wait instead of closing a link that may still exist.
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (link == null) {
                         LaunchedEffect(key) {
                             backStack.remove(key)
                         }
@@ -147,6 +256,27 @@ public fun MainNavigation(
                             isDemo = deploymentState.isDemo,
                             workerHost = workerHost,
                             onBack = { backStack.remove(key) },
+                            topBarActions = {
+                                if (showsLinkEditing && link.isEditable) {
+                                    IconButton(onClick = { openLinkEditor(link) }) {
+                                        Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit_link_title))
+                                    }
+
+                                    IconButton(onClick = { requestLinkDeletion(link) }) {
+                                        Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.action_delete_link))
+                                    }
+                                }
+                            },
+                            extraContent = {
+                                if (deploymentState.isDatabaseMode && link.databaseId != null) {
+                                    ClicksCard(
+                                        viewModel = viewModel,
+                                        link = link,
+                                        sessionId = deploymentState.sessionId,
+                                        refreshMillis = deploymentState.lastRefreshMillis,
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -175,7 +305,95 @@ public fun MainNavigation(
                         },
                         onOpenAppearance = { backStack.add(AppearanceKey) },
                         onOpenLicenses = { backStack.add(LicensesKey) },
+                        databaseSection = {
+                            val showsWorkerDetails = deploymentState.isDatabaseMode && !deploymentState.isDemo
+
+                            if (showsWorkerDetails || deploymentState.isDemo) {
+                                SectionGroup {
+                                    SectionRow(
+                                        headline = stringResource(R.string.action_worker_details),
+                                        leadingIcon = R.drawable.ic_settings,
+                                        onClick = { backStack.add(WorkerDetailsKey) },
+                                    )
+                                }
+                            }
+                        },
+                        fullAppAccessCard = {
+                            FullAppAccessSettingsCard(
+                                purchaseState = purchaseState,
+                                onClick = {
+                                    viewModel.loadProductIfNeeded()
+                                    viewModel.dismissPurchaseIssue()
+
+                                    backStack.add(FullAppAccessKey)
+                                },
+                            )
+                        },
                     )
+                }
+                entry<FullAppAccessKey> {
+                    FullAppAccessScreen(
+                        purchaseState = purchaseState,
+                        onBuy = {
+                            if (activity != null) {
+                                viewModel.buyEditing(ActivityPurchaseHost(activity))
+                            }
+                        },
+                        onRestore = { viewModel.restorePurchase() },
+                        onBack = {
+                            backStack.remove(FullAppAccessKey)
+
+                            viewModel.dismissPurchaseIssue()
+                        },
+                    )
+                }
+                entry<WorkerDetailsKey> {
+                    if (!deploymentState.isDatabaseMode) {
+                        LaunchedEffect(Unit) {
+                            backStack.remove(WorkerDetailsKey)
+                        }
+                    } else {
+                        WorkerDetailsScreen(
+                            viewModel = viewModel,
+                            deploymentState = deploymentState,
+                            isPurchased = isPurchased,
+                            onBack = { backStack.remove(WorkerDetailsKey) },
+                            onOpenTrackers = { backStack.add(TrackersKey) },
+                            onOpenAccessTokens = { backStack.add(AccessTokensKey) },
+                            onUnlock = openUnlock,
+                        )
+                    }
+                }
+                entry<TrackersKey> {
+                    if (!deploymentState.hasAdminRole) {
+                        LaunchedEffect(Unit) {
+                            backStack.remove(TrackersKey)
+                        }
+                    } else {
+                        TrackersScreen(
+                            viewModel = viewModel,
+                            deploymentState = deploymentState,
+                            isPurchased = isPurchased,
+                            onBack = { backStack.remove(TrackersKey) },
+                            onUnlock = openUnlock,
+                        )
+                    }
+                }
+                entry<AccessTokensKey> {
+                    if (!deploymentState.hasAdminRole) {
+                        LaunchedEffect(Unit) {
+                            backStack.remove(AccessTokensKey)
+                        }
+                    } else {
+                        AccessTokensScreen(
+                            viewModel = viewModel,
+                            deploymentState = deploymentState,
+                            isPurchased = isPurchased,
+                            onBack = { backStack.remove(AccessTokensKey) },
+                            onUnlock = openUnlock,
+                            onSignedOut = { popToLinks(backStack) },
+                        )
+                    }
                 }
 
                 entry<AddWorkerKey> {
@@ -200,6 +418,86 @@ public fun MainNavigation(
 
                 entry<LicensesKey> {
                     LicensesScreen(onBack = { backStack.remove(LicensesKey) })
+                }
+            },
+        )
+    }
+
+    if (isShowingUnlockSheet) {
+        UnlockEditingSheet(
+            purchaseState = purchaseState,
+            onBuy = {
+                if (activity != null) {
+                    viewModel.buyEditing(ActivityPurchaseHost(activity))
+                }
+            },
+            onRestore = { viewModel.restorePurchase() },
+            onDismiss = {
+                isShowingUnlockSheet = false
+
+                viewModel.dismissPurchaseIssue()
+            },
+        )
+    }
+
+    LaunchedEffect(purchaseState.unlockedNotice) {
+        if (purchaseState.unlockedNotice) {
+            Toast.makeText(view.context, view.context.getString(R.string.editing_unlocked), Toast.LENGTH_SHORT).show()
+
+            viewModel.dismissUnlockedNotice()
+        }
+    }
+
+    val currentLinkEditorTarget = linkEditorTarget
+
+    if (currentLinkEditorTarget != null) {
+        LinkEditorDialog(
+            viewModel = viewModel,
+            deploymentState = deploymentState,
+            isPurchased = isPurchased,
+            sessionId = currentLinkEditorTarget.sessionId,
+            originalLink = currentLinkEditorTarget.link,
+            onDismiss = { linkEditorTarget = null },
+        )
+    }
+
+    val currentPendingDeletion = linkPendingDeletion
+    val pendingDeletionLink = if (currentPendingDeletion == null) null else currentPendingDeletion.link
+
+    if (currentPendingDeletion != null && pendingDeletionLink != null) {
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.delete_named_title, pendingDeletionLink.shortcode),
+            message = stringResource(R.string.delete_link_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            onConfirm = {
+                // The detail closes itself once the link leaves the list,
+                // which happens only when the delete succeeds; that also
+                // holds after a rotation replaced this back stack.
+                viewModel.deleteLink(pendingDeletionLink, currentPendingDeletion.sessionId)
+            },
+            onDismiss = { linkPendingDeletion = null },
+        )
+    }
+
+    val currentEditingIssue = deploymentState.editingIssue
+
+    if (currentEditingIssue != null) {
+        EditingIssueDialog(issue = currentEditingIssue, onDismiss = { viewModel.dismissEditingIssue() })
+    }
+
+    val currentRescanIssue = rescanIssue
+
+    if (currentRescanIssue != null) {
+        val rescanMessage = if (currentRescanIssue is RescanIssue.Failed) deploymentIssueMessage(currentRescanIssue.issue) else stringResource(R.string.issue_different_worker)
+
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissRescanIssue() },
+            text = {
+                Text(text = rescanMessage)
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissRescanIssue() }) {
+                    Text(text = stringResource(R.string.action_ok))
                 }
             },
         )
@@ -302,6 +600,64 @@ private fun RestoringPage() {
 }
 
 /**
+ * Link Detail Placeholder.
+ *
+ * Fills the empty detail pane beside the Links list on wide windows until
+ * a link is opened.
+ *
+ * @private
+ * @since UNRELEASED
+ */
+@Composable
+private fun LinkDetailPlaceholder() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 32.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_link),
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = stringResource(R.string.links_select_prompt),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/**
+ * Open Link Detail.
+ *
+ * Shows a link's detail. Any detail already open is dropped first, so in
+ * the two-pane layout a new pick replaces the detail pane instead of
+ * stacking details, and Back returns straight to the list.
+ *
+ * @param backStack - Back stack.
+ * @param listKey - List key.
+ *
+ * @private
+ * @since UNRELEASED
+ */
+private fun openLinkDetail(backStack: NavBackStack<NavKey>, listKey: String) {
+    backStack.removeAll { key -> key is LinkDetailKey }
+
+    backStack.add(LinkDetailKey(listKey))
+}
+
+/**
  * Open Add Worker.
  *
  * Starts a fresh Step 1 flow and pushes it above the current screen.
@@ -338,3 +694,28 @@ private fun popToLinks(backStack: NavBackStack<NavKey>) {
         backStack.add(LinksKey)
     }
 }
+
+/**
+ * Link Editor Target.
+ *
+ * A link form or delete question, bound to the session it opened in.
+ *
+ * @since UNRELEASED
+ */
+private data class LinkEditorTarget(
+    /**
+     * Link Editor Target - Session ID.
+     *
+     * @since UNRELEASED
+     */
+    val sessionId: EditingSessionId,
+
+    /**
+     * Link Editor Target - Link.
+     *
+     * The link being changed, or null to add one.
+     *
+     * @since UNRELEASED
+     */
+    val link: DeploymentLink?,
+)

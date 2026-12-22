@@ -51,7 +51,7 @@ internal struct iOS_AddWorkerView: View {
     internal var body: some View {
         let isFormSheet = !self.isFirstWorker && self.usesRegularLayout;
 
-        return AddWorkerFlowView(isFirstWorker: self.isFirstWorker, onFinish: {
+        return iOS_AddWorkerFlowView(isFirstWorker: self.isFirstWorker, onFinish: {
             if !self.isFirstWorker {
                 self.dismiss();
             }

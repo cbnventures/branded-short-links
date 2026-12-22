@@ -1,356 +1,17 @@
 import SwiftUI;
 
 ///
-/// Add Worker Step.
+/// iOS Add Worker Flow View.
 ///
-/// Screens pushed after the welcome screen, or after Step 1 when adding
-/// another Worker.
-///
-/// - Since: 2.2.0
-///
-internal enum AddWorkerStep: Hashable {
-    ///
-    /// Add Worker Step - Address.
-    ///
-    /// Step 1: the Worker URL.
-    ///
-    /// - Since: 2.2.0
-    ///
-    case address;
-
-    ///
-    /// Add Worker Step - Access.
-    ///
-    /// Step 2: the username and access key.
-    ///
-    /// - Since: 2.2.0
-    ///
-    case access;
-}
-
-///
-/// Add Worker Flow Model.
-///
-/// Fields, navigation path, and request state shared by the welcome screen
-/// and both steps, so going back never loses what was typed.
+/// The whole Add Worker experience on iPhone and iPad. As the first screen it
+/// opens on the welcome screen; as a sheet it opens on Step 1 with a Cancel
+/// button.
 ///
 /// - Since: 2.2.0
 ///
-@MainActor
-internal final class AddWorkerFlowModel: ObservableObject {
+internal struct iOS_AddWorkerFlowView: View {
     ///
-    /// Add Worker Flow Model - Path.
-    ///
-    /// Steps pushed on the navigation stack.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var path: [AddWorkerStep] = [];
-
-    ///
-    /// Add Worker Flow Model - Deployment address.
-    ///
-    /// Worker URL as typed. A bare domain such as example.com is enough,
-    /// because the store adds HTTPS and drops any path.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var deploymentAddress: String = "";
-
-    ///
-    /// Add Worker Flow Model - Username.
-    ///
-    /// Username as typed, one of the Worker's app access users.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var username: String = "";
-
-    ///
-    /// Add Worker Flow Model - Access key.
-    ///
-    /// Access key as typed or pasted. It is only kept once the Worker is
-    /// added.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var accessKey: String = "";
-
-    ///
-    /// Add Worker Flow Model - Address issue.
-    ///
-    /// Problem with the Worker URL, shown under the field on Step 1.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var addressIssue: String? = nil;
-
-    ///
-    /// Add Worker Flow Model - Access issue.
-    ///
-    /// Problem from the last attempt to add the Worker, shown on Step 2.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var accessIssue: String? = nil;
-
-    ///
-    /// Add Worker Flow Model - Is address related issue.
-    ///
-    /// Whether the Step 2 problem points at the Worker URL rather than the
-    /// username or key, which adds a Change Worker URL button.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var isAddressRelatedIssue: Bool = false;
-
-    ///
-    /// Add Worker Flow Model - Is adding worker.
-    ///
-    /// Whether the request that checks the Worker is in flight.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var isAddingWorker: Bool = false;
-
-    ///
-    /// Add Worker Flow Model - Success count.
-    ///
-    /// Raised each time a Worker is added, which plays the success haptic.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @Published internal var successCount: Int = 0;
-
-    ///
-    /// Add Worker Flow Model - Address host.
-    ///
-    /// Host of the normalized Worker URL, shown in the Step 2 summary row,
-    /// or the address as typed when it can't be normalized.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal var addressHost: String {
-        guard let deploymentURL = try? DeploymentCredentials.normalizedDeploymentURL(from: self.deploymentAddress), let host = deploymentURL.host else {
-            return self.deploymentAddress.trimmingCharacters(in: .whitespacesAndNewlines);
-        }
-
-        return host;
-    }
-
-    ///
-    /// Add Worker Flow Model - Can continue.
-    ///
-    /// Whether Step 1 has text to check.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal var canContinue: Bool {
-        return !self.deploymentAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty;
-    }
-
-    ///
-    /// Add Worker Flow Model - Has input.
-    ///
-    /// Whether any field holds typed text, which keeps the iPad form sheet
-    /// from closing on a stray swipe or tap outside.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal var hasInput: Bool {
-        let fieldValues = [
-            self.deploymentAddress,
-            self.username,
-            self.accessKey,
-        ];
-
-        return fieldValues.contains { fieldValue in !fieldValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty };
-    }
-
-    ///
-    /// Add Worker Flow Model - Can submit.
-    ///
-    /// Whether Step 2 has both fields filled and no request is in flight.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal var canSubmit: Bool {
-        guard !self.isAddingWorker else {
-            return false;
-        }
-
-        let fieldValues = [self.username, self.accessKey];
-
-        return fieldValues.allSatisfy { fieldValue in !fieldValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty };
-    }
-
-    ///
-    /// Add Worker Flow Model - Continue to access.
-    ///
-    /// Checks the Worker URL and moves on to Step 2, or shows why the URL
-    /// can't be used.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal func continueToAccess() {
-        do {
-            _ = try DeploymentCredentials.normalizedDeploymentURL(from: self.deploymentAddress);
-        } catch {
-            self.addressIssue = error.localizedDescription;
-
-            return;
-        }
-
-        self.addressIssue = nil;
-
-        if self.path.last != .access {
-            self.path.append(.access);
-        }
-    }
-
-    ///
-    /// Add Worker Flow Model - Apply.
-    ///
-    /// Fills every field from a bsl://add-worker link and moves on to Step 2,
-    /// where the person still taps Add Worker so the key is checked first.
-    ///
-    /// - Parameter addWorkerLink: Add worker link.
-    /// - Parameter opensAddressFirst: Whether Step 1 goes under Step 2, so
-    ///   Back from Step 2 lands on the Worker URL instead of the welcome.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal func apply(_ addWorkerLink: AddWorkerLink, opensAddressFirst: Bool) {
-        guard !self.isAddingWorker else {
-            return;
-        }
-
-        self.deploymentAddress = addWorkerLink.deploymentAddress;
-        self.username = addWorkerLink.username;
-        self.accessKey = addWorkerLink.accessKey;
-        self.addressIssue = nil;
-        self.accessIssue = nil;
-        self.isAddressRelatedIssue = false;
-
-        if self.path.last == .access {
-            return;
-        }
-
-        if opensAddressFirst, self.path.isEmpty {
-            self.path.append(.address);
-        }
-
-        self.path.append(.access);
-    }
-
-    ///
-    /// Add Worker Flow Model - Change address.
-    ///
-    /// Goes back from Step 2 to the Worker URL, keeping the problem that sent
-    /// the person there.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal func changeAddress() {
-        if self.path.last == .access {
-            self.path.removeLast();
-        }
-
-        if self.isAddressRelatedIssue {
-            self.addressIssue = self.accessIssue;
-        }
-
-        self.accessIssue = nil;
-        self.isAddressRelatedIssue = false;
-    }
-
-    ///
-    /// Add Worker Flow Model - Submit.
-    ///
-    /// Adds the Worker through the store. A problem with the URL is shown
-    /// with a way back to Step 1; a problem with the username or key stays
-    /// on Step 2. Every field keeps its text either way.
-    ///
-    /// - Parameter deploymentStore: Deployment store.
-    ///
-    /// - Returns: Whether the Worker was added.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal func submit(to deploymentStore: DeploymentStore) async -> Bool {
-        guard self.canSubmit else {
-            return false;
-        }
-
-        self.isAddingWorker = true;
-        self.accessIssue = nil;
-        self.isAddressRelatedIssue = false;
-
-        defer {
-            self.isAddingWorker = false;
-        }
-
-        do {
-            try await deploymentStore.addWorker(deploymentAddress: self.deploymentAddress, username: self.username, accessKey: self.accessKey);
-
-            self.successCount += 1;
-
-            return true;
-        } catch {
-            self.accessIssue = error.localizedDescription;
-            self.isAddressRelatedIssue = AddWorkerFlowModel.isAddressRelated(error);
-
-            return false;
-        }
-    }
-
-    ///
-    /// Add Worker Flow Model - Is address related.
-    ///
-    /// Whether an error from adding a Worker points at the Worker URL: an
-    /// invalid address, a redirect, app access missing on that host, or a
-    /// connection failure. Wrong credentials and missing fields do not.
-    ///
-    /// - Parameter error: Error.
-    ///
-    /// - Returns: Whether the URL is the likely problem.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal static func isAddressRelated(_ error: Error) -> Bool {
-        if let validationError = error as? WorkerValidationError {
-            switch validationError {
-                case .missingDeploymentAddress, .insecureDeploymentAddress, .invalidDeploymentAddress:
-                    return true;
-                case .missingUsername, .missingAccessKey:
-                    return false;
-            }
-        }
-
-        if let serviceError = error as? DeploymentLinksServiceError {
-            switch serviceError {
-                case .invalidCredentials:
-                    return false;
-                case .appAccessUnavailable, .redirected, .unexpectedStatus, .unreadableResponse, .unsupportedAPIVersion, .connectionFailed:
-                    return true;
-            }
-        }
-
-        return false;
-    }
-}
-
-///
-/// Add Worker Flow View.
-///
-/// The whole Add Worker experience. As the first screen it opens on the
-/// welcome screen; as a sheet it opens on Step 1 with a Cancel button.
-///
-/// - Since: 2.2.0
-///
-internal struct AddWorkerFlowView: View {
-    ///
-    /// Add Worker Flow View - Is first worker.
+    /// iOS Add Worker Flow View - Is first worker.
     ///
     /// Whether this is the screen shown while no Worker is added.
     ///
@@ -359,7 +20,7 @@ internal struct AddWorkerFlowView: View {
     internal let isFirstWorker: Bool;
 
     ///
-    /// Add Worker Flow View - On finish.
+    /// iOS Add Worker Flow View - On finish.
     ///
     /// Runs after a Worker is added or Cancel is chosen, so a sheet can
     /// close.
@@ -369,7 +30,7 @@ internal struct AddWorkerFlowView: View {
     internal let onFinish: () -> Void;
 
     ///
-    /// Add Worker Flow View - Is regular width.
+    /// iOS Add Worker Flow View - Is regular width.
     ///
     /// Whether the flow uses the iPad layout: a centered welcome column whose
     /// Connect a Worker opens the steps in a form sheet that holds its input.
@@ -379,7 +40,7 @@ internal struct AddWorkerFlowView: View {
     internal var isRegularWidth: Bool = false;
 
     ///
-    /// Add Worker Flow View - Model.
+    /// iOS Add Worker Flow View - Model.
     ///
     /// Fields and navigation shared by every screen in the flow.
     ///
@@ -388,7 +49,7 @@ internal struct AddWorkerFlowView: View {
     @StateObject private var model: AddWorkerFlowModel = AddWorkerFlowModel();
 
     ///
-    /// Add Worker Flow View - Deployment store.
+    /// iOS Add Worker Flow View - Deployment store.
     ///
     /// Shared store handed on to the iPad steps sheet, which adds the Worker
     /// through it.
@@ -398,7 +59,7 @@ internal struct AddWorkerFlowView: View {
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
     ///
-    /// Add Worker Flow View - Is showing steps sheet.
+    /// iOS Add Worker Flow View - Is showing steps sheet.
     ///
     /// Whether the iPad welcome screen has the two steps open in a form
     /// sheet, after Connect a Worker.
@@ -408,7 +69,7 @@ internal struct AddWorkerFlowView: View {
     @State private var isShowingStepsSheet: Bool = false;
 
     ///
-    /// Add Worker Flow View - Body.
+    /// iOS Add Worker Flow View - Body.
     ///
     /// Hosts the root screen in a navigation stack that pushes the steps,
     /// tinted with the brand accent. In the iPad layout the welcome screen
@@ -420,19 +81,19 @@ internal struct AddWorkerFlowView: View {
         NavigationStack(path: self.$model.path) {
             Group {
                 if self.isFirstWorker {
-                    AddWorkerWelcomeScreen(model: self.model, isRegularWidth: self.isRegularWidth) {
+                    iOS_AddWorkerWelcomeScreen(model: self.model, isRegularWidth: self.isRegularWidth) {
                         self.isShowingStepsSheet = true;
                     };
                 } else {
-                    AddWorkerAddressScreen(model: self.model, onCancel: self.onFinish, onAppLink: self.open);
+                    iOS_AddWorkerAddressScreen(model: self.model, onCancel: self.onFinish, onAppLink: self.open);
                 }
             }
             .navigationDestination(for: AddWorkerStep.self) { step in
                 switch step {
                     case .address:
-                        AddWorkerAddressScreen(model: self.model, onCancel: nil, onAppLink: self.open);
+                        iOS_AddWorkerAddressScreen(model: self.model, onCancel: nil, onAppLink: self.open);
                     case .access:
-                        AddWorkerAccessScreen(model: self.model, onFinish: self.onFinish);
+                        iOS_AddWorkerAccessScreen(model: self.model, onFinish: self.onFinish);
                 }
             };
         }
@@ -451,16 +112,16 @@ internal struct AddWorkerFlowView: View {
         .sensoryFeedback(.success, trigger: self.model.successCount)
         .interactiveDismissDisabled(self.isRegularWidth && self.model.hasInput)
         .sheet(isPresented: self.$isShowingStepsSheet) {
-            AddWorkerFlowView(isFirstWorker: false, onFinish: {
+            iOS_AddWorkerFlowView(isFirstWorker: false, onFinish: {
                 self.isShowingStepsSheet = false;
             }, isRegularWidth: true)
             .environmentObject(self.deploymentStore)
-            .formSheetPresentation();
+            .formSheetSizing(isEnabled: true);
         };
     }
 
     ///
-    /// Add Worker Flow View - Take pending link.
+    /// iOS Add Worker Flow View - Take pending link.
     ///
     /// Fills the fields from a bsl://add-worker link opened while this flow
     /// is on screen. The iPad welcome opens its steps sheet instead, and the
@@ -485,10 +146,10 @@ internal struct AddWorkerFlowView: View {
     }
 
     ///
-    /// Add Worker Flow View - Open.
+    /// iOS Add Worker Flow View - Open.
     ///
-    /// Handles a link scanned or pasted on Step 1: an Add Worker link fills
-    /// Step 2, and the demo link starts the demo and closes the sheet.
+    /// Handles a link scanned on Step 1: an Add Worker link fills Step 2, and
+    /// the demo link starts the demo and closes the sheet.
     ///
     /// - Parameter appLink: App link.
     ///
@@ -512,16 +173,16 @@ internal struct AddWorkerFlowView: View {
 }
 
 ///
-/// Add Worker Welcome Screen.
+/// iOS Add Worker Welcome Screen.
 ///
 /// First screen with no Worker added: the mark, a headline, a preview of
 /// sample links, and Connect a Worker, Try the Demo, and app access help.
 ///
 /// - Since: 2.2.0
 ///
-private struct AddWorkerWelcomeScreen: View {
+private struct iOS_AddWorkerWelcomeScreen: View {
     ///
-    /// Add Worker Welcome Screen - Model.
+    /// iOS Add Worker Welcome Screen - Model.
     ///
     /// Flow model whose path Connect a Worker pushes Step 1 onto.
     ///
@@ -530,7 +191,7 @@ private struct AddWorkerWelcomeScreen: View {
     @ObservedObject fileprivate var model: AddWorkerFlowModel;
 
     ///
-    /// Add Worker Welcome Screen - Is regular width.
+    /// iOS Add Worker Welcome Screen - Is regular width.
     ///
     /// Whether to draw the iPad stage: one centered column holding every
     /// part of the screen, with the actions under the sample links.
@@ -540,7 +201,7 @@ private struct AddWorkerWelcomeScreen: View {
     fileprivate let isRegularWidth: Bool;
 
     ///
-    /// Add Worker Welcome Screen - On connect in sheet.
+    /// iOS Add Worker Welcome Screen - On connect in sheet.
     ///
     /// Opens the two steps in a form sheet when Connect a Worker is chosen
     /// on the iPad stage. The iPhone layout pushes Step 1 instead.
@@ -550,7 +211,7 @@ private struct AddWorkerWelcomeScreen: View {
     fileprivate let onConnectInSheet: () -> Void;
 
     ///
-    /// Add Worker Welcome Screen - Deployment store.
+    /// iOS Add Worker Welcome Screen - Deployment store.
     ///
     /// Shared store that starts the demo.
     ///
@@ -559,7 +220,7 @@ private struct AddWorkerWelcomeScreen: View {
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
     ///
-    /// Add Worker Welcome Screen - Column width.
+    /// iOS Add Worker Welcome Screen - Column width.
     ///
     /// Widest the iPad stage's centered column grows, so the headline and
     /// sample links keep a phone-like measure on a large screen.
@@ -569,7 +230,7 @@ private struct AddWorkerWelcomeScreen: View {
     private static let columnWidth: CGFloat = 480;
 
     ///
-    /// Add Worker Welcome Screen - Action width.
+    /// iOS Add Worker Welcome Screen - Action width.
     ///
     /// Widest the iPad stage's Connect a Worker and Try the Demo buttons
     /// grow, narrower than the column so they read as buttons.
@@ -579,7 +240,7 @@ private struct AddWorkerWelcomeScreen: View {
     private static let actionWidth: CGFloat = 360;
 
     ///
-    /// Add Worker Welcome Screen - Preview links.
+    /// iOS Add Worker Welcome Screen - Preview links.
     ///
     /// First three sample links from the demo, shown as a picture of what
     /// the app lists.
@@ -591,7 +252,7 @@ private struct AddWorkerWelcomeScreen: View {
     }
 
     ///
-    /// Add Worker Welcome Screen - Body.
+    /// iOS Add Worker Welcome Screen - Body.
     ///
     /// Scrolls the mark, headline, and preview, with the actions pinned to
     /// the bottom. The iPad stage centers all of it in one column instead.
@@ -623,11 +284,11 @@ private struct AddWorkerWelcomeScreen: View {
         .background {
             BrandGlowBackground();
         }
-        .hiddenNavigationBar();
+        .toolbar(.hidden, for: .navigationBar);
     }
 
     ///
-    /// Add Worker Welcome Screen - Stage.
+    /// iOS Add Worker Welcome Screen - Stage.
     ///
     /// The iPad layout: the introduction and the actions in one column,
     /// centered on the screen and scrolling only when it doesn't fit.
@@ -641,11 +302,11 @@ private struct AddWorkerWelcomeScreen: View {
                     self.introduction;
 
                     self.actions
-                        .frame(maxWidth: AddWorkerWelcomeScreen.actionWidth);
+                        .frame(maxWidth: iOS_AddWorkerWelcomeScreen.actionWidth);
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 32)
-                .frame(maxWidth: AddWorkerWelcomeScreen.columnWidth)
+                .frame(maxWidth: iOS_AddWorkerWelcomeScreen.columnWidth)
                 .frame(maxWidth: .infinity, minHeight: geometryProxy.size.height);
             }
             .scrollBounceBehavior(.basedOnSize);
@@ -653,7 +314,7 @@ private struct AddWorkerWelcomeScreen: View {
     }
 
     ///
-    /// Add Worker Welcome Screen - Introduction.
+    /// iOS Add Worker Welcome Screen - Introduction.
     ///
     /// The mark, headline, lead, and the three sample link rows, the last one
     /// faded.
@@ -678,7 +339,7 @@ private struct AddWorkerWelcomeScreen: View {
 
             VStack(spacing: 10) {
                 ForEach(Array(self.previewLinks.enumerated()), id: \.element.id) { index, link in
-                    AddWorkerPreviewRow(link: link)
+                    iOS_AddWorkerPreviewRow(link: link)
                         .opacity(index == 2 ? 0.5 : 1);
                 }
             }
@@ -688,7 +349,7 @@ private struct AddWorkerWelcomeScreen: View {
     }
 
     ///
-    /// Add Worker Welcome Screen - Actions.
+    /// iOS Add Worker Welcome Screen - Actions.
     ///
     /// Connect a Worker, Try the Demo, and the app access help link, pinned
     /// to the bottom on iPhone and under the sample links on iPad.
@@ -721,10 +382,10 @@ private struct AddWorkerWelcomeScreen: View {
     }
 
     ///
-    /// Add Worker Welcome Screen - Connect.
+    /// iOS Add Worker Welcome Screen - Connect.
     ///
     /// Opens the steps in a form sheet on the iPad stage, or pushes Step 1
-    /// onto the navigation stack everywhere else.
+    /// onto the navigation stack on iPhone.
     ///
     /// - Since: 2.2.0
     ///
@@ -740,16 +401,16 @@ private struct AddWorkerWelcomeScreen: View {
 }
 
 ///
-/// Add Worker Address Screen.
+/// iOS Add Worker Address Screen.
 ///
-/// Step 1 of 2: asks for the domain the short links use and checks it before
-/// moving on.
+/// Step 1 of 2 on iPhone and iPad: asks for the domain the short links use
+/// and checks it before moving on.
 ///
 /// - Since: 2.2.0
 ///
-private struct AddWorkerAddressScreen: View {
+private struct iOS_AddWorkerAddressScreen: View {
     ///
-    /// Add Worker Address Screen - Model.
+    /// iOS Add Worker Address Screen - Model.
     ///
     /// Flow model holding the Worker URL.
     ///
@@ -758,7 +419,7 @@ private struct AddWorkerAddressScreen: View {
     @ObservedObject fileprivate var model: AddWorkerFlowModel;
 
     ///
-    /// Add Worker Address Screen - On cancel.
+    /// iOS Add Worker Address Screen - On cancel.
     ///
     /// Closes the sheet when this step is the first screen of a sheet, or
     /// nil when it was pushed from the welcome screen.
@@ -768,26 +429,25 @@ private struct AddWorkerAddressScreen: View {
     fileprivate let onCancel: (() -> Void)?;
 
     ///
-    /// Add Worker Address Screen - On app link.
+    /// iOS Add Worker Address Screen - On app link.
     ///
-    /// Runs with the bsl link from Scan QR Code on iPhone and iPad, or from
-    /// Paste Link on the Mac.
+    /// Runs with the bsl link from Scan QR Code on iPhone and iPad.
     ///
     /// - Since: 2.2.0
     ///
     fileprivate let onAppLink: (AppLink) -> Void;
 
     ///
-    /// Add Worker Address Screen - Is showing scanner.
+    /// iOS Add Worker Address Screen - Is showing scanner.
     ///
-    /// Whether the QR code scanner sheet is open on iPhone and iPad.
+    /// Whether the QR code scanner sheet is open.
     ///
     /// - Since: 2.2.0
     ///
     @State private var isShowingScanner: Bool = false;
 
     ///
-    /// Add Worker Address Screen - Is focused.
+    /// iOS Add Worker Address Screen - Is focused.
     ///
     /// Whether the URL field holds the keyboard, set when the step appears.
     ///
@@ -796,7 +456,7 @@ private struct AddWorkerAddressScreen: View {
     @FocusState private var isFocused: Bool;
 
     ///
-    /// Add Worker Address Screen - Body.
+    /// iOS Add Worker Address Screen - Body.
     ///
     /// The step badge, question, and one large URL field with an HTTPS
     /// prefix, with Continue and app access help pinned to the bottom.
@@ -822,7 +482,11 @@ private struct AddWorkerAddressScreen: View {
                         .textFieldStyle(.plain)
                         .font(.title2)
                         .focused(self.$isFocused)
-                        .addressInputTraits()
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.continue)
                         .onSubmit {
                             self.model.continueToAccess();
                         }
@@ -841,7 +505,7 @@ private struct AddWorkerAddressScreen: View {
                 .padding(.top, 12);
 
                 if let addressIssue = self.model.addressIssue {
-                    AddWorkerIssueLabel(message: addressIssue);
+                    iOS_AddWorkerIssueLabel(message: addressIssue);
                 }
             }
             .padding(.horizontal, 24)
@@ -859,7 +523,15 @@ private struct AddWorkerAddressScreen: View {
                 .disabled(!self.model.canContinue)
                 .keyboardShortcut(.defaultAction);
 
-                self.linkButton;
+                if iOS_QRCodeScannerView.canScan {
+                    Button {
+                        self.isFocused = false;
+                        self.isShowingScanner = true;
+                    } label: {
+                        Label("Scan QR Code", systemImage: "qrcode.viewfinder");
+                    }
+                    .buttonStyle(BrandTonalButtonStyle());
+                }
 
                 if let appAccessGuideURL = ProductLinks.appAccessGuideURL {
                     Link(destination: appAccessGuideURL) {
@@ -892,77 +564,27 @@ private struct AddWorkerAddressScreen: View {
         .onAppear {
             self.isFocused = true;
         }
-        .scannerSheet(isPresented: self.$isShowingScanner) { appLink in
-            self.isShowingScanner = false;
+        .sheet(isPresented: self.$isShowingScanner) {
+            iOS_QRCodeScannerView { appLink in
+                self.isShowingScanner = false;
 
-            self.onAppLink(appLink);
+                self.onAppLink(appLink);
+            };
         };
     }
-
-    ///
-    /// Add Worker Address Screen - Link button.
-    ///
-    /// Scan QR Code on iPhone and iPad when the device can scan, hidden when
-    /// it can't. Paste Link on the Mac, which reads a bsl link from the
-    /// clipboard. Typing the details stays the other way in.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    private var linkButton: some View {
-        #if os(iOS)
-        if iOS_QRCodeScannerView.canScan {
-            Button {
-                self.isFocused = false;
-                self.isShowingScanner = true;
-            } label: {
-                Label("Scan QR Code", systemImage: "qrcode.viewfinder");
-            }
-            .buttonStyle(BrandTonalButtonStyle());
-        }
-        #else
-        Button {
-            self.pasteLink();
-        } label: {
-            Label("Paste Link", systemImage: "doc.on.clipboard");
-        }
-        .buttonStyle(BrandTonalButtonStyle())
-        .help("Paste the bsl:// link from your Worker's app access setup");
-        #endif
-    }
-
-    #if os(macOS)
-    ///
-    /// Add Worker Address Screen - Paste link.
-    ///
-    /// Reads a bsl link from the clipboard, or explains under the field that
-    /// the clipboard doesn't hold one.
-    ///
-    /// - Since: 2.2.0
-    ///
-    private func pasteLink() {
-        guard let clipboardText = PlatformClipboard.string(), let appLink = AppLink.parse(text: clipboardText) else {
-            self.model.addressIssue = "The clipboard doesn't hold a Branded Short Links setup link.";
-
-            return;
-        }
-
-        self.onAppLink(appLink);
-    }
-    #endif
 }
 
 ///
-/// Add Worker Access Screen.
+/// iOS Add Worker Access Screen.
 ///
-/// Step 2 of 2: shows the Worker URL with a Change link and asks for the
-/// username and access key, then adds the Worker.
+/// Step 2 of 2 on iPhone and iPad: shows the Worker URL with a Change link
+/// and asks for the username and access key, then adds the Worker.
 ///
 /// - Since: 2.2.0
 ///
-private struct AddWorkerAccessScreen: View {
+private struct iOS_AddWorkerAccessScreen: View {
     ///
-    /// Add Worker Access Screen - Model.
+    /// iOS Add Worker Access Screen - Model.
     ///
     /// Flow model holding the credentials and the request state.
     ///
@@ -971,7 +593,7 @@ private struct AddWorkerAccessScreen: View {
     @ObservedObject fileprivate var model: AddWorkerFlowModel;
 
     ///
-    /// Add Worker Access Screen - On finish.
+    /// iOS Add Worker Access Screen - On finish.
     ///
     /// Runs once the Worker is added, so a sheet can close.
     ///
@@ -980,7 +602,7 @@ private struct AddWorkerAccessScreen: View {
     fileprivate let onFinish: () -> Void;
 
     ///
-    /// Add Worker Access Screen - Deployment store.
+    /// iOS Add Worker Access Screen - Deployment store.
     ///
     /// Shared store that checks the credentials and adds the Worker.
     ///
@@ -989,7 +611,7 @@ private struct AddWorkerAccessScreen: View {
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
     ///
-    /// Add Worker Access Screen - Is showing access key.
+    /// iOS Add Worker Access Screen - Is showing access key.
     ///
     /// Whether the access key is shown as plain text instead of dots.
     ///
@@ -998,17 +620,17 @@ private struct AddWorkerAccessScreen: View {
     @State private var isShowingAccessKey: Bool = false;
 
     ///
-    /// Add Worker Access Screen - Focused field.
+    /// iOS Add Worker Access Screen - Focused field.
     ///
     /// Field holding the keyboard, moved from the username to the key by the
     /// Next key.
     ///
     /// - Since: 2.2.0
     ///
-    @FocusState private var focusedField: AddWorkerAccessField?;
+    @FocusState private var focusedField: iOS_AddWorkerAccessField?;
 
     ///
-    /// Add Worker Access Screen - Body.
+    /// iOS Add Worker Access Screen - Body.
     ///
     /// The step badge, heading, URL summary, and credential card, with Add
     /// Worker pinned to the bottom.
@@ -1052,7 +674,10 @@ private struct AddWorkerAccessScreen: View {
                     BrandFieldRow(title: "Username", systemImage: "person") {
                         TextField("your-username", text: self.$model.username)
                             .focused(self.$focusedField, equals: .username)
-                            .usernameInputTraits()
+                            .textContentType(.username)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.next)
                             .onSubmit {
                                 self.focusedField = .accessKey;
                             };
@@ -1070,7 +695,9 @@ private struct AddWorkerAccessScreen: View {
                             }
                         }
                         .focused(self.$focusedField, equals: .accessKey)
-                        .accessKeyInputTraits()
+                        .textContentType(.password)
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.go)
                         .onSubmit {
                             self.submit();
                         };
@@ -1094,7 +721,7 @@ private struct AddWorkerAccessScreen: View {
 
                 if let accessIssue = self.model.accessIssue {
                     VStack(alignment: .leading, spacing: 8) {
-                        AddWorkerIssueLabel(message: accessIssue);
+                        iOS_AddWorkerIssueLabel(message: accessIssue);
 
                         if self.model.isAddressRelatedIssue {
                             Button("Change Worker URL") {
@@ -1154,7 +781,7 @@ private struct AddWorkerAccessScreen: View {
     }
 
     ///
-    /// Add Worker Access Screen - Submit.
+    /// iOS Add Worker Access Screen - Submit.
     ///
     /// Adds the Worker and finishes the flow when it succeeds.
     ///
@@ -1178,16 +805,16 @@ private struct AddWorkerAccessScreen: View {
 }
 
 ///
-/// Add Worker Access Field.
+/// iOS Add Worker Access Field.
 ///
 /// Fields on Step 2, used to move keyboard focus from the username to the
 /// access key.
 ///
 /// - Since: 2.2.0
 ///
-private enum AddWorkerAccessField: Hashable {
+private enum iOS_AddWorkerAccessField: Hashable {
     ///
-    /// Add Worker Access Field - Username.
+    /// iOS Add Worker Access Field - Username.
     ///
     /// Username field, whose Next key moves on to the key.
     ///
@@ -1196,7 +823,7 @@ private enum AddWorkerAccessField: Hashable {
     case username;
 
     ///
-    /// Add Worker Access Field - Access key.
+    /// iOS Add Worker Access Field - Access key.
     ///
     /// Access key field, whose Go key adds the Worker.
     ///
@@ -1206,7 +833,7 @@ private enum AddWorkerAccessField: Hashable {
 }
 
 ///
-/// Add Worker Preview Row.
+/// iOS Add Worker Preview Row.
 ///
 /// One sample link on the welcome screen: the path over its destination,
 /// shortened the same way as the link rows, with the status code and a
@@ -1214,9 +841,9 @@ private enum AddWorkerAccessField: Hashable {
 ///
 /// - Since: 2.2.0
 ///
-private struct AddWorkerPreviewRow: View {
+private struct iOS_AddWorkerPreviewRow: View {
     ///
-    /// Add Worker Preview Row - Link.
+    /// iOS Add Worker Preview Row - Link.
     ///
     /// Sample link the row shows.
     ///
@@ -1225,7 +852,7 @@ private struct AddWorkerPreviewRow: View {
     fileprivate let link: DeploymentLink;
 
     ///
-    /// Add Worker Preview Row - Body.
+    /// iOS Add Worker Preview Row - Body.
     ///
     /// Lays the texts, badge, and symbol out on a card.
     ///
@@ -1246,12 +873,8 @@ private struct AddWorkerPreviewRow: View {
 
             Spacer(minLength: 8);
 
-            Text(verbatim: String(self.link.httpResponse))
-                .font(.caption.monospaced().weight(.semibold))
-                .foregroundStyle(BrandPalette.accent)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(RoundedRectangle(cornerRadius: 6).fill(BrandPalette.tonalFill));
+            RedirectStatusBadge(httpResponse: self.link.httpResponse)
+                .fixedSize();
 
             Image(systemName: "doc.on.doc")
                 .foregroundStyle(BrandPalette.accent);
@@ -1266,16 +889,16 @@ private struct AddWorkerPreviewRow: View {
 }
 
 ///
-/// Add Worker Issue Label.
+/// iOS Add Worker Issue Label.
 ///
 /// Red warning symbol and message, so the problem is never shown by color
 /// alone.
 ///
 /// - Since: 2.2.0
 ///
-private struct AddWorkerIssueLabel: View {
+private struct iOS_AddWorkerIssueLabel: View {
     ///
-    /// Add Worker Issue Label - Message.
+    /// iOS Add Worker Issue Label - Message.
     ///
     /// Problem to show.
     ///
@@ -1284,7 +907,7 @@ private struct AddWorkerIssueLabel: View {
     fileprivate let message: String;
 
     ///
-    /// Add Worker Issue Label - Body.
+    /// iOS Add Worker Issue Label - Body.
     ///
     /// Places the symbol beside the message in red.
     ///
@@ -1298,144 +921,5 @@ private struct AddWorkerIssueLabel: View {
         }
         .font(.subheadline)
         .foregroundStyle(.red);
-    }
-}
-
-extension View {
-    ///
-    /// View - Form sheet presentation.
-    ///
-    /// Sizes the iPad steps sheet as a centered form on iOS 18 and later.
-    /// iOS 17 keeps the system's own iPad sheet size.
-    ///
-    /// - Returns: The configured sheet content.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func formSheetPresentation() -> some View {
-        #if os(iOS)
-        self
-            .formSheetSizing(isEnabled: true);
-        #else
-        self;
-        #endif
-    }
-
-    ///
-    /// View - Scanner sheet.
-    ///
-    /// Presents the QR code scanner as a sheet on iOS, a page sheet over the
-    /// iPad steps. macOS has no scanner and leaves the screen as it is.
-    ///
-    /// - Parameter isPresented: Is presented.
-    /// - Parameter onScan: On scan.
-    ///
-    /// - Returns: The configured screen.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func scannerSheet(isPresented: Binding<Bool>, onScan: @escaping (AppLink) -> Void) -> some View {
-        #if os(iOS)
-        self
-            .sheet(isPresented: isPresented) {
-                iOS_QRCodeScannerView(onScan: onScan);
-            };
-        #else
-        self;
-        #endif
-    }
-
-    ///
-    /// View - Hidden navigation bar.
-    ///
-    /// Hides the empty navigation bar on iOS so the welcome screen runs to
-    /// the top. macOS keeps its window toolbar.
-    ///
-    /// - Returns: The configured screen.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func hiddenNavigationBar() -> some View {
-        #if os(iOS)
-        self
-            .toolbar(.hidden, for: .navigationBar);
-        #else
-        self;
-        #endif
-    }
-
-    ///
-    /// View - Address input traits.
-    ///
-    /// URL keyboard, no autocapitalization or autocorrection, and a Next key
-    /// on iOS.
-    ///
-    /// - Returns: The configured field.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func addressInputTraits() -> some View {
-        #if os(iOS)
-        self
-            .keyboardType(.URL)
-            .textContentType(.URL)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.continue);
-        #else
-        self
-            .autocorrectionDisabled();
-        #endif
-    }
-
-    ///
-    /// View - Username input traits.
-    ///
-    /// Username autofill, no autocapitalization or autocorrection, and a Next
-    /// key on iOS.
-    ///
-    /// - Returns: The configured field.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func usernameInputTraits() -> some View {
-        #if os(iOS)
-        self
-            .textContentType(.username)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.next);
-        #else
-        self
-            .textContentType(.username)
-            .autocorrectionDisabled();
-        #endif
-    }
-
-    ///
-    /// View - Access key input traits.
-    ///
-    /// Password autofill, no autocapitalization, and a Go key on iOS.
-    ///
-    /// - Returns: The configured field.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    fileprivate func accessKeyInputTraits() -> some View {
-        #if os(iOS)
-        self
-            .textContentType(.password)
-            .textInputAutocapitalization(.never)
-            .submitLabel(.go);
-        #else
-        self
-            .textContentType(.password);
-        #endif
     }
 }

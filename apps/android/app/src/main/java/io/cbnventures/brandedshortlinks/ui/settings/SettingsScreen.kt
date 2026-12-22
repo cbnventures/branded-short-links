@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
  * @param onExitDemo - On exit demo.
  * @param onOpenAppearance - On open appearance.
  * @param onOpenLicenses - On open licenses.
+ * @param databaseSection - Database-mode rows, such as Worker Details.
+ * @param fullAppAccessCard - The Full App Access card shown first, in every mode.
  *
  * @since 2.2.0
  */
@@ -70,6 +72,8 @@ public fun SettingsScreen(
     onExitDemo: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenLicenses: () -> Unit,
+    databaseSection: @Composable () -> Unit = {},
+    fullAppAccessCard: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -105,6 +109,8 @@ public fun SettingsScreen(
                     .padding(innerPadding)
                     .padding(vertical = 8.dp),
             ) {
+                fullAppAccessCard()
+
                 WorkersSection(
                     deploymentState = deploymentState,
                     onShowWorker = onShowWorker,
@@ -112,6 +118,8 @@ public fun SettingsScreen(
                     onAddWorker = onAddWorker,
                     onExitDemo = onExitDemo,
                 )
+
+                databaseSection()
 
                 SectionGroup(header = stringResource(R.string.settings_customization_header)) {
                     SectionRow(

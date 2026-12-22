@@ -80,7 +80,8 @@ public object DemoDeployment {
      * Demo Deployment - Make Link.
      *
      * Builds one sample link whose branded URL joins the demo base domain
-     * with the shortcode.
+     * with the shortcode. The shortcode doubles as its database ID, so demo
+     * links can be edited on this device.
      *
      * @param shortcode - Shortcode.
      * @param httpResponse - HTTP response.
@@ -92,11 +93,21 @@ public object DemoDeployment {
      * @since 2.2.0
      */
     private fun makeLink(shortcode: String, httpResponse: Int, redirectUrl: String): DeploymentLink {
+        val sampleClicks = DemoEditingService.sampleClicks(
+            linkId = shortcode,
+            days = ClickRange.SevenDays.days,
+            hasClicks = true,
+            todayMillis = System.currentTimeMillis(),
+        )
+
         return DeploymentLink(
             shortcode = shortcode,
             httpResponse = httpResponse,
             redirectUrl = redirectUrl,
             brandedUrl = "$BASE_URL$shortcode",
+            databaseId = shortcode,
+            etag = "demo-etag$shortcode",
+            clicks7d = sampleClicks.total,
         )
     }
 }

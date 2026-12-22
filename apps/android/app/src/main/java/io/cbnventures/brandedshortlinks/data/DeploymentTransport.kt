@@ -3,7 +3,7 @@ package io.cbnventures.brandedshortlinks.data
 /**
  * Deployment Transport.
  *
- * Abstracts the single HTTPS GET the app makes, so tests can answer with
+ * Abstracts the HTTPS requests the app makes, so tests can answer with
  * canned responses instead of reaching the network.
  *
  * @since 2.2.0
@@ -12,8 +12,9 @@ public interface DeploymentTransport {
     /**
      * Deployment Transport - Get.
      *
-     * Performs the request and returns the raw status and body, throwing a
-     * deployment exception when no HTTP response arrives.
+     * Performs the request with its method and body and returns the raw
+     * status, body, and headers, throwing a deployment exception when no
+     * HTTP response arrives.
      *
      * @param request - Request.
      *
@@ -52,7 +53,54 @@ public data class TransportRequest(
      * @since 2.2.0
      */
     public val headers: Map<String, String>,
+
+    /**
+     * Transport Request - Method.
+     *
+     * Holds the HTTP method; v1 only reads, while the v2 app API also
+     * creates, changes, and deletes.
+     *
+     * @since UNRELEASED
+     */
+    public val method: String = "GET",
+
+    /**
+     * Transport Request - Body.
+     *
+     * Holds the JSON body for a create or change, or null when the request
+     * sends none.
+     *
+     * @since UNRELEASED
+     */
+    public val body: String? = null,
 ) {
+    /**
+     * Transport Request - Path.
+     *
+     * Gives the URL's path, such as "/__bsl/v2/links", so fakes can answer
+     * by route.
+     *
+     * @since UNRELEASED
+     */
+    public val path: String
+        get() {
+            val schemeEnd = this.url.indexOf("://")
+            val hostStart = if (schemeEnd == -1) 0 else schemeEnd + 3
+            val pathStart = this.url.indexOf("/", hostStart)
+
+            if (pathStart == -1) {
+                return "/"
+            }
+
+            val queryStart = this.url.indexOf("?", pathStart)
+
+            if (queryStart == -1) {
+                return this.url.substring(pathStart)
+            }
+
+            return this.url.substring(pathStart, queryStart)
+        }
+
     /**
      * Transport Request - To String.
      *
@@ -64,7 +112,7 @@ public data class TransportRequest(
      * @since 2.2.0
      */
     public override fun toString(): String {
-        return "TransportRequest(url=${this.url}, headers=${this.headers.keys})"
+        return "TransportRequest(method=${this.method}, url=${this.url}, headers=${this.headers.keys})"
     }
 }
 
@@ -96,4 +144,15 @@ public data class TransportResponse(
      * @since 2.2.0
      */
     public val body: String,
+
+    /**
+     * Transport Response - Headers.
+     *
+     * Holds the response headers with lowercase names, such as
+     * "content-type" and "cf-mitigated", which tell a Cloudflare block page
+     * from the Worker's own answer.
+     *
+     * @since UNRELEASED
+     */
+    public val headers: Map<String, String> = emptyMap(),
 )

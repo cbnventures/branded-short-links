@@ -39,9 +39,9 @@ internal struct MacOS_AddWorkerView: View {
     ///
     internal var body: some View {
         if self.isFirstWorker {
-            AddWorkerFlowView(isFirstWorker: true) {};
+            MacOS_AddWorkerFlowView(isFirstWorker: true) {};
         } else {
-            AddWorkerFlowView(isFirstWorker: false) {
+            MacOS_AddWorkerFlowView(isFirstWorker: false) {
                 self.dismiss();
             }
             .frame(width: 520, height: 560);

@@ -4,7 +4,8 @@ import UIKit;
 ///
 /// Settings View.
 ///
-/// Settings sheet opened from the gear button: the Workers list with Add
+/// Settings sheet opened from the gear button: Full App Access at the top,
+/// the Workers list with Add
 /// Worker and Remove Worker, the app icon and appearance pickers, the
 /// documentation and legal links, the app version and channel, and the
 /// branding mark.
@@ -84,6 +85,8 @@ internal struct iOS_SettingsView: View {
     ///
     internal var body: some View {
         List {
+            iOS_FullAppAccessSettingsSection();
+
             self.workersSection;
 
             Section("App Customization") {
@@ -199,6 +202,8 @@ internal struct iOS_SettingsView: View {
             } footer: {
                 Text("The demo uses sample links on this device and never connects to a Worker.");
             }
+
+            iOS_WorkerManagementSections();
         } else {
             Section {
                 ForEach(self.deploymentStore.workers) { worker in

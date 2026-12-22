@@ -83,4 +83,28 @@ public class InMemoryAppSettingsStorage(
     public override fun saveAppearance(appearance: AppAppearance) {
         this.appearance = appearance
     }
+
+    /**
+     * In Memory App Settings Storage - Load Edit In App Dismissed.
+     *
+     * Scenes always show the card when it applies.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadEditInAppDismissed(): Boolean {
+        return false
+    }
+
+    /**
+     * In Memory App Settings Storage - Save Edit In App Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveEditInAppDismissed(isDismissed: Boolean) {
+        return
+    }
 }

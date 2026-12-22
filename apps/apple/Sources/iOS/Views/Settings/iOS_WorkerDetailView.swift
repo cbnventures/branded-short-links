@@ -160,6 +160,14 @@ internal struct iOS_WorkerDetailView: View {
                 self.domainRow;
 
                 self.usernameRow;
+
+                if self.isCurrent {
+                    WorkerModeRows();
+                }
+            }
+
+            if self.isCurrent {
+                iOS_WorkerManagementSections();
             }
 
             if self.isCurrent {

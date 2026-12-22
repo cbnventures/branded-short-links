@@ -20,6 +20,16 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     case invalidCredentials;
 
     ///
+    /// Deployment Links Service Error - Key changed.
+    ///
+    /// The Worker answered 401 with the reason "key_changed": the key still
+    /// matches one a deploy replaced, so the person needs the new QR code.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case keyChanged;
+
+    ///
     /// Deployment Links Service Error - App access unavailable.
     ///
     /// The Worker answered 404, meaning app access is off or the URL is not a
@@ -91,6 +101,8 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
         switch self {
             case .invalidCredentials:
                 return "The username or access key is incorrect.";
+            case .keyChanged:
+                return "This Worker's access key changed. Scan the new QR code from your terminal.";
             case .appAccessUnavailable:
                 return "App access isn't turned on for this Worker, or the URL isn't a Branded Short Links Worker.";
             case .redirected(let statusCode):
@@ -118,7 +130,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     ///
     /// - Since: 2.2.0
     ///
-    private static func connectionMessage(for errorCode: URLError.Code) -> String {
+    internal static func connectionMessage(for errorCode: URLError.Code) -> String {
         switch errorCode {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
                 return "You're offline. Check your connection and try again.";
@@ -136,7 +148,56 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
                 return "Couldn't reach the Worker (error \(errorCode.rawValue)).";
         }
     }
+
+    ///
+    /// Deployment Links Service Error - Is offline code.
+    ///
+    /// Whether a URL loading error code means the device has no connection,
+    /// which turns the app read-only until a refresh succeeds.
+    ///
+    /// - Parameter errorCode: Error code.
+    ///
+    /// - Returns: Whether the code means the device is offline.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func isOfflineCode(_ errorCode: URLError.Code) -> Bool {
+        switch errorCode {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff: do {
+                return true;
+            }
+
+            default: do {
+                return false;
+            }
+        }
+    }
+
+    ///
+    /// Deployment Links Service Error - Is offline.
+    ///
+    /// Whether this error means the device has no connection.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isOffline: Bool {
+        guard case .connectionFailed(let errorCode) = self else {
+            return false;
+        }
+
+        return DeploymentLinksServiceError.isOfflineCode(errorCode);
+    }
 }
+
+///
+/// Deployment HTTP Transport.
+///
+/// Sends one request and hands back the body and HTTP response, so the v1
+/// and v2 clients share one session and tests can answer without a network.
+///
+/// - Since: UNRELEASED
+///
+internal typealias DeploymentHTTPTransport = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse);
 
 ///
 /// Deployment Links Service.
@@ -192,7 +253,47 @@ internal enum DeploymentLinksService {
     /// - Since: 2.2.0
     ///
     internal static func fetchLinks(credentials: DeploymentCredentials) async throws -> DeploymentLinksResponse {
+        return try await DeploymentLinksService.fetchLinks(credentials: credentials, transport: DeploymentLinksService.send);
+    }
+
+    ///
+    /// Deployment Links Service - Fetch links with a transport.
+    ///
+    /// Requests the deployment's links through the given transport, so tests
+    /// and the Database-mode loader can share the decoding.
+    ///
+    /// - Parameter credentials: Credentials.
+    /// - Parameter transport: Transport.
+    ///
+    /// - Returns: The decoded links response.
+    ///
+    /// - Throws: A links service error describing what went wrong.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func fetchLinks(credentials: DeploymentCredentials, transport: DeploymentHTTPTransport) async throws -> DeploymentLinksResponse {
         let request = DeploymentLinksService.makeRequest(credentials: credentials);
+        let (responseData, httpResponse) = try await transport(request);
+
+        return try DeploymentLinksService.decodeResponse(data: responseData, statusCode: httpResponse.statusCode);
+    }
+
+    ///
+    /// Deployment Links Service - Send.
+    ///
+    /// Sends a request on the ephemeral session with redirects refused, and
+    /// reports a request that never got an HTTP answer as a connection error.
+    ///
+    /// - Parameter request: Request.
+    ///
+    /// - Returns: The body and the HTTP response.
+    ///
+    /// - Throws: A links service error when no HTTP answer arrived.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Sendable
+    internal static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let redirectBlocker = DeploymentRedirectBlocker();
         let responseData: Data;
         let urlResponse: URLResponse;
@@ -209,7 +310,7 @@ internal enum DeploymentLinksService {
             throw DeploymentLinksServiceError.unreadableResponse;
         }
 
-        return try DeploymentLinksService.decodeResponse(data: responseData, statusCode: httpResponse.statusCode);
+        return (responseData, httpResponse);
     }
 
     ///
@@ -260,6 +361,10 @@ internal enum DeploymentLinksService {
             case 300...399:
                 throw DeploymentLinksServiceError.redirected(statusCode);
             case 401:
+                if DeploymentLinksService.unauthorizedReason(data: data) == "key_changed" {
+                    throw DeploymentLinksServiceError.keyChanged;
+                }
+
                 throw DeploymentLinksServiceError.invalidCredentials;
             case 404:
                 throw DeploymentLinksServiceError.appAccessUnavailable;
@@ -285,6 +390,26 @@ internal enum DeploymentLinksService {
         } catch {
             throw DeploymentLinksServiceError.unreadableResponse;
         }
+    }
+
+    ///
+    /// Deployment Links Service - Unauthorized reason.
+    ///
+    /// Reads the "reason" field of a 401 body, which newer Workers send as
+    /// "key_changed" or "invalid_credentials". Older Workers send none.
+    ///
+    /// - Parameter data: Data.
+    ///
+    /// - Returns: The reason, or nil when the body has none.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func unauthorizedReason(data: Data) -> String? {
+        guard let reasonEnvelope = try? JSONDecoder().decode(DeploymentReasonEnvelope.self, from: data) else {
+            return nil;
+        }
+
+        return reasonEnvelope.reason;
     }
 
     ///
@@ -351,6 +476,24 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
         ///
         case apiVersion = "api_version";
     }
+}
+
+///
+/// Deployment Reason Envelope.
+///
+/// Reads only the "reason" field of an error body, ignoring everything else.
+///
+/// - Since: UNRELEASED
+///
+private struct DeploymentReasonEnvelope: Decodable {
+    ///
+    /// Deployment Reason Envelope - Reason.
+    ///
+    /// Why the Worker refused the request, or nil when it did not say.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    fileprivate let reason: String?;
 }
 
 ///

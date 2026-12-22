@@ -1,5 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui
 
+import io.cbnventures.brandedshortlinks.data.CreatedAccessToken
+import io.cbnventures.brandedshortlinks.data.DeploymentAccessToken
 import io.cbnventures.brandedshortlinks.data.DeploymentLinksClient
 import io.cbnventures.brandedshortlinks.data.DeploymentStore
 import io.cbnventures.brandedshortlinks.data.DeploymentTransport
@@ -13,7 +15,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -96,6 +100,27 @@ public class AppViewModelTest {
     }
 
     /**
+     * App View Model Test - Edit In App Dismissal Is Remembered.
+     *
+     * Dismissing the "Edit in the App" card hides it and keeps it hidden for
+     * the next view model on the same storage.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun editInAppDismissalIsRemembered() {
+        val settingsStorage = MemoryAppSettingsStorage()
+        val viewModel = AppViewModel(this.store, settingsStorage)
+
+        assertFalse(viewModel.isEditInAppDismissed.value)
+
+        viewModel.dismissEditInApp()
+
+        assertTrue(viewModel.isEditInAppDismissed.value)
+        assertTrue(AppViewModel(this.store, settingsStorage).isEditInAppDismissed.value)
+    }
+
+    /**
      * App View Model Test - Demo Link Closes Add Worker Over Workers.
      *
      * Scanning the demo code in Add Worker opened from Settings starts the
@@ -140,19 +165,85 @@ public class AppViewModelTest {
     }
 
     /**
+     * App View Model Test - Created Access Token Clears On Dismiss And Session Change.
+     *
+     * Showing a created access token keeps it in memory until dismissed, and
+     * any session transition (worker switch, demo enter/exit, or worker
+     * removal) clears it automatically.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun createdAccessTokenClearsOnDismissAndSessionChange() {
+        val viewModel = AppViewModel(this.store, MemoryAppSettingsStorage())
+        val sampleToken = CreatedAccessToken(
+            token = DeploymentAccessToken(
+                id = "tok_123",
+                name = "ci-bot",
+                rawRole = "editor",
+            ),
+            key = "bsl_secret_example_key",
+        )
+
+        this.addWorker(viewModel, deploymentAddress = "first.example.com")
+        val firstWorkerId = requireNotNull(this.store.state.value.selectedWorkerId)
+
+        this.addWorker(viewModel, deploymentAddress = "second.example.com")
+        val secondWorkerId = requireNotNull(this.store.state.value.selectedWorkerId)
+
+        assertNull(viewModel.createdAccessToken.value)
+
+        viewModel.showCreatedAccessToken(sampleToken)
+        assertEquals(sampleToken, viewModel.createdAccessToken.value)
+
+        viewModel.dismissCreatedAccessToken()
+        assertNull(viewModel.createdAccessToken.value)
+
+        // Switching workers clears the held secret.
+        viewModel.showCreatedAccessToken(sampleToken)
+        viewModel.selectWorker(firstWorkerId)
+        assertNull(viewModel.createdAccessToken.value)
+
+        // Entering demo mode clears the held secret.
+        viewModel.showCreatedAccessToken(sampleToken)
+        viewModel.openScannedCode("bsl://demo")
+        assertTrue(this.store.state.value.isDemo)
+        assertNull(viewModel.createdAccessToken.value)
+
+        // Exiting demo mode clears the held secret.
+        viewModel.showCreatedAccessToken(sampleToken)
+        viewModel.exitDemo()
+        assertFalse(this.store.state.value.isDemo)
+        assertNull(viewModel.createdAccessToken.value)
+
+        // Removing the active worker (logout) clears the held secret.
+        val activeWorkerId = requireNotNull(this.store.state.value.selectedWorkerId)
+        viewModel.showCreatedAccessToken(sampleToken)
+        viewModel.removeWorker(activeWorkerId)
+        assertNull(viewModel.createdAccessToken.value)
+
+        // Switching or removing the remaining worker keeps it cleared.
+        val remainingWorkerId = if (activeWorkerId == firstWorkerId) secondWorkerId else firstWorkerId
+        viewModel.showCreatedAccessToken(sampleToken)
+        viewModel.removeWorker(remainingWorkerId)
+        assertNull(viewModel.createdAccessToken.value)
+    }
+
+    /**
      * App View Model Test - Add Worker.
      *
      * Opens Add Worker from Settings, fills both steps with the sample
      * Worker, and submits it.
      *
      * @param viewModel - View model.
+     * @param deploymentAddress - Deployment address.
      *
      * @private
      * @since 2.2.2
      */
-    private fun addWorker(viewModel: AppViewModel) {
+    private fun addWorker(viewModel: AppViewModel, deploymentAddress: String = "example.com") {
         viewModel.startAddWorkerFlow()
-        viewModel.addWorkerFlow.updateDeploymentAddress("example.com")
+        viewModel.addWorkerFlow.updateDeploymentAddress(deploymentAddress)
         viewModel.addWorkerFlow.continueToAccess()
         viewModel.addWorkerFlow.updateUsername("jane")
         viewModel.addWorkerFlow.updateAccessKey("artist-cactus-forest-magnet-river")

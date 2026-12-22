@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -71,6 +72,8 @@ import io.cbnventures.brandedshortlinks.ui.links.redirectPermanenceTitle
  * @param isDemo - Is demo.
  * @param workerHost - Worker host.
  * @param onBack - On back.
+ * @param topBarActions - Top bar actions, such as Edit and Delete.
+ * @param extraContent - Cards below the details, such as Clicks.
  *
  * @since 2.2.0
  */
@@ -81,6 +84,8 @@ public fun LinkDetailScreen(
     isDemo: Boolean,
     workerHost: String,
     onBack: () -> Unit,
+    topBarActions: @Composable RowScope.() -> Unit = {},
+    extraContent: @Composable () -> Unit = {},
 ) {
     val copyFeedbackState = rememberCopyFeedbackState()
     val pageBackground = BrandSurfaces.pageBackground
@@ -98,6 +103,7 @@ public fun LinkDetailScreen(
                         )
                     }
                 },
+                actions = topBarActions,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = pageBackground,
                     scrolledContainerColor = pageBackground,
@@ -122,6 +128,8 @@ public fun LinkDetailScreen(
                 LinkHeroCard(link = link, isDemo = isDemo, copyFeedbackState = copyFeedbackState)
 
                 LinkInfoCard(link = link, workerHost = workerHost, copyFeedbackState = copyFeedbackState)
+
+                extraContent()
             }
         }
     }

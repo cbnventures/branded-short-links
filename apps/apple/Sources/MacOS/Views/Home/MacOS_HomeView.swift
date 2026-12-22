@@ -31,6 +31,33 @@ internal struct MacOS_HomeView: View {
     @StateObject private var copyFeedbackStore: CopyFeedbackStore = CopyFeedbackStore();
 
     ///
+    /// macOS Home View - Link editing router.
+    ///
+    /// The window's link sheets and confirmations.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
+
+    ///
+    /// macOS Home View - Purchase store.
+    ///
+    /// Shared store that says whether editing is unlocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var purchaseStore: PurchaseStore;
+
+    ///
+    /// macOS Home View - Is edit in app dismissed.
+    ///
+    /// Whether the "Edit in the App" card was dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
+
+    ///
     /// macOS Home View - Selected link ID.
     ///
     /// Shortcode of the selected link. It survives refreshes, so the detail
@@ -156,12 +183,106 @@ internal struct MacOS_HomeView: View {
     /// - Since: UNRELEASED
     ///
     private var commandActions: MacOS_HomeCommandActions {
+        let router = self.linkEditingRouter;
+        let isUnlocked = self.isEditingUnlocked;
+        let sessionID = self.deploymentStore.sessionID;
+        let canEditLinks = self.deploymentStore.canEditLinks;
+        let canStartNewLink = self.deploymentStore.canEdit(.editLinks, isPurchased: self.purchaseStore.isUnlocked);
+        var editableSelectedLink: DeploymentLink? = nil;
+
+        if canEditLinks, let selectedLink = self.selectedLink, selectedLink.isEditable {
+            editableSelectedLink = selectedLink;
+        }
+
         return MacOS_HomeCommandActions(
             focusSearch: {
                 self.columnVisibility = .all;
                 self.isSearchFocused = true;
+            },
+            newLink: (canStartNewLink) ? {
+                router.newLink(isUnlocked: isUnlocked, sessionID: sessionID);
+            } : nil,
+            editSelectedLink: editableSelectedLink.map { link in
+                return {
+                    router.edit(link, isUnlocked: isUnlocked, sessionID: sessionID);
+                };
+            },
+            deleteSelectedLink: editableSelectedLink.map { link in
+                return {
+                    router.delete(link, isUnlocked: isUnlocked, sessionID: sessionID);
+                };
+            },
+            showUnlock: {
+                router.isShowingUnlock = true;
+            },
+            restorePurchase: {
+                router.isShowingUnlock = true;
+
+                Task {
+                    await self.purchaseStore.restore();
+                };
             }
         );
+    }
+
+    ///
+    /// macOS Home View - Is editing unlocked.
+    ///
+    /// Whether editing opens straight away, or the unlock sheet first.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var isEditingUnlocked: Bool {
+        return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
+    }
+
+    ///
+    /// macOS Home View - Selected sidebar item.
+    ///
+    /// Trackers, Worker Settings, or Access Tokens when one of them is
+    /// selected instead of a link.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var selectedSidebarItem: MacOS_SidebarItem? {
+        guard let selectedLinkID = self.selectedLinkID else {
+            return nil;
+        }
+
+        return MacOS_SidebarItem(rawValue: selectedLinkID);
+    }
+
+    ///
+    /// macOS Home View - Sidebar items.
+    ///
+    /// Worker sections in the sidebar: Worker Settings for everyone in
+    /// Database mode, plus Trackers and Access Tokens for Admins. Based on
+    /// the last verified mode and role, so the sections (and any form open
+    /// on them) stay while the Worker is offline or briefly unavailable.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var sidebarItems: [MacOS_SidebarItem] {
+        guard self.deploymentStore.isDatabaseMode else {
+            return [];
+        }
+
+        if self.deploymentStore.hasAdminRole {
+            return [.trackers, .workerSettings, .accessTokens];
+        }
+
+        return [.workerSettings];
+    }
+
+    ///
+    /// macOS Home View - Database mode notice.
+    ///
+    /// The Database-mode card at the top of the sidebar list, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var databaseModeNotice: DatabaseModeNotice? {
+        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed);
     }
 
     ///
@@ -184,6 +305,15 @@ internal struct MacOS_HomeView: View {
         .navigationTitle(self.deploymentStore.navigationTitle)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                if self.deploymentStore.canEditLinks {
+                    Button {
+                        self.linkEditingRouter.newLink(isUnlocked: self.isEditingUnlocked, sessionID: self.deploymentStore.sessionID);
+                    } label: {
+                        Label("New Link", systemImage: "plus");
+                    }
+                    .help("New Link");
+                }
+
                 if self.deploymentStore.isRefreshing {
                     ProgressView()
                         .controlSize(.small);
@@ -215,9 +345,42 @@ internal struct MacOS_HomeView: View {
             self.selectedLinkID = nil;
             self.searchText = "";
         }
+        .onChange(of: self.selectedLinkID) { oldSelection, newSelection in
+            self.gateSidebarSelection(from: oldSelection, to: newSelection);
+        }
+        .onChange(of: self.sidebarItems) {
+            if let selectedSidebarItem = self.selectedSidebarItem, !self.sidebarItems.contains(selectedSidebarItem) {
+                self.selectedLinkID = nil;
+            }
+        }
         .task(id: self.deploymentStore.selectedWorkerID) {
             await self.deploymentStore.refreshIfNeeded();
-        };
+        }
+        .macOS_linkEditingPresentations(router: self.linkEditingRouter);
+    }
+
+    ///
+    /// macOS Home View - Gate sidebar selection.
+    ///
+    /// Trackers and Access Tokens open the unlock sheet until editing is
+    /// unlocked. The selection stays on the item, whose pane shows a locked
+    /// state until then, so it opens as soon as the purchase goes through.
+    ///
+    /// - Parameter oldSelection: Old selection.
+    /// - Parameter newSelection: New selection.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func gateSidebarSelection(from oldSelection: DeploymentLink.ID?, to newSelection: DeploymentLink.ID?) {
+        guard let newSelection, let sidebarItem = MacOS_SidebarItem(rawValue: newSelection), sidebarItem.needsUnlock else {
+            return;
+        }
+
+        guard !self.isEditingUnlocked else {
+            return;
+        }
+
+        self.linkEditingRouter.isShowingUnlock = true;
     }
 
     ///
@@ -286,7 +449,7 @@ internal struct MacOS_HomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 6);
 
-            LinkSearchField(text: self.$searchText, isFocused: self.$isSearchFocused)
+            MacOS_LinkSearchField(text: self.$searchText, isFocused: self.$isSearchFocused)
                 .padding(.horizontal, 12)
                 .padding(.top, 14)
                 .padding(.bottom, 8);
@@ -323,7 +486,18 @@ internal struct MacOS_HomeView: View {
     ///
     private var linksList: some View {
         List(selection: self.$selectedLinkID) {
-            if self.deploymentStore.hasLoadedLinks, let refreshIssue = self.deploymentStore.refreshIssue {
+            if self.deploymentStore.hasLoadedLinks, let databaseModeNotice = self.databaseModeNotice {
+                Section {
+                    DatabaseModeNoticeView(
+                        notice: databaseModeNotice,
+                        rescanButtonTitle: MacOS_AccessKeyRescan.buttonTitle,
+                        isRescanAvailable: MacOS_AccessKeyRescan.isAvailable
+                    )
+                    .selectionDisabled();
+                }
+            }
+
+            if self.deploymentStore.hasLoadedLinks, !self.deploymentStore.isKeyChanged, let refreshIssue = self.deploymentStore.refreshIssue {
                 Section {
                     RefreshIssueBanner(message: refreshIssue) {
                         Task {
@@ -334,22 +508,45 @@ internal struct MacOS_HomeView: View {
                 }
             }
 
+            if !self.sidebarItems.isEmpty {
+                Section {
+                    ForEach(self.sidebarItems) { sidebarItem in
+                        Label(sidebarItem.title, systemImage: sidebarItem.systemImage)
+                            .tag(sidebarItem.rawValue);
+                    }
+                }
+            }
+
             if !self.visibleLinks.isEmpty {
                 Section {
                     ForEach(self.visibleLinks) { link in
                         let isCopied = self.copyFeedbackStore.copiedLinkID == link.id;
 
-                        LinkRowView(link: link, isCopied: isCopied) {
+                        LinkRowView(link: link, isCopied: isCopied, copyButtonSide: 30) {
                             self.copyFeedbackStore.copyShortLink(link);
                         }
                         .padding(.vertical, 4)
                         .contextMenu {
-                            LinkContextMenuItems(link: link) {
-                                self.copyFeedbackStore.copyShortLink(link);
-                            };
+                            LinkContextMenuItems(
+                                link: link,
+                                onCopyShortLink: {
+                                    self.copyFeedbackStore.copyShortLink(link);
+                                },
+                                shareItem: { brandedURL in
+                                    MacOS_ShareButton(url: brandedURL) {
+                                        Label("Share Short Link", systemImage: "square.and.arrow.up");
+                                    };
+                                }
+                            );
+
+                            MacOS_LinkEditingMenuItems(link: link);
                         };
                     }
-                }
+                } header: {
+                    if !self.sidebarItems.isEmpty {
+                        Text("Links");
+                    }
+                };
             } else if self.deploymentStore.hasLoadedLinks {
                 Section {
                     self.placeholder
@@ -360,6 +557,11 @@ internal struct MacOS_HomeView: View {
             }
         }
         .listStyle(.sidebar)
+        .onDeleteCommand {
+            if let deleteSelectedLink = self.commandActions.deleteSelectedLink {
+                deleteSelectedLink();
+            }
+        }
         .overlay {
             if !self.deploymentStore.hasLoadedLinks {
                 self.placeholder;
@@ -377,7 +579,7 @@ internal struct MacOS_HomeView: View {
     /// - Since: 2.2.0
     ///
     private var placeholder: some View {
-        LinksPlaceholderView(searchText: self.searchText, visibleLinkCount: self.visibleLinks.count) {
+        MacOS_LinksPlaceholderView(searchText: self.searchText, visibleLinkCount: self.visibleLinks.count) {
             self.searchText = "";
         };
     }
@@ -392,7 +594,21 @@ internal struct MacOS_HomeView: View {
     ///
     @ViewBuilder
     private var detail: some View {
-        if let selectedLink = self.selectedLink {
+        if let selectedSidebarItem = self.selectedSidebarItem {
+            switch selectedSidebarItem {
+                case .trackers: do {
+                    MacOS_TrackersView();
+                }
+
+                case .workerSettings: do {
+                    MacOS_WorkerSettingsView();
+                }
+
+                case .accessTokens: do {
+                    MacOS_AccessTokensView();
+                }
+            }
+        } else if let selectedLink = self.selectedLink {
             MacOS_LinkDetailView(link: selectedLink);
         } else {
             ContentUnavailableView(

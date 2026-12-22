@@ -29,7 +29,16 @@ internal struct MacOS_LinkDetailView: View {
     ///
     internal var body: some View {
         ScrollView {
-            LinkDetailSections(link: self.link)
+            LinkDetailSections(
+                link: self.link,
+                actionButtonSize: 30,
+                rescanButtonTitle: MacOS_AccessKeyRescan.buttonTitle,
+                isRescanAvailable: MacOS_AccessKeyRescan.isAvailable
+            ) { brandedURL in
+                MacOS_ShareButton(url: brandedURL) {
+                    Label("Share", systemImage: "square.and.arrow.up");
+                };
+            }
                 .padding(24)
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity);

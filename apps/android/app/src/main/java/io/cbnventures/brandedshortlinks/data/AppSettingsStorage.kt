@@ -56,4 +56,28 @@ public interface AppSettingsStorage {
      * @since 2.2.0
      */
     public fun saveAppearance(appearance: AppAppearance)
+
+    /**
+     * App Settings Storage - Load Edit In App Dismissed.
+     *
+     * Reports whether the "Edit in the App" card was dismissed, with a plain
+     * preference read.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun loadEditInAppDismissed(): Boolean
+
+    /**
+     * App Settings Storage - Save Edit In App Dismissed.
+     *
+     * Remembers the "Edit in the App" card's dismissal for later launches,
+     * writing in the background and returning at once.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public fun saveEditInAppDismissed(isDismissed: Boolean)
 }

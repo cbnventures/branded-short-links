@@ -21,7 +21,18 @@ import kotlinx.coroutines.withContext
  *
  * @since 2.2.0
  */
-public class HttpUrlConnectionTransport : DeploymentTransport {
+public class HttpUrlConnectionTransport(
+    /**
+     * HTTP URL Connection Transport - Is Network Available.
+     *
+     * Reports whether the device has a usable network, so a failed request
+     * while offline says "You're offline" instead of naming the exception.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val isNetworkAvailable: () -> Boolean = { true },
+) : DeploymentTransport {
     /**
      * HTTP URL Connection Transport - Get.
      *
@@ -75,16 +86,30 @@ public class HttpUrlConnectionTransport : DeploymentTransport {
             connection.connectTimeout = TIMEOUT_MILLISECONDS
             connection.readTimeout = TIMEOUT_MILLISECONDS
             connection.useCaches = false
-            connection.requestMethod = "GET"
+            connection.requestMethod = request.method
 
             for ((headerName, headerValue) in request.headers) {
                 connection.setRequestProperty(headerName, headerValue)
             }
 
+            val requestBody = request.body
+
+            if (requestBody != null) {
+                val requestBodyBytes = requestBody.encodeToByteArray()
+
+                connection.doOutput = true
+                connection.setFixedLengthStreamingMode(requestBodyBytes.size)
+
+                connection.outputStream.use { stream ->
+                    stream.write(requestBodyBytes)
+                }
+            }
+
             val statusCode = connection.responseCode
             val body = readBody(connection, statusCode)
+            val headers = readHeaders(connection)
 
-            return TransportResponse(statusCode = statusCode, body = body)
+            return TransportResponse(statusCode = statusCode, body = body, headers = headers)
         } catch (exception: IOException) {
             throw DeploymentException(connectionIssue(exception))
         } catch (exception: SecurityException) {
@@ -123,6 +148,33 @@ public class HttpUrlConnectionTransport : DeploymentTransport {
     }
 
     /**
+     * HTTP URL Connection Transport - Read Headers.
+     *
+     * Collects the response headers under lowercase names, keeping the first
+     * value of each, and skipping the status line.
+     *
+     * @param connection - Connection.
+     *
+     * @return Map<String, String>
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private fun readHeaders(connection: HttpsURLConnection): Map<String, String> {
+        val headers = mutableMapOf<String, String>()
+
+        for ((headerName, headerValues) in connection.headerFields) {
+            if (headerName == null || headerValues.isEmpty()) {
+                continue
+            }
+
+            headers[headerName.lowercase()] = headerValues[0]
+        }
+
+        return headers.toMap()
+    }
+
+    /**
      * HTTP URL Connection Transport - Connection Issue.
      *
      * Groups a network exception into the failure kinds the messages name,
@@ -136,6 +188,10 @@ public class HttpUrlConnectionTransport : DeploymentTransport {
      * @since 2.2.0
      */
     private fun connectionIssue(exception: IOException): DeploymentIssue {
+        if (!this.isNetworkAvailable()) {
+            return DeploymentIssue.ConnectionFailed(ConnectionFailure.Offline, exception.javaClass.simpleName)
+        }
+
         val failure = when (exception) {
             is UnknownHostException -> {
                 ConnectionFailure.HostNotFound

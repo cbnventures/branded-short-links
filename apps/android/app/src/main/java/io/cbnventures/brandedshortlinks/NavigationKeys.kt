@@ -17,21 +17,23 @@ public data object LinksKey : NavKey
 /**
  * Link Detail Key.
  *
- * Names the detail screen for one link, found again by shortcode so only a
- * short string is saved with the back stack.
+ * Names the detail screen for one link, found again by its list key so
+ * only a short string is saved with the back stack. The list key is the
+ * database ID in Database mode, so the detail stays open when the
+ * shortcode is edited, and the shortcode otherwise.
  *
  * @since 2.2.0
  */
 @Serializable
 public data class LinkDetailKey(
     /**
-     * Link Detail Key - Shortcode.
+     * Link Detail Key - List Key.
      *
      * Identifies which loaded link the detail screen shows.
      *
      * @since 2.2.0
      */
-    public val shortcode: String,
+    public val listKey: String,
 ) : NavKey
 
 /**
@@ -74,3 +76,43 @@ public data object AppearanceKey : NavKey
  */
 @Serializable
 public data object LicensesKey : NavKey
+
+/**
+ * Worker Details Key.
+ *
+ * Names Settings › Worker for a Database-mode Worker.
+ *
+ * @since UNRELEASED
+ */
+@Serializable
+public data object WorkerDetailsKey : NavKey
+
+/**
+ * Trackers Key.
+ *
+ * Names the Trackers screen under Settings › Worker.
+ *
+ * @since UNRELEASED
+ */
+@Serializable
+public data object TrackersKey : NavKey
+
+/**
+ * Access Tokens Key.
+ *
+ * Names the Access Tokens screen under Settings › Worker.
+ *
+ * @since UNRELEASED
+ */
+@Serializable
+public data object AccessTokensKey : NavKey
+
+/**
+ * Full App Access Key.
+ *
+ * Names the Full App Access screen opened from the Settings card.
+ *
+ * @since UNRELEASED
+ */
+@Serializable
+public data object FullAppAccessKey : NavKey

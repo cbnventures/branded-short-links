@@ -32,6 +32,24 @@ internal struct iOS_SplitHomeView: View {
     @StateObject private var copyFeedbackStore: CopyFeedbackStore = CopyFeedbackStore();
 
     ///
+    /// Split Home View - Link editing router.
+    ///
+    /// The screen's link sheets and confirmations, shown as form sheets.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
+
+    ///
+    /// Split Home View - Purchase store.
+    ///
+    /// Shared store passed into the Settings sheet.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var purchaseStore: PurchaseStore;
+
+    ///
     /// Split Home View - Selected link ID.
     ///
     /// Shortcode of the selected link. It survives refreshes, falls back to
@@ -210,6 +228,7 @@ internal struct iOS_SplitHomeView: View {
                 iOS_SettingsView();
             }
             .environmentObject(self.deploymentStore)
+            .environmentObject(self.purchaseStore)
             .formSheetSizing(isEnabled: true);
         }
         .sheet(isPresented: self.$isShowingAddWorker) {
@@ -234,7 +253,8 @@ internal struct iOS_SplitHomeView: View {
         }
         .task(id: self.deploymentStore.selectedWorkerID) {
             await self.deploymentStore.refreshIfNeeded();
-        };
+        }
+        .iOS_linkEditingPresentations(router: self.linkEditingRouter);
     }
 
     ///

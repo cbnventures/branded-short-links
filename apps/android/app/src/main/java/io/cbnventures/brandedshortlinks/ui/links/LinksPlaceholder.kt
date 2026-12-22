@@ -144,7 +144,7 @@ public fun LinksPlaceholder(
         PlaceholderLayout(
             modifier = modifier,
             title = stringResource(R.string.links_empty_title),
-            message = stringResource(R.string.links_empty_message),
+            message = stringResource(if (deploymentState.isDatabaseMode) R.string.links_empty_database else R.string.links_empty_message),
         ) {}
 
         return

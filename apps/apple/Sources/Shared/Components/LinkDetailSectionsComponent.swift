@@ -9,7 +9,7 @@ import SwiftUI;
 ///
 /// - Since: 2.2.0
 ///
-internal struct LinkDetailSections: View {
+internal struct LinkDetailSections<ShareButton: View>: View {
     ///
     /// Link Detail Sections - Deployment store.
     ///
@@ -60,15 +60,88 @@ internal struct LinkDetailSections: View {
     internal let link: DeploymentLink;
 
     ///
+    /// Link Detail Sections - Action button size.
+    ///
+    /// Square tap/click target size for the destination copy and open buttons
+    /// (44 points on iOS, 30 points on macOS).
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let actionButtonSize: CGFloat;
+
+    ///
+    /// Link Detail Sections - Rescan button title.
+    ///
+    /// Title for the key-changed action button, such as "Scan QR Code" on
+    /// iPhone and iPad or "Paste Link" on macOS.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let rescanButtonTitle: LocalizedStringKey?;
+
+    ///
+    /// Link Detail Sections - Is rescan available.
+    ///
+    /// Whether the current device can run the re-scan flow.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let isRescanAvailable: Bool;
+
+    ///
+    /// Link Detail Sections - Share button.
+    ///
+    /// Platform-native share control for the link's branded URL.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @ViewBuilder internal let shareButton: (URL) -> ShareButton;
+
+    ///
+    /// Link Detail Sections - Router.
+    ///
+    /// The window's link editing router, which runs the re-scan.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Environment(\.linkEditingRouter) private var router;
+
+    ///
+    /// Link Detail Sections - Rescan action.
+    ///
+    /// Starts Scan QR Code or Paste Link, or nil when the device can't.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var rescanAction: (() -> Void)? {
+        guard let router = self.router, self.isRescanAvailable else {
+            return nil;
+        }
+
+        return {
+            router.isRescanRequested = true;
+        };
+    }
+
+    ///
     /// Link Detail Sections - Body.
     ///
-    /// Stacks the hero card over the labeled card.
+    /// Stacks the key changed card when needed, the hero card, the Clicks
+    /// card in Database mode, and the labeled card.
     ///
     /// - Since: 2.2.0
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if self.deploymentStore.isKeyChanged {
+                KeyChangedBanner(actionTitle: self.rescanButtonTitle, onRescan: self.rescanAction);
+            }
+
             self.heroCard;
+
+            if self.deploymentStore.isDatabaseMode && self.link.databaseID != nil && self.deploymentStore.editingNotice == nil {
+                LinkClicksCard(link: self.link);
+            }
 
             self.infoCard;
         }
@@ -118,10 +191,8 @@ internal struct LinkDetailSections: View {
 
             if let brandedURL = self.link.openableBrandedURL {
                 HStack(spacing: 10) {
-                    PlatformShareButton(url: brandedURL) {
-                        Label("Share", systemImage: "square.and.arrow.up");
-                    }
-                    .buttonStyle(BrandTonalButtonStyle());
+                    self.shareButton(brandedURL)
+                        .buttonStyle(BrandTonalButtonStyle());
 
                     Button {
                         self.openURL(brandedURL);
@@ -201,35 +272,42 @@ internal struct LinkDetailSections: View {
         let isDestinationCopied = self.copiedValue == self.link.redirectURL;
         let destinationCopySymbol = (isDestinationCopied) ? "checkmark" : "doc.on.doc";
         let destinationCopyTitle: LocalizedStringKey = (isDestinationCopied) ? "Copied" : "Copy Destination";
+        let actionSize = self.actionButtonSize;
 
         return LinkDetailRow(title: "Destination") {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
                 Text(verbatim: self.link.redirectURL)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading);
 
-                Button {
-                    self.copy(self.link.redirectURL);
-                } label: {
-                    Image(systemName: destinationCopySymbol)
-                        .foregroundStyle(BrandPalette.accent)
-                        .contentTransition(.symbolEffect(.replace));
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(destinationCopyTitle)
-                .help("Copy Destination");
-
-                if let redirectURL = self.link.openableRedirectURL {
+                HStack(spacing: 4) {
                     Button {
-                        self.openURL(redirectURL);
+                        self.copy(self.link.redirectURL);
                     } label: {
-                        Image(systemName: "arrow.up.right.square")
-                            .foregroundStyle(BrandPalette.accent);
+                        Image(systemName: destinationCopySymbol)
+                            .foregroundStyle(BrandPalette.accent)
+                            .frame(width: actionSize, height: actionSize)
+                            .contentShape(Rectangle())
+                            .contentTransition(.symbolEffect(.replace));
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("Open Destination")
-                    .help("Open Destination");
-                }
+                    .accessibilityLabel(destinationCopyTitle)
+                    .help("Copy Destination");
+
+                    if let redirectURL = self.link.openableRedirectURL {
+                        Button {
+                            self.openURL(redirectURL);
+                        } label: {
+                            Image(systemName: "arrow.up.right.square")
+                                .foregroundStyle(BrandPalette.accent)
+                                .frame(width: actionSize, height: actionSize)
+                                .contentShape(Rectangle());
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Open Destination")
+                        .help("Open Destination");
+                    }
+                };
             };
         };
     }

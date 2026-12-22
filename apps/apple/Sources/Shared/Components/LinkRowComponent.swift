@@ -31,6 +31,26 @@ internal struct LinkRowView: View {
     internal let isCopied: Bool;
 
     ///
+    /// Link Row View - Is selected.
+    ///
+    /// Whether the row is selected in the iPad split sidebar, which gives the
+    /// status badge and Copy button higher-contrast opaque backings.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isSelected: Bool = false;
+
+    ///
+    /// Link Row View - Copy button side.
+    ///
+    /// Side length of the trailing Copy button (42 points on iOS, 30 points
+    /// on macOS).
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let copyButtonSide: CGFloat;
+
+    ///
     /// Link Row View - On copy.
     ///
     /// Action run by the Copy button, which copies the full short link.
@@ -70,7 +90,7 @@ internal struct LinkRowView: View {
                 self.texts;
             }
 
-            LinkCopyButton(isCopied: self.isCopied, action: self.onCopy);
+            LinkCopyButton(isCopied: self.isCopied, isSelected: self.isSelected, side: self.copyButtonSide, action: self.onCopy);
         };
     }
 
@@ -93,7 +113,7 @@ internal struct LinkRowView: View {
                     .truncationMode(.middle)
                     .accessibilityLabel(Text(verbatim: self.link.displayBrandedURL));
 
-                RedirectStatusBadge(httpResponse: self.link.httpResponse)
+                RedirectStatusBadge(httpResponse: self.link.httpResponse, isSelected: self.isSelected)
                     .fixedSize();
             }
 
@@ -127,13 +147,15 @@ internal struct LinkCopyButton: View {
     internal let isCopied: Bool;
 
     ///
-    /// Link Copy Button - Action.
+    /// Link Copy Button - Is selected.
     ///
-    /// Copies the short link.
+    /// Whether the parent row is selected on iPad, switching the idle tile
+    /// backing to the opaque card surface so it stays legible on the lime
+    /// selection fill.
     ///
-    /// - Since: 2.2.0
+    /// - Since: UNRELEASED
     ///
-    internal let action: () -> Void;
+    internal var isSelected: Bool = false;
 
     ///
     /// Link Copy Button - Side.
@@ -143,13 +165,16 @@ internal struct LinkCopyButton: View {
     ///
     /// - Since: 2.2.0
     ///
-    private var side: CGFloat {
-        #if os(iOS)
-        return 42;
-        #else
-        return 30;
-        #endif
-    }
+    internal let side: CGFloat;
+
+    ///
+    /// Link Copy Button - Action.
+    ///
+    /// Copies the short link.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal let action: () -> Void;
 
     ///
     /// Link Copy Button - Body.
@@ -162,7 +187,7 @@ internal struct LinkCopyButton: View {
     internal var body: some View {
         let symbolName = (self.isCopied) ? "checkmark" : "doc.on.doc";
         let symbolColor = (self.isCopied) ? BrandPalette.ink : BrandPalette.accent;
-        let fillColor = (self.isCopied) ? BrandPalette.lime : BrandPalette.tonalFill;
+        let fillColor = (self.isCopied) ? BrandPalette.lime : ((self.isSelected) ? BrandSurfaces.cardBackground : BrandPalette.tonalFill);
         let accessibilityTitle: LocalizedStringKey = (self.isCopied) ? "Copied" : "Copy Short Link";
 
         let tile = Image(systemName: symbolName)
@@ -206,6 +231,17 @@ internal struct RedirectStatusBadge: View {
     internal let httpResponse: Int;
 
     ///
+    /// Redirect Status Badge - Is selected.
+    ///
+    /// Whether the badge sits on a selected sidebar row, giving it an opaque
+    /// neutral backing so amber and lime badges stay crisp over the selection
+    /// fill.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isSelected: Bool = false;
+
+    ///
     /// Redirect Status Badge - Status code label.
     ///
     /// Status code as plain digits, kept out of localization so it never
@@ -229,7 +265,7 @@ internal struct RedirectStatusBadge: View {
     internal var body: some View {
         let isPermanent = DeploymentLink.isPermanentRedirect(httpResponse: self.httpResponse);
         let textColor = (isPermanent) ? BrandPalette.accent : BrandPalette.amber;
-        let fillColor = (isPermanent) ? BrandPalette.tonalFill : BrandPalette.amberFill;
+        let fillColor = (self.isSelected) ? BrandSurfaces.cardBackground : ((isPermanent) ? BrandPalette.tonalFill : BrandPalette.amberFill);
         let permanenceLabel = DeploymentLink.redirectPermanenceTitle(httpResponse: self.httpResponse).lowercased();
         let accessibilityText = "\(self.statusCodeLabel), \(permanenceLabel) redirect";
 
@@ -254,7 +290,7 @@ internal struct RedirectStatusBadge: View {
 ///
 /// - Since: 2.2.0
 ///
-internal struct LinkContextMenuItems: View {
+internal struct LinkContextMenuItems<ShareItem: View>: View {
     ///
     /// Link Context Menu Items - Deployment store.
     ///
@@ -296,6 +332,15 @@ internal struct LinkContextMenuItems: View {
     internal var onCopyShortLink: (() -> Void)? = nil;
 
     ///
+    /// Link Context Menu Items - Share item.
+    ///
+    /// Platform-native share menu item for the link's branded URL.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @ViewBuilder internal let shareItem: (URL) -> ShareItem;
+
+    ///
     /// Link Context Menu Items - Body.
     ///
     /// Lists the copy and share actions first, then the open actions after a
@@ -321,9 +366,7 @@ internal struct LinkContextMenuItems: View {
         }
 
         if let brandedURL = self.link.openableBrandedURL {
-            PlatformShareButton(url: brandedURL, presentationDelay: .milliseconds(350)) {
-                Label("Share Short Link", systemImage: "square.and.arrow.up");
-            }
+            self.shareItem(brandedURL);
         }
 
         Divider();

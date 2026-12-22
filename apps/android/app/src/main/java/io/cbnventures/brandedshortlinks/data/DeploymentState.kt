@@ -108,6 +108,86 @@ public data class DeploymentState(
      * @since 2.2.0
      */
     public val hasRestoredWorkers: Boolean = false,
+
+    /**
+     * Deployment State - Session Generation.
+     *
+     * Counts session changes; editing forms keep the session they opened in
+     * and close when it changes.
+     *
+     * @since UNRELEASED
+     */
+    public val sessionGeneration: Int = 0,
+
+    /**
+     * Deployment State - Access.
+     *
+     * Holds the verified mode and role, or null when the Worker is in Config
+     * mode or never answered the v2 session.
+     *
+     * @since UNRELEASED
+     */
+    public val access: DeploymentAccess? = null,
+
+    /**
+     * Deployment State - Editing Notice.
+     *
+     * Holds why editing isn't reachable on this Worker, such as an outdated
+     * Worker, while the links still show.
+     *
+     * @since UNRELEASED
+     */
+    public val editingNotice: EditingIssue? = null,
+
+    /**
+     * Deployment State - Worker Unavailable Reason.
+     *
+     * Holds why the v2 session didn't answer this time; drafts stay open and
+     * changes are blocked.
+     *
+     * @since UNRELEASED
+     */
+    public val workerUnavailableReason: EditingIssue? = null,
+
+    /**
+     * Deployment State - Links Unavailable Reason.
+     *
+     * Holds why the v2 links didn't load after a verified session; the v1
+     * links show instead and changes are blocked.
+     *
+     * @since UNRELEASED
+     */
+    public val linksUnavailableReason: EditingIssue? = null,
+
+    /**
+     * Deployment State - Is Offline.
+     *
+     * Marks that the latest request failed for lack of a connection, which
+     * makes editing read-only.
+     *
+     * @since UNRELEASED
+     */
+    public val isOffline: Boolean = false,
+
+    /**
+     * Deployment State - Is Key Changed.
+     *
+     * Marks that the Worker's key was replaced; a re-scan of the new QR code
+     * fixes it.
+     *
+     * @since UNRELEASED
+     */
+    public val isKeyChanged: Boolean = false,
+
+    /**
+     * Deployment State - Editing Issue.
+     *
+     * Holds a failed change made outside a form, such as a delete from the
+     * list, until the person dismisses it.
+     *
+     * @since UNRELEASED
+     */
+    public val editingIssue: EditingIssue? = null,
 ) {
     /**
      * Deployment State - Has No Worker.
@@ -193,6 +273,237 @@ public data class DeploymentState(
 
             return currentSelectedWorker.deploymentHost
         }
+
+    /**
+     * Deployment State - Is Database Mode.
+     *
+     * Reports a verified Database-mode Worker or the demo.
+     *
+     * @since UNRELEASED
+     */
+    public val isDatabaseMode: Boolean
+        get() {
+            val currentAccess = this.access
+
+            if (currentAccess == null) {
+                return false
+            }
+
+            return currentAccess.mode == DeploymentMode.Database
+        }
+
+    /**
+     * Deployment State - Role.
+     *
+     * Returns the verified role on a Database-mode Worker, or null.
+     *
+     * @since UNRELEASED
+     */
+    public val role: DeploymentRole?
+        get() {
+            val currentAccess = this.access
+
+            if (!this.isDatabaseMode || currentAccess == null) {
+                return null
+            }
+
+            return currentAccess.role
+        }
+
+    /**
+     * Deployment State - Has Admin Role.
+     *
+     * Reports a verified Admin, whether or not the Worker is reachable right
+     * now, so Admin panels stay visible while changes are blocked.
+     *
+     * @since UNRELEASED
+     */
+    public val hasAdminRole: Boolean
+        get() {
+            val currentRole = this.role
+
+            if (currentRole == null) {
+                return false
+            }
+
+            return currentRole.canManageWorker
+        }
+
+    /**
+     * Deployment State - Can Reach Editing.
+     *
+     * Reports a Database-mode Worker that is online, signed in with the
+     * current key, and answers v2.
+     *
+     * @since UNRELEASED
+     */
+    public val canReachEditing: Boolean
+        get() = this.isDatabaseMode && !this.isOffline && !this.isKeyChanged && this.editingNotice == null
+
+    /**
+     * Deployment State - Session ID.
+     *
+     * Identifies the session an editing form belongs to.
+     *
+     * @since UNRELEASED
+     */
+    public val sessionId: EditingSessionId
+        get() = EditingSessionId(
+            generation = this.sessionGeneration,
+            workerId = this.selectedWorkerId,
+            isDemo = this.isDemo,
+        )
+
+    /**
+     * Deployment State - Editing Unreachable Reason.
+     *
+     * Returns why changes can't reach the Worker right now, checked in the
+     * same order as the Apple app; the demo is always reachable.
+     *
+     * @since UNRELEASED
+     */
+    public val editingUnreachableReason: EditingIssue?
+        get() {
+            if (this.isDemo) {
+                return null
+            }
+
+            if (this.isKeyChanged) {
+                return EditingIssue.KeyChanged
+            }
+
+            if (this.isOffline) {
+                return EditingIssue.ConnectionFailed(ConnectionFailure.Offline, "")
+            }
+
+            val currentWorkerUnavailableReason = this.workerUnavailableReason
+
+            if (currentWorkerUnavailableReason != null) {
+                return currentWorkerUnavailableReason
+            }
+
+            val currentLinksUnavailableReason = this.linksUnavailableReason
+
+            if (currentLinksUnavailableReason != null) {
+                return currentLinksUnavailableReason
+            }
+
+            if (this.editingNotice != null) {
+                return EditingIssue.OutdatedWorker
+            }
+
+            return null
+        }
+
+    /**
+     * Deployment State - Editing Block.
+     *
+     * Returns why a change with the given permission can't start in the given
+     * session, or null when it can. The order matches the Apple app: session,
+     * purchase, mode, role, then reachability.
+     *
+     * @param sessionId - Session ID.
+     * @param isPurchased - Is purchased.
+     * @param permission - Permission.
+     *
+     * @return EditingIssue?
+     *
+     * @since UNRELEASED
+     */
+    public fun editingBlock(sessionId: EditingSessionId, isPurchased: Boolean, permission: EditingPermission): EditingIssue? {
+        if (sessionId != this.sessionId) {
+            return EditingIssue.SessionChanged
+        }
+
+        if (!isPurchased && !this.isDemo) {
+            return EditingIssue.EditingLocked
+        }
+
+        val currentRole = this.role
+
+        if (currentRole == null || this.hasNoWorker) {
+            return EditingIssue.ConfigMode
+        }
+
+        if (!permission.isAllowed(currentRole)) {
+            return EditingIssue.ForbiddenRole
+        }
+
+        return this.editingUnreachableReason
+    }
+
+    /**
+     * Deployment State - Allows Editing.
+     *
+     * Reports whether a form may stay open: every check passes, or only
+     * reachability is missing, so the draft is kept while changes wait.
+     *
+     * @param sessionId - Session ID.
+     * @param isPurchased - Is purchased.
+     * @param permission - Permission.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun allowsEditing(sessionId: EditingSessionId, isPurchased: Boolean, permission: EditingPermission): Boolean {
+        val editingBlock = this.editingBlock(sessionId, isPurchased, permission)
+
+        return editingBlock == null || editingBlock == this.editingUnreachableReason
+    }
+
+    /**
+     * Deployment State - Can Edit.
+     *
+     * Reports whether a change with the given permission can be sent now in
+     * the current session.
+     *
+     * @param permission - Permission.
+     * @param isPurchased - Is purchased.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun canEdit(permission: EditingPermission, isPurchased: Boolean): Boolean {
+        return this.editingBlock(this.sessionId, isPurchased, permission) == null
+    }
+
+    /**
+     * Deployment State - Is This Device.
+     *
+     * Reports whether a token is the one this app is signed in with.
+     *
+     * @param token - Token.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun isThisDevice(token: DeploymentAccessToken): Boolean {
+        val currentAccess = this.access
+
+        if (currentAccess == null) {
+            return false
+        }
+
+        return currentAccess.tokenName == token.name
+    }
+
+    /**
+     * Deployment State - Link.
+     *
+     * Finds a loaded link by its list key.
+     *
+     * @param listKey - List key.
+     *
+     * @return DeploymentLink?
+     *
+     * @since UNRELEASED
+     */
+    public fun link(listKey: String): DeploymentLink? {
+        return this.links.firstOrNull { link -> link.listKey == listKey }
+    }
 
     /**
      * Deployment State - Link Summary Status.

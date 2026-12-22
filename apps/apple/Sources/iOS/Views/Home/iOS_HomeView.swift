@@ -30,6 +30,24 @@ internal struct iOS_HomeView: View {
     @StateObject private var copyFeedbackStore: CopyFeedbackStore = CopyFeedbackStore();
 
     ///
+    /// Home View - Link editing router.
+    ///
+    /// The screen's link sheets and confirmations.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
+
+    ///
+    /// Home View - Purchase store.
+    ///
+    /// Shared store passed into the Settings sheet.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var purchaseStore: PurchaseStore;
+
+    ///
     /// Home View - Navigation path.
     ///
     /// Links pushed onto the stack, so tapping a row opens its detail and
@@ -145,7 +163,10 @@ internal struct iOS_HomeView: View {
             .sheet(isPresented: self.$isShowingSettings) {
                 NavigationStack {
                     iOS_SettingsView();
-                };
+                }
+                .environmentObject(self.deploymentStore)
+                .environmentObject(self.purchaseStore)
+                .presentationDragIndicator(.visible);
             }
             .sheet(isPresented: self.$isShowingWorkerSwitcher, onDismiss: self.openPendingAddWorker) {
                 iOS_WorkerSwitcherView {
@@ -166,6 +187,7 @@ internal struct iOS_HomeView: View {
                 await self.deploymentStore.refreshIfNeeded();
             };
         }
+        .iOS_linkEditingPresentations(router: self.linkEditingRouter);
     }
 
     ///

@@ -18,6 +18,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +47,6 @@ import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentLink
 import io.cbnventures.brandedshortlinks.helpers.ExternalActions
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
-import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
 
 /**
  * Link Row.
@@ -61,6 +61,8 @@ import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
  * @param onCopy - On copy.
  * @param onOpen - On open.
  * @param modifier - Modifier.
+ * @param onEdit - On edit, shown in the long-press and More Actions menu when set.
+ * @param onDelete - On delete, shown in the long-press and More Actions menu when set.
  *
  * @since 2.2.0
  */
@@ -73,6 +75,8 @@ public fun LinkRow(
     onCopy: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     var isMenuExpanded by remember { mutableStateOf(false) }
@@ -84,7 +88,6 @@ public fun LinkRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(BrandSurfaces.cardBackground)
                 .combinedClickable(
                     onClick = onOpen,
                     onClickLabel = stringResource(R.string.action_show_details),
@@ -131,6 +134,14 @@ public fun LinkRow(
             }
 
             LinkCopyButton(isCopied = isCopied, onClick = onCopy)
+
+            // Edit and Delete also sit behind a visible button, so they're
+            // found without a long press and read out by TalkBack.
+            if (onEdit != null || onDelete != null) {
+                IconButton(onClick = { isMenuExpanded = true }) {
+                    Icon(painter = painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more_actions))
+                }
+            }
         }
 
         LinkActionsMenu(
@@ -139,6 +150,8 @@ public fun LinkRow(
             isExpanded = isMenuExpanded,
             onCopyShortLink = onCopy,
             onDismiss = { isMenuExpanded = false },
+            onEdit = onEdit,
+            onDelete = onDelete,
         )
     }
 }
@@ -256,6 +269,8 @@ public fun redirectPermanenceTitle(httpResponse: Int): String {
  * @param isExpanded - Is expanded.
  * @param onCopyShortLink - On copy short link.
  * @param onDismiss - On dismiss.
+ * @param onEdit - On edit, or null when this link can't be edited.
+ * @param onDelete - On delete, or null when this link can't be deleted.
  *
  * @private
  * @since 2.2.0
@@ -267,6 +282,8 @@ private fun LinkActionsMenu(
     isExpanded: Boolean,
     onCopyShortLink: () -> Unit,
     onDismiss: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
 ) {
     val context = LocalContext.current
 
@@ -344,5 +361,41 @@ private fun LinkActionsMenu(
                 ExternalActions.openUrl(context, link.redirectUrl)
             },
         )
+
+        if (onEdit != null || onDelete != null) {
+            HorizontalDivider()
+        }
+
+        if (onEdit != null) {
+            DropdownMenuItem(
+                text = {
+                    Text(text = stringResource(R.string.action_edit))
+                },
+                leadingIcon = {
+                    Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = null)
+                },
+                onClick = {
+                    onDismiss()
+
+                    onEdit()
+                },
+            )
+        }
+
+        if (onDelete != null) {
+            DropdownMenuItem(
+                text = {
+                    Text(text = stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                },
+                leadingIcon = {
+                    Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                },
+                onClick = {
+                    onDismiss()
+
+                    onDelete()
+                },
+            )
+        }
     }
 }

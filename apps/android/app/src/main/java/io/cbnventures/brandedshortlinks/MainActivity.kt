@@ -4,6 +4,8 @@ import android.app.ActivityManager
 import android.app.UiModeManager
 import android.content.Intent
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
@@ -19,8 +21,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.cbnventures.brandedshortlinks.billing.PlayBillingClientGateway
 import io.cbnventures.brandedshortlinks.data.AppAppearance
 import io.cbnventures.brandedshortlinks.data.AppLink
 import io.cbnventures.brandedshortlinks.data.DeploymentLinksClient
@@ -84,6 +88,12 @@ public class MainActivity : ComponentActivity() {
             val appViewModel: AppViewModel = viewModel { this@MainActivity.createViewModel(screenshotSceneSetup) }
             val appearance by appViewModel.appearance.collectAsStateWithLifecycle()
             val pendingAppLink by this@MainActivity.pendingAppLink.collectAsStateWithLifecycle()
+
+            LifecycleResumeEffect(appViewModel) {
+                appViewModel.onResume()
+
+                onPauseOrDispose {}
+            }
 
             LaunchedEffect(pendingAppLink) {
                 val appLink = pendingAppLink
@@ -301,14 +311,49 @@ public class MainActivity : ComponentActivity() {
 
         val applicationContext = this.applicationContext
         val appSettingsStorage = SharedPreferencesAppSettingsStorage(applicationContext)
+        val connectivityManager = applicationContext.getSystemService(ConnectivityManager::class.java)
+        val transport = HttpUrlConnectionTransport { isNetworkAvailable(connectivityManager) }
         val deploymentStore = DeploymentStore(
-            linksClient = DeploymentLinksClient(HttpUrlConnectionTransport()),
+            linksClient = DeploymentLinksClient(transport),
             credentialsVault = KeystoreCredentialsVault(applicationContext),
             appSettingsStorage = appSettingsStorage,
             currentTimeMillis = { System.currentTimeMillis() },
         )
 
-        return AppViewModel(deploymentStore, appSettingsStorage)
+        return AppViewModel(deploymentStore, appSettingsStorage, PlayBillingClientGateway(applicationContext))
+    }
+
+    /**
+     * Main Activity - Is Network Available.
+     *
+     * Reports whether the device has a network that reaches the internet;
+     * unknown counts as available, so only a clear "offline" is shown.
+     *
+     * @param connectivityManager - Connectivity manager.
+     *
+     * @return Boolean
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private fun isNetworkAvailable(connectivityManager: ConnectivityManager?): Boolean {
+        if (connectivityManager == null) {
+            return true
+        }
+
+        val activeNetwork = connectivityManager.activeNetwork
+
+        if (activeNetwork == null) {
+            return false
+        }
+
+        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork)
+
+        if (capabilities == null) {
+            return false
+        }
+
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     /**

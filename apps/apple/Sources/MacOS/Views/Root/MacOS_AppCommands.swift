@@ -18,6 +18,51 @@ internal struct MacOS_HomeCommandActions {
     /// - Since: UNRELEASED
     ///
     internal let focusSearch: () -> Void;
+
+    ///
+    /// macOS Home Command Actions - New link.
+    ///
+    /// Opens New Link, or nil when the token can't add links.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var newLink: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Edit selected link.
+    ///
+    /// Opens Edit Link on the selected link, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var editSelectedLink: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Delete selected link.
+    ///
+    /// Asks to delete the selected link, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var deleteSelectedLink: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Show unlock.
+    ///
+    /// Opens the unlock sheet on this window.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var showUnlock: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Restore purchase.
+    ///
+    /// Opens the unlock sheet and restores, so the answer shows there.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var restorePurchase: (() -> Void)? = nil;
 }
 
 extension FocusedValues {
@@ -39,7 +84,9 @@ extension FocusedValues {
 /// Settings… (⌘,) opens the AppKit Settings window, Refresh Links (⌘R),
 /// Search Links (⌘F), and one item per Worker (⌘1 to ⌘9) in the View menu
 /// reload, search, and switch the shown Worker's links, and Branded Short
-/// Links Help (⌘?) opens the documentation.
+/// Links Help (⌘?) opens the documentation. In Database mode, New Link (⌘N)
+/// sits in the File menu, Edit Link and Delete Link in the Edit menu, and
+/// Unlock Editing… and Restore Purchase in the app menu.
 ///
 /// - Since: 2.2.0
 ///
@@ -65,17 +112,72 @@ internal struct MacOS_AppCommands: Commands {
     @FocusedValue(\.homeCommandActions) private var homeCommandActions;
 
     ///
+    /// macOS App Commands - Purchase store.
+    ///
+    /// Shared store observed so Unlock Editing… hides once unlocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @ObservedObject private var purchaseStore: PurchaseStore;
+
+    ///
+    /// macOS App Commands - Open window.
+    ///
+    /// Opens another main window for New Window (⌥⌘N).
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Environment(\.openWindow) private var openWindow;
+
+    ///
     /// macOS App Commands - Constructor.
     ///
-    /// Takes the store from the app entry point, since commands sit above
+    /// Takes the stores from the app entry point, since commands sit above
     /// the window environment.
     ///
     /// - Parameter deploymentStore: Deployment store.
+    /// - Parameter purchaseStore: Purchase store.
     ///
     /// - Since: 2.2.0
     ///
-    internal init(deploymentStore: DeploymentStore) {
+    internal init(deploymentStore: DeploymentStore, purchaseStore: PurchaseStore) {
         self._deploymentStore = ObservedObject(wrappedValue: deploymentStore);
+        self._purchaseStore = ObservedObject(wrappedValue: purchaseStore);
+    }
+
+    ///
+    /// macOS App Commands - Action.
+    ///
+    /// One of the home view's optional actions, or nil when the home view
+    /// isn't focused.
+    ///
+    /// - Parameter keyPath: Key path.
+    ///
+    /// - Returns: The action, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func action(_ keyPath: KeyPath<MacOS_HomeCommandActions, (() -> Void)?>) -> (() -> Void)? {
+        guard let homeCommandActions = self.homeCommandActions else {
+            return nil;
+        }
+
+        return homeCommandActions[keyPath: keyPath];
+    }
+
+    ///
+    /// macOS App Commands - Run.
+    ///
+    /// Runs an optional action.
+    ///
+    /// - Parameter keyPath: Key path.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func run(_ keyPath: KeyPath<MacOS_HomeCommandActions, (() -> Void)?>) {
+        if let action = self.action(keyPath) {
+            action();
+        }
     }
 
     ///
@@ -146,6 +248,47 @@ internal struct MacOS_AppCommands: Commands {
             Button("About Branded Short Links") {
                 MacOS_OpenSettings.invoke(pane: .about);
             };
+
+            Divider();
+
+            if !self.purchaseStore.isUnlocked {
+                Button("Unlock Editing…") {
+                    self.run(\.showUnlock);
+                }
+                .disabled(self.action(\.showUnlock) == nil);
+            }
+
+            Button("Restore Purchase") {
+                self.run(\.restorePurchase);
+            }
+            .disabled(self.action(\.restorePurchase) == nil);
+        }
+
+        CommandGroup(replacing: .newItem) {
+            Button("New Link") {
+                self.run(\.newLink);
+            }
+            .keyboardShortcut("n", modifiers: .command)
+            .disabled(self.action(\.newLink) == nil);
+
+            Button("New Window") {
+                self.openWindow(id: BrandedShortLinksApp.mainWindowID);
+            }
+            .keyboardShortcut("n", modifiers: [.command, .option]);
+        }
+
+        CommandGroup(after: .pasteboard) {
+            Divider();
+
+            Button("Edit Link") {
+                self.run(\.editSelectedLink);
+            }
+            .disabled(self.action(\.editSelectedLink) == nil);
+
+            Button("Delete Link") {
+                self.run(\.deleteSelectedLink);
+            }
+            .disabled(self.action(\.deleteSelectedLink) == nil);
         }
 
         CommandGroup(replacing: .appSettings) {

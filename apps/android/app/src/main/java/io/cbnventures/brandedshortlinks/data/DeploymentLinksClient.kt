@@ -18,12 +18,12 @@ public class DeploymentLinksClient(
      * Deployment Links Client - Transport.
      *
      * Sends the request; production uses HttpURLConnection while tests pass
-     * a fake that never touches the network.
+     * a fake that never touches the network. The v2 client sends through the
+     * same transport.
      *
-     * @private
      * @since 2.2.0
      */
-    private val transport: DeploymentTransport,
+    public val transport: DeploymentTransport,
 ) {
     /**
      * Deployment Links Client - Fetch Links.
@@ -124,6 +124,10 @@ public class DeploymentLinksClient(
                 }
 
                 401 -> {
+                    if (readReason(body) == "key_changed") {
+                        throw DeploymentException(DeploymentIssue.KeyChanged)
+                    }
+
                     throw DeploymentException(DeploymentIssue.InvalidCredentials)
                 }
 
@@ -146,6 +150,34 @@ public class DeploymentLinksClient(
                 json.decodeFromString(DeploymentLinksResponse.serializer(), body)
             } catch (exception: IllegalArgumentException) {
                 throw DeploymentException(DeploymentIssue.UnreadableResponse)
+            }
+        }
+
+        /**
+         * Deployment Links Client - Read Reason.
+         *
+         * Reads the "reason" field of an error body, such as "key_changed",
+         * or an empty string when the body has none or isn't JSON.
+         *
+         * @param body - Body.
+         *
+         * @return String
+         *
+         * @since UNRELEASED
+         */
+        public fun readReason(body: String): String {
+            return try {
+                val bodyElement = json.parseToJsonElement(body)
+                val bodyObject = bodyElement.jsonObject
+                val reasonElement = bodyObject["reason"]
+
+                if (reasonElement == null) {
+                    ""
+                } else {
+                    reasonElement.jsonPrimitive.content
+                }
+            } catch (exception: IllegalArgumentException) {
+                ""
             }
         }
 

@@ -2,16 +2,33 @@ package io.cbnventures.brandedshortlinks.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.cbnventures.brandedshortlinks.billing.PlayBillingGateway
+import io.cbnventures.brandedshortlinks.billing.PurchaseHost
+import io.cbnventures.brandedshortlinks.billing.PurchaseState
+import io.cbnventures.brandedshortlinks.billing.PurchaseStore
+import io.cbnventures.brandedshortlinks.billing.UnavailableBillingGateway
+import io.cbnventures.brandedshortlinks.data.AccessKeyReplacementException
 import io.cbnventures.brandedshortlinks.data.AppAppearance
 import io.cbnventures.brandedshortlinks.data.AppLink
 import io.cbnventures.brandedshortlinks.data.AppSettingsStorage
+import io.cbnventures.brandedshortlinks.data.CreatedAccessToken
+import io.cbnventures.brandedshortlinks.data.DeploymentEditing
+import io.cbnventures.brandedshortlinks.data.DeploymentException
+import io.cbnventures.brandedshortlinks.data.DeploymentIssue
+import io.cbnventures.brandedshortlinks.data.DeploymentLink
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.data.DeploymentStore
+import io.cbnventures.brandedshortlinks.data.EditingException
+import io.cbnventures.brandedshortlinks.data.EditingIssue
+import io.cbnventures.brandedshortlinks.data.EditingSessionId
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -44,7 +61,296 @@ public class AppViewModel(
      * @since 2.2.0
      */
     private val appSettingsStorage: AppSettingsStorage,
+
+    /**
+     * App View Model - Billing Gateway.
+     *
+     * Reaches Google Play for the editing purchase; tests and screenshot
+     * scenes use one that never does.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val billingGateway: PlayBillingGateway = UnavailableBillingGateway(),
 ) : ViewModel() {
+    /**
+     * App View Model - Purchase Store.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val purchaseStore: PurchaseStore = PurchaseStore(this.billingGateway, this.viewModelScope)
+
+    /**
+     * App View Model - Purchase State.
+     *
+     * @since UNRELEASED
+     */
+    public val purchaseState: StateFlow<PurchaseState> = this.purchaseStore.state
+
+    /**
+     * App View Model - Mutable Rescan Issue.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val mutableRescanIssue: MutableStateFlow<RescanIssue?> = MutableStateFlow(null)
+
+    /**
+     * App View Model - Rescan Issue.
+     *
+     * Why the last re-scan of a changed access key didn't work.
+     *
+     * @since UNRELEASED
+     */
+    public val rescanIssue: StateFlow<RescanIssue?> = this.mutableRescanIssue.asStateFlow()
+
+    /**
+     * App View Model - Mutable Created Access Token.
+     *
+     * Held in memory on the view model so a newly created one-time access key
+     * survives configuration changes without being written to saved instance
+     * state.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val mutableCreatedAccessToken: MutableStateFlow<CreatedAccessToken?> = MutableStateFlow(null)
+
+    /**
+     * App View Model - Created Access Token.
+     *
+     * The one-time access token currently shown in the Created Token sheet, or
+     * null once dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public val createdAccessToken: StateFlow<CreatedAccessToken?> = this.mutableCreatedAccessToken.asStateFlow()
+
+    /**
+     * App View Model - Show Created Access Token.
+     *
+     * @param token - Token.
+     *
+     * @since UNRELEASED
+     */
+    public fun showCreatedAccessToken(token: CreatedAccessToken) {
+        this.mutableCreatedAccessToken.value = token
+    }
+
+    /**
+     * App View Model - Dismiss Created Access Token.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissCreatedAccessToken() {
+        this.mutableCreatedAccessToken.value = null
+    }
+
+    /**
+     * App View Model - On Resume.
+     *
+     * Re-checks the Google Play purchase each time the app comes back.
+     *
+     * @since UNRELEASED
+     */
+    public fun onResume() {
+        this.viewModelScope.launch {
+            this@AppViewModel.purchaseStore.refresh()
+        }
+    }
+
+    /**
+     * App View Model - Buy Editing.
+     *
+     * @param host - Host.
+     *
+     * @since UNRELEASED
+     */
+    public fun buyEditing(host: PurchaseHost) {
+        this.viewModelScope.launch {
+            this@AppViewModel.purchaseStore.purchase(host)
+        }
+    }
+
+    /**
+     * App View Model - Restore Purchase.
+     *
+     * @since UNRELEASED
+     */
+    public fun restorePurchase() {
+        this.viewModelScope.launch {
+            this@AppViewModel.purchaseStore.restore()
+        }
+    }
+
+    /**
+     * App View Model - Load Product.
+     *
+     * Retries reading the price when the unlock sheet opens without one.
+     *
+     * @since UNRELEASED
+     */
+    public fun loadProductIfNeeded() {
+        if (this.purchaseStore.state.value.product != null) {
+            return
+        }
+
+        this.viewModelScope.launch {
+            this@AppViewModel.purchaseStore.loadProduct()
+        }
+    }
+
+    /**
+     * App View Model - Dismiss Purchase Issue.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissPurchaseIssue() {
+        this.purchaseStore.dismissIssue()
+    }
+
+    /**
+     * App View Model - Dismiss Unlocked Notice.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissUnlockedNotice() {
+        this.purchaseStore.dismissUnlockedNotice()
+    }
+
+    /**
+     * App View Model - Is Purchased.
+     *
+     * @since UNRELEASED
+     */
+    public val isPurchased: Boolean
+        get() = this.purchaseStore.state.value.isUnlocked
+
+    /**
+     * App View Model - Reader.
+     *
+     * Returns the editor for reads in the given session, or null.
+     *
+     * @param sessionId - Session ID.
+     *
+     * @return DeploymentEditing?
+     *
+     * @since UNRELEASED
+     */
+    public fun reader(sessionId: EditingSessionId): DeploymentEditing? {
+        return this.deploymentStore.reader(sessionId)
+    }
+
+    /**
+     * App View Model - Run Editing.
+     *
+     * Runs a change in the view model's scope, so it finishes even when the
+     * form closes, and hands the result back. A failure that isn't an
+     * editing issue is reported as an unreadable response.
+     *
+     * @param action - Action.
+     * @param onResult - On result.
+     *
+     * @since UNRELEASED
+     */
+    public fun <Value> runEditing(action: suspend (DeploymentStore) -> Value, onResult: (Value?, EditingIssue?) -> Unit) {
+        this.viewModelScope.launch {
+            val outcome = try {
+                Pair(action(this@AppViewModel.deploymentStore), null)
+            } catch (exception: EditingException) {
+                Pair(null, exception.issue)
+            } catch (exception: DeploymentException) {
+                Pair(null, EditingIssue.fromDeploymentIssue(exception.issue))
+            }
+
+            onResult(outcome.first, outcome.second)
+        }
+    }
+
+    /**
+     * App View Model - Handle Editing Issue.
+     *
+     * Lets a read that failed update the offline and key-changed state.
+     *
+     * @param issue - Issue.
+     * @param sessionId - Session ID.
+     *
+     * @since UNRELEASED
+     */
+    public fun handleEditingIssue(issue: EditingIssue, sessionId: EditingSessionId) {
+        this.viewModelScope.launch {
+            this@AppViewModel.deploymentStore.handleEditingError(issue, sessionId.generation)
+        }
+    }
+
+    /**
+     * App View Model - Delete Link.
+     *
+     * Deletes a link from the list or detail screen; failures show in the
+     * editing alert. A successful delete drops the link from the list, which
+     * closes its detail screen.
+     *
+     * @param link - Link.
+     * @param sessionId - Session ID.
+     *
+     * @since UNRELEASED
+     */
+    public fun deleteLink(link: DeploymentLink, sessionId: EditingSessionId) {
+        this.viewModelScope.launch {
+            this@AppViewModel.deploymentStore.deleteLinkShowingIssues(link, sessionId, this@AppViewModel.isPurchased)
+        }
+    }
+
+    /**
+     * App View Model - Dismiss Editing Issue.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissEditingIssue() {
+        this.deploymentStore.dismissEditingIssue()
+    }
+
+    /**
+     * App View Model - Rescan Access Key.
+     *
+     * Applies a scanned QR code to the Worker whose key changed. A code for
+     * another Worker changes nothing.
+     *
+     * @param scannedText - Scanned text.
+     *
+     * @since UNRELEASED
+     */
+    public fun rescanAccessKey(scannedText: String) {
+        val appLink = AppLink.parse(scannedText)
+
+        if (appLink !is AppLink.AddWorker) {
+            this.mutableRescanIssue.value = RescanIssue.DifferentWorker
+
+            return
+        }
+
+        this.viewModelScope.launch {
+            try {
+                this@AppViewModel.deploymentStore.replaceAccessKey(appLink)
+
+                this@AppViewModel.mutableRescanIssue.value = null
+            } catch (exception: AccessKeyReplacementException) {
+                this@AppViewModel.mutableRescanIssue.value = RescanIssue.DifferentWorker
+            } catch (exception: DeploymentException) {
+                this@AppViewModel.mutableRescanIssue.value = RescanIssue.Failed(exception.issue)
+            }
+        }
+    }
+
+    /**
+     * App View Model - Dismiss Rescan Issue.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissRescanIssue() {
+        this.mutableRescanIssue.value = null
+    }
     /**
      * App View Model - Deployment State.
      *
@@ -74,6 +380,24 @@ public class AppViewModel(
      * @since 2.2.0
      */
     public val appearance: StateFlow<AppAppearance> = this.mutableAppearance.asStateFlow()
+
+    /**
+     * App View Model - Mutable Is Edit In App Dismissed.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val mutableIsEditInAppDismissed: MutableStateFlow<Boolean> = MutableStateFlow(this.appSettingsStorage.loadEditInAppDismissed())
+
+    /**
+     * App View Model - Is Edit In App Dismissed.
+     *
+     * Reports whether the "Edit in the App" card was dismissed; the choice
+     * is remembered across launches.
+     *
+     * @since UNRELEASED
+     */
+    public val isEditInAppDismissed: StateFlow<Boolean> = this.mutableIsEditInAppDismissed.asStateFlow()
 
     /**
      * App View Model - Add Worker Flow.
@@ -160,6 +484,18 @@ public class AppViewModel(
         this.viewModelScope.launch {
             this@AppViewModel.deploymentStore.restoreWorkers()
         }
+
+        this.viewModelScope.launch {
+            this@AppViewModel.deploymentStore.state
+                .map { deploymentState -> deploymentState.sessionId }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    this@AppViewModel.mutableCreatedAccessToken.value = null
+                }
+        }
+
+        this.purchaseStore.start()
     }
 
     /**
@@ -345,6 +681,19 @@ public class AppViewModel(
     }
 
     /**
+     * App View Model - Dismiss Edit In App.
+     *
+     * Hides the "Edit in the App" card and remembers it for later launches.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissEditInApp() {
+        this.appSettingsStorage.saveEditInAppDismissed(true)
+
+        this.mutableIsEditInAppDismissed.value = true
+    }
+
+    /**
      * App View Model - Set Appearance.
      *
      * Saves the picked appearance and publishes it, which re-themes every
@@ -458,4 +807,38 @@ public class AppViewModel(
             this.addWorkerFlow.reset(isFirstWorker = true)
         }
     }
+}
+
+/**
+ * Rescan Issue.
+ *
+ * Why a re-scan of a changed access key didn't work.
+ *
+ * @since UNRELEASED
+ */
+public sealed interface RescanIssue {
+    /**
+     * Rescan Issue - Different Worker.
+     *
+     * The QR code is for another Worker, or isn't a setup code.
+     *
+     * @since UNRELEASED
+     */
+    public data object DifferentWorker : RescanIssue
+
+    /**
+     * Rescan Issue - Failed.
+     *
+     * The new key didn't work.
+     *
+     * @since UNRELEASED
+     */
+    public data class Failed(
+        /**
+         * Rescan Issue - Failed - Issue.
+         *
+         * @since UNRELEASED
+         */
+        public val issue: DeploymentIssue,
+    ) : RescanIssue
 }

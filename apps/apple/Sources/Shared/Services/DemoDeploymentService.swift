@@ -38,12 +38,29 @@ internal enum DemoDeploymentService {
     /// - Since: 2.2.0
     ///
     internal static var response: DeploymentLinksResponse {
+        return DemoDeploymentService.response(links: DemoDeploymentService.sampleLinks);
+    }
+
+    ///
+    /// Demo Deployment Service - Response with links.
+    ///
+    /// Sample links response holding the given links, such as the demo's
+    /// links after an edit. The demo acts as a Database-mode Worker.
+    ///
+    /// - Parameter links: Links.
+    ///
+    /// - Returns: The response.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func response(links: [DeploymentLink]) -> DeploymentLinksResponse {
         let deployment = DeploymentSummary(
             name: DemoDeploymentService.workerName,
             baseURL: DemoDeploymentService.baseURL,
-            fallbackURL: DemoDeploymentService.baseURL
+            fallbackURL: DemoDeploymentService.baseURL,
+            mode: DeploymentMode.database.rawValue,
+            apiV2: true
         );
-        let links = DemoDeploymentService.sampleLinks;
 
         return DeploymentLinksResponse(
             apiVersion: DeploymentLinksService.supportedAPIVersion,
@@ -56,11 +73,12 @@ internal enum DemoDeploymentService {
     /// Demo Deployment Service - Sample links.
     ///
     /// Short links to public CBN Ventures pages, spread across every redirect
-    /// status code and including nested shortcodes.
+    /// status code and including nested shortcodes. Each one has an ID, an
+    /// ETag, and fixed sample clicks, so the demo can be edited.
     ///
     /// - Since: 2.2.0
     ///
-    private static var sampleLinks: [DeploymentLink] {
+    internal static var sampleLinks: [DeploymentLink] {
         return [
             DemoDeploymentService.makeLink(shortcode: "/docs", httpResponse: 302, redirectURL: "https://bsl.cbnventures.io/"),
             DemoDeploymentService.makeLink(shortcode: "/github", httpResponse: 301, redirectURL: "https://github.com/cbnventures"),
@@ -92,12 +110,16 @@ internal enum DemoDeploymentService {
     ///
     private static func makeLink(shortcode: String, httpResponse: Int, redirectURL: String) -> DeploymentLink {
         let brandedURL = "\(DemoDeploymentService.baseURL)\(shortcode)";
+        let sampleClicks = DemoEditingService.sampleClicks(linkID: shortcode, days: ClickRange.sevenDays.rawValue, hasClicks: true, today: Date());
 
         return DeploymentLink(
             shortcode: shortcode,
             httpResponse: httpResponse,
             redirectURL: redirectURL,
-            brandedURL: brandedURL
+            brandedURL: brandedURL,
+            databaseID: shortcode,
+            etag: "demo-etag\(shortcode)",
+            clicksSevenDays: sampleClicks.total
         );
     }
 }

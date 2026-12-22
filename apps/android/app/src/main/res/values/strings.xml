@@ -84,6 +84,7 @@
     <string name="links_load_failed_title">Couldn\'t Load Links</string>
     <string name="links_empty_title">No Links Yet</string>
     <string name="links_empty_message">This Worker doesn\'t have any short links. Add one with the CLI, then redeploy.</string>
+    <string name="links_select_prompt">Select a link to see its details.</string>
     <string name="links_summary_loading">Loading links…</string>
     <string name="links_summary_with_status">%1$s · %2$s</string>
     <string name="links_summary_updating">Updating…</string>
@@ -173,4 +174,147 @@
     <string name="library_kotlin_stdlib">Kotlin Standard Library</string>
     <string name="library_kotlinx_coroutines">kotlinx.coroutines</string>
     <string name="library_kotlinx_serialization">kotlinx.serialization</string>
+    <string name="library_zxing">ZXing</string>
+    <string name="license_holder_zxing">Copyright © ZXing authors</string>
+
+    <!-- Database mode: unlock. -->
+    <string name="edit_card_title">Edit in the App</string>
+    <string name="edit_card_message">Create and edit links, trackers and access tokens right here.</string>
+    <string name="unlock_title">Unlock Editing</string>
+    <string name="action_buy_for">Buy for %1$s</string>
+    <string name="action_buy">Buy</string>
+    <string name="action_restore_purchase">Restore Purchase</string>
+    <string name="purchase_pending">Purchase pending</string>
+    <string name="editing_unlocked">Editing Unlocked</string>
+    <string name="purchase_failed">The purchase didn\'t go through. Try again.</string>
+    <string name="purchase_store_unavailable">Google Play isn\'t available right now. Try again later.</string>
+    <string name="purchase_product_unavailable">Editing can\'t be bought on Google Play yet. Try again later.</string>
+    <string name="purchase_nothing_to_restore">No purchase was found for this Google Account.</string>
+
+    <!-- Full App Access: product name, same as the Play product. -->
+    <string name="full_app_access_title">Full App Access</string>
+
+    <!-- Full App Access: approved copy. -->
+    <string name="full_app_access_settings_summary">Edit links, trackers and access tokens from the app.</string>
+    <string name="full_app_access_settings_summary_unlocked">Editing is on for all your Workers.</string>
+    <string name="full_app_access_chip">One-time purchase · All your Workers</string>
+    <string name="full_app_access_description">Create, edit and manage your links, trackers and access tokens in the app.</string>
+    <string name="full_app_access_feature_links">Create, edit and delete short links</string>
+    <string name="full_app_access_feature_trackers">Add and change click trackers</string>
+    <string name="full_app_access_feature_access_tokens">Create and revoke access tokens</string>
+    <string name="full_app_access_feature_worker_settings">Change settings like the fallback URL</string>
+    <string name="full_app_access_includes">Includes</string>
+    <string name="full_app_access_always_free">Always free</string>
+    <string name="full_app_access_pending_message">Editing unlocks once Google Play confirms the payment.</string>
+    <string name="full_app_access_unlocked_message">Thanks for your support. Editing is on for all your Workers.</string>
+    <string name="full_app_access_unlocked">Unlocked</string>
+    <string name="full_app_access_always_free_items">Viewing links and clicks, the CLI and the demo stay free.</string>
+
+    <!-- Database mode: Worker. -->
+    <string name="mode_database">Database</string>
+    <string name="worker_role">Role</string>
+    <string name="role_viewer">Viewer</string>
+    <string name="role_editor">Editor</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_viewer_description">Can see links and clicks.</string>
+    <string name="role_editor_description">Can also add, edit and delete links.</string>
+    <string name="role_admin_description">Can also manage trackers, access tokens, the fallback URL and the root page.</string>
+    <string name="worker_settings_title">Worker Settings</string>
+    <string name="field_fallback_url">Fallback URL</string>
+    <string name="field_root_page">Root Page</string>
+    <string name="root_page_description">Show the service or redirect page at the root</string>
+    <string name="worker_settings_viewer_footer">Only Admins can change these.</string>
+    <string name="worker_settings_admin_footer">Changes can take up to a minute.</string>
+    <string name="action_worker_details">Worker Details</string>
+
+    <!-- Database mode: links. -->
+    <string name="links_empty_database">Add your first short link.</string>
+    <string name="action_add_link">Add Link</string>
+    <string name="new_link_title">New Link</string>
+    <string name="edit_link_title">Edit Link</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_link">Delete Link</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_save">Save</string>
+    <string name="field_shortcode">Shortcode</string>
+    <string name="field_redirect_url">Redirect URL</string>
+    <string name="field_http_response">HTTP Response Code</string>
+    <string name="delete_named_title">Delete %1$s?</string>
+    <string name="delete_link_message">People who open this short link will see the fallback URL or a not-found page instead.</string>
+    <string name="link_issue_shortcode_required">Shortcode is required.</string>
+    <string name="link_issue_shortcode_invalid">Use a URL path with letters, numbers, hyphens, underscores, periods, tildes, and single slash separators.</string>
+    <string name="link_issue_redirect_required">Redirect URL is required.</string>
+    <string name="link_issue_redirect_invalid">Invalid URL.</string>
+
+    <!-- Database mode: clicks. -->
+    <string name="clicks_title">Clicks</string>
+    <string name="clicks_range_days">%1$d Days</string>
+    <plurals name="clicks_count">
+        <item quantity="one">%1$d click</item>
+        <item quantity="other">%1$d clicks</item>
+    </plurals>
+    <string name="clicks_empty">No clicks yet</string>
+
+    <!-- Database mode: trackers. -->
+    <string name="trackers_title">Trackers</string>
+    <string name="action_add_tracker">Add Tracker</string>
+    <string name="edit_tracker_title">Edit Tracker</string>
+    <string name="action_delete_tracker">Delete Tracker</string>
+    <string name="trackers_footer">Trackers fire on every short link.</string>
+    <string name="tracker_saved">Saved</string>
+    <string name="tracker_saved_hint">Saved · %1$s</string>
+    <string name="action_replace">Replace</string>
+    <string name="field_tracker_type">Tracker Type</string>
+    <string name="field_tracker_name">Tracker Name</string>
+    <string name="delete_tracker_message">This tracker stops firing right away.</string>
+    <string name="tracker_issue_name_required">Tracker name is required.</string>
+    <string name="tracker_issue_required">%1$s is required.</string>
+    <string name="tracker_issue_prefix">%1$s must start with %2$s.</string>
+
+    <!-- Database mode: access tokens. -->
+    <string name="access_tokens_title">Access Tokens</string>
+    <string name="new_token_title">New Token</string>
+    <string name="field_name">Name</string>
+    <string name="action_create">Create</string>
+    <string name="action_revoke">Revoke</string>
+    <string name="token_last_used">Last used %1$s</string>
+    <string name="token_never_used">Never used</string>
+    <string name="token_this_device">This device</string>
+    <string name="token_name_rule">Names use lowercase letters, digits, periods, underscores, and hyphens, up to 64 characters.</string>
+    <string name="token_created_message">Copy this access key now. It won\'t be shown again.</string>
+    <string name="token_created_qr">Scan to add this Worker on another device.</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share_setup_link">Share Setup Link</string>
+    <string name="token_setup_link_note">The setup link includes this access key. Share it only with people who should have this role.</string>
+    <string name="token_qr_description">QR code for the new access token</string>
+    <string name="revoke_title">Revoke %1$s?</string>
+    <string name="revoke_message">Apps using this token lose access right away.</string>
+    <string name="revoke_this_device_message">This device uses this token, so it will be signed out of this Worker right away.</string>
+
+    <!-- Database mode: notices and errors. -->
+    <string name="demo_editing_note">Editing is free in the demo. Changes reset when you exit.</string>
+    <string name="editing_unreachable">Changes can\'t be saved right now. %1$s</string>
+    <string name="issue_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="issue_key_changed">This Worker\'s access key changed. Scan the new QR code from your terminal.</string>
+    <string name="issue_different_worker">This QR code is for a different Worker.</string>
+    <string name="issue_link_conflict">This link changed since you opened it. Review the latest version, then save again.</string>
+    <string name="issue_tracker_conflict">This tracker changed since you opened it. Review the latest version, then save again.</string>
+    <string name="issue_link_removed">This link was removed since you opened it.</string>
+    <string name="issue_tracker_removed">This tracker was removed since you opened it.</string>
+    <string name="issue_writes_paused_restore">This Worker is being restored. Try again in a minute.</string>
+    <string name="issue_writes_paused_config">This Worker is switching to Config mode, so changes can\'t be saved in the app.</string>
+    <string name="issue_daily_limit">Cloudflare\'s daily database limit was reached. Changes can be saved again after %1$s. Short links keep working.</string>
+    <string name="issue_forbidden_role">Your access token can view this Worker but not change it.</string>
+    <string name="issue_locked">This Worker is being changed from the terminal. Try again in a minute.</string>
+    <string name="issue_last_admin">This is the last Admin token, so it can\'t be revoked.</string>
+    <string name="issue_shortcode_taken">Another link already uses this shortcode.</string>
+    <string name="issue_tracker_name_taken">Another tracker already uses the name \"%1$s\".</string>
+    <string name="issue_token_name_taken">Access token \"%1$s\" already exists.</string>
+    <string name="issue_reserved_shortcode">Shortcodes can\'t start with /__bsl/. That path is reserved for the app.</string>
+    <string name="issue_invalid_request">The Worker didn\'t accept this change. Check the fields, then try again.</string>
+    <string name="issue_outdated_worker">Update this Worker to manage it from the app.</string>
+    <string name="issue_blocked_by_security_rules">Cloudflare\'s security rules blocked this request before it reached the Worker. If you use a WAF or allow-list rule, allow every path that starts with /__bsl/.</string>
+    <string name="issue_session_changed">A different Worker is open now, so this change wasn\'t sent.</string>
+    <string name="issue_editing_locked">Unlock Editing to save changes.</string>
 </resources>

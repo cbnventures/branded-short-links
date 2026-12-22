@@ -80,6 +80,17 @@ public sealed interface DeploymentIssue {
     public data object InvalidCredentials : DeploymentIssue
 
     /**
+     * Deployment Issue - Key Changed.
+     *
+     * Raised when the Worker answers HTTP 401 with the "key_changed" reason:
+     * a deploy replaced this access key, so the person scans the new QR code
+     * from the terminal.
+     *
+     * @since UNRELEASED
+     */
+    public data object KeyChanged : DeploymentIssue
+
+    /**
      * Deployment Issue - App Access Unavailable.
      *
      * Raised when the Worker answers HTTP 404, either because app access is
@@ -199,6 +210,16 @@ public sealed interface DeploymentIssue {
  * @since 2.2.0
  */
 public enum class ConnectionFailure {
+    /**
+     * Connection Failure - Offline.
+     *
+     * Used when the request failed while the device had no usable network,
+     * so the app shows "You're offline" and turns editing off.
+     *
+     * @since UNRELEASED
+     */
+    Offline,
+
     /**
      * Connection Failure - Host Not Found.
      *

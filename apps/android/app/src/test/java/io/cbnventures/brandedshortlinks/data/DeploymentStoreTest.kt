@@ -491,6 +491,13 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
     public var appearance: AppAppearance = AppAppearance.System
 
     /**
+     * Fake App Settings Storage - Is Edit In App Dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public var isEditInAppDismissed: Boolean = false
+
+    /**
      * Fake App Settings Storage - Load Selected Worker ID.
      *
      * Returns the remembered Worker.
@@ -540,5 +547,27 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      */
     public override fun saveAppearance(appearance: AppAppearance) {
         this.appearance = appearance
+    }
+
+    /**
+     * Fake App Settings Storage - Load Edit In App Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadEditInAppDismissed(): Boolean {
+        return this.isEditInAppDismissed
+    }
+
+    /**
+     * Fake App Settings Storage - Save Edit In App Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveEditInAppDismissed(isDismissed: Boolean) {
+        this.isEditInAppDismissed = isDismissed
     }
 }

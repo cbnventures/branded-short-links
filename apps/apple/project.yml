@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "2.2.3"
-    CURRENT_PROJECT_VERSION: "13"
+    MARKETING_VERSION: "2.3.0"
+    CURRENT_PROJECT_VERSION: "15"
     GENERATE_INFOPLIST_FILE: YES
 targets:
   Apple:
@@ -113,6 +113,8 @@ targets:
           - "**/.junie"
           - "**/.roo"
           - "**/.windsurf"
+      - path: StoreKit/FullAppAccess.storekit
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.cbnventures.brandedshortlinks.tests
@@ -127,6 +129,8 @@ schemes:
       targets:
         Apple: all
         AppleTests: [test]
+    run:
+      storeKitConfiguration: StoreKit/FullAppAccess.storekit
     test:
       targets:
         - AppleTests

@@ -21,11 +21,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +79,11 @@ import io.cbnventures.brandedshortlinks.ui.common.rememberCopyFeedbackState
  * @param onOpenLink - On open link.
  * @param initialSearchText - Initial search text.
  * @param isShowingWorkerSwitcherInitially - Is showing worker switcher initially.
+ * @param onAddLink - On add link; shows the "Add Link" button when set.
+ * @param onEditLink - On edit link, offered in the long-press menu when set.
+ * @param onDeleteLink - On delete link, offered in the long-press menu when set.
+ * @param notices - Database-mode notices shown above the list.
+ * @param selectedLinkKey - List key of the link open in the detail pane beside this list, or null.
  *
  * @since 2.2.0
  */
@@ -94,6 +101,11 @@ public fun LinksScreen(
     onOpenLink: (DeploymentLink) -> Unit,
     initialSearchText: String = "",
     isShowingWorkerSwitcherInitially: Boolean = false,
+    onAddLink: (() -> Unit)? = null,
+    onEditLink: ((DeploymentLink) -> Unit)? = null,
+    onDeleteLink: ((DeploymentLink) -> Unit)? = null,
+    notices: @Composable () -> Unit = {},
+    selectedLinkKey: String? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -123,7 +135,22 @@ public fun LinksScreen(
         }
     }
 
-    Scaffold(containerColor = BrandSurfaces.pageBackground) { innerPadding ->
+    Scaffold(
+        containerColor = BrandSurfaces.pageBackground,
+        floatingActionButton = {
+            if (onAddLink != null) {
+                ExtendedFloatingActionButton(
+                    text = {
+                        Text(text = stringResource(R.string.action_add_link))
+                    },
+                    icon = {
+                        Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
+                    },
+                    onClick = onAddLink,
+                )
+            }
+        },
+    ) { innerPadding ->
         val topPadding = innerPadding.calculateTopPadding()
         val startPadding = innerPadding.calculateStartPadding(layoutDirection)
         val endPadding = innerPadding.calculateEndPadding(layoutDirection)
@@ -170,7 +197,12 @@ public fun LinksScreen(
                             .fillMaxSize()
                             .topFade(TOP_FADE_HEIGHT)
                             .bottomFade(BOTTOM_FADE_HEIGHT),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = TOP_FADE_HEIGHT, bottom = bottomPadding + 24.dp),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = TOP_FADE_HEIGHT,
+                            bottom = bottomPadding + if (onAddLink != null) 96.dp else 24.dp,
+                        ),
                     ) {
                         if (deploymentState.isDemo) {
                             item(key = "demo-banner") {
@@ -181,9 +213,14 @@ public fun LinksScreen(
                             }
                         }
 
+                        item(key = "database-notices") {
+                            notices()
+                        }
+
                         val refreshIssue = deploymentState.refreshIssue
 
-                        if (deploymentState.hasLoadedLinks && refreshIssue != null) {
+                        // A changed key shows its own notice with "Scan QR Code" instead.
+                        if (deploymentState.hasLoadedLinks && refreshIssue != null && !deploymentState.isKeyChanged) {
                             item(key = "refresh-issue") {
                                 RefreshIssueBanner(
                                     modifier = Modifier.padding(bottom = 12.dp),
@@ -216,7 +253,7 @@ public fun LinksScreen(
                         } else {
                             val lastLinkIndex = visibleLinks.lastIndex
 
-                            itemsIndexed(items = visibleLinks, key = { _, link -> link.shortcode }) { linkIndex, link ->
+                            itemsIndexed(items = visibleLinks, key = { _, link -> link.listKey }) { linkIndex, link ->
                                 val isFirstLink = linkIndex == 0
                                 val isLastLink = linkIndex == lastLinkIndex
                                 val topCorner = if (isFirstLink) CARD_CORNER else 0.dp
@@ -228,12 +265,14 @@ public fun LinksScreen(
                                     bottomEnd = bottomCorner,
                                 )
                                 val copiedConfirmation = stringResource(R.string.copied_value_toast, link.displayBrandedUrl)
+                                val isSelected = link.listKey == selectedLinkKey
+                                val rowBackground = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else BrandSurfaces.cardBackground
 
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(segmentShape)
-                                        .background(BrandSurfaces.cardBackground),
+                                        .background(rowBackground),
                                 ) {
                                     LinkRow(
                                         link = link,
@@ -248,6 +287,8 @@ public fun LinksScreen(
                                             )
                                         },
                                         onOpen = { onOpenLink(link) },
+                                        onEdit = if (onEditLink != null && link.isEditable) ({ onEditLink(link) }) else null,
+                                        onDelete = if (onDeleteLink != null && link.isEditable) ({ onDeleteLink(link) }) else null,
                                     )
 
                                     if (!isLastLink) {

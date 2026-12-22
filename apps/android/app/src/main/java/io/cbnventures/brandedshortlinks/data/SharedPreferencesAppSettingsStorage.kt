@@ -135,6 +135,32 @@ public class SharedPreferencesAppSettingsStorage(
     }
 
     /**
+     * Shared Preferences App Settings Storage - Load Edit In App Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadEditInAppDismissed(): Boolean {
+        return this.preferences.getBoolean(KEY_EDIT_IN_APP_DISMISSED, false)
+    }
+
+    /**
+     * Shared Preferences App Settings Storage - Save Edit In App Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveEditInAppDismissed(isDismissed: Boolean) {
+        this.writeScope.launch {
+            this@SharedPreferencesAppSettingsStorage.preferences.edit()
+                .putBoolean(KEY_EDIT_IN_APP_DISMISSED, isDismissed)
+                .apply()
+        }
+    }
+
+    /**
      * Shared Preferences App Settings Storage - Companion.
      *
      * Holds the file and key names used for the plain settings.
@@ -174,5 +200,16 @@ public class SharedPreferencesAppSettingsStorage(
          * @since 2.2.0
          */
         private const val KEY_APPEARANCE: String = "app_appearance"
+
+        /**
+         * Shared Preferences App Settings Storage - Key Edit In App Dismissed.
+         *
+         * Names the preference remembering that the "Edit in the App" card
+         * was dismissed.
+         *
+         * @private
+         * @since UNRELEASED
+         */
+        private const val KEY_EDIT_IN_APP_DISMISSED: String = "edit_in_app_dismissed"
     }
 }

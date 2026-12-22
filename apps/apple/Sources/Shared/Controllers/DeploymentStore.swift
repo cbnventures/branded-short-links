@@ -123,6 +123,97 @@ internal final class DeploymentStore: ObservableObject {
     @Published internal var pendingAddWorkerLink: AddWorkerLink? = nil;
 
     ///
+    /// Deployment Store - Access.
+    ///
+    /// Mode of the Worker on screen and the role of the access token in use,
+    /// from the v2 session, or nil for a Worker that doesn't answer v2.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var access: DeploymentAccess? = nil;
+
+    ///
+    /// Deployment Store - Editing notice.
+    ///
+    /// Why a Database-mode Worker can't be edited from the app, such as an
+    /// older Worker, shown in the warning card.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var editingNotice: String? = nil;
+
+    ///
+    /// Deployment Store - Worker unavailable reason.
+    ///
+    /// Why the last refresh couldn't read the Worker's mode and role (the
+    /// v1 links loaded, v2 didn't answer), or nil. The last known access is
+    /// kept while it is set, and changes are blocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var workerUnavailableReason: DeploymentEditingError? = nil;
+
+    ///
+    /// Deployment Store - Links unavailable reason.
+    ///
+    /// Why the last refresh couldn't read the v2 links after the session
+    /// answered, or nil. The verified mode and role still apply; the v1
+    /// links are shown and changes are blocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var linksUnavailableReason: DeploymentEditingError? = nil;
+
+    ///
+    /// Deployment Store - Is offline.
+    ///
+    /// Whether the latest request failed for lack of a connection. The list
+    /// stays read-only until a refresh succeeds.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var isOffline: Bool = false;
+
+    ///
+    /// Deployment Store - Is key changed.
+    ///
+    /// Whether the Worker said its access key changed, which shows the
+    /// re-scan state.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var isKeyChanged: Bool = false;
+
+    ///
+    /// Deployment Store - Editing issue.
+    ///
+    /// Message from a change made outside a form, such as Delete from a
+    /// context menu, shown as an alert and cleared when read.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal var editingIssue: String? = nil;
+
+    ///
+    /// Deployment Store - Transport.
+    ///
+    /// Sends every request to a Worker. Tests swap in a fake.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var transport: DeploymentHTTPTransport = DeploymentLinksService.send;
+
+    ///
+    /// Deployment Store - Demo editor.
+    ///
+    /// The demo's in-memory backend, made fresh each time the demo starts so
+    /// changes reset when it ends.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var demoEditor: DemoEditingService? = nil;
+
+    ///
     /// Deployment Store - Open add worker flow count.
     ///
     /// Add Worker screens on screen right now. While one is open it takes an
@@ -151,6 +242,16 @@ internal final class DeploymentStore: ObservableObject {
     /// - Since: 2.2.0
     ///
     private var sessionGeneration: Int = 0;
+
+    ///
+    /// Deployment Store - Persists workers.
+    ///
+    /// Whether Worker changes are written to the Keychain and the last
+    /// selection to user defaults. Tests turn it off.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var persistsWorkers: Bool = true;
 
     ///
     /// Deployment Store - Constructor.
@@ -345,6 +446,529 @@ internal final class DeploymentStore: ObservableObject {
     }
 
     ///
+    /// Deployment Store - Is database mode.
+    ///
+    /// Whether the Worker on screen, or the demo, keeps its links in a
+    /// database, which brings the Clicks card and the editing screens.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isDatabaseMode: Bool {
+        guard let access = self.access else {
+            return false;
+        }
+
+        return access.mode == .database;
+    }
+
+    ///
+    /// Deployment Store - Role.
+    ///
+    /// Role of the access token in use on a Database-mode Worker, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var role: DeploymentRole? {
+        guard self.isDatabaseMode, let access = self.access else {
+            return nil;
+        }
+
+        return access.role;
+    }
+
+    ///
+    /// Deployment Store - Can reach editing.
+    ///
+    /// Whether the Worker can take changes right now: Database mode, online,
+    /// the access key still works, and the Worker is new enough.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var canReachEditing: Bool {
+        return self.isDatabaseMode && !self.isOffline && !self.isKeyChanged && self.editingNotice == nil;
+    }
+
+    ///
+    /// Deployment Store - Can edit links.
+    ///
+    /// Whether the add, edit, and delete controls for links show: an Editor
+    /// or Admin on a reachable Database-mode Worker. A Viewer never sees them.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var canEditLinks: Bool {
+        guard self.canReachEditing, let role = self.role else {
+            return false;
+        }
+
+        return role.canEditLinks;
+    }
+
+    ///
+    /// Deployment Store - Can manage worker.
+    ///
+    /// Whether Trackers, Access Tokens, and editable Worker settings show:
+    /// an Admin on a reachable Database-mode Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var canManageWorker: Bool {
+        guard self.canReachEditing, let role = self.role else {
+            return false;
+        }
+
+        return role.canManageWorker;
+    }
+
+    ///
+    /// Deployment Store - Editor.
+    ///
+    /// Backend the editing screens talk to: the demo's in-memory one, or the
+    /// Worker's v2 API in Database mode. Nil when nothing can be edited.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var editor: (any DeploymentEditing)? {
+        switch self.session {
+            case .noWorker: do {
+                return nil;
+            }
+
+            case .demo: do {
+                return self.demoEditor;
+            }
+
+            case .worker(let credentials): do {
+                guard self.isDatabaseMode else {
+                    return nil;
+                }
+
+                return DeploymentAPIClient(credentials: credentials, transport: self.transport);
+            }
+        }
+    }
+
+    ///
+    /// Deployment Store - Has admin role.
+    ///
+    /// Whether the last verified role is Admin, whatever the Worker's
+    /// reachability right now. Decides whether the Trackers, Access Tokens,
+    /// and Worker Settings screens exist, so they (and any form open on
+    /// them) stay put while the Worker is offline or briefly unavailable.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var hasAdminRole: Bool {
+        guard let role = self.role else {
+            return false;
+        }
+
+        return role.canManageWorker;
+    }
+
+    ///
+    /// Deployment Store - Session ID.
+    ///
+    /// Which session is open: the Worker or the demo, and the generation
+    /// that changes each time the session does. A form keeps the ID it was
+    /// opened with and sends nothing once it no longer matches.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var sessionID: DeploymentSessionID {
+        return DeploymentSessionID(generation: self.sessionGeneration, workerID: self.selectedWorkerID, isDemo: self.isDemo);
+    }
+
+    ///
+    /// Deployment Store - Editor for a session.
+    ///
+    /// The backend for a change, checked right before it is sent: the form's
+    /// session must still be open, editing must be unlocked (or the demo),
+    /// and the token's role must allow the change.
+    ///
+    /// - Parameter sessionID: Session the form was opened for.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    /// - Parameter permission: What the change needs.
+    ///
+    /// - Returns: The backend to send the change to.
+    ///
+    /// - Throws: A deployment editing error when the change can't be sent.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func editor(for sessionID: DeploymentSessionID, isPurchased: Bool, permission: EditingPermission) throws -> any DeploymentEditing {
+        guard sessionID == self.sessionID else {
+            throw DeploymentEditingError.sessionChanged;
+        }
+
+        guard EditingGate.isUnlocked(isPurchased: isPurchased, isDemo: self.isDemo) else {
+            throw DeploymentEditingError.editingLocked;
+        }
+
+        guard let editor = self.editor, let role = self.role else {
+            throw DeploymentEditingError.configMode;
+        }
+
+        guard permission.isAllowed(for: role) else {
+            throw DeploymentEditingError.forbiddenRole;
+        }
+
+        if let unreachableReason = self.editingUnreachableReason {
+            throw unreachableReason;
+        }
+
+        return editor;
+    }
+
+    ///
+    /// Deployment Store - Editing unreachable reason.
+    ///
+    /// Why changes can't reach the open Worker right now even though the form
+    /// may stay open: the device is offline, the access key changed, or the
+    /// Worker needs an update. Nil when changes can be sent. Save and menu
+    /// commands are refused while it is set; open forms keep their drafts.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var editingUnreachableReason: DeploymentEditingError? {
+        guard !self.isDemo else {
+            return nil;
+        }
+
+        if self.isKeyChanged {
+            return DeploymentEditingError.keyChanged;
+        }
+
+        if self.isOffline {
+            return DeploymentEditingError.connectionFailed(.notConnectedToInternet);
+        }
+
+        if let workerUnavailableReason = self.workerUnavailableReason {
+            return workerUnavailableReason;
+        }
+
+        if let linksUnavailableReason = self.linksUnavailableReason {
+            return linksUnavailableReason;
+        }
+
+        if self.editingNotice != nil {
+            return DeploymentEditingError.outdatedWorker;
+        }
+
+        return nil;
+    }
+
+    ///
+    /// Deployment Store - Editing unreachable message.
+    ///
+    /// The line an open form shows while its change can't be sent, such as
+    /// "Changes can't be saved right now. You're offline. …".
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var editingUnreachableMessage: String? {
+        guard let editingUnreachableReason = self.editingUnreachableReason, let reasonDescription = editingUnreachableReason.errorDescription else {
+            return nil;
+        }
+
+        return "Changes can't be saved right now. \(reasonDescription)";
+    }
+
+    ///
+    /// Deployment Store - Allows editing.
+    ///
+    /// Whether a form opened for the given session may stay open, so open
+    /// forms close as soon as the session, purchase, or role changes. Being
+    /// offline or a changed key doesn't close a form: it keeps its draft and
+    /// shows why it can't save until the Worker is reachable again.
+    ///
+    /// - Parameter sessionID: Session the form was opened for.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    /// - Parameter permission: What the change needs.
+    ///
+    /// - Returns: Whether the form may stay open.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func allowsEditing(for sessionID: DeploymentSessionID, isPurchased: Bool, permission: EditingPermission) -> Bool {
+        do {
+            _ = try self.editor(for: sessionID, isPurchased: isPurchased, permission: permission);
+
+            return true;
+        } catch let editingError as DeploymentEditingError where editingError == self.editingUnreachableReason {
+            // Every other check passed; only reachability is missing.
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    ///
+    /// Deployment Store - Can edit.
+    ///
+    /// Whether a change could be started on the open session right now. Uses
+    /// the same check as Save, so menus such as New Link can't disagree with
+    /// what a form may send. Config mode, a locked purchase, a role that
+    /// doesn't allow it, being offline, or a changed key answer false; the
+    /// demo never needs the purchase.
+    ///
+    /// - Parameter permission: What the change needs.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    ///
+    /// - Returns: Whether the change could be started.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func canEdit(_ permission: EditingPermission, isPurchased: Bool) -> Bool {
+        do {
+            _ = try self.editor(for: self.sessionID, isPurchased: isPurchased, permission: permission);
+
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    ///
+    /// Deployment Store - Empty links message.
+    ///
+    /// Message under "No links yet": in Database mode, an invitation to add
+    /// one; otherwise the existing CLI instruction.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var emptyLinksMessage: String {
+        if self.isDatabaseMode {
+            return "Add your first short link.";
+        }
+
+        return "Add one with the CLI, then redeploy.";
+    }
+
+    ///
+    /// Deployment Store - Save link.
+    ///
+    /// Creates a link, or changes the given one, and puts the saved version
+    /// in the list. Nothing is sent when the form's session is no longer
+    /// open, editing is locked, or the role can't change links.
+    ///
+    /// - Parameter draft: Draft.
+    /// - Parameter link: Link being edited, or nil for a new link.
+    /// - Parameter sessionID: Session the form was opened for.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    ///
+    /// - Returns: The saved link.
+    ///
+    /// - Throws: A deployment editing error to show on the form.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @discardableResult
+    internal func saveLink(_ draft: LinkDraft, editing link: DeploymentLink?, sessionID: DeploymentSessionID, isPurchased: Bool) async throws -> DeploymentLink {
+        let editor = try self.editor(for: sessionID, isPurchased: isPurchased, permission: .editLinks);
+        let requestGeneration = self.sessionGeneration;
+
+        do {
+            let savedLink: DeploymentLink;
+
+            if let link, let linkID = link.databaseID, let linkETag = link.etag {
+                savedLink = try await editor.updateLink(id: linkID, etag: linkETag, draft: draft);
+            } else {
+                savedLink = try await editor.createLink(draft);
+            }
+
+            if requestGeneration == self.sessionGeneration {
+                self.replaceLink(savedLink);
+            }
+
+            return savedLink;
+        } catch {
+            throw await self.handleEditingError(error, requestGeneration: requestGeneration);
+        }
+    }
+
+    ///
+    /// Deployment Store - Delete link.
+    ///
+    /// Deletes a link and takes it off the list, with the same checks as
+    /// Save.
+    ///
+    /// - Parameter link: Link.
+    /// - Parameter sessionID: Session the link was shown in.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    ///
+    /// - Throws: A deployment editing error.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func deleteLink(_ link: DeploymentLink, sessionID: DeploymentSessionID, isPurchased: Bool) async throws {
+        let editor = try self.editor(for: sessionID, isPurchased: isPurchased, permission: .editLinks);
+
+        guard let linkID = link.databaseID, let linkETag = link.etag else {
+            throw DeploymentEditingError.configMode;
+        }
+
+        let requestGeneration = self.sessionGeneration;
+
+        do {
+            try await editor.deleteLink(id: linkID, etag: linkETag);
+        } catch DeploymentEditingError.removed {
+            // Already gone: the list just catches up.
+        } catch {
+            throw await self.handleEditingError(error, requestGeneration: requestGeneration);
+        }
+
+        if requestGeneration == self.sessionGeneration {
+            self.links.removeAll { existingLink in existingLink.id == link.id };
+        }
+    }
+
+    ///
+    /// Deployment Store - Delete link showing issues.
+    ///
+    /// Deletes a link from a list action and shows a failure as an alert.
+    /// A deletion refused because the session changed says nothing, since
+    /// the list it came from is gone.
+    ///
+    /// - Parameter link: Link.
+    /// - Parameter sessionID: Session the link was shown in.
+    /// - Parameter isPurchased: Whether Full App Access is active.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func deleteLinkShowingIssues(_ link: DeploymentLink, sessionID: DeploymentSessionID, isPurchased: Bool) async {
+        do {
+            try await self.deleteLink(link, sessionID: sessionID, isPurchased: isPurchased);
+        } catch DeploymentEditingError.sessionChanged {
+            return;
+        } catch {
+            self.editingIssue = error.localizedDescription;
+        }
+    }
+
+    ///
+    /// Deployment Store - Link with ID.
+    ///
+    /// The loaded link with the given ID, such as the latest version of a
+    /// link after a conflict.
+    ///
+    /// - Parameter linkID: Link ID.
+    ///
+    /// - Returns: The link, or nil when it is gone.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func link(withID linkID: DeploymentLink.ID) -> DeploymentLink? {
+        return self.links.first { link in link.id == linkID };
+    }
+
+    ///
+    /// Deployment Store - Handle editing error.
+    ///
+    /// Notes what an editing error says about the Worker (offline, key
+    /// changed) and reloads the list when it is out of date.
+    ///
+    /// - Parameter error: Error.
+    /// - Parameter requestGeneration: Request generation.
+    ///
+    /// - Returns: The error to show.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func handleEditingError(_ error: Error, requestGeneration: Int? = nil) async -> DeploymentEditingError {
+        let editingError = DeploymentEditingError.from(error);
+
+        guard requestGeneration == nil || requestGeneration == self.sessionGeneration else {
+            return editingError;
+        }
+
+        if editingError.isOffline {
+            self.isOffline = true;
+        }
+
+        if editingError == .keyChanged {
+            self.isKeyChanged = true;
+            self.refreshIssue = editingError.errorDescription;
+        }
+
+        if editingError.needsRefresh && editingError != .keyChanged {
+            await self.refresh();
+        }
+
+        return editingError;
+    }
+
+    ///
+    /// Deployment Store - Replace access key.
+    ///
+    /// Puts the key from a scanned or pasted setup link on the Worker whose
+    /// key changed, after checking it works. A link for another Worker is
+    /// refused. Checking takes a moment, so the key is saved for that
+    /// Worker whatever is open by then, but only while its saved entry is
+    /// still the one the re-scan started from; newer credentials win. The
+    /// screen only switches to the new key when that Worker is still open.
+    ///
+    /// - Parameter addWorkerLink: Add worker link.
+    ///
+    /// - Throws: A key change error or a links service error.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func replaceAccessKey(with addWorkerLink: AddWorkerLink) async throws {
+        guard let selectedWorker = self.selectedWorker else {
+            throw AccessKeyReplacementError.differentWorker;
+        }
+
+        guard DeploymentStore.isSameWorker(addWorkerLink, as: selectedWorker) else {
+            throw AccessKeyReplacementError.differentWorker;
+        }
+
+        let credentials = DeploymentCredentials(
+            deploymentURL: selectedWorker.deploymentURL,
+            username: addWorkerLink.username,
+            accessKey: addWorkerLink.accessKey
+        );
+        let load = try await DeploymentAPIClient(credentials: credentials, transport: self.transport).loadWorker();
+
+        // Only replace the exact entry the re-scan started from. Removed, or
+        // re-added or re-keyed elsewhere while this key was being checked:
+        // keep what is saved now.
+        guard self.workers.contains(where: { worker in worker == selectedWorker }) else {
+            return;
+        }
+
+        self.workers = DeploymentStore.workers(self.workers, adding: credentials);
+        self.saveWorkers();
+
+        guard self.selectedWorkerID == credentials.id else {
+            return;
+        }
+
+        self.show(credentials);
+        self.apply(load);
+    }
+
+    ///
+    /// Deployment Store - Is same worker.
+    ///
+    /// Whether a setup link points at the given Worker's address.
+    ///
+    /// - Parameter addWorkerLink: Add worker link.
+    /// - Parameter worker: Worker.
+    ///
+    /// - Returns: Whether they match.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func isSameWorker(_ addWorkerLink: AddWorkerLink, as worker: DeploymentCredentials) -> Bool {
+        guard let linkURL = try? DeploymentCredentials.normalizedDeploymentURL(from: addWorkerLink.deploymentAddress) else {
+            return false;
+        }
+
+        return linkURL == worker.deploymentURL;
+    }
+
+    ///
     /// Deployment Store - Restore workers.
     ///
     /// Brings back the Workers saved by an earlier launch and shows the one
@@ -436,11 +1060,11 @@ internal final class DeploymentStore: ObservableObject {
             username: username,
             accessKey: accessKey
         );
-        let response = try await DeploymentLinksService.fetchLinks(credentials: credentials);
+        let load = try await DeploymentAPIClient(credentials: credentials, transport: self.transport).loadWorker();
 
         self.workers = DeploymentStore.workers(self.workers, adding: credentials);
         self.show(credentials);
-        self.apply(response);
+        self.apply(load);
         self.saveWorkers();
     }
 
@@ -490,7 +1114,9 @@ internal final class DeploymentStore: ObservableObject {
         if let nextWorker = self.workers.first {
             self.show(nextWorker);
         } else {
-            UserDefaults.standard.removeObject(forKey: DeploymentStore.selectedWorkerDefaultsKey);
+            if self.persistsWorkers {
+                UserDefaults.standard.removeObject(forKey: DeploymentStore.selectedWorkerDefaultsKey);
+            }
 
             self.clear(to: .noWorker);
         }
@@ -509,8 +1135,7 @@ internal final class DeploymentStore: ObservableObject {
             return;
         }
 
-        self.clear(to: .demo);
-        self.apply(DemoDeploymentService.response);
+        self.beginDemo();
     }
 
     ///
@@ -549,8 +1174,22 @@ internal final class DeploymentStore: ObservableObject {
             return;
         }
 
+        self.beginDemo();
+    }
+
+    ///
+    /// Deployment Store - Begin demo.
+    ///
+    /// Moves to the demo with fresh sample data and a fresh in-memory editing
+    /// backend, signed in as an Admin of a Database-mode Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func beginDemo() {
         self.clear(to: .demo);
+        self.demoEditor = DemoEditingService();
         self.apply(DemoDeploymentService.response);
+        self.access = DemoEditingService.access;
     }
 
     ///
@@ -752,7 +1391,7 @@ internal final class DeploymentStore: ObservableObject {
             case .noWorker:
                 return;
             case .demo:
-                self.apply(DemoDeploymentService.response);
+                await self.refreshDemo();
             case .worker(let credentials):
                 #if DEBUG
                 if ScreenshotScene.active != nil {
@@ -781,10 +1420,10 @@ internal final class DeploymentStore: ObservableObject {
 
         self.isRefreshing = true;
 
-        let response: DeploymentLinksResponse;
+        let load: DeploymentWorkerLoad;
 
         do {
-            response = try await DeploymentLinksService.fetchLinks(credentials: credentials);
+            load = try await DeploymentAPIClient(credentials: credentials, transport: self.transport).loadWorker();
         } catch {
             guard requestGeneration == self.sessionGeneration else {
                 return;
@@ -792,6 +1431,8 @@ internal final class DeploymentStore: ObservableObject {
 
             self.isRefreshing = false;
             self.refreshIssue = error.localizedDescription;
+            self.isOffline = DeploymentEditingError.from(error).isOffline;
+            self.isKeyChanged = DeploymentEditingError.from(error) == .keyChanged;
 
             return;
         }
@@ -801,7 +1442,51 @@ internal final class DeploymentStore: ObservableObject {
         }
 
         self.isRefreshing = false;
-        self.apply(response);
+        self.apply(load);
+    }
+
+    ///
+    /// Deployment Store - Refresh demo.
+    ///
+    /// Reloads the demo's links from its in-memory backend, so changes made
+    /// in the demo stay until it ends.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func refreshDemo() async {
+        guard let demoEditor = self.demoEditor else {
+            self.apply(DemoDeploymentService.response);
+
+            return;
+        }
+
+        let requestGeneration = self.sessionGeneration;
+        let demoLinks = (try? await demoEditor.links()) ?? [];
+
+        guard requestGeneration == self.sessionGeneration else {
+            return;
+        }
+
+        self.apply(DemoDeploymentService.response(links: demoLinks));
+        self.access = DemoEditingService.access;
+    }
+
+    ///
+    /// Deployment Store - Replace link.
+    ///
+    /// Puts a saved link in the list, replacing the version with the same ID
+    /// or adding it, in shortcode order.
+    ///
+    /// - Parameter link: Link.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func replaceLink(_ link: DeploymentLink) {
+        var updatedLinks = self.links.filter { existingLink in existingLink.id != link.id };
+
+        updatedLinks.append(link);
+
+        self.links = DeploymentLink.sortedByShortcode(updatedLinks);
     }
 
     ///
@@ -822,6 +1507,10 @@ internal final class DeploymentStore: ObservableObject {
             return;
         }
         #endif
+
+        guard self.persistsWorkers else {
+            return;
+        }
 
         UserDefaults.standard.set(worker.id, forKey: DeploymentStore.selectedWorkerDefaultsKey);
     }
@@ -850,6 +1539,14 @@ internal final class DeploymentStore: ObservableObject {
         self.hasLoadedLinks = false;
         self.lastRefreshDate = nil;
         self.refreshIssue = nil;
+        self.access = nil;
+        self.editingNotice = nil;
+        self.workerUnavailableReason = nil;
+        self.linksUnavailableReason = nil;
+        self.isOffline = false;
+        self.isKeyChanged = false;
+        self.editingIssue = nil;
+        self.demoEditor = nil;
     }
 
     ///
@@ -866,6 +1563,10 @@ internal final class DeploymentStore: ObservableObject {
             return;
         }
         #endif
+
+        guard self.persistsWorkers else {
+            return;
+        }
 
         guard !self.workers.isEmpty else {
             DeploymentKeychainService.delete();
@@ -896,5 +1597,168 @@ internal final class DeploymentStore: ObservableObject {
         self.hasLoadedLinks = true;
         self.lastRefreshDate = Date();
         self.refreshIssue = nil;
+        self.isOffline = false;
+        self.isKeyChanged = false;
+    }
+
+    ///
+    /// Deployment Store - Apply load.
+    ///
+    /// Publishes a Worker load: its links, plus the mode, role, and any
+    /// reason editing is off.
+    ///
+    /// - Parameter load: Load.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func apply(_ load: DeploymentWorkerLoad) {
+        self.apply(load.response);
+
+        // Only a verified answer changes the mode and role, and a verified
+        // one always does, even when a later read failed. When the v2 session
+        // was unavailable this time, the last known access stays, so open
+        // forms keep their drafts while changes are blocked.
+        if load.isAccessVerified {
+            self.access = load.access;
+        }
+
+        self.editingNotice = load.editingNotice;
+        self.workerUnavailableReason = load.unavailableReason;
+        self.linksUnavailableReason = load.linksUnavailableReason;
+
+        if let linksUnavailableReason = load.linksUnavailableReason, linksUnavailableReason.isOffline {
+            self.isOffline = true;
+        }
+    }
+}
+
+///
+/// Deployment Session ID.
+///
+/// Identifies one open session: the Worker (or the demo) and the store's
+/// generation, which changes on every switch, even back to the same Worker.
+///
+/// - Since: UNRELEASED
+///
+internal struct DeploymentSessionID: Hashable, Identifiable, Sendable {
+    ///
+    /// Deployment Session ID - ID.
+    ///
+    /// Itself, so a sheet can be presented for a session.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var id: DeploymentSessionID {
+        return self;
+    }
+
+    ///
+    /// Deployment Session ID - Generation.
+    ///
+    /// The store's session counter when the session opened.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let generation: Int;
+
+    ///
+    /// Deployment Session ID - Worker ID.
+    ///
+    /// The open Worker, or nil for the demo or no Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let workerID: DeploymentCredentials.ID?;
+
+    ///
+    /// Deployment Session ID - Is demo.
+    ///
+    /// Whether the demo is open.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let isDemo: Bool;
+}
+
+///
+/// Editing Permission.
+///
+/// What a change needs from the access token's role.
+///
+/// - Since: UNRELEASED
+///
+internal enum EditingPermission: Sendable {
+    ///
+    /// Editing Permission - Edit links.
+    ///
+    /// Add, edit, or delete links: Editor or Admin.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case editLinks;
+
+    ///
+    /// Editing Permission - Manage worker.
+    ///
+    /// Trackers, access tokens, and Worker settings: Admin only.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case manageWorker;
+
+    ///
+    /// Editing Permission - Is allowed.
+    ///
+    /// Whether the role may make this kind of change.
+    ///
+    /// - Parameter role: Role.
+    ///
+    /// - Returns: Whether it is allowed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func isAllowed(for role: DeploymentRole) -> Bool {
+        switch self {
+            case .editLinks: do {
+                return role.canEditLinks;
+            }
+
+            case .manageWorker: do {
+                return role.canManageWorker;
+            }
+        }
+    }
+}
+
+///
+/// Access Key Replacement Error.
+///
+/// Why a scanned or pasted link can't replace a changed access key.
+///
+/// - Since: UNRELEASED
+///
+internal enum AccessKeyReplacementError: LocalizedError, Equatable {
+    ///
+    /// Access Key Replacement Error - Different worker.
+    ///
+    /// The link is for another Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case differentWorker;
+
+    ///
+    /// Access Key Replacement Error - Error description.
+    ///
+    /// The sentence shown under the re-scan button.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var errorDescription: String? {
+        switch self {
+            case .differentWorker: do {
+                return "This QR code is for a different Worker.";
+            }
+        }
     }
 }

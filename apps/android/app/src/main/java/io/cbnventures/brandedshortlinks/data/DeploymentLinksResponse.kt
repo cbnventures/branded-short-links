@@ -91,6 +91,28 @@ public data class DeploymentSummary(
      */
     @SerialName("fallback_url")
     public val fallbackUrl: String? = null,
+
+    /**
+     * Deployment Summary - API V2.
+     *
+     * Set to true by Workers that also answer the v2 app API; older Workers
+     * leave it out, so the app never sends them a v2 request.
+     *
+     * @since UNRELEASED
+     */
+    @SerialName("api_v2")
+    public val apiV2: Boolean? = null,
+
+    /**
+     * Deployment Summary - Mode.
+     *
+     * Says where the Worker keeps its links, "config" or "database", or null
+     * when an older Worker leaves it out.
+     *
+     * @since UNRELEASED
+     */
+    @SerialName("mode")
+    public val mode: String? = null,
 ) {
     /**
      * Deployment Summary - Display Host.
@@ -165,7 +187,62 @@ public data class DeploymentLink(
      */
     @SerialName("branded_url")
     public val brandedUrl: String,
+
+    /**
+     * Deployment Link - Database ID.
+     *
+     * Holds the random ID a Database-mode Worker gives the link, which stays
+     * the same when its shortcode changes; null for links read from v1.
+     *
+     * @since UNRELEASED
+     */
+    @SerialName("id")
+    public val databaseId: String? = null,
+
+    /**
+     * Deployment Link - ETag.
+     *
+     * Holds the link's version from the v2 list, sent back in If-Match so a
+     * change never overwrites a newer one; null for links read from v1.
+     *
+     * @since UNRELEASED
+     */
+    @SerialName("etag")
+    public val etag: String? = null,
+
+    /**
+     * Deployment Link - Clicks 7d.
+     *
+     * Holds the link's clicks over the last seven days from the v2 list, or
+     * null in Config mode.
+     *
+     * @since UNRELEASED
+     */
+    @SerialName("clicks_7d")
+    public val clicks7d: Int? = null,
 ) {
+    /**
+     * Deployment Link - List Key.
+     *
+     * Identifies the link in lists and navigation: its database ID when it
+     * has one, so an edited shortcode keeps the same row, else its shortcode.
+     *
+     * @since UNRELEASED
+     */
+    public val listKey: String
+        get() = this.databaseId ?: this.shortcode
+
+    /**
+     * Deployment Link - Is Editable.
+     *
+     * Reports whether the link came from a Database-mode list with its ID and
+     * ETag, which a change or delete needs.
+     *
+     * @since UNRELEASED
+     */
+    public val isEditable: Boolean
+        get() = this.databaseId != null && this.etag != null
+
     /**
      * Deployment Link - Display Redirect URL.
      *

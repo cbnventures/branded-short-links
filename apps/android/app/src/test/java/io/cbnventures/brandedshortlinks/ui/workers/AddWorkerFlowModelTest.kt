@@ -463,6 +463,14 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
     private var selectedWorkerId: String? = null
 
     /**
+     * Memory App Settings Storage - Is Edit In App Dismissed.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private var isEditInAppDismissed: Boolean = false
+
+    /**
      * Memory App Settings Storage - Load Selected Worker ID.
      *
      * Returns the remembered Worker.
@@ -512,5 +520,27 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      */
     public override fun saveAppearance(appearance: AppAppearance) {
         return
+    }
+
+    /**
+     * Memory App Settings Storage - Load Edit In App Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadEditInAppDismissed(): Boolean {
+        return this.isEditInAppDismissed
+    }
+
+    /**
+     * Memory App Settings Storage - Save Edit In App Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveEditInAppDismissed(isDismissed: Boolean) {
+        this.isEditInAppDismissed = isDismissed
     }
 }

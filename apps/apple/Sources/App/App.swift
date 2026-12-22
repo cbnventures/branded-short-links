@@ -11,6 +11,16 @@ import SwiftUI;
 @main
 internal struct BrandedShortLinksApp: App {
     ///
+    /// Branded Short Links App - Main window ID.
+    ///
+    /// ID of the main window group, so the Mac's New Window (⌥⌘N) can open
+    /// another one now that ⌘N is New Link.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static let mainWindowID: String = "main";
+
+    ///
     /// Branded Short Links App - Deployment store.
     ///
     /// Kept as a plain constant so the scene body never observes it; views read
@@ -19,6 +29,16 @@ internal struct BrandedShortLinksApp: App {
     /// - Since: 2.2.0
     ///
     private let deploymentStore: DeploymentStore;
+
+    ///
+    /// Branded Short Links App - Purchase store.
+    ///
+    /// Owns the Full App Access purchase. Kept as a plain constant, like the
+    /// deployment store, and read from the environment.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private let purchaseStore: PurchaseStore;
 
     ///
     /// Branded Short Links App - Scene phase.
@@ -40,10 +60,16 @@ internal struct BrandedShortLinksApp: App {
     ///
     internal init() {
         let deploymentStore = DeploymentStore();
+        let purchaseStore = PurchaseStore();
 
         BrandedShortLinksApp.prepare(deploymentStore);
 
+        if !UnitTestRuntime.isActive() {
+            purchaseStore.start();
+        }
+
         self.deploymentStore = deploymentStore;
+        self.purchaseStore = purchaseStore;
 
         #if os(macOS)
         MacOS_OpenSettings.configure(deploymentStore: deploymentStore);
@@ -65,9 +91,10 @@ internal struct BrandedShortLinksApp: App {
     ///
     internal var body: some Scene {
         #if os(macOS)
-        WindowGroup {
+        WindowGroup(id: BrandedShortLinksApp.mainWindowID) {
             MacOS_RootView()
                 .environmentObject(self.deploymentStore)
+                .environmentObject(self.purchaseStore)
                 .frame(minWidth: 720, minHeight: 480)
                 .onAppear {
                     BrandedShortLinksApp.restoreAppearance();
@@ -79,7 +106,7 @@ internal struct BrandedShortLinksApp: App {
         }
         .defaultSize(width: 1_040, height: 680)
         .commands {
-            MacOS_AppCommands(deploymentStore: self.deploymentStore);
+            MacOS_AppCommands(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore);
         }
         .onChange(of: self.scenePhase) { _, newScenePhase in
             self.syncWorkers(scenePhase: newScenePhase);
@@ -88,6 +115,7 @@ internal struct BrandedShortLinksApp: App {
         WindowGroup {
             iOS_RootView()
                 .environmentObject(self.deploymentStore)
+                .environmentObject(self.purchaseStore)
                 .onAppear {
                     BrandedShortLinksApp.restoreAppearance();
                 }

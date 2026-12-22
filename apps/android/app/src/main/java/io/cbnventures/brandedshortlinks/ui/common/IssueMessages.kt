@@ -49,6 +49,10 @@ public fun deploymentIssueMessage(issue: DeploymentIssue): String {
             stringResource(R.string.issue_invalid_credentials)
         }
 
+        is DeploymentIssue.KeyChanged -> {
+            stringResource(R.string.issue_key_changed)
+        }
+
         is DeploymentIssue.AppAccessUnavailable -> {
             stringResource(R.string.issue_app_access_unavailable)
         }
@@ -91,6 +95,10 @@ public fun deploymentIssueMessage(issue: DeploymentIssue): String {
 @Composable
 private fun connectionFailureMessage(issue: DeploymentIssue.ConnectionFailed): String {
     return when (issue.failure) {
+        ConnectionFailure.Offline -> {
+            stringResource(R.string.issue_offline)
+        }
+
         ConnectionFailure.HostNotFound -> {
             stringResource(R.string.issue_host_not_found)
         }

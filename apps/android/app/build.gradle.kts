@@ -35,8 +35,8 @@ android {
     applicationId = "io.cbnventures.brandedshortlinks"
     minSdk = 24
     targetSdk = 36
-    versionCode = 13
-    versionName = "2.2.3"
+    versionCode = 15
+    versionName = "2.3.0"
   }
 
   signingConfigs {
@@ -102,8 +102,18 @@ dependencies {
   // QR code scanning through Google Play services (no camera permission).
   implementation(libs.play.services.code.scanner)
 
+  // Play services pulls in androidx.fragment 1.0.0, which Google Play flags as
+  // outdated. Requiring a current version replaces it at build time.
+  implementation(libs.androidx.fragment)
+
   // Serialization.
   implementation(libs.kotlinx.serialization.json)
+
+  // The one-time editing purchase through Google Play Billing.
+  implementation(libs.play.billing)
+
+  // QR code for a new access token's setup link (encoding only, Apache 2.0).
+  implementation(libs.zxing.core)
 
   // Tooling.
   debugImplementation(libs.androidx.compose.ui.tooling)
@@ -116,4 +126,10 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  // Tablet list and detail panes. Pinned above the Compose BOM's adaptive version
+  // so all three modules resolve to the same release.
+  implementation(libs.androidx.compose.material3.adaptive)
+  implementation(libs.androidx.compose.material3.adaptive.layout)
+  implementation(libs.androidx.compose.material3.adaptive.navigation3)
 }

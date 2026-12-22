@@ -84,6 +84,55 @@ internal struct iOS_LinksColumnView: View {
     @ObservedObject internal var copyFeedbackStore: CopyFeedbackStore;
 
     ///
+    /// Links Column View - Purchase store.
+    ///
+    /// Shared store that says whether editing is unlocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var purchaseStore: PurchaseStore;
+
+    ///
+    /// Links Column View - Router.
+    ///
+    /// The window's link editing router, behind + and the row actions.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Environment(\.linkEditingRouter) private var router;
+
+    ///
+    /// Links Column View - Is edit in app dismissed.
+    ///
+    /// Whether the "Edit in the App" card was dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
+
+    ///
+    /// Links Column View - Is editing unlocked.
+    ///
+    /// Whether editing opens straight away, or the unlock sheet first.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var isEditingUnlocked: Bool {
+        return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
+    }
+
+    ///
+    /// Links Column View - Database mode notice.
+    ///
+    /// The Database-mode card at the top of the list, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var databaseModeNotice: DatabaseModeNotice? {
+        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed);
+    }
+
+    ///
     /// Links Column View - Search text.
     ///
     /// Text typed into the search field, matched against each link's
@@ -200,7 +249,7 @@ internal struct iOS_LinksColumnView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8);
 
-            LinkSearchField(text: self.$searchText, isFocused: self.isSearchFocused)
+            iOS_LinkSearchField(text: self.$searchText, isFocused: self.isSearchFocused)
                 .padding(.horizontal, 16)
                 .padding(.top, 16);
 
@@ -241,6 +290,25 @@ internal struct iOS_LinksColumnView: View {
             .workerSwitcherPopover(self.workerSwitcherPopover, deploymentStore: self.deploymentStore, onAddWorker: self.onAddWorker);
 
             Spacer(minLength: 8);
+
+            if self.deploymentStore.canEditLinks, let router = self.router {
+                Button {
+                    router.newLink(isUnlocked: self.isEditingUnlocked, sessionID: self.deploymentStore.sessionID);
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.title3.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .frame(width: 40, height: 40)
+                        .background(
+                            Circle()
+                                .fill(BrandSurfaces.cardBackground)
+                        )
+                        .contentShape(Circle());
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add Link")
+                .accessibilityIdentifier("add_link_button");
+            }
 
             Button {
                 self.onOpenSettings();
@@ -344,7 +412,18 @@ internal struct iOS_LinksColumnView: View {
             }
         }
 
-        if self.deploymentStore.hasLoadedLinks, let refreshIssue = self.deploymentStore.refreshIssue {
+        if let databaseModeNotice = self.databaseModeNotice, self.deploymentStore.hasLoadedLinks {
+            Section {
+                DatabaseModeNoticeView(
+                    notice: databaseModeNotice,
+                    rescanButtonTitle: iOS_AccessKeyRescan.buttonTitle,
+                    isRescanAvailable: iOS_AccessKeyRescan.isAvailable
+                )
+                .noticeRowStyle();
+            }
+        }
+
+        if self.deploymentStore.hasLoadedLinks, !self.deploymentStore.isKeyChanged, let refreshIssue = self.deploymentStore.refreshIssue {
             Section {
                 RefreshIssueBanner(message: refreshIssue) {
                     Task {
@@ -381,7 +460,7 @@ internal struct iOS_LinksColumnView: View {
     /// - Since: 2.2.0
     ///
     private var placeholder: some View {
-        LinksPlaceholderView(searchText: self.searchText, visibleLinkCount: self.visibleLinks.count) {
+        iOS_LinksPlaceholderView(searchText: self.searchText, visibleLinkCount: self.visibleLinks.count) {
             self.searchText = "";
         };
     }
@@ -413,6 +492,8 @@ internal struct iOS_LinksColumnView: View {
         return LinkRowView(
             link: link,
             isCopied: isCopied,
+            isSelected: isSelected,
+            copyButtonSide: 42,
             onCopy: {
                 self.copyFeedbackStore.copyShortLink(link);
             },
@@ -424,10 +505,27 @@ internal struct iOS_LinksColumnView: View {
         .listRowBackground(rowBackground)
         .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         .tag(link.id)
+        .swipeActions(edge: .trailing) {
+            if self.deploymentStore.canEditLinks, link.isEditable, let router = self.router {
+                Button("Delete", role: .destructive) {
+                    router.delete(link, isUnlocked: self.isEditingUnlocked, sessionID: self.deploymentStore.sessionID);
+                };
+            }
+        }
         .contextMenu {
-            LinkContextMenuItems(link: link) {
-                self.copyFeedbackStore.copyShortLink(link);
-            };
+            LinkContextMenuItems(
+                link: link,
+                onCopyShortLink: {
+                    self.copyFeedbackStore.copyShortLink(link);
+                },
+                shareItem: { brandedURL in
+                    iOS_ShareButton(url: brandedURL, presentationDelay: .milliseconds(350)) {
+                        Label("Share Short Link", systemImage: "square.and.arrow.up");
+                    };
+                }
+            );
+
+            iOS_LinkEditingMenuItems(link: link);
         };
     }
 }

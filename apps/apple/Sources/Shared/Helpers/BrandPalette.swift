@@ -110,3 +110,43 @@ internal enum BrandPalette {
         #endif
     }
 }
+
+///
+/// Brand Surfaces.
+///
+/// System surface colors for the page and the cards on it, so both follow
+/// light and dark mode on each platform.
+///
+/// - Since: 2.2.0
+///
+internal enum BrandSurfaces {
+    ///
+    /// Brand Surfaces - Page background.
+    ///
+    /// Background behind the whole screen.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static var pageBackground: Color {
+        #if os(iOS)
+        return Color(uiColor: .systemGroupedBackground);
+        #else
+        return Color(nsColor: .windowBackgroundColor);
+        #endif
+    }
+
+    ///
+    /// Brand Surfaces - Card background.
+    ///
+    /// Background of the cards that hold fields and preview rows.
+    ///
+    /// - Since: 2.2.0
+    ///
+    internal static var cardBackground: Color {
+        #if os(iOS)
+        return Color(uiColor: .secondarySystemGroupedBackground);
+        #else
+        return Color(nsColor: .controlBackgroundColor);
+        #endif
+    }
+}

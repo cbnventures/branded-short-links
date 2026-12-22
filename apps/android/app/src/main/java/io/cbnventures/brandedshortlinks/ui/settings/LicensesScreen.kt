@@ -131,4 +131,5 @@ private val shippedLibraries: List<ShippedLibrary> = listOf(
     ShippedLibrary(R.string.library_kotlin_stdlib, R.string.license_holder_kotlin),
     ShippedLibrary(R.string.library_kotlinx_coroutines, R.string.license_holder_jetbrains),
     ShippedLibrary(R.string.library_kotlinx_serialization, R.string.license_holder_jetbrains),
+    ShippedLibrary(R.string.library_zxing, R.string.license_holder_zxing),
 )

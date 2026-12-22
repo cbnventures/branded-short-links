@@ -120,6 +120,26 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     internal let fallbackURL: String?;
 
     ///
+    /// Deployment Summary - Mode.
+    ///
+    /// Where the Worker keeps its links, "config" or "database", sent by
+    /// Workers that answer the v2 app API. Nil for older Workers.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var mode: String? = nil;
+
+    ///
+    /// Deployment Summary - API v2.
+    ///
+    /// Whether the Worker answers the v2 app API. Only then does the app ask
+    /// for the session, so an older Worker never sees a v2 path.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var apiV2: Bool? = nil;
+
+    ///
     /// Deployment Summary.Coding Keys.
     ///
     /// Maps the summary properties to the snake case keys of the endpoint's
@@ -157,6 +177,26 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// - Since: 2.2.0
         ///
         case fallbackURL = "fallback_url";
+
+        ///
+        /// Deployment Summary.Coding Keys - Mode.
+        ///
+        /// Reads where the Worker keeps its links from the "mode" key, sent
+        /// only by Workers that answer the v2 app API.
+        ///
+        /// - Since: UNRELEASED
+        ///
+        case mode = "mode";
+
+        ///
+        /// Deployment Summary.Coding Keys - API v2.
+        ///
+        /// Reads whether the Worker answers the v2 app API from the "api_v2"
+        /// key of the deployment object.
+        ///
+        /// - Since: UNRELEASED
+        ///
+        case apiV2 = "api_v2";
     }
 
     ///
@@ -230,6 +270,36 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     internal let brandedURL: String;
 
     ///
+    /// Deployment Link - Database ID.
+    ///
+    /// Random ID a Database-mode Worker gives the link, which stays the same
+    /// when its shortcode changes. Nil for links read from Config mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var databaseID: String? = nil;
+
+    ///
+    /// Deployment Link - ETag.
+    ///
+    /// Version of the link the Worker last sent, returned in If-Match so a
+    /// save never overwrites a change made on another device.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var etag: String? = nil;
+
+    ///
+    /// Deployment Link - Clicks over seven days.
+    ///
+    /// Clicks over the last seven UTC days, sent with each link by a
+    /// Database-mode Worker. Nil in Config mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var clicksSevenDays: Int? = nil;
+
+    ///
     /// Deployment Link.Coding Keys.
     ///
     /// Maps the link properties to the snake case keys of each item in the
@@ -277,18 +347,61 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// - Since: 2.2.0
         ///
         case brandedURL = "branded_url";
+
+        ///
+        /// Deployment Link.Coding Keys - Database ID.
+        ///
+        /// Reads the link's random ID from the "id" key, sent only by the v2
+        /// app API.
+        ///
+        /// - Since: UNRELEASED
+        ///
+        case databaseID = "id";
+
+        ///
+        /// Deployment Link.Coding Keys - ETag.
+        ///
+        /// Reads the link's version from the "etag" key, sent only by the v2
+        /// app API.
+        ///
+        /// - Since: UNRELEASED
+        ///
+        case etag = "etag";
+
+        ///
+        /// Deployment Link.Coding Keys - Clicks over seven days.
+        ///
+        /// Reads the seven-day click count from the "clicks_7d" key of a v2
+        /// link list.
+        ///
+        /// - Since: UNRELEASED
+        ///
+        case clicksSevenDays = "clicks_7d";
     }
 
     ///
     /// Deployment Link - ID.
     ///
-    /// Uses the shortcode as the identity, which keeps list selection stable
-    /// across refreshes of the same deployment.
+    /// Uses the database ID when the Worker sent one, so the selection
+    /// follows a link whose shortcode was edited, and the shortcode
+    /// otherwise, which keeps list selection stable across refreshes.
     ///
     /// - Since: 2.2.0
     ///
     internal var id: String {
-        return self.shortcode;
+        return self.databaseID ?? self.shortcode;
+    }
+
+    ///
+    /// Deployment Link - Is editable.
+    ///
+    /// Whether the link came from a Database-mode list with its ID and ETag,
+    /// which every change and delete needs.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isEditable: Bool {
+        return self.databaseID != nil && self.etag != nil;
     }
 
     ///
@@ -431,7 +544,23 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// - Since: 2.2.0
     ///
     internal var redirectStatusSummary: String {
-        switch self.httpResponse {
+        return DeploymentLink.redirectStatusSummary(httpResponse: self.httpResponse);
+    }
+
+    ///
+    /// Deployment Link - Redirect status summary for a code.
+    ///
+    /// One-sentence use case for a redirect status code, shared by the detail
+    /// screen and the link editor's code picker.
+    ///
+    /// - Parameter httpResponse: HTTP response.
+    ///
+    /// - Returns: The summary sentence.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static func redirectStatusSummary(httpResponse: Int) -> String {
+        switch httpResponse {
             case 301:
                 return "Permanent redirect. Search engines transfer link equity to the destination.";
             case 302:
