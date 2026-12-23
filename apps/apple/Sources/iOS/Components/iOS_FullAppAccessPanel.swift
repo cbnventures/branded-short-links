@@ -156,6 +156,27 @@ internal struct iOS_FullAppAccessPanel: View {
                     }
                 }
             }
+
+            #if DEBUG
+            Section {
+                Toggle(isOn: Binding(
+                    get: {
+                        return self.purchaseStore.debugForcesLocked;
+                    },
+                    set: { isLocked in
+                        Task {
+                            await self.purchaseStore.debugSetForcesLocked(isLocked);
+                        };
+                    }
+                )) {
+                    Text(verbatim: "Debug: Force Locked");
+
+                    Text(verbatim: "StoreKit purchase: \(self.purchaseStore.debugEntitlementEnvironment ?? "none")");
+                };
+            } header: {
+                Text(verbatim: "Debug");
+            }
+            #endif
         }
         .listStyle(.insetGrouped);
     }

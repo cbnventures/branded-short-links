@@ -125,6 +125,12 @@ internal final class PurchaseStore: ObservableObject {
                     return;
                 }
 
+                #if DEBUG
+                if transaction.productID == PurchaseStore.productID, transaction.revocationDate == nil {
+                    self.debugForcesLocked = false;
+                }
+                #endif
+
                 await self.refreshEntitlement();
             }
         };
@@ -170,11 +176,27 @@ internal final class PurchaseStore: ObservableObject {
             }
 
             entitlements.append(PurchaseEntitlement(productID: transaction.productID, isRevoked: transaction.revocationDate != nil));
+
+            #if DEBUG
+            if transaction.productID == PurchaseStore.productID {
+                self.debugEntitlementEnvironment = transaction.environment.rawValue;
+            }
+            #endif
         }
 
         let wasUnlocked = self.isUnlocked;
 
         self.isUnlocked = PurchaseStore.unlocks(entitlements);
+
+        #if DEBUG
+        if entitlements.isEmpty {
+            self.debugEntitlementEnvironment = nil;
+        }
+
+        if self.debugForcesLocked {
+            self.isUnlocked = false;
+        }
+        #endif
 
         if self.isUnlocked {
             self.isPending = false;
@@ -265,6 +287,11 @@ internal final class PurchaseStore: ObservableObject {
     @discardableResult
     internal func completePurchase(_ transaction: StoreKit.Transaction) async -> Bool {
         await transaction.finish();
+
+        #if DEBUG
+        self.debugForcesLocked = false;
+        #endif
+
         await self.refreshEntitlement();
 
         if self.isUnlocked {
@@ -409,6 +436,60 @@ internal final class PurchaseStore: ObservableObject {
     ///
     internal func setUnlockedForPreviews(_ isUnlocked: Bool) {
         self.isUnlocked = isUnlocked;
+    }
+
+    ///
+    /// Purchase Store - Debug forces locked key.
+    ///
+    /// Debug-only. User defaults key of the developer lock.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private static let debugForcesLockedKey: String = "debug.fullAppAccess.forcesLocked";
+
+    ///
+    /// Purchase Store - Debug forces locked.
+    ///
+    /// Debug-only. Shows Full App Access as locked even when StoreKit has a
+    /// purchase, so the purchase flow can be tested again. Cleared by the next
+    /// completed purchase.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var debugForcesLocked: Bool {
+        get {
+            return UserDefaults.standard.bool(forKey: PurchaseStore.debugForcesLockedKey);
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: PurchaseStore.debugForcesLockedKey);
+        }
+    }
+
+    ///
+    /// Purchase Store - Debug entitlement environment.
+    ///
+    /// Debug-only. StoreKit environment of the Full App Access purchase
+    /// (Xcode, Sandbox or Production), or nil when there is none.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Published internal private(set) var debugEntitlementEnvironment: String? = nil;
+
+    ///
+    /// Purchase Store - Debug lock.
+    ///
+    /// Debug-only. Turns the developer lock on or off and re-reads StoreKit.
+    ///
+    /// - Parameter isLocked: Is locked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal func debugSetForcesLocked(_ isLocked: Bool) async {
+        self.objectWillChange.send();
+
+        self.debugForcesLocked = isLocked;
+
+        await self.refreshEntitlement();
     }
     #endif
 

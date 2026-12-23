@@ -17,6 +17,35 @@ import Testing;
 @MainActor
 @Suite(.serialized)
 internal struct PurchaseStoreTests {
+    #if DEBUG
+    ///
+    /// Purchase Store Tests - Debug lock.
+    ///
+    /// The Debug-only developer lock shows Full App Access as locked and lets
+    /// go again, and is remembered across launches.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Test
+    internal func debugLockForcesLocked() async {
+        let store = PurchaseStore();
+        let savedLock = store.debugForcesLocked;
+
+        defer {
+            store.debugForcesLocked = savedLock;
+        }
+
+        await store.debugSetForcesLocked(true);
+
+        #expect(store.isUnlocked == false);
+        #expect(PurchaseStore().debugForcesLocked == true);
+
+        await store.debugSetForcesLocked(false);
+
+        #expect(store.debugForcesLocked == false);
+    }
+    #endif
+
     ///
     /// Purchase Store Tests - Entitlements.
     ///
@@ -168,6 +197,20 @@ internal struct PurchaseStoreTests {
         #expect(purchaseStore.isUnlocked);
         #expect(purchaseStore.unlockedNotice);
         #expect(purchaseStore.purchaseIssue == nil);
+
+        #if DEBUG
+        let savedLock = purchaseStore.debugForcesLocked;
+
+        await purchaseStore.debugSetForcesLocked(true);
+
+        #expect(!purchaseStore.isUnlocked, "The developer lock didn't hide the purchase.");
+
+        await purchaseStore.debugSetForcesLocked(false);
+
+        #expect(purchaseStore.isUnlocked, "Turning off the developer lock didn't show the purchase again.");
+
+        purchaseStore.debugForcesLocked = savedLock;
+        #endif
 
         try testSession.refundTransaction(identifier: UInt(transaction.id));
 
