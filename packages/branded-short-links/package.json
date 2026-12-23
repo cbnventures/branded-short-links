@@ -58,7 +58,6 @@
     "check:types-worker": "nova utility type-check --project tsconfig.worker.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
-    "check:test": "vitest run",
     "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:generate-types": "node ../../scripts/generate-wrangler-types.mjs",
@@ -66,6 +65,7 @@
     "build:transpile-worker": "nova utility transpile --project tsconfig.worker.json",
     "build:copy-types": "shx rm -rf \"./build/types\" && shx cp -r \"./src/types\" \"./build/types\"",
     "build:copy-config": "shx cp ../../config.sample.json ./build/config.sample.json",
+    "build:copy-migrations": "shx rm -rf ./build/migrations && shx cp -r ./migrations ./build/migrations",
     "build:fix-perms": "shx chmod +x ./build/cli/index.js",
     "build:verify-package": "node ../../scripts/verify-package.mjs",
     "deploy": "nova utility run-scripts --sequential --node-env production \"deploy:*\"",
@@ -78,14 +78,13 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.57.0",
-    "@scure/bip39": "2.4.0",
+    "@cbnventures/nova": "0.70.0",
     "chalk": "6.0.0",
     "commander": "15.0.0",
     "prompts": "2.4.2",
     "uqr": "0.1.3",
     "wrangler": "4.151.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261015.1",
@@ -93,7 +92,7 @@
     "@types/prompts": "2.4.9",
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "9.39.5",
-    "glob": "13.0.6",
+    "glob": "15.0.3",
     "node-pty": "1.2.0-beta.14",
     "shx": "0.4.0",
     "tsx": "4.23.15",

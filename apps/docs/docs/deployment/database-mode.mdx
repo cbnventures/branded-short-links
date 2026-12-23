@@ -1,0 +1,191 @@
+---
+id: database-mode
+title: Database Mode
+description: Keep links, trackers, and access tokens in two Cloudflare D1 databases so they can be managed from the apps, with roles, restores, and a way back to Config mode.
+sidebar_position: 2
+keywords:
+  - branded short links
+  - database mode
+  - config mode
+  - cloudflare d1
+  - access tokens
+  - roles
+  - restore
+  - token pepper
+tags:
+  - deployment
+  - cloudflare
+  - database
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+A <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> runs in one of two modes:
+
+- **Config mode** (the default) — Links, trackers, and app access live in `config.json`. Every change is a file edit and a redeploy.
+- **Database mode** — Links, trackers, and access tokens live in two Cloudflare D1 databases, so they can be managed from the Branded Short Links apps. `config.json` keeps only the settings and notifiers.
+
+:::info Purchase Note
+Creating and editing links, trackers and access tokens in the Branded Short Links apps is a one-time in-app purchase. Viewing links and clicks in the apps, the demo, Config mode and everything in this terminal stay free.
+
+You can try every editing screen for free first: in the app, choose "Try the Demo" to open the Demo Worker.
+:::
+
+## Before You Start
+
+- **A terminal** — `npx branded-short-links database enable` and `disable` print QR codes, so they don't run in CI or any other session without a terminal.
+- **D1 permission** — Add **Account | D1 | Edit** to the Cloudflare <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology>. The CLI checks it and lists what's missing, the same way `npx branded-short-links deploy` does.
+- **Two databases** — Database mode creates `<worker_name>-db` (links, trackers, and settings) and `<worker_name>-auth` (access tokens). Workers Free allows 10 D1 databases per account. If the account is full, the CLI stops before importing anything.
+- **Backups stay private** — Before it changes keys, the CLI writes `config.backup-<timestamp>.json` next to `config.json`. Backups can hold access keys, including this computer's own key (see [Edit From the Terminal](#edit-from-the-terminal)), so add `config.backup-*.json` to your `.gitignore` next to `config.json` if you keep your config in a repository.
+
+## Turn On Database Mode
+
+```bash
+npx branded-short-links database enable
+```
+
+Or select **Database Mode > Turn On Database Mode** in the interactive menu, or choose **Database (manage from the apps)** for "Where should your links live?" under **Settings**.
+
+The command shows this page's purchase note and any access keys that will change, then asks once before it starts. It then:
+
+1. Creates both databases (or reuses ones an earlier run created) and applies their migrations.
+2. Creates the token pepper, `BSL_TOKEN_PEPPER`, in the `.env` next to your `config.json` and as a Worker secret.
+3. Imports every `app_access` user as a viewer token with the same `bsl_` key, so those devices keep working.
+4. Asks for a name for a new Admin token. There is no default: type a name that no other access token uses.
+5. Creates this computer's own access token, so the terminal can change links and trackers (see [Edit From the Terminal](#edit-from-the-terminal)).
+6. Imports links, trackers, and settings, switches `config.json` to Database mode, and deploys.
+7. Prints the Admin's QR code, then a box with the QR codes of any keys that changed.
+
+Running it again is safe: every step checks what is already done. If the deploy fails for certain, `config.json` goes back to the backup and nothing changes for your devices.
+
+## Edit From the Terminal
+
+In Database mode, **Manage Links** and **Manage Trackers** in the interactive menu, and the `npx branded-short-links links` and `npx branded-short-links trackers` commands (`add`, `edit`, `remove`; see [CLI Commands](/docs/reference/cli/)), change the live Worker right away. No deploy is needed.
+
+The terminal signs in with its own Admin token, named after this computer (for example `build-box`, or `build-box-2` if that name is taken). One local network suffix (`.local`, `.lan`, `.home`, or `.localdomain`) is left out, so `Build-Box.local` becomes `build-box`; a token that already has a name keeps it. The CLI says "This computer uses the access token build-box to change links and trackers." when it creates one. It:
+
+- **Lives in `config.json`** under `cli_access`, with its name and key. The key is never uploaded to the Worker, and no app or API response shows it. Backups of `config.json` hold it too.
+- **Shows in the apps** in the access token list, where an Admin can revoke it.
+- **Never gets a QR code.** `npx branded-short-links access qr` refuses it; `npx branded-short-links access rotate <name>` gives it a new key in `config.json`.
+- **Belongs to one computer.** Each computer that changes links and trackers gets its own. Rotate a computer's token on that computer; from another one, you can only remove it.
+- **Is created again** by `npx branded-short-links database rotate-pepper` (same name), and by `npx branded-short-links database enable` after a `disable`.
+
+If the token was revoked or removed, the CLI asks "Create a new access token for this computer?" and then tries again, once. Without a terminal (for example in CI), it stops and asks you to run the same command in a terminal.
+
+If a link or tracker changed in the app since you opened it, the CLI saves nothing, shows the latest version, and asks you to save again. The `npx branded-short-links links` and `npx branded-short-links trackers` commands then exit with code 1. When you edit a tracker, secrets you don't retype stay as they are.
+
+## Roles
+
+Each access token has a role:
+
+- **Viewer** — Reads links and clicks. This is the default.
+- **Editor** — Also adds, edits, and deletes links.
+- **Admin** — Also manages trackers, access tokens, the fallback URL, and the root page.
+
+```bash
+npx branded-short-links access add jane-phone --role editor
+```
+
+Config mode has no roles: every user there is a viewer.
+
+If every Admin key is lost, `npx branded-short-links access add <name> --role admin` writes a new Admin token straight to the auth database, using the pepper in your `.env`.
+
+## Access Keys
+
+New keys always use the `bsl_` format. Keys aren't stored in Database mode, only their hashes, so `npx branded-short-links access qr <name>` asks before it gives the token a new key to show.
+
+### Keys That Change on Their Own
+
+Older short keys (five words, or five four-character chunks) are replaced with `bsl_` keys the next time you run `npx branded-short-links deploy` or `npx branded-short-links database enable` on your computer. Before anything changes, the CLI lists the tokens and asks to continue. After the deploy it prints a box, **ACTION NEEDED: SCAN THESE QR CODES NOW**, with one QR code per token.
+
+For 90 days, a device that still uses a replaced key sees that the key changed, not a generic sign-in error, so you know to scan the new QR code.
+
+:::warning Deploys from CI
+A deploy without a terminal never replaces keys. When `config.json` still has short keys, it stops with "Run npx branded-short-links deploy once on your computer to replace old access keys, then update the config your CI uses."
+:::
+
+### Token Pepper
+
+`BSL_TOKEN_PEPPER` turns each key into the hash the auth database stores. Keep the `.env` that holds it: a deploy never uploads a pepper that differs from the one the databases were set up with. The CLI reads the pepper only from the `.env` next to the active `config.json`, so if an older setup keeps it in the shared `~/.config/branded-short-links/.env`, move it into the worker folder's `.env`; without it, access keys stop working. To start over with a new one:
+
+```bash
+npx branded-short-links database rotate-pepper
+```
+
+Every access token stops working, and you get one new Admin QR code. Re-create the other tokens in the app. This computer's own access token gets a new key under the same name, so the terminal keeps working.
+
+## Sign-In Limit
+
+In Database mode, `wrangler.toml` gains a rate-limiting binding, `BSL_SIGN_IN_RATE_LIMIT`, that counts failed sign-ins per address: 10 failed sign-ins per 60 seconds. Only failed attempts count, so a correct key always signs in. Each Worker gets its own count.
+
+## Export
+
+```bash
+npx branded-short-links database export
+npx branded-short-links database export --file ./config.export.json
+```
+
+Writes a Config-mode `config.json` from the content database. By default it goes to `~/.bsl/exports/<worker_name>-<timestamp>.json`, outside your project. Access tokens are left out, because only their hashes are stored, and so are click counts.
+
+The file holds tracker secrets, so it's created readable by you only (mode 600) on macOS and Linux. Windows doesn't apply that mode, so keep exports in a folder only you can open.
+
+## Restore
+
+```bash
+npx branded-short-links database restore --at 2026-12-06T09:00-05:00
+```
+
+Brings links, trackers, settings, and click counts back to an earlier minute, using D1 Time Travel: up to 7 days back on Workers Free, 30 on Workers Paid. A time without an offset uses this computer's time zone.
+
+- **Access isn't affected** — Only the content database is restored, so every device keeps its key and role.
+- **Edits pause meanwhile** — The apps can't save changes until the restore finishes.
+- **If it doesn't finish** — Run the same command again. To keep things as they are instead, run `npx branded-short-links database restore --cancel`.
+- **If Cloudflare's answer was lost** — When the CLI can see that the rewind happened, running the command again finishes it without asking. Otherwise, Cloudflare can't tell whether the request will still finish, so edits stay paused until you decide: before cancelling, restoring again, or opening edits while any earlier request might still finish, the CLI explains that a late rewind would undo every change saved after that, and asks. If you restored again and more than one request got no answer, the CLI can't tell which one finished, so it always asks.
+
+## Turn Off Database Mode
+
+```bash
+npx branded-short-links database disable
+```
+
+Writes the databases' links, trackers, and settings back into `config.json` and deploys in Config mode. Roles are lost, so every access token gets a new viewer key and every device has to scan a new QR code. The databases are kept, so `npx branded-short-links database enable` switches back later; the config's links then replace the ones in the databases.
+
+### Rename a Worker
+
+Database mode finds its two databases by the Worker name, so **Settings** doesn't ask for a new name while it's on. To rename a Worker:
+
+1. Run `npx branded-short-links database disable`.
+2. Change the Worker name under **Settings**, or in `config.json`.
+3. Run `npx branded-short-links database enable`.
+
+As with any switch between modes, every access token gets a new key, so every device has to scan a new QR code.
+
+`enable` creates two new databases under the new name and fills them from `config.json`, so click counts start over. Run `npx branded-short-links database delete` before you rename if you don't need the old databases; afterwards, delete them in the Cloudflare dashboard.
+
+## Delete the Databases
+
+```bash
+npx branded-short-links database delete
+```
+
+Deletes both databases after you type the Worker name. It's the only command that removes data, and it refuses while the deployed Worker still uses the databases. Run `npx branded-short-links database disable` first.
+
+:::danger Rollbacks in the Cloudflare Dashboard
+Rolling a Worker back to an earlier version in the Cloudflare dashboard happens outside the CLI. It can bring back old access keys or an old mode. Run `npx branded-short-links deploy` instead.
+:::
+
+## Cloudflare Security Rules
+
+If a Cloudflare <Terminology title="Cloudflare's firewall to block scanners probing your domain" to="/docs/reference/terminology#cloudflare-and-deploy">WAF</Terminology> rule or another allow-list rule limits which paths reach your Worker, let every path that starts with `/__bsl/` through, not only `/__bsl/links`. The apps and the terminal use other paths under `/__bsl/`, and a rule that blocks them answers with Cloudflare's "Attention Required" page before the request reaches the Worker. The CLI then says "Cloudflare's security rules blocked this request before it reached the Worker."
+
+For example, in the [WAF rule](/docs/reference/troubleshooting#waf-rule-setup), replace `(http.request.uri.path ne "/__bsl/links")` with:
+
+```text
+(not starts_with(http.request.uri.path, "/__bsl/"))
+```
+
+Don't allow links path by path in Database mode. A new link goes live as soon as it's saved, so a rule that lists each shortcode blocks it until you add it to the rule.
+
+## Cloudflare Limits
+
+When Cloudflare's daily D1 limit is reached, the CLI stops and says when to try again (the next 00:00 UTC, in your local time), or to upgrade your Cloudflare plan.

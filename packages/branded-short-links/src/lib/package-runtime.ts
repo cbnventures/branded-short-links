@@ -10,6 +10,11 @@ import type {
   Lib_PackageRuntime_GetConfigSamplePath_PackageRoot,
   Lib_PackageRuntime_GetConfigSamplePath_RepositorySamplePath,
   Lib_PackageRuntime_GetConfigSamplePath_Returns,
+  Lib_PackageRuntime_GetMigrationsDir_BuiltMigrationsDir,
+  Lib_PackageRuntime_GetMigrationsDir_PackageRoot,
+  Lib_PackageRuntime_GetMigrationsDir_Returns,
+  Lib_PackageRuntime_GetMigrationsDir_Role,
+  Lib_PackageRuntime_GetMigrationsDir_SourceMigrationsDir,
   Lib_PackageRuntime_GetPackageRoot_CurrentDirectory,
   Lib_PackageRuntime_GetPackageRoot_CurrentFilePath,
   Lib_PackageRuntime_GetPackageRoot_PackageJsonPath,
@@ -55,6 +60,35 @@ function getConfigSamplePath(): Lib_PackageRuntime_GetConfigSamplePath_Returns {
   }
 
   throw new Error('The packaged "config.sample.json" file could not be found. Reinstall Branded Short Links and try again.');
+}
+
+/**
+ * Lib - Package Runtime - Get Migrations Dir.
+ *
+ * Finds the D1 migrations for one database in an installed package, or in the
+ * package folder when the CLI runs from source, so Wrangler applies the shipped files.
+ *
+ * @param {Lib_PackageRuntime_GetMigrationsDir_Role} role - Role.
+ *
+ * @returns {Lib_PackageRuntime_GetMigrationsDir_Returns}
+ *
+ * @since UNRELEASED
+ */
+function getMigrationsDir(role: Lib_PackageRuntime_GetMigrationsDir_Role): Lib_PackageRuntime_GetMigrationsDir_Returns {
+  const packageRoot: Lib_PackageRuntime_GetMigrationsDir_PackageRoot = getPackageRoot();
+  const builtMigrationsDir: Lib_PackageRuntime_GetMigrationsDir_BuiltMigrationsDir = join(packageRoot, 'build', 'migrations', role);
+
+  if (existsSync(builtMigrationsDir) === true) {
+    return builtMigrationsDir;
+  }
+
+  const sourceMigrationsDir: Lib_PackageRuntime_GetMigrationsDir_SourceMigrationsDir = join(packageRoot, 'migrations', role);
+
+  if (existsSync(sourceMigrationsDir) === true) {
+    return sourceMigrationsDir;
+  }
+
+  throw new Error('The packaged database migrations could not be found. Reinstall Branded Short Links and try again.');
 }
 
 /**
@@ -154,6 +188,7 @@ function getWranglerCliPath(): Lib_PackageRuntime_GetWranglerCliPath_Returns {
 
 export {
   getConfigSamplePath,
+  getMigrationsDir,
   getPackageRoot,
   getPackageVersion,
   getWorkerEntryPath,

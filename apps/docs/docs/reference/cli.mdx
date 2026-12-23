@@ -1,7 +1,7 @@
 ---
 id: cli
 title: CLI Reference
-description: Manage links, trackers, notifications, private app access, settings, and deployments with the branded-short-links command line.
+description: Manage links, trackers, notifications, private app access, settings, and deployments with npx branded-short-links.
 sidebar_position: 1
 keywords:
   - branded short links
@@ -22,97 +22,161 @@ tags:
   - tools
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-Manage links, <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, operational notifications, private app access, settings, and deployments through the `branded-short-links` command-line interface.
+Run `npx branded-short-links` without installing anything to manage links, <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, operational notifications, private app access, settings, and deployments. If you prefer to install it globally (`npm install -g branded-short-links`), you can run `branded-short-links` or the short `bsl` alias directly.
 
 ## Usage
 
-The CLI is available as `branded-short-links` or the shorter alias `bsl`:
+Run the CLI directly with `npx` (no install), or use the optional global install:
 
-```bash
-# Interactive mode (no arguments)
-bsl
+<Tabs groupId="install-state">
+  <TabItem value="npx" label="npx (no install)" default>
 
-# Direct command
-bsl <command>
-```
+    ```bash
+    # Interactive mode (no arguments)
+    npx branded-short-links
 
-When you run `bsl` with no arguments, the interactive menu launches. When you pass a command, it runs directly and exits.
+    # Direct command
+    npx branded-short-links <command>
+    ```
+
+  </TabItem>
+  <TabItem value="global" label="Optional global install (branded-short-links / bsl)">
+
+    ```bash
+    # Interactive mode (no arguments)
+    bsl
+
+    # Direct command
+    bsl <command>
+    ```
+
+  </TabItem>
+</Tabs>
+
+When you run `npx branded-short-links` with no arguments, the interactive menu launches. When you pass a command, it runs directly and exits.
 
 ## Interactive Menu
 
 The interactive menu provides a guided experience for managing your entire configuration. It presents a main menu with these options:
 
-- **Manage Links** — Sub-menu with: Add, Edit, Remove, Set <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">Fallback URL</Terminology>, Back.
+- **Manage Links** — Sub-menu with: Add, Edit, Remove, Set <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">Fallback URL</Terminology>, Set Root Page, Back.
 - **Manage <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Trackers</Terminology>** — Sub-menu with: Add, Edit, Remove, Back.
 - **Manage Notifiers** — Sub-menu with: Add, Edit, List, Remove, Send Test, Back. Add and edit include an event multiselect with all events selected by default.
-- **Settings** — Update <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> name, <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, and debug output toggle.
+- **Manage Access Tokens** — Sub-menu with: Add, Rotate Key, Show QR Code, Remove, Back. In [Database mode](/docs/deployment/database-mode/), Add also asks for a role.
+- **Database Mode** — In Config mode: Switch to Database Mode, Delete Databases. In Database mode: Export to a Config File, Restore to an Earlier Time, Cancel an Unfinished Restore, Rotate Token Pepper, Switch to Config Mode, Delete Databases. See [Database Mode](/docs/deployment/database-mode/).
+- **Settings** — Update <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> name, <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, debug output toggle, and "Where should your links live?" (Config file or Database). A new answer to the last question runs `npx branded-short-links database enable` or `disable`, which ask before they change anything. In Database mode the worker name stays as it is, because the databases are named after it.
 - **Deploy** — Run the full deployment pipeline to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> (with interactive <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> prompting if needed). See [Deployment](/docs/deployment/cloudflare/).
+- **Switch Worker Folder** — Pick another <Terminology title="One folder of settings per Worker" to="/docs/reference/terminology#config-and-access">worker folder</Terminology> (each listed as its name and path, with the one in use marked "(current)"), create a new one under `~/.config/branded-short-links/<name>/`, or go Back.
+- **Manage Worker Folders** — Sub-menu with: Move Old Config Files into a Worker Folder, Rename Worker Folder, Delete Worker Folder, Back. Delete asks first and warns that the folder's `.env` goes too.
 - **Exit** — Quit the menu. You can also press Ctrl+C at any prompt.
 
-Changes are saved to `config.json` immediately after each completed operation (add, edit, remove, etc.). There's no separate save step. Tracker and notifier type changes are atomic: the CLI does not replace the old entry until all fields for the new type validate.
+In Database mode, **Manage Links** and **Manage Trackers** change the live Worker right away, signed in with this computer's own access token. See [Edit From the Terminal](/docs/deployment/database-mode/#edit-from-the-terminal).
+
+Changes are saved immediately after each completed operation (add, edit, remove, etc.): to `config.json` in Config mode, or to the Worker in Database mode. There's no separate save step. Tracker and notifier type changes are atomic: the CLI does not replace the old entry until all fields for the new type validate.
 
 See [Configuration](/docs/configuration/settings/) for the full <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> reference.
 
 ### Config File Selection
 
-When launching the interactive menu, the CLI checks for `config.json` in the current directory, project root, and user config directory:
+When launching the interactive menu, the CLI checks for `config.json` in the current directory, the project root, the shared folder (`~/.config/branded-short-links/`, where older versions kept it), and each worker folder (`~/.config/branded-short-links/<name>/`):
 
-- **Multiple found** — You're prompted to choose which <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file to use.
+- **Multiple found** — You're asked to pick a worker folder (shown as its name and path), or create a new one.
 - **One found** — That <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file is used automatically.
-- **None found** — A new <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file is created in the user config directory (`~/.config/branded-short-links/config.json`).
+- **None found** — A new <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file is created in the default worker folder (`~/.config/branded-short-links/default/config.json`), and the CLI says so.
+
+:::note[Where worker folders live]
+Paths on this page use the macOS and Linux location, `~/.config/branded-short-links/`. When `XDG_CONFIG_HOME` is set, the CLI uses `$XDG_CONFIG_HOME/branded-short-links/` instead. On Windows, it's `%APPDATA%\branded-short-links\`.
+:::
 
 ## Commands
 
-### `bsl access add <username>`
+Every command that reads or writes `config.json` accepts `-c, --config <path>` to target an explicit file path or `-w, --worker <name>` to pick a worker folder under `~/.config/branded-short-links/<name>/`. Secrets come from the `.env` in the same folder as that `config.json`.
+
+Without `-c` or `-w`, a command uses the first `config.json` found in the order above. When more than one exists, it prints which one it used (for example, `Using worker folder "client-a" at "…"`) so you can add `--worker <name>` to pick another. The note goes to standard error, so output you pipe elsewhere stays clean. A `--worker` name that doesn't exist stops with `Worker folder "<name>" does not exist.` and points you to `npx branded-short-links worker list`.
+
+### Worker Folders
+
+Manage <Terminology title="One folder of settings per Worker" to="/docs/reference/terminology#config-and-access">worker folders</Terminology> under `~/.config/branded-short-links/<name>/` so one computer can look after several independent <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Workers</Terminology>. Each folder holds one Worker's `config.json`, `.env`, and `wrangler.toml`. Names use 1 to 64 lowercase letters, digits, hyphens, or underscores, start with a letter or digit, and can't be a Windows reserved name such as `con` or `nul`.
+
+| Command                                             | What It Does                                                                                                                                                                                                                                                                                                    |
+|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npx branded-short-links worker list`               | List worker folders as name and path. The one commands use by default is marked `(current)`.                                                                                                                                                                                                                    |
+| `npx branded-short-links worker create <name>`      | Create a worker folder with a starter `config.json` (`worker_name` set to `<name>`).                                                                                                                                                                                                                            |
+| `npx branded-short-links worker migrate [target]`   | Move old config files (`config.json`, `.env`, `wrangler.toml`, `.wrangler`) from the shared folder into the `[target]` worker folder (default `default`). When the target already has a `config.json` or `.env`, all of them stay in the shared folder, so a `config.json` never ends up apart from its `.env`. |
+| `npx branded-short-links worker rename <old> <new>` | Rename a worker folder in one step.                                                                                                                                                                                                                                                                             |
+| `npx branded-short-links worker delete <name>`      | Delete a worker folder and everything in it, including its `.env` (Cloudflare API token and `BSL_TOKEN_PEPPER`). In Database mode, losing the pepper breaks existing access keys. The deployed Worker and its databases stay. Asks first in a terminal; pass `-y` or `--yes` in scripts.                        |
+
+```bash
+# Create and validate a second Worker folder
+npx branded-short-links worker create client-a
+npx branded-short-links validate --worker client-a
+
+# Move old files from ~/.config/branded-short-links/ into its default worker folder
+npx branded-short-links worker migrate
+```
+
+### `npx branded-short-links access add <username>`
 
 Add a private app user and generate an <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology>. The username is trimmed and converted to lowercase.
 
 ```bash
-# Five words; easiest to enter manually
-bsl access add jane
+npx branded-short-links access add jane
 
-# Five compact four-character chunks
-bsl access add jane --format compact
-
-# Long copy-and-paste key
-bsl access add jane --format random
+# Database mode only: viewer (default), editor, or admin
+npx branded-short-links access add jane --role editor
 ```
 
-The default format is `memorable`. The CLI writes the username and generated key to `config.json` and prints the credential for immediate use.
+New keys always use the `bsl_` format: `bsl_` plus 43 random characters. The older five-word and compact formats were removed; `--format random` is still accepted, and any other `--format` stops with an error before anything changes. In Config mode the CLI writes the username and key to `config.json`; in [Database mode](/docs/deployment/database-mode/) it adds the token to the auth database with its role.
 
-Below the credential, the CLI prints a QR code with the line "Scan with the Branded Short Links app, or the Camera app." Scanning it opens Add Worker in the app with your `base_domain`, the username, and the key already filled in, so you only tap **Add Worker**. The `bsl://add-worker` link follows on its own line for **Paste Link** in the Mac app.
+The CLI then prints a QR code with the line "Scan with the Branded Short Links app, or the Camera app." Scanning it opens Add Worker in the app with your `base_domain`, the username, and the key already filled in, so you only tap **Add Worker**. The `bsl://add-worker` link follows on its own line for **Paste Link** in the Mac app.
 
-### `bsl access rotate <username>`
+### `npx branded-short-links access rotate <username>`
 
-Replace an existing user's key. Choose `memorable`, `compact`, or `random`; the default is `memorable`.
+Replace an existing user's key with a new `bsl_` key.
 
 ```bash
-bsl access rotate jane --format random
+npx branded-short-links access rotate jane
 ```
 
-The old key stops working after the updated config is redeployed. The CLI prints a fresh QR code for the new key, the same way `bsl access add` does.
+In Config mode the old key stops working after the updated config is redeployed; in Database mode it stops working right away. The CLI prints a fresh QR code for the new key, the same way `npx branded-short-links access add` does.
 
-### `bsl access qr <username>`
+### `npx branded-short-links access qr <username>`
 
-Show the QR code for an existing user again, built from the key already saved in `config.json`.
+Show the QR code for an existing user again, built from the key already saved in `config.json`. Database mode stores only a hash of each key, so there it asks first, then gives the token a new key and shows that QR code. This computer's own access token never gets a QR code; use `npx branded-short-links access rotate` for it.
 
 ```bash
-bsl access qr jane
+npx branded-short-links access qr jane
 ```
 
 The QR code holds a `bsl://add-worker` link with the Worker domain, username, and <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology>. It is written straight to the terminal and never to a log, but anyone who sees it can sign in, so it's recommended to show it only on a screen you trust.
 
-### `bsl access remove <username>`
+### `npx branded-short-links access remove <username>`
 
 Remove a private app user. Removing the last user also removes the optional `app_access` section, so the private endpoint is turned off after the updated <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> is redeployed.
 
 ```bash
-bsl access remove jane
+npx branded-short-links access remove jane
 ```
 
-### `bsl notifier add-* <name>`
+### `npx branded-short-links database <command>`
+
+Manage [Database mode](/docs/deployment/database-mode/), where links, trackers, and access tokens live in two Cloudflare D1 databases.
+
+| Command                                                   | What It Does                                                                                    |
+|-----------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| `npx branded-short-links database enable`                 | Move this Worker to Database mode. Needs a terminal.                                            |
+| `npx branded-short-links database export [--file <path>]` | Write a Config-mode `config.json` from the database. Defaults to `~/.bsl/exports/`.             |
+| `npx branded-short-links database restore --at <time>`    | Bring links, trackers, and settings back to an earlier minute. App access isn't affected.       |
+| `npx branded-short-links database restore --cancel`       | End an unfinished restore and keep everything as it is now.                                     |
+| `npx branded-short-links database rotate-pepper`          | Replace the token pepper. Every access token stops working, and you get one new Admin.          |
+| `npx branded-short-links database disable`                | Move this Worker back to Config mode. Every device scans a new QR code.                         |
+| `npx branded-short-links database delete`                 | Delete both databases after you type the Worker name. Refuses while the Worker still uses them. |
+
+### `npx branded-short-links notifier add-* <name>`
 
 Add a notifier for one of the 11 supported services. Every add command accepts `--events <events>` as a comma-separated list. When the option is omitted, the notifier receives all four operational events.
 
@@ -131,7 +195,7 @@ Add a notifier for one of the 11 supported services. Every add command accepts `
 | `add-webhook`       | `--url`; optional `--token`                       |
 
 ```bash
-bsl notifier add-webhook operations \
+npx branded-short-links notifier add-webhook operations \
   --url https://alerts.example.com/branded-short-links \
   --token example-bearer-token \
   --events config-error,tracker-failed
@@ -139,47 +203,47 @@ bsl notifier add-webhook operations \
 
 See [Notifications](/docs/configuration/notifications/) for every provider field and event.
 
-### `bsl notifier list`
+### `npx branded-short-links notifier list`
 
 List each notifier's name, type, and selected event IDs. Provider credentials are not printed.
 
 ```bash
-bsl notifier list
+npx branded-short-links notifier list
 ```
 
-### `bsl notifier edit <name>`
+### `npx branded-short-links notifier edit <name>`
 
 Atomically replace a notifier with a complete, validated JSON definition. An invalid replacement leaves the current entry unchanged.
 
 ```bash
-bsl notifier edit operations \
+npx branded-short-links notifier edit operations \
   --definition '{"type":"webhook","name":"operations","url":"https://alerts.example.com/branded-short-links","events":["config-error"]}'
 ```
 
-### `bsl notifier remove <name>`
+### `npx branded-short-links notifier remove <name>`
 
 Remove a notifier by its unique name.
 
 ```bash
-bsl notifier remove operations
+npx branded-short-links notifier remove operations
 ```
 
-### `bsl notifier test <name>`
+### `npx branded-short-links notifier test <name>`
 
 Send the standard versioned test notification to one HTTP notifier.
 
 ```bash
-bsl notifier test operations
+npx branded-short-links notifier test operations
 ```
 
 Email tests report that the local CLI cannot access the deployed Worker's `send_email` binding. They do not claim a message was sent.
 
-### `bsl validate`
+### `npx branded-short-links validate`
 
 Validate the configuration file against the schema and check for duplicates.
 
 ```bash
-bsl validate
+npx branded-short-links validate
 ```
 
 Checks performed:
@@ -192,12 +256,14 @@ Checks performed:
 
 Prints "Config is valid." on success, or lists all validation errors.
 
-### `bsl generate`
+It also warns about each access token that still uses an older short key, which the next `npx branded-short-links deploy` will replace. `npx branded-short-links generate` shows the same warnings.
+
+### `npx branded-short-links generate`
 
 Generate a `wrangler.toml` file next to your `config.json`, plus a <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> entry and a copy of the <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> in `.wrangler/branded-short-links/` beside it, from the current configuration.
 
 ```bash
-bsl generate
+npx branded-short-links generate
 ```
 
 Outputs a <Terminology title="Cloudflare's tool the CLI uses to publish your Worker" to="/docs/reference/terminology#cloudflare-and-deploy">Wrangler</Terminology> configuration file with:
@@ -209,54 +275,105 @@ Outputs a <Terminology title="Cloudflare's tool the CLI uses to publish your Wor
 
 The <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> itself goes to `.wrangler/branded-short-links/config.json` and ships inside the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> bundle, not as environment variables, which Cloudflare caps at 5 KB each. The <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> checks it once when it starts instead of on every request.
 
-When run standalone, the generated file doesn't include the `account_id` field. The `bsl deploy` command generates a `wrangler.toml` with `account_id` included (derived from the permission verification step).
+When run standalone, the generated file doesn't include the `account_id` field. The `npx branded-short-links deploy` command generates a `wrangler.toml` with `account_id` included (derived from the permission verification step).
 
 For local development, the standalone output is sufficient.
 
-### `bsl deploy`
+### `npx branded-short-links deploy`
 
 Run the full deployment pipeline to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.
 
 ```bash
-bsl deploy
+npx branded-short-links deploy
 ```
 
 The deploy process runs these steps in order:
 
-1. **Resolve <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology>** — Loads from `.env` or `CLOUDFLARE_API_TOKEN` env var. When run from the interactive menu, prompts you to enter one if not found.
+1. **Resolve <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology>** — Loads `CLOUDFLARE_API_TOKEN` from the `.env` next to the active `config.json`. The `.env` next to the active `config.json` wins; a shell variable is used only when that `.env` doesn't have the key. When run from the interactive menu, prompts you to enter one if not found.
 2. **Validate <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>** — Runs schema and duplicate checks.
-3. **Verify permissions** — Checks the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> has Workers Scripts, Workers Routes, and Email Routing Rules permissions.
+3. **Verify permissions** — Checks the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> has Workers Scripts, Workers Routes, and Email Routing Rules permissions. Without a base domain, it picks the Cloudflare account and checks only Workers Scripts (and D1 in Database mode), and stops before uploading when the account has no `workers.dev` subdomain; see [No Custom Domain](/docs/deployment/cloudflare/#no-custom-domain-workersdev).
 4. **Generate `wrangler.toml`** — Writes the deployment configuration next to your `config.json` with account ID and routes, plus the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> entry and bundled <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> in `.wrangler/branded-short-links/` beside it.
 5. **Deploy <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>** — Runs `wrangler deploy` with the generated <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>.
 6. **Print summary** — Displays all configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology> with URLs, redirect codes, and active <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>.
-7. **Point to app setup** — When private app access has users, names each one and reminds you to run `bsl access qr <username>` to show their QR code. Access keys are never printed here.
+7. **Point to app setup** — When private app access has users, names each one and reminds you to run `npx branded-short-links access qr <username>` to show their QR code. Access keys are never printed here.
+
+If `config.json` still has older short access keys, the deploy first lists the access tokens whose keys will change and asks to continue. The new `bsl_` keys are saved after a backup of `config.json`, and their QR codes are printed last, after the deploy. A deploy without a terminal (CI) never replaces keys: it stops and asks you to run `npx branded-short-links deploy` once on your computer. In [Database mode](/docs/deployment/database-mode/), the deploy also applies the database migrations under a lock that keeps two CLI commands from changing the Worker at once.
 
 See [Deployment](/docs/deployment/cloudflare/) for the full walkthrough.
 
-### `bsl links remove <shortcode>`
+### `npx branded-short-links links add <shortcode>`
+
+Add a <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">link</Terminology>. Every value is an option, so it works without a terminal, for example in CI.
+
+```bash
+npx branded-short-links links add /github --redirect-url https://github.com/example --http-response 302
+```
+
+`--redirect-url` is required. `--http-response` is `301`, `302`, `303`, `307`, or `308`, and defaults to `301`. Values are checked like the interactive menu checks them; if one is wrong, the command names the option to fix, saves nothing, and exits with code 1.
+
+### `npx branded-short-links links edit <shortcode>`
+
+Change the redirect URL, the redirect code, or both. Anything you leave out stays as it is.
+
+```bash
+npx branded-short-links links edit /github --redirect-url https://github.com/example/new
+```
+
+### `npx branded-short-links links remove <shortcode>`
 
 Remove a <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">link</Terminology> by its <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> path.
 
 ```bash
-bsl links remove /github
+npx branded-short-links links remove /github
 ```
 
 The <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> must include the leading `/`.
 
-### `bsl trackers remove <name>`
+In Config mode, `links` and `trackers` commands back up `config.json` next to it before each change, and you run `npx branded-short-links deploy` to publish. On macOS and Linux, `config.json` and its backups are readable only by your user (mode 600). In [Database mode](/docs/deployment/database-mode/#edit-from-the-terminal), the change reaches the live Worker right away. If someone changed or removed the same link or tracker in the meantime, the command shows the current values, saves nothing, and exits with code 1.
+
+### `npx branded-short-links trackers add <name>`
+
+Add a <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology>. Choose its type with `--type` and give that type's fields as options:
+
+| `--type`             | Options                                              |
+|----------------------|------------------------------------------------------|
+| `ga4`                | `--measurement-id`, `--api-secret`                   |
+| `facebook`           | `--pixel-id`                                         |
+| `ntfy`               | `--server`, `--topic`, `--token` (starts with `tk_`) |
+| `ntfy-reverse-proxy` | `--url`, and optionally `--token`                    |
+| `plain-text`         | `--url`, and optionally `--token`                    |
+| `posthog`            | `--host`, `--api-key`                                |
+
+```bash
+npx branded-short-links trackers add my-ga4 --type ga4 --measurement-id G-XXXXXXX --api-secret your-api-secret
+```
+
+Values are checked like the interactive menu checks them. An option that doesn't belong to the type, or a missing field, stops the command before anything is saved. Secrets typed as options can end up in your shell history; use the interactive menu if that matters to you.
+
+### `npx branded-short-links trackers edit <name>`
+
+Change only the fields you give, and keep the rest, secrets included. A new `--type` starts from empty fields, so give every field that type needs. To rename a tracker, use the interactive menu.
+
+```bash
+npx branded-short-links trackers edit my-ga4 --measurement-id G-YYYYYYY
+```
+
+### `npx branded-short-links trackers remove <name>`
 
 Remove a <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> by its name.
 
 ```bash
-bsl trackers remove my-ga4
+npx branded-short-links trackers remove my-ga4
 ```
 
 ## Global Options
 
-| Flag            | Description                   |
-|-----------------|-------------------------------|
-| `-V, --version` | Display the current version.  |
-| `-h, --help`    | Display help for the command. |
+| Flag                  | Description                                                                  |
+|-----------------------|------------------------------------------------------------------------------|
+| `-c, --config <path>` | Target an explicit `config.json` path (available on all config subcommands). |
+| `-w, --worker <name>` | Worker folder to use (available on all config subcommands).                  |
+| `-V, --version`       | Display the current version.                                                 |
+| `-h, --help`          | Display help for the command.                                                |
 
 ## npm Scripts
 

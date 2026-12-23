@@ -199,6 +199,12 @@ packages/branded-short-links/src/
 
 <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> code and CLI code are cleanly separated because they run on different runtimes (<Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> vs. Node.js). They share the `lib/` directory for schemas and utilities.
 
+## Running the Tests
+
+The test suite needs Node.js 22.13 or later. The Database mode tests run against a local SQLite stand-in for D1 built on `node:sqlite`, which Node.js only ships without a flag from 22.13. The package itself still supports every Node.js version in its `engines` field.
+
+A second suite runs the real <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> bundle with local D1 through <Terminology title="Cloudflare's tool the CLI uses to publish your Worker" to="/docs/reference/terminology#cloudflare-and-deploy">Wrangler</Terminology>'s test harness, on a local port. It runs with the rest of the tests and needs no network. It keeps all of Wrangler's state in a temporary directory and removes it afterward.
+
 ## Error Strategy
 
 | Layer                                                                                                                                                             | Strategy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |

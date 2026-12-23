@@ -57,6 +57,13 @@ export type Tests_Cli_Commands_ConfigIo_SaveConfig_OsTmpDir = string;
 export type Tests_Cli_Commands_ConfigIo_SaveConfig_TempDirPath = string;
 
 /**
+ * Tests - CLI - Commands - Config IO - Save Config - Leaves Config Json Readable Only By Its Owner With No Temporary File Left Behind.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_ConfigIo_SaveConfig_LeavesConfigJsonReadableOnlyByItsOwnerWithNoTemporaryFileLeftBehind_Mode = number;
+
+/**
  * Tests - CLI - Commands - Config IO - Save Config - Produces Output That Load Config Can Read Back.
  *
  * @since 2.0.0
@@ -71,3 +78,21 @@ export type Tests_Cli_Commands_ConfigIo_SaveConfig_ProducesOutputThatLoadConfigC
 export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_Content = string;
 
 export type Tests_Cli_Commands_ConfigIo_SaveConfig_WritesFormattedJSONWith2SpaceIndent_ExpectedContent = string;
+
+/**
+ * Tests - CLI - Commands - Config IO - Write Config Backup.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_ConfigIo_WriteConfigBackup_TempDir = string | undefined;
+
+export type Tests_Cli_Commands_ConfigIo_WriteConfigBackup_ConfigPath = string | undefined;
+
+/**
+ * Tests - CLI - Commands - Config IO - Write Config Backup - Keeps Every Backup When Two Are Written In The Same Second.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_ConfigIo_WriteConfigBackup_KeepsEveryBackupWhenTwoAreWrittenInTheSameSecond_FirstPath = string;
+
+export type Tests_Cli_Commands_ConfigIo_WriteConfigBackup_KeepsEveryBackupWhenTwoAreWrittenInTheSameSecond_SecondPath = string;

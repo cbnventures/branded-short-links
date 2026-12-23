@@ -8,7 +8,7 @@ import {
   afterEach, beforeEach, describe, expect, it,
 } from 'vitest';
 
-import { validateConfig } from '../../../cli/commands/validate.js';
+import { getShortKeyWarnings, validateConfig } from '../../../cli/commands/validate.js';
 
 import type {
   Tests_Cli_Commands_Validate_ValidateConfig_ConfigPath,
@@ -21,13 +21,19 @@ import type {
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackURL_ConfigContent,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackURL_InvalidConfig,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackURL_Result,
+  Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_DatabaseConfig,
+  Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_Result,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingLinksSection_ConfigContent,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingLinksSection_InvalidConfig,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingLinksSection_Result,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFields_ConfigContent,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFields_InvalidConfig,
   Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFields_Result,
+  Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_ReservedConfig,
+  Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_Result,
   Tests_Cli_Commands_Validate_ValidateConfig_OsTmpDir,
+  Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_DatabaseConfig,
+  Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_Result,
   Tests_Cli_Commands_Validate_ValidateConfig_PassesForAValidConfig_ConfigContent,
   Tests_Cli_Commands_Validate_ValidateConfig_PassesForAValidConfig_Result,
   Tests_Cli_Commands_Validate_ValidateConfig_PassesForAValidConfig_ValidConfig,
@@ -39,6 +45,8 @@ import type {
   Tests_Cli_Commands_Validate_ValidateConfig_ReturnsValidTrueWithNoDuplicatesAcrossDifferentShortcodes_ValidConfig,
   Tests_Cli_Commands_Validate_ValidateConfig_TempDir,
   Tests_Cli_Commands_Validate_ValidateConfig_TempDirPath,
+  Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_Result,
+  Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_ShortKeyConfig,
 } from '../../../types/tests/cli/commands/validate.test.d.ts';
 
 describe('validateConfig', () => {
@@ -324,6 +332,134 @@ describe('validateConfig', () => {
     expect(result['valid']).toBe(true);
 
     expect(result['errors']).toEqual([]);
+
+    return;
+  });
+
+  it('passes for a database-mode config', () => {
+    const databaseConfig: Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_DatabaseConfig = {
+      notifiers: [],
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+        mode: 'database',
+      },
+    };
+
+    writeFileSync(configPath!, JSON.stringify(databaseConfig, null, 2));
+
+    const result: Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_Result = validateConfig(configPath!);
+
+    expect(result).toEqual({
+      valid: true,
+      errors: [],
+    });
+
+    return;
+  });
+
+  it('fails for links in a database-mode config', () => {
+    const databaseConfig: Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_DatabaseConfig = {
+      links: {
+        items: [],
+      },
+      notifiers: [],
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+        mode: 'database',
+      },
+    };
+
+    writeFileSync(configPath!, JSON.stringify(databaseConfig, null, 2));
+
+    const result: Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_Result = validateConfig(configPath!);
+
+    expect(result['valid']).toBe(false);
+
+    return;
+  });
+
+  it('fails for shortcodes under the reserved app prefix', () => {
+    const reservedConfig: Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_ReservedConfig = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: {
+        items: [
+          {
+            shortcode: '/__bsl',
+            http_response: 302,
+            redirect_url: 'https://example.com/a',
+          },
+          {
+            shortcode: '/__BSL/v2',
+            http_response: 302,
+            redirect_url: 'https://example.com/b',
+          },
+          {
+            shortcode: '/__bslx',
+            http_response: 302,
+            redirect_url: 'https://example.com/c',
+          },
+        ],
+      },
+      trackers: [],
+    };
+
+    writeFileSync(configPath!, JSON.stringify(reservedConfig, null, 2));
+
+    const result: Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_Result = validateConfig(configPath!);
+
+    expect(result['errors']).toEqual([
+      'Shortcodes can\'t start with /__bsl/. That path is reserved for the app. Rename "/__bsl".',
+      'Shortcodes can\'t start with /__bsl/. That path is reserved for the app. Rename "/__BSL/v2".',
+    ]);
+
+    return;
+  });
+
+  it('warns once per access token with an old short key and still passes', () => {
+    const shortKeyConfig: Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_ShortKeyConfig = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+      },
+      links: { items: [] },
+      trackers: [],
+      app_access: {
+        users: [
+          {
+            username: 'jane-phone',
+            access_key: 'abandon-ability-able-about-above',
+          },
+          {
+            username: 'team-laptop',
+            access_key: 'ABCD-EFGH-JKMN-PQRS-TVWX',
+          },
+          {
+            username: 'desk',
+            access_key: `bsl_${'a'.repeat(43)}`,
+          },
+        ],
+      },
+    };
+
+    writeFileSync(configPath!, JSON.stringify(shortKeyConfig, null, 2));
+
+    const result: Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_Result = validateConfig(configPath!);
+
+    expect(result['valid']).toBe(true);
+
+    expect(getShortKeyWarnings(configPath!)).toEqual([
+      'Access token jane-phone uses an old short key. It will be replaced on the next deploy.',
+      'Access token team-laptop uses an old short key. It will be replaced on the next deploy.',
+    ]);
 
     return;
   });

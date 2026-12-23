@@ -12,6 +12,21 @@ export type Lib_PackageRuntime_GetConfigSamplePath_BuiltSamplePath = string;
 export type Lib_PackageRuntime_GetConfigSamplePath_RepositorySamplePath = string;
 
 /**
+ * Lib - Package Runtime - Get Migrations Dir.
+ *
+ * @since UNRELEASED
+ */
+export type Lib_PackageRuntime_GetMigrationsDir_Role = 'auth' | 'content';
+
+export type Lib_PackageRuntime_GetMigrationsDir_Returns = string;
+
+export type Lib_PackageRuntime_GetMigrationsDir_PackageRoot = string;
+
+export type Lib_PackageRuntime_GetMigrationsDir_BuiltMigrationsDir = string;
+
+export type Lib_PackageRuntime_GetMigrationsDir_SourceMigrationsDir = string;
+
+/**
  * Lib - Package Runtime - Get Package Root.
  *
  * @since 2.0.7

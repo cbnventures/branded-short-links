@@ -28,7 +28,7 @@ Solve common issues with configuration, deployment, and runtime behavior.
 
 ### "Config is invalid" on validate or deploy
 
-The <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file doesn't pass schema validation. Run `bsl validate` to see the specific errors. Common causes:
+The <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file doesn't pass schema validation. Run `npx branded-short-links validate` to see the specific errors. Common causes:
 
 - **Missing required fields** — Check that `settings`, `links`, and `trackers` are all present at the top level.
 - **Invalid URL format** — All URLs (`fallback_url`, `redirect_url`, <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> endpoints) must be valid URLs. <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Tracker</Terminology> URLs for `ntfy`, `posthog`, and `plain-text` must start with `https://`.
@@ -43,19 +43,45 @@ Each <Terminology title="The /github part of example.com/github" to="/docs/refer
 
 ### Config file not found
 
-The CLI checks these locations in order: current working directory, project root, `~/.config/branded-short-links/`. If you're running the CLI from an unexpected directory, pass in from the correct location or move your `config.json` to the user config directory.
+The CLI checks these locations in order: current working directory, project root, the shared `~/.config/branded-short-links/` folder, and worker folders under `~/.config/branded-short-links/<name>/` (on Windows, `%APPDATA%\branded-short-links\`; see [where config files live](/docs/configuration/settings/#config-file-location)). Pass `-c, --config <path>` or `-w, --worker <name>` to target a specific Worker config, or run `npx branded-short-links worker list` to see your worker folders. A mistyped `--worker` name stops with `Worker folder "<name>" does not exist.`
 
 ## Deployment Issues
 
 ### API token verification fails
 
-- Confirm your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> hasn't expired in the Cloudflare dashboard.
-- Verify the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> has the three required permission scopes: **Account > Workers Scripts > Edit**, **Zone > Workers Routes > Edit**, **Zone > Email Routing Rules > Edit**.
-- Make sure the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology>'s zone permissions include the zone that contains your `base_domain`.
+- Confirm your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> is active and hasn't expired in the Cloudflare dashboard. User tokens are under **My Profile > API Tokens**; account API tokens are under **Manage Account > Account API Tokens**. Both kinds work.
+- Verify the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> has the required permission scopes: **Account > Workers Scripts > Edit**, **Zone > Workers Routes > Edit**, and **Zone > Email Routing Rules > Edit**. **Account > D1 > Edit** is needed only in [Database mode](/docs/deployment/database-mode/).
+- Make sure the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology>'s zone permissions include the zone that contains your `base_domain`. Without a `base_domain`, only the Account permissions are checked.
+
+### Token or pepper not found after upgrading
+
+The CLI now reads `CLOUDFLARE_API_TOKEN` and `BSL_TOKEN_PEPPER` only from the `.env` in the same folder as the active `config.json`, then from your shell. A `.env` in your working folder, project folder, or the shared `~/.config/branded-short-links/` folder isn't read for a worker anymore.
+
+- When a value is still in the shared folder's `.env`, the CLI prints a one-line reminder that names both files, for example `BSL_TOKEN_PEPPER is in "~/.config/branded-short-links/.env", which isn't read for this Worker anymore. Move it into "~/.config/branded-short-links/default/.env".`
+- Move each value into the worker's `.env`, the one beside the `config.json` you deploy. Copy `BSL_TOKEN_PEPPER` exactly: a different pepper stops existing access keys from working.
+- Deploy errors name the `.env` they read, such as `Update CLOUDFLARE_API_TOKEN in "<folder>/.env"`.
 
 ### Permission verification fails for the base domain
 
 The CLI resolves the Cloudflare zone by trying progressively shorter domain segments. If your `base_domain` is a subdomain (e.g., `go.example.com`), make sure the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> has access to the parent zone (`example.com`).
+
+### No workers.dev subdomain yet
+
+When `base_domain` is empty and the account has no `workers.dev` subdomain, messages start with `This Cloudflare account has no workers.dev subdomain yet`. A deploy stops before uploading anything. Commands that need the address, such as `access add`, `access rotate`, `access qr`, and Database mode's `enable`, `disable`, and access-token commands, stop.
+
+1. Open the link in the message (`https://dash.cloudflare.com/<account-id>/workers/onboarding`), or **Dashboard > Workers & Pages**, and set up your `workers.dev` subdomain.
+2. Run `npx branded-short-links deploy` again.
+
+Or set `base_domain` to a domain on Cloudflare to deploy there instead.
+
+### API token can reach several Cloudflare accounts
+
+Without a `base_domain`, the CLI can't tell the account from a domain. When the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> reaches more than one account, a command run in a terminal asks which one to use. `npx branded-short-links deploy` run directly, or any command without a terminal, stops with `This API token can reach more than one Cloudflare account.`
+
+- Add `CLOUDFLARE_ACCOUNT_ID=<account-id>` to the `.env` beside the active `config.json`. Cloudflare's [Find account and zone IDs](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/) guide shows where to copy it.
+- If the message says `CLOUDFLARE_ACCOUNT_ID ending in "…" is not an account this API token can reach`, fix the ID or give the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> that account under **Account Resources**. The CLI uses a set `CLOUDFLARE_ACCOUNT_ID` even when the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> reaches only one account.
+- If the message says the ID `is not a valid account ID`, copy it again: an account ID is 32 characters of 0-9 and a-f.
+- If the CLI can't read the token's accounts, it stops. Give the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> access to the account under **Account Resources**.
 
 ### Repository checks fail
 
@@ -70,7 +96,7 @@ The installed deploy command operates on the package's compiled <Terminology tit
 ### wrangler deploy fails
 
 - Verify <Terminology title="Cloudflare's tool the CLI uses to publish your Worker" to="/docs/reference/terminology#cloudflare-and-deploy">Wrangler</Terminology> is installed as a dependency (`npm install`).
-- Check that your Cloudflare account ID is correct. The CLI derives it from the zone information during permission verification.
+- Check that your Cloudflare account ID is correct. The CLI derives it from the zone information during permission verification, or, without a `base_domain`, from the account it picked (see above).
 - If you see authentication errors, your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> may lack the Workers Scripts Edit permission.
 
 ## DNS and SSL Issues
@@ -128,6 +154,8 @@ On Synology NAS, the cert path is `/etc/ssl/certs/`. Add this volume mount to yo
 npm run tail
 ```
 
+The script reads `CLOUDFLARE_API_TOKEN` from the `.env` beside the chosen `config.json` and passes the Worker's account ID to Wrangler, so it never asks for Memberships Read or `wrangler login`. To tail a specific Worker, run `npm run tail -- --worker <name>` or `npm run tail -- --config <path>`.
+
 - Each <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> fires independently. A failure in one <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> doesn't affect others.
 - <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Tracker</Terminology> failures never block the redirect, but they are logged to the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> logs with the tracker's name, type, and error. A request that fails and a service that answers with an HTTP error (such as `401` from a revoked token) both count as failures, and a notifier subscribed to `tracker-failed` is alerted. Check the individual analytics service dashboards to confirm events are arriving.
 - To debug <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> issues, consider adding a <Terminology title="Click details as plain text to any webhook you choose" to="/docs/reference/terminology#trackers">plain-text</Terminology> <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> pointing to an endpoint you control (e.g., an <Terminology title="A push alert on your phone each time a link is opened" to="/docs/reference/terminology#trackers">ntfy</Terminology> topic or a request bin) so you can verify payloads are being sent.
@@ -184,3 +212,5 @@ If your <Terminology title="The /github part of example.com/github" to="/docs/re
 This blocks automated scanners and high-threat-score traffic while allowing legitimate visitors to reach your configured <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology>. Adjust the <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> paths to match your configuration.
 
 The `/__bsl/links` line keeps the private app API open to the native app. Leave it out if you don't use <Terminology title="Lets your own app read your links; not a public login" to="/docs/reference/terminology#config-and-access">app access</Terminology>.
+
+In Database mode, allow every path that starts with `/__bsl/` and don't list shortcodes one by one. See [Cloudflare Security Rules](/docs/deployment/database-mode/#cloudflare-security-rules).

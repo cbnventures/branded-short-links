@@ -7,7 +7,9 @@ import {
   emailAddressPattern,
   memorableAccessKeyPattern,
   randomAccessKeyPattern,
+  replacedKeyHashPattern,
   shortcodePattern,
+  utcDatePattern,
   workerNamePattern,
 } from './regex.js';
 
@@ -16,15 +18,22 @@ import type { Lib_Schema_NotifierEvents } from '../types/lib/schema.d.ts';
 /**
  * Lib - Schema - Settings Schema.
  *
- * Defines validation rules for the base domain
- * and response output visibility toggle.
+ * Defines validation rules for the base domain and response output visibility
+ * toggle. A missing or empty base domain deploys to the account's workers.dev address.
  *
  * @since 2.0.0
  */
 const settingsSchema = z.object({
   worker_name: z.string().min(1).regex(workerNamePattern, { message: 'Worker name must contain only lowercase alphanumeric characters and hyphens, and cannot start or end with a hyphen' }),
-  base_domain: z.string().min(1).regex(baseDomainPattern, { message: 'Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots)' }),
+  base_domain: z.union([
+    z.literal(''),
+    z.string().regex(baseDomainPattern, { message: 'Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots), or empty to use workers.dev' }),
+  ]).optional(),
   show_response_output: z.boolean(),
+  mode: z.enum([
+    'config',
+    'database',
+  ]).optional(),
 }).strict();
 
 /**
@@ -86,6 +95,8 @@ const appAccessKeySchema = z.union([
 const appAccessUserSchema = z.object({
   username: z.string().regex(appAccessUsernamePattern),
   access_key: appAccessKeySchema,
+  replaced_key_hash: z.string().regex(replacedKeyHashPattern).optional(),
+  replaced_at: z.string().regex(utcDatePattern).optional(),
 }).strict();
 
 /**
@@ -113,6 +124,8 @@ const notifierEvents: Lib_Schema_NotifierEvents = [
   'unknown-short-link',
   'config-error',
   'tracker-failed',
+  'database-error',
+  'token-created',
 ] as const;
 
 /**
@@ -467,6 +480,35 @@ const configSchema = z.object({
 }).strict();
 
 /**
+ * Lib - Schema - CLI Access Schema.
+ *
+ * Validates the Admin access token this computer uses to change links and trackers
+ * in Database mode. Only the CLI writes it, and the Worker bundle never carries it.
+ *
+ * @since UNRELEASED
+ */
+const cliAccessSchema = z.object({
+  name: z.string().regex(appAccessUsernamePattern),
+  key: appAccessKeySchema,
+}).strict();
+
+/**
+ * Lib - Schema - Database Config Schema.
+ *
+ * Validates a Database-mode config, which keeps only settings and notifiers because
+ * links, trackers, and app access live in the D1 databases instead.
+ *
+ * @since UNRELEASED
+ */
+const databaseConfigSchema = z.object({
+  notifiers: notifiersSchema,
+  settings: settingsSchema.extend({
+    mode: z.literal('database'),
+  }).strict(),
+  cli_access: cliAccessSchema.optional(),
+}).strict();
+
+/**
  * Lib - Schema - Cloudflare Envelope Schema.
  *
  * Validates the envelope that wraps every Cloudflare v4 API answer, so deploy
@@ -481,6 +523,9 @@ const cloudflareEnvelopeSchema = z.object({
     message: z.string(),
   })).nullish(),
   result: z.unknown(),
+  result_info: z.object({
+    total_pages: z.number().int().optional(),
+  }).nullish(),
 });
 
 /**
@@ -513,6 +558,112 @@ const cloudflareWorkerDomainsSchema = z.array(z.object({
 }));
 
 /**
+ * Lib - Schema - Cloudflare D1 Databases Schema.
+ *
+ * Validates the D1 databases Cloudflare lists or creates, of which the CLI reads
+ * only the ID and the name, so it can find a Worker's two databases by name.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareD1DatabasesSchema = z.array(z.object({
+  uuid: z.string(),
+  name: z.string(),
+}));
+
+/**
+ * Lib - Schema - Cloudflare D1 Query Results Schema.
+ *
+ * Validates the answer to a D1 query batch: one result per statement, with its
+ * rows and how many rows it changed.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareD1QueryResultsSchema = z.array(z.object({
+  results: z.array(z.record(z.string(), z.unknown())).nullish(),
+  meta: z.object({
+    changes: z.number().nullish(),
+  }).nullish(),
+}));
+
+/**
+ * Lib - Schema - Cloudflare Worker Settings Schema.
+ *
+ * Validates a deployed Worker's settings, of which the CLI reads the bindings to
+ * see which D1 databases the live Worker uses.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareWorkerSettingsSchema = z.object({
+  bindings: z.array(z.object({
+    type: z.string(),
+    id: z.string().optional(),
+  })).nullish(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Worker Deployments Schema.
+ *
+ * Validates a Worker's deployments, newest first, so the CLI can tell whether a
+ * deploy that reported an error still published.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareWorkerDeploymentsSchema = z.object({
+  deployments: z.array(z.object({
+    id: z.string(),
+  })),
+});
+
+/**
+ * Lib - Schema - Cloudflare Accounts Schema.
+ *
+ * Validates the accounts an API token can reach, so deploy can pick the account
+ * for a Worker that has no custom domain and so no zone to read it from.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareAccountsSchema = z.array(z.object({
+  id: z.string(),
+  name: z.string(),
+}));
+
+/**
+ * Lib - Schema - Cloudflare Token Verify Schema.
+ *
+ * Validates the status that /user/tokens/verify and /accounts/{account_id}/tokens/verify
+ * report, so a disabled or expired token doesn't pass the check.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareTokenVerifySchema = z.object({
+  status: z.string(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Workers Subdomain Schema.
+ *
+ * Validates the account's workers.dev subdomain, which names the address a Worker
+ * without a custom domain answers on.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareWorkersSubdomainSchema = z.object({
+  subdomain: z.string().nullish(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Worker Secrets Schema.
+ *
+ * Validates the secrets a Worker has, of which Cloudflare shows only the names,
+ * so the CLI can tell whether the token pepper is already uploaded.
+ *
+ * @since UNRELEASED
+ */
+const cloudflareWorkerSecretsSchema = z.array(z.object({
+  name: z.string(),
+}));
+
+/**
  * Lib - Schema - DNS Over HTTPS Answer Schema.
  *
  * Validates a public resolver's JSON answer, of which the response code and each
@@ -533,10 +684,20 @@ export {
   appAccessSchema,
   appAccessUserSchema,
   appriseNotifierSchema,
+  cloudflareD1DatabasesSchema,
+  cloudflareD1QueryResultsSchema,
+  cloudflareAccountsSchema,
   cloudflareEnvelopeSchema,
+  cloudflareTokenVerifySchema,
+  cloudflareWorkerDeploymentsSchema,
   cloudflareWorkerDomainsSchema,
+  cloudflareWorkerSecretsSchema,
+  cloudflareWorkerSettingsSchema,
+  cloudflareWorkersSubdomainSchema,
   cloudflareZonesSchema,
+  cliAccessSchema,
   configSchema,
+  databaseConfigSchema,
   discordNotifierSchema,
   dnsOverHttpsAnswerSchema,
   emailNotifierSchema,

@@ -37,3 +37,10 @@ export type Tests_Lib_Notification_NotificationFormatting_FormatsEachHTTPNotifie
  * @since 2.2.0
  */
 export type Tests_Lib_Notification_NotificationFormatting_FormatsEmailThroughTheCloudflareBindingShape_Returns = void;
+
+/**
+ * Tests - Lib - Notification - Notification Formatting - Names A Created Access Token And Its Role.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Lib_Notification_NotificationFormatting_NamesACreatedAccessTokenAndItsRole_Returns = void;

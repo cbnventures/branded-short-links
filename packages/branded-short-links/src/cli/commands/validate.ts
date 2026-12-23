@@ -1,11 +1,18 @@
-import { APP_LINKS_API_PATH } from '../../lib/item.js';
-import { configSchema } from '../../lib/schema.js';
+import { randomAccessKeyPattern, reservedAppPathPattern } from '../../lib/regex.js';
+import { configSchema, databaseConfigSchema } from '../../lib/schema.js';
 import { loadConfig } from './config-io.js';
+import { isDatabaseModeConfig } from './generate.js';
 
 import type {
+  Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath,
+  Cli_Commands_Validate_GetShortKeyWarnings_ParseResult,
+  Cli_Commands_Validate_GetShortKeyWarnings_Returns,
+  Cli_Commands_Validate_ReservedAppPathRegex,
   Cli_Commands_Validate_ValidateConfig_AppAccess,
   Cli_Commands_Validate_ValidateConfig_Config,
   Cli_Commands_Validate_ValidateConfig_ConfigPath,
+  Cli_Commands_Validate_ValidateConfig_DatabaseNotifierNames,
+  Cli_Commands_Validate_ValidateConfig_DatabaseParseResult,
   Cli_Commands_Validate_ValidateConfig_Entry,
   Cli_Commands_Validate_ValidateConfig_Errors,
   Cli_Commands_Validate_ValidateConfig_ExistingNotifierCount,
@@ -33,6 +40,40 @@ import type {
 } from '../../types/cli/commands/validate.d.ts';
 
 /**
+ * CLI - Commands - Validate - Reserved App Path Regex.
+ *
+ * Matches /__bsl and every path below it in any letter case, as the Worker does, so
+ * a shortcode that the app API would shadow is caught before deploying.
+ *
+ * @since UNRELEASED
+ */
+const reservedAppPathRegex: Cli_Commands_Validate_ReservedAppPathRegex = new RegExp(reservedAppPathPattern, 'i');
+
+/**
+ * CLI - Commands - Validate - Get Short Key Warnings.
+ *
+ * One line for each Config-mode access token that still uses a memorable or compact
+ * key. Short keys still load; only deploy replaces them, so this never fails a check.
+ *
+ * @param {Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_Validate_GetShortKeyWarnings_Returns}
+ *
+ * @since UNRELEASED
+ */
+function getShortKeyWarnings(configPath: Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath): Cli_Commands_Validate_GetShortKeyWarnings_Returns {
+  const parseResult: Cli_Commands_Validate_GetShortKeyWarnings_ParseResult = configSchema.safeParse(loadConfig(configPath));
+
+  if (parseResult['success'] === false || parseResult['data']['app_access'] === undefined) {
+    return [];
+  }
+
+  return parseResult['data']['app_access']['users']
+    .filter((user) => randomAccessKeyPattern.test(user['access_key']) === false)
+    .map((user) => `Access token ${user['username']} uses an old short key. It will be replaced on the next deploy.`);
+}
+
+/**
  * CLI - Commands - Validate - Config.
  *
  * Parses and validates a configuration file against the schema,
@@ -47,6 +88,32 @@ import type {
 function validateConfig(configPath: Cli_Commands_Validate_ValidateConfig_ConfigPath): Cli_Commands_Validate_ValidateConfig_Returns {
   const errors: Cli_Commands_Validate_ValidateConfig_Errors = [];
   const raw: Cli_Commands_Validate_ValidateConfig_Raw = loadConfig(configPath);
+
+  // A Database-mode config holds only settings and notifiers; links, trackers, and app access live in D1.
+  if (isDatabaseModeConfig(raw) === true) {
+    const databaseParseResult: Cli_Commands_Validate_ValidateConfig_DatabaseParseResult = databaseConfigSchema.safeParse(raw);
+
+    if (databaseParseResult['success'] === false) {
+      return {
+        valid: false,
+        errors: databaseParseResult['error']['issues'].map((issue) => issue['message']),
+      };
+    }
+
+    const databaseNotifierNames: Cli_Commands_Validate_ValidateConfig_DatabaseNotifierNames = databaseParseResult['data']['notifiers'].map((notifier) => notifier['name']);
+
+    for (const notifierName of new Set(databaseNotifierNames)) {
+      if (databaseNotifierNames.indexOf(notifierName) !== databaseNotifierNames.lastIndexOf(notifierName)) {
+        errors.push(`Duplicate notifier name "${notifierName}" found in notifiers.`);
+      }
+    }
+
+    return {
+      valid: errors['length'] === 0,
+      errors,
+    };
+  }
+
   const parseResult: Cli_Commands_Validate_ValidateConfig_ParseResult = configSchema.safeParse(raw);
 
   if (parseResult['success'] === false) {
@@ -72,8 +139,8 @@ function validateConfig(configPath: Cli_Commands_Validate_ValidateConfig_ConfigP
 
     shortcodeCounts.set(item['shortcode'], newShortcodeCount);
 
-    if (item['shortcode'] === APP_LINKS_API_PATH || item['shortcode'] === `${APP_LINKS_API_PATH}/`) {
-      errors.push(`Shortcode "${item['shortcode']}" is reserved for app access.`);
+    if (reservedAppPathRegex.test(item['shortcode']) === true) {
+      errors.push(`Shortcodes can't start with /__bsl/. That path is reserved for the app. Rename "${item['shortcode']}".`);
     }
   }
 
@@ -149,5 +216,6 @@ function validateConfig(configPath: Cli_Commands_Validate_ValidateConfig_ConfigP
 }
 
 export {
+  getShortKeyWarnings,
   validateConfig,
 };

@@ -3,6 +3,7 @@ import { Runner as NotifierRegistry } from '../lib/notifiers/registry.js';
 import { notifierEvents } from '../lib/schema.js';
 
 import type {
+  Worker_Notify_DatabaseErrorRateLimitMilliseconds,
   Worker_Notify_NotificationRateLimits,
   Worker_Notify_ResetNotificationRateLimits_Returns,
   Worker_Notify_RunWithTimeout_Controller,
@@ -19,6 +20,7 @@ import type {
   Worker_Notify_SendEventNotification_Notifiers,
   Worker_Notify_SendEventNotification_OccurredAt,
   Worker_Notify_SendEventNotification_Payload,
+  Worker_Notify_SendEventNotification_RateLimitMilliseconds,
   Worker_Notify_SendEventNotification_Returns,
   Worker_Notify_SendEventNotification_SelectedNotifiers,
   Worker_Notify_SendEventNotification_Suppressed,
@@ -49,6 +51,16 @@ import type {
  * @since 2.2.0
  */
 const NOTIFICATION_RATE_LIMIT_MILLISECONDS = 60_000;
+
+/**
+ * Worker - Notify - Database Error Rate Limit Milliseconds.
+ *
+ * One database-error alert per isolate every 10 minutes, so a D1 outage that fails
+ * every redirect cannot flood a notifier. Suppressed alerts are counted.
+ *
+ * @since UNRELEASED
+ */
+const databaseErrorRateLimitMilliseconds: Worker_Notify_DatabaseErrorRateLimitMilliseconds = 600_000;
 
 /**
  * Worker - Notify - Notification Rate Limits.
@@ -125,7 +137,7 @@ async function runWithTimeout(operation: Worker_Notify_RunWithTimeout_Operation,
  * Worker - Notify - Send Event Notification.
  *
  * Filters notifiers by event, applies isolate-local protection to visitor-
- * controlled events, builds one payload, and fans it out in the background.
+ * controlled events and database errors, and fans one payload out.
  *
  * @param {Worker_Notify_SendEventNotification_Notifiers}    notifiers    - Notifiers.
  * @param {Worker_Notify_SendEventNotification_Event}        event        - Event.
@@ -149,14 +161,19 @@ async function sendEventNotification(notifiers: Worker_Notify_SendEventNotificat
   }
 
   let suppressed: Worker_Notify_SendEventNotification_Suppressed = 0;
+  const rateLimitMilliseconds: Worker_Notify_SendEventNotification_RateLimitMilliseconds = (event === 'database-error') ? databaseErrorRateLimitMilliseconds : NOTIFICATION_RATE_LIMIT_MILLISECONDS;
 
-  if (event === 'app-sign-in-rejected' || event === 'unknown-short-link') {
+  if (
+    event === 'app-sign-in-rejected'
+    || event === 'unknown-short-link'
+    || event === 'database-error'
+  ) {
     const currentRateLimit: Worker_Notify_SendEventNotification_CurrentRateLimit = notificationRateLimits.get(event);
 
     if (currentRateLimit !== undefined) {
       const elapsed: Worker_Notify_SendEventNotification_Elapsed = occurredAt - currentRateLimit['sentAt'];
 
-      if (elapsed < NOTIFICATION_RATE_LIMIT_MILLISECONDS) {
+      if (elapsed < rateLimitMilliseconds) {
         Reflect.set(currentRateLimit, 'suppressed', currentRateLimit['suppressed'] + 1);
 
         return;

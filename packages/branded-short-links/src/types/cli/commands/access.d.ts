@@ -1,21 +1,11 @@
 import type { QrCodeGenerateResult } from 'uqr';
 
+import type { resolvePublicHost } from '../../../cli/commands/deploy.js';
 import type {
   Lib_Schema_AppAccessConfig,
   Lib_Schema_AppAccessUserConfig,
   Lib_Schema_Config,
 } from '../../lib/schema.d.ts';
-
-/**
- * CLI - Commands - Access.
- *
- * @since 2.1.0
- */
-export type Cli_Commands_Access_AccessKeyFormat = 'memorable' | 'compact' | 'random';
-
-export type Cli_Commands_Access_AccessKeyFormats = Cli_Commands_Access_AccessKeyFormat[];
-
-export type Cli_Commands_Access_CompactAccessKeyAlphabet = string;
 
 /**
  * CLI - Commands - Access - Add Access User.
@@ -25,8 +15,6 @@ export type Cli_Commands_Access_CompactAccessKeyAlphabet = string;
 export type Cli_Commands_Access_AddAccessUser_ConfigPath = string;
 
 export type Cli_Commands_Access_AddAccessUser_Username = string;
-
-export type Cli_Commands_Access_AddAccessUser_Format = 'memorable' | 'compact' | 'random';
 
 export type Cli_Commands_Access_AddAccessUser_Returns = Lib_Schema_AppAccessUserConfig;
 
@@ -60,19 +48,41 @@ export type Cli_Commands_Access_BuildAddWorkerUrl_EncodedUsername = string;
 export type Cli_Commands_Access_BuildAddWorkerUrl_EncodedAccessKey = string;
 
 /**
+ * CLI - Commands - Access - Check Access Key Format.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_Access_CheckAccessKeyFormat_Format = string | undefined;
+
+export type Cli_Commands_Access_CheckAccessKeyFormat_Returns = void;
+
+/**
  * CLI - Commands - Access - Generate Access Key.
  *
  * @since 2.1.0
  */
-export type Cli_Commands_Access_GenerateAccessKey_Format = 'memorable' | 'compact' | 'random';
-
 export type Cli_Commands_Access_GenerateAccessKey_Returns = string;
 
-export type Cli_Commands_Access_GenerateAccessKey_MemorableSegments = string[];
-
-export type Cli_Commands_Access_GenerateAccessKey_CompactSegments = string[];
-
 export type Cli_Commands_Access_GenerateAccessKey_RandomValue = string;
+
+/**
+ * CLI - Commands - Access - Get Add Worker Host.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_Access_GetAddWorkerHost_ConfigPath = string;
+
+export type Cli_Commands_Access_GetAddWorkerHost_Interactive = boolean;
+
+export type Cli_Commands_Access_GetAddWorkerHost_Returns = Promise<string>;
+
+export type Cli_Commands_Access_GetAddWorkerHost_Config = Lib_Schema_Config & {};
+
+export type Cli_Commands_Access_GetAddWorkerHost_DeployModule_ResolvePublicHost = typeof resolvePublicHost;
+
+export type Cli_Commands_Access_GetAddWorkerHost_DeployModule = {
+  resolvePublicHost: Cli_Commands_Access_GetAddWorkerHost_DeployModule_ResolvePublicHost;
+};
 
 /**
  * CLI - Commands - Access - Get Add Worker URL.
@@ -83,7 +93,9 @@ export type Cli_Commands_Access_GetAddWorkerUrl_ConfigPath = string;
 
 export type Cli_Commands_Access_GetAddWorkerUrl_Username = string;
 
-export type Cli_Commands_Access_GetAddWorkerUrl_Returns = string;
+export type Cli_Commands_Access_GetAddWorkerUrl_Interactive = boolean;
+
+export type Cli_Commands_Access_GetAddWorkerUrl_Returns = Promise<string>;
 
 export type Cli_Commands_Access_GetAddWorkerUrl_Config = Lib_Schema_Config & {};
 
@@ -92,6 +104,8 @@ export type Cli_Commands_Access_GetAddWorkerUrl_NormalizedUsername = string;
 export type Cli_Commands_Access_GetAddWorkerUrl_Users = Lib_Schema_AppAccessUserConfig[] & {};
 
 export type Cli_Commands_Access_GetAddWorkerUrl_User = Lib_Schema_AppAccessUserConfig | undefined;
+
+export type Cli_Commands_Access_GetAddWorkerUrl_PublicHost = string;
 
 /**
  * CLI - Commands - Access - Normalize Access Username.
@@ -158,17 +172,6 @@ export type Cli_Commands_Access_RenderAddWorkerQrCode_Cell = string;
 export type Cli_Commands_Access_RenderAddWorkerQrCode_Cells = Cli_Commands_Access_RenderAddWorkerQrCode_Cell[];
 
 /**
- * CLI - Commands - Access - Resolve Access Key Format.
- *
- * @since 2.1.0
- */
-export type Cli_Commands_Access_ResolveAccessKeyFormat_Format = string;
-
-export type Cli_Commands_Access_ResolveAccessKeyFormat_Returns = 'memorable' | 'compact' | 'random';
-
-export type Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat = 'memorable' | 'compact' | 'random';
-
-/**
  * CLI - Commands - Access - Rotate Access Key.
  *
  * @since 2.1.0
@@ -176,8 +179,6 @@ export type Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat = 'memorab
 export type Cli_Commands_Access_RotateAccessKey_ConfigPath = string;
 
 export type Cli_Commands_Access_RotateAccessKey_Username = string;
-
-export type Cli_Commands_Access_RotateAccessKey_Format = 'memorable' | 'compact' | 'random';
 
 export type Cli_Commands_Access_RotateAccessKey_Returns = Lib_Schema_AppAccessUserConfig;
 

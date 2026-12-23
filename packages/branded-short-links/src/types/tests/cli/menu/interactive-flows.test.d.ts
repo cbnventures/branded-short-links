@@ -33,15 +33,15 @@ export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_PromptsUnknown = unkno
 
 export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_MockedPrompts = Mock & {};
 
+export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_List = object[];
+
+export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Answer = Record<string, unknown>;
+
 export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Questions = object | object[];
 
 export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Returns = Promise<Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Answer>;
 
 export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext = (questions: Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Questions) => Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Returns;
-
-export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_List = object[];
-
-export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Answer = Record<string, unknown>;
 
 export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Name = string;
 
@@ -59,6 +59,17 @@ export type Tests_Cli_Menu_InteractiveFlows_AnswerPrompts_AnswerNext_Result = un
  * @since 2.2.2
  */
 export type Tests_Cli_Menu_InteractiveFlows_CliCommandsDeployJs_DeployMock = Mock & {};
+
+/**
+ * Tests - CLI - Menu - Interactive Flows - Interactive Menu.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedXdgDir = string;
+
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalXdg = string | undefined;
+
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalAppData = string | undefined;
 
 /**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Adds Links After Checking Each Field.
@@ -109,6 +120,13 @@ export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_EditsAndRemovesLinks
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_EditsEveryTrackerTypeWithItsSavedValuesAsDefaults_Saved = Lib_Schema_Config & {};
 
 /**
+ * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Keeps Database Mode Settings And Leaves The Worker Name Alone.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_KeepsDatabaseModeSettingsAndLeavesTheWorkerNameAlone_Saved = Lib_Schema_Config & {};
+
+/**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Leaves Trackers Alone When A Prompt Is Cancelled.
  *
  * @since 2.2.2
@@ -123,6 +141,13 @@ export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_LeavesTrackersAloneW
  * @since 2.2.2
  */
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_PicksAConfigWhenSeveralAreFound_Saved = Lib_Schema_Config & {};
+
+/**
+ * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Removes The Base Domain When It Is Left Blank.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTheBaseDomainWhenItIsLeftBlank_Saved = Lib_Schema_Config & {};
 
 /**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Removes Trackers Only After Confirmation.
@@ -159,6 +184,12 @@ export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_StopsSettingsWhenThe
  *
  * @since 2.2.2
  */
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_TempHome = string;
+
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalXdg = string | undefined;
+
+export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalCwd = string;
+
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_DefaultPath = string;
 
 /**

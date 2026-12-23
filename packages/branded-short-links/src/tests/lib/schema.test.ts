@@ -3,14 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { configSchema } from '../../lib/schema.js';
 
 import type {
+  Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Result,
+  Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Valid,
+  Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Result,
+  Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Valid,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyItemsArray_Result,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyItemsArray_Valid,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Result,
   Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Valid,
   Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Input,
   Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Result,
-  Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Invalid,
-  Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidFallbackUrl_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidFallbackUrl_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidHTTPResponseCode_Invalid,
@@ -21,8 +23,6 @@ import type {
   Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Result,
-  Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Invalid,
-  Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Result,
   Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Invalid,
   Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_InvalidShortcodes,
   Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_Result,
@@ -131,9 +131,10 @@ describe('configSchema', () => {
     return;
   });
 
-  it('rejects missing base_domain in settings', () => {
-    const invalid: Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Invalid = {
+  it('accepts a missing base_domain as workers.dev mode', () => {
+    const valid: Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Valid = {
       settings: {
+        worker_name: 'test-worker',
         show_response_output: false,
       },
       links: {
@@ -143,16 +144,17 @@ describe('configSchema', () => {
       trackers: [],
     };
 
-    const result: Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Result = configSchema.safeParse(invalid);
+    const result: Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Result = configSchema.safeParse(valid);
 
-    expect(result['success']).toBe(false);
+    expect(result['success']).toBe(true);
 
     return;
   });
 
-  it('rejects empty base_domain in settings', () => {
-    const invalid: Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Invalid = {
+  it('accepts an empty base_domain as workers.dev mode', () => {
+    const valid: Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Valid = {
       settings: {
+        worker_name: 'test-worker',
         base_domain: '',
         show_response_output: false,
       },
@@ -163,9 +165,9 @@ describe('configSchema', () => {
       trackers: [],
     };
 
-    const result: Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Result = configSchema.safeParse(invalid);
+    const result: Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Result = configSchema.safeParse(valid);
 
-    expect(result['success']).toBe(false);
+    expect(result['success']).toBe(true);
 
     return;
   });

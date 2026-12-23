@@ -120,7 +120,7 @@ function Home() {
       linkTo: '/docs/configuration/trackers/',
       linkLabel: 'Set Up Trackers',
       alt: 'Tracker integrations attached to a short link',
-      terminalTitle: 'links — bsl — 80×24',
+      terminalTitle: 'links — npx branded-short-links — 80×24',
       output: [
         '✔ What would you like to do? › Manage Trackers',
         '✔ Manage Trackers › Add',
@@ -140,20 +140,20 @@ function Home() {
       description: (
         <>
           Add links, attach trackers, change settings, and deploy from
-          interactive menus or direct commands. Run it as
+          interactive menus or direct commands. Run it with
           {' '}
-          <code>branded-short-links</code>
-          {' '}
-          or the shorter
+          <code>npx branded-short-links</code>
+          , or install globally for the shorter
           {' '}
           <code>bsl</code>
-          .
+          {' '}
+          alias.
         </>
       ),
       linkTo: '/docs/reference/cli/',
       linkLabel: 'Read the CLI Reference',
       alt: 'The branded-short-links interactive CLI menu',
-      terminalTitle: 'links — bsl — 80×24',
+      terminalTitle: 'links — npx branded-short-links — 80×24',
       output: [
         '╭────────────────────────────────────────────────╮',
         '│              Branded Short Links               │',
@@ -182,7 +182,7 @@ function Home() {
       linkTo: '/docs/deployment/cloudflare/',
       linkLabel: 'Deploy to Cloudflare',
       alt: 'A deployment to Cloudflare Workers from the CLI',
-      terminalTitle: 'links — bsl deploy — 80×36',
+      terminalTitle: 'links — npx branded-short-links deploy — 80×36',
       output: [
         'INFO Checking authentication...',
         'INFO Authenticated.',

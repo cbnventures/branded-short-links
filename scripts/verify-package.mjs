@@ -52,6 +52,10 @@ function run() {
   const commandLinePath = resolve(packageDirectory, commandLineRelativePath);
   const workerRelativePath = 'build/worker/index.js';
   const configSampleRelativePath = 'build/config.sample.json';
+  const migrationRelativePaths = [
+    'build/migrations/auth/0001_auth.sql',
+    'build/migrations/content/0001_content.sql',
+  ];
 
   mkdirSync(npmCacheDirectory, { recursive: true });
   mkdirSync(configHomeDirectory, { recursive: true });
@@ -92,6 +96,7 @@ function run() {
       commandLineRelativePath,
       workerRelativePath,
       configSampleRelativePath,
+      ...migrationRelativePaths,
     ];
 
     for (const expectedFilePath of expectedFilePaths) {
@@ -129,7 +134,7 @@ function run() {
       throw new Error(validationErrorLines.join('\n'));
     }
 
-    const generatedConfigPath = join(configHomeDirectory, packageName, 'config.json');
+    const generatedConfigPath = join(configHomeDirectory, packageName, 'default', 'config.json');
 
     if (existsSync(generatedConfigPath) === false) {
       throw new Error('The CLI did not create "config.json" from the packaged sample.');

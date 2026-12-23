@@ -11,6 +11,7 @@ import type {
   Lib_Schema_SettingsConfig,
   Lib_Schema_TrackerConfig,
 } from '../../lib/schema.d.ts';
+import type { Shared_MenuLink, Shared_MenuTracker, Shared_WorkerFolderMigration } from '../../shared.d.ts';
 
 /**
  * CLI - Menu - Interactive - Add Tracker Flow.
@@ -19,16 +20,19 @@ import type {
  */
 export type Cli_Menu_Interactive_AddTrackerFlow_ConfigPath = string;
 
-export type Cli_Menu_Interactive_AddTrackerFlow_Returns = Promise<void>;
-
 export type Cli_Menu_Interactive_AddTrackerFlow_Replacement_Name = string;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Replacement_TrackerType = Lib_Schema_TrackerConfig['type'];
 
+export type Cli_Menu_Interactive_AddTrackerFlow_Replacement_Current = Shared_MenuTracker & {};
+
 export type Cli_Menu_Interactive_AddTrackerFlow_Replacement = {
   name: Cli_Menu_Interactive_AddTrackerFlow_Replacement_Name;
   trackerType: Cli_Menu_Interactive_AddTrackerFlow_Replacement_TrackerType;
+  current: Cli_Menu_Interactive_AddTrackerFlow_Replacement_Current;
 };
+
+export type Cli_Menu_Interactive_AddTrackerFlow_Returns = Promise<void>;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse = Record<string, unknown>;
 
@@ -38,7 +42,9 @@ export type Cli_Menu_Interactive_AddTrackerFlow_NameResponse = Record<string, un
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Name = unknown;
 
-export type Cli_Menu_Interactive_AddTrackerFlow_ReplacementName = string | undefined;
+export type Cli_Menu_Interactive_AddTrackerFlow_Replacing = Shared_MenuTracker | undefined;
+
+export type Cli_Menu_Interactive_AddTrackerFlow_Saved = boolean;
 
 export type Cli_Menu_Interactive_AddTrackerFlow_Fields = Record<string, unknown>;
 
@@ -123,6 +129,23 @@ export type Cli_Menu_Interactive_AddTrackerFlow_FieldsApiKeyAsString = string;
 export type Cli_Menu_Interactive_AddTrackerFlow_ErrorMessage = string;
 
 /**
+ * CLI - Menu - Interactive - Ask Prompts.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Menu_Interactive_AskPrompts_Questions = Parameters<typeof prompts>[0];
+
+export type Cli_Menu_Interactive_AskPrompts_Returns = Promise<Record<string, unknown> | undefined>;
+
+export type Cli_Menu_Interactive_AskPrompts_CancelState_Cancelled = boolean;
+
+export type Cli_Menu_Interactive_AskPrompts_CancelState = {
+  cancelled: Cli_Menu_Interactive_AskPrompts_CancelState_Cancelled;
+};
+
+export type Cli_Menu_Interactive_AskPrompts_Result = Record<string, unknown>;
+
+/**
  * CLI - Menu - Interactive - Edit Tracker Flow.
  *
  * @since 2.0.0
@@ -131,13 +154,13 @@ export type Cli_Menu_Interactive_EditTrackerFlow_ConfigPath = string;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_Returns = Promise<void>;
 
-export type Cli_Menu_Interactive_EditTrackerFlow_Trackers = Lib_Schema_Config['trackers'];
+export type Cli_Menu_Interactive_EditTrackerFlow_Trackers = Shared_MenuTracker[];
 
 export type Cli_Menu_Interactive_EditTrackerFlow_NameResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_Name = unknown;
 
-export type Cli_Menu_Interactive_EditTrackerFlow_Current = Lib_Schema_TrackerConfig | undefined;
+export type Cli_Menu_Interactive_EditTrackerFlow_Current = Shared_MenuTracker | undefined;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_TypeChangeResponse = Record<string, unknown>;
 
@@ -148,8 +171,6 @@ export type Cli_Menu_Interactive_EditTrackerFlow_Updates = Record<string, unknow
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementId = unknown;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesApiSecret = unknown;
-
-export type Cli_Menu_Interactive_EditTrackerFlow_NameAsString = string;
 
 export type Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementIdAsString = string;
 
@@ -238,6 +259,34 @@ export type Cli_Menu_Interactive_EditTrackerFlow_PlainTextUpdatesAsPartial = Par
 export type Cli_Menu_Interactive_EditTrackerFlow_ErrorMessage = string;
 
 /**
+ * CLI - Menu - Interactive - Get Worker Config Choices.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs = string[];
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath = string | undefined;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Title = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Value = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice = {
+  title: Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Title;
+  value: Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Value;
+};
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns = Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice[];
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName = string | undefined;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Label = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Current = boolean;
+
+/**
  * CLI - Menu - Interactive - Interactive Menu.
  *
  * @since 2.0.0
@@ -252,10 +301,6 @@ export type Cli_Menu_Interactive_InteractiveMenu_Header = string;
 
 export type Cli_Menu_Interactive_InteractiveMenu_ConfigPath = string | undefined;
 
-export type Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse = prompts.Answers<string>;
-
-export type Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir = string;
-
 export type Cli_Menu_Interactive_InteractiveMenu_Running = boolean;
 
 export type Cli_Menu_Interactive_InteractiveMenu_ActionResponse = Record<string, unknown>;
@@ -263,6 +308,10 @@ export type Cli_Menu_Interactive_InteractiveMenu_ActionResponse = Record<string,
 export type Cli_Menu_Interactive_InteractiveMenu_Action = unknown;
 
 export type Cli_Menu_Interactive_InteractiveMenu_ErrorMessage = string;
+
+export type Cli_Menu_Interactive_InteractiveMenu_SwitchPath = string | undefined;
+
+export type Cli_Menu_Interactive_InteractiveMenu_ManagedPath = string | undefined;
 
 /**
  * CLI - Menu - Interactive - Links Menu.
@@ -297,13 +346,13 @@ export type Cli_Menu_Interactive_LinksMenu_AnswersRedirectUrlAsString = string;
 
 export type Cli_Menu_Interactive_LinksMenu_AddErrorMessage = string;
 
-export type Cli_Menu_Interactive_LinksMenu_Links = Lib_Schema_Config['links']['items'];
+export type Cli_Menu_Interactive_LinksMenu_Links = Shared_MenuLink[];
 
 export type Cli_Menu_Interactive_LinksMenu_ShortcodeResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_LinksMenu_Shortcode = unknown;
 
-export type Cli_Menu_Interactive_LinksMenu_Current = Lib_Schema_LinkItemConfig | undefined;
+export type Cli_Menu_Interactive_LinksMenu_Current = Shared_MenuLink | undefined;
 
 export type Cli_Menu_Interactive_LinksMenu_CurrentHttpResponse = unknown;
 
@@ -331,8 +380,6 @@ export type Cli_Menu_Interactive_LinksMenu_EditLinkModule = {
   editLink: Cli_Menu_Interactive_LinksMenu_EditLinkModule_EditLink;
 };
 
-export type Cli_Menu_Interactive_LinksMenu_ShortcodeAsString = string;
-
 export type Cli_Menu_Interactive_LinksMenu_EditUpdatesAsPartial = Partial<Lib_Schema_LinkItemConfig>;
 
 export type Cli_Menu_Interactive_LinksMenu_EditErrorMessage = string;
@@ -347,7 +394,7 @@ export type Cli_Menu_Interactive_LinksMenu_ConfirmedResponse = Record<string, un
 
 export type Cli_Menu_Interactive_LinksMenu_Confirmed = unknown;
 
-export type Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString = string;
+export type Cli_Menu_Interactive_LinksMenu_RemoveTarget = Shared_MenuLink | undefined;
 
 export type Cli_Menu_Interactive_LinksMenu_RemoveErrorMessage = string;
 
@@ -382,11 +429,62 @@ export type Cli_Menu_Interactive_LinksMenu_FallbackParsedUrl = URL;
 
 export type Cli_Menu_Interactive_LinksMenu_Url = unknown;
 
-export type Cli_Menu_Interactive_LinksMenu_UrlAsString = string;
-
 export type Cli_Menu_Interactive_LinksMenu_UrlTrimmed = string;
 
+export type Cli_Menu_Interactive_LinksMenu_UrlAsString = string;
+
 export type Cli_Menu_Interactive_LinksMenu_FallbackErrorMessage = string;
+
+/**
+ * CLI - Menu - Interactive - Manage Worker Folders.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Returns = Promise<string | undefined>;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent = boolean;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Action = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Result = Shared_WorkerFolderMigration & {};
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Folders = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_RenamePickFolder = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_OldName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath = string;
 
 /**
  * CLI - Menu - Interactive - Persist Tracker.
@@ -397,9 +495,30 @@ export type Cli_Menu_Interactive_PersistTracker_ConfigPath = string;
 
 export type Cli_Menu_Interactive_PersistTracker_Tracker = Lib_Schema_TrackerConfig;
 
-export type Cli_Menu_Interactive_PersistTracker_ReplacementName = string;
+export type Cli_Menu_Interactive_PersistTracker_Replacing = Shared_MenuTracker | undefined;
 
-export type Cli_Menu_Interactive_PersistTracker_Returns = void;
+export type Cli_Menu_Interactive_PersistTracker_Returns = Promise<boolean>;
+
+/**
+ * CLI - Menu - Interactive - Pick Or Create Worker Config.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs = string[];
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath = string | undefined;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns = Promise<string | undefined>;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig = string;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName = string;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath = string;
 
 /**
  * CLI - Menu - Interactive - Settings Flow.
@@ -414,21 +533,25 @@ export type Cli_Menu_Interactive_SettingsFlow_CurrentSettings = Lib_Schema_Setti
 
 export type Cli_Menu_Interactive_SettingsFlow_ErrorMessage = string;
 
-export type Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse = Record<string, unknown>;
+export type Cli_Menu_Interactive_SettingsFlow_Storage = 'config' | 'database';
 
 export type Cli_Menu_Interactive_SettingsFlow_WorkerName = unknown;
+
+export type Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_SettingsFlow_BaseDomain = unknown;
 
+export type Cli_Menu_Interactive_SettingsFlow_TrimmedBaseDomain = string;
+
 export type Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputResponse = Record<string, unknown>;
 
 export type Cli_Menu_Interactive_SettingsFlow_ShowResponseOutput = unknown;
 
-export type Cli_Menu_Interactive_SettingsFlow_WorkerNameAsString = string;
+export type Cli_Menu_Interactive_SettingsFlow_LinkStorage = 'config' | 'database' | undefined;
 
-export type Cli_Menu_Interactive_SettingsFlow_BaseDomainAsString = string;
+export type Cli_Menu_Interactive_SettingsFlow_WorkerNameAsString = string;
 
 export type Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputAsBoolean = boolean;
 
@@ -449,7 +572,7 @@ export type Cli_Menu_Interactive_TrackersMenu_ActionResponse = Record<string, un
 
 export type Cli_Menu_Interactive_TrackersMenu_Action = unknown;
 
-export type Cli_Menu_Interactive_TrackersMenu_Trackers = Lib_Schema_Config['trackers'];
+export type Cli_Menu_Interactive_TrackersMenu_Trackers = Shared_MenuTracker[];
 
 export type Cli_Menu_Interactive_TrackersMenu_NameResponse = Record<string, unknown>;
 
@@ -459,6 +582,6 @@ export type Cli_Menu_Interactive_TrackersMenu_ConfirmedResponse = Record<string,
 
 export type Cli_Menu_Interactive_TrackersMenu_Confirmed = unknown;
 
-export type Cli_Menu_Interactive_TrackersMenu_NameAsString = string;
+export type Cli_Menu_Interactive_TrackersMenu_RemoveTarget = Shared_MenuTracker | undefined;
 
 export type Cli_Menu_Interactive_TrackersMenu_ErrorMessage = string;

@@ -19,6 +19,8 @@ import type {
   Tests_Cli_Commands_Settings_GetSettings_ReturnsCorrectShowResponseOutput_Settings,
   Tests_Cli_Commands_Settings_GetSettings_ReturnsTheSettingsObject_Settings,
   Tests_Cli_Commands_Settings_OsTmpDir,
+  Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_ConfigPath,
+  Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_TempDir,
   Tests_Cli_Commands_Settings_TempDir,
   Tests_Cli_Commands_Settings_TempDirPath,
   Tests_Cli_Commands_Settings_UpdateSettings_DoesNotAffectOtherConfigSections_Config,
@@ -166,6 +168,46 @@ describe('updateSettings', () => {
     expect(config['links']).toEqual(validConfig['links']);
 
     expect(config['trackers']).toEqual(validConfig['trackers']);
+
+    return;
+  });
+
+  return;
+});
+
+describe('settings in Database mode', () => {
+  it('reads and updates settings without adding links or trackers', () => {
+    const tempDir: Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_TempDir = mkdtempSync(join(tmpdir(), 'bsl-test-'));
+    const configPath: Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_ConfigPath = join(tempDir, 'config.json');
+
+    writeFileSync(configPath, JSON.stringify({
+      notifiers: [],
+      settings: {
+        ...validConfig['settings'],
+        mode: 'database',
+      },
+    }));
+
+    expect(getSettings(configPath)).toEqual({
+      ...validConfig['settings'],
+      mode: 'database',
+    });
+
+    updateSettings(configPath, {
+      base_domain: 'new.example.com',
+      mode: 'config',
+    });
+
+    expect(loadConfig(configPath)).toEqual({
+      notifiers: [],
+      settings: {
+        ...validConfig['settings'],
+        base_domain: 'new.example.com',
+        mode: 'database',
+      },
+    });
+
+    rmSync(tempDir, { recursive: true });
 
     return;
   });

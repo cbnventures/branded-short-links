@@ -63,7 +63,7 @@ Add any number of entries to the top-level `notifiers` list. Every entry needs a
 | `telegram`           | Telegram Bot API                                                       |
 | `webhook`            | Versioned Branded Short Links JSON with optional bearer authentication |
 
-Run `bsl deploy` after adding, editing, or removing a notifier. Notifier credentials remain in `config.json` and the generated `.wrangler/branded-short-links/config.json`, so keep both files private. Public debug output shows only notifier names, types, and event selections. The private app links API does not return notifiers.
+Run `npx branded-short-links deploy` after adding, editing, or removing a notifier. Notifier credentials remain in `config.json` and the generated `.wrangler/branded-short-links/config.json`, so keep both files private. Public debug output shows only notifier names, types, and event selections. The private app links API does not return notifiers.
 
 ## Common Fields
 
@@ -81,10 +81,10 @@ Run `bsl deploy` after adding, editing, or removing a notifier. Notifier credent
 | `urls` | `string` | No | Apprise notification URLs passed to the API. |
 
 ```bash
-bsl notifier add-apprise apprise \
+npx branded-short-links notifier add-apprise apprise \
   --url https://apprise.example.com/notify/branded-short-links \
   --urls 'discord://webhook-id/example-token'
-bsl notifier test apprise
+npx branded-short-links notifier test apprise
 ```
 
 Branded Short Links posts Apprise's `body`, `title`, `type`, and optional `urls` fields.
@@ -96,9 +96,9 @@ Branded Short Links posts Apprise's `body`, `title`, `type`, and optional `urls`
 | `webhook_url` | `string` | Yes | Discord incoming webhook URL under `discord.com/api/webhooks/` or `discordapp.com/api/webhooks/`. |
 
 ```bash
-bsl notifier add-discord discord \
+npx branded-short-links notifier add-discord discord \
   --webhook-url https://discord.com/api/webhooks/webhook-id/example-token
-bsl notifier test discord
+npx branded-short-links notifier test discord
 ```
 
 The notification arrives as an embed containing the title, message, color, and occurrence time.
@@ -111,7 +111,7 @@ The notification arrives as an embed containing the title, message, color, and o
 | `to`   | `string` | Yes | Verified Cloudflare Email Routing destination. |
 
 ```bash
-bsl notifier add-email email \
+npx branded-short-links notifier add-email email \
   --from alerts@example.com \
   --to owner@example.net
 ```
@@ -119,7 +119,7 @@ bsl notifier add-email email \
 The generated `wrangler.toml` contains a `BRANDED_SHORT_LINKS_EMAIL` `send_email` binding and allows every unique configured email destination. The Worker sends a structured plain-text message through that binding.
 
 :::warning
-`bsl notifier test email` cannot send a message because the local Node.js CLI cannot access a deployed Worker's Cloudflare binding. Verify the sender domain, recipient, generated binding, and a real operational event after deployment.
+`npx branded-short-links notifier test email` cannot send a message because the local Node.js CLI cannot access a deployed Worker's Cloudflare binding. Verify the sender domain, recipient, generated binding, and a real operational event after deployment.
 :::
 
 ## Gotify
@@ -130,10 +130,10 @@ The generated `wrangler.toml` contains a `BRANDED_SHORT_LINKS_EMAIL` `send_email
 | `token` | `string` | Yes | Gotify application token. |
 
 ```bash
-bsl notifier add-gotify gotify \
+npx branded-short-links notifier add-gotify gotify \
   --url https://gotify.example.com \
   --token example-application-token
-bsl notifier test gotify
+npx branded-short-links notifier test gotify
 ```
 
 The Worker posts `title`, `message`, and `priority` to the server's `/message` endpoint with `X-Gotify-Key` authentication.
@@ -147,11 +147,11 @@ The Worker posts `title`, `message`, and `priority` to the server's `/message` e
 | `access_token`   | `string` | Yes | Access token for an account that can post to the room. |
 
 ```bash
-bsl notifier add-matrix matrix \
+npx branded-short-links notifier add-matrix matrix \
   --homeserver-url https://matrix.example.com \
   --room-id '!room-id:example.com' \
   --access-token example-access-token
-bsl notifier test matrix
+npx branded-short-links notifier test matrix
 ```
 
 The Worker sends an `m.text` event with a unique transaction ID and bearer authentication.
@@ -165,11 +165,11 @@ The Worker sends an `m.text` event with a unique transaction ID and bearer authe
 | `token`  | `string` | Yes | ntfy access token beginning with `tk_`. |
 
 ```bash
-bsl notifier add-ntfy phone \
+npx branded-short-links notifier add-ntfy phone \
   --server https://ntfy.example.com \
   --topic branded-short-links \
   --token tk_example123
-bsl notifier test phone
+npx branded-short-links notifier test phone
 ```
 
 The Worker posts ntfy's `topic`, `title`, `message`, `priority`, and `tags` fields with bearer authentication. This notifier does not replace or change the `ntfy` click tracker; both types can appear in their separate lists.
@@ -182,10 +182,10 @@ The Worker posts ntfy's `topic`, `title`, `message`, `priority`, and `tags` fiel
 | `token` | `string` | No | Context bearer token. |
 
 ```bash
-bsl notifier add-reverse-proxy reverse-proxy \
+npx branded-short-links notifier add-reverse-proxy reverse-proxy \
   --url https://notifications.example.com/branded-short-links \
   --token example-context-token
-bsl notifier test reverse-proxy
+npx branded-short-links notifier test reverse-proxy
 ```
 
 The Worker sends the [versioned payload](#versioned-payload) with `Content-Type: application/json` and optional bearer authentication. This notifier is separate from the `ntfy-reverse-proxy` click tracker.
@@ -198,10 +198,10 @@ The Worker sends the [versioned payload](#versioned-payload) with `Content-Type:
 | `app_token` | `string` | Yes | Pushover application API token. |
 
 ```bash
-bsl notifier add-pushover pushover \
+npx branded-short-links notifier add-pushover pushover \
   --user-key example-user-key \
   --app-token example-application-token
-bsl notifier test pushover
+npx branded-short-links notifier test pushover
 ```
 
 The Worker posts Pushover's `user`, `token`, `title`, `message`, and `priority` fields.
@@ -213,9 +213,9 @@ The Worker posts Pushover's `user`, `token`, `title`, `message`, and `priority` 
 | `webhook_url` | `string` | Yes | Slack incoming webhook URL under `hooks.slack.com/`. |
 
 ```bash
-bsl notifier add-slack slack \
+npx branded-short-links notifier add-slack slack \
   --webhook-url https://hooks.slack.com/services/workspace/channel/example-secret
-bsl notifier test slack
+npx branded-short-links notifier test slack
 ```
 
 The Worker posts Slack's `text` field and escapes `&`, `<`, and `>` before Slack formats the message.
@@ -228,10 +228,10 @@ The Worker posts Slack's `text` field and escapes `&`, `<`, and `>` before Slack
 | `chat_id`   | `string` | Yes | Destination chat ID. |
 
 ```bash
-bsl notifier add-telegram telegram \
+npx branded-short-links notifier add-telegram telegram \
   --bot-token 123456789:example-token \
   --chat-id -1001234567890
-bsl notifier test telegram
+npx branded-short-links notifier test telegram
 ```
 
 The Worker calls the Bot API's `sendMessage` method with disabled link previews.
@@ -244,11 +244,11 @@ The Worker calls the Bot API's `sendMessage` method with disabled link previews.
 | `token` | `string` | No | Bearer token sent in the `Authorization` header. |
 
 ```bash
-bsl notifier add-webhook automation \
+npx branded-short-links notifier add-webhook automation \
   --url https://automation.example.com/branded-short-links \
   --token example-bearer-token \
   --events config-error,tracker-failed
-bsl notifier test automation
+npx branded-short-links notifier test automation
 ```
 
 The Worker posts the [versioned payload](#versioned-payload) as JSON.

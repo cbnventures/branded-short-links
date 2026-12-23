@@ -5,6 +5,14 @@ import type { z } from 'zod';
  *
  * @since 2.0.0
  */
+export type Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Valid = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_AcceptsAMissingBaseDomainAsWorkersDevMode_Result = z.ZodSafeParseResult<unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Valid = Record<string, unknown>;
+
+export type Tests_Lib_Schema_ConfigSchema_AcceptsAnEmptyBaseDomainAsWorkersDevMode_Result = z.ZodSafeParseResult<unknown>;
+
 export type Tests_Lib_Schema_ConfigSchema_AllowsEmptyItemsArray_Valid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_AllowsEmptyItemsArray_Result = z.ZodSafeParseResult<unknown>;
@@ -16,10 +24,6 @@ export type Tests_Lib_Schema_ConfigSchema_AllowsEmptyTrackersArray_Result = z.Zo
 export type Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Input = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_DefaultsRootPageToTrue_Result = z.ZodSafeParseResult<unknown>;
-
-export type Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Invalid = Record<string, unknown>;
-
-export type Tests_Lib_Schema_ConfigSchema_RejectsEmptyBaseDomainInSettings_Result = z.ZodSafeParseResult<unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidFallbackUrl_Invalid = Record<string, unknown>;
 
@@ -40,10 +44,6 @@ export type Tests_Lib_Schema_ConfigSchema_RejectsInvalidRootPageValue_Result = z
 export type Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Invalid = Record<string, unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsLinkItemMissingShortcode_Result = z.ZodSafeParseResult<unknown>;
-
-export type Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Invalid = Record<string, unknown>;
-
-export type Tests_Lib_Schema_ConfigSchema_RejectsMissingBaseDomainInSettings_Result = z.ZodSafeParseResult<unknown>;
 
 export type Tests_Lib_Schema_ConfigSchema_RejectsNoncanonicalShortcodePaths_InvalidShortcodes = string[];
 

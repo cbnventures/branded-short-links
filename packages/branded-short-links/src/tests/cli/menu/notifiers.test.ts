@@ -268,6 +268,8 @@ describe('notifiersMenu', () => {
       'unknown-short-link',
       'config-error',
       'tracker-failed',
+      'database-error',
+      'token-created',
     ]);
 
     expect(infoSpy).toHaveBeenCalledWith('Notifier "Ops hook" added. Deploy to apply.');
@@ -319,7 +321,7 @@ describe('notifiersMenu', () => {
 
     expect(infoSpy.mock.calls).toEqual([
       ['Ops hook (webhook): config-error, tracker-failed'],
-      ['Proxy (ntfy-reverse-proxy): app-sign-in-rejected, unknown-short-link, config-error, tracker-failed'],
+      ['Proxy (ntfy-reverse-proxy): app-sign-in-rejected, unknown-short-link, config-error, tracker-failed, database-error, token-created'],
     ]);
 
     return;
@@ -394,7 +396,7 @@ describe('notifiersMenu', () => {
 
     expect(initialValues['webhook_url']).toBeUndefined();
 
-    expect(selectedChoices['events']).toHaveLength(4);
+    expect(selectedChoices['events']).toHaveLength(6);
 
     expect(infoSpy).toHaveBeenCalledWith('Notifier "Alerts" updated. Deploy to apply.');
 

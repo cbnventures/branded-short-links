@@ -1,5 +1,7 @@
 import { APP_LINKS_API_PATH } from '../lib/item.js';
-import { trailingSlashPattern } from '../lib/regex.js';
+import { reservedAppPathPattern, trailingSlashPattern } from '../lib/regex.js';
+import { matchV2Route } from './api-v2.js';
+import { handleConfigAppApiV2 } from './app-api-v2.js';
 import { handleAppLinksRequest } from './app-api.js';
 import { landingPage, notFoundPage, redirectPage } from './landing/page.js';
 import { sendEventNotification } from './notify.js';
@@ -27,7 +29,48 @@ import type {
   Worker_Handlers_HandleRequest_RootResponse,
   Worker_Handlers_HandleRequest_RootStatus,
   Worker_Handlers_HandleRequest_Shortcode,
+  Worker_Handlers_HandleRequest_SignInRateLimit,
+  Worker_Handlers_HandleRequest_TokenPepper,
+  Worker_Handlers_HandleRequest_V2Route,
+  Worker_Handlers_ReservedAppPathRegex,
+  Worker_Handlers_ReservedPathNotFoundResponse_Request,
+  Worker_Handlers_ReservedPathNotFoundResponse_Returns,
 } from '../types/worker/handlers.d.ts';
+
+/**
+ * Worker - Handlers - Reserved App Path Regex.
+ *
+ * Case-insensitive match for /__bsl and every path below it, which belong to the
+ * app API in both modes and never reach a shortcode lookup.
+ *
+ * @since UNRELEASED
+ */
+const reservedAppPathRegex: Worker_Handlers_ReservedAppPathRegex = new RegExp(reservedAppPathPattern, 'i');
+
+/**
+ * Worker - Handlers - Reserved Path Not Found Response.
+ *
+ * Answers an unknown path under /__bsl/ with a JSON 404. It never sends an
+ * unknown-short-link notification, because no shortcode can live there.
+ *
+ * @param {Worker_Handlers_ReservedPathNotFoundResponse_Request} request - Request.
+ *
+ * @returns {Worker_Handlers_ReservedPathNotFoundResponse_Returns}
+ *
+ * @since UNRELEASED
+ */
+function reservedPathNotFoundResponse(request: Worker_Handlers_ReservedPathNotFoundResponse_Request): Worker_Handlers_ReservedPathNotFoundResponse_Returns {
+  return new Response((request['method'] === 'HEAD') ? null : JSON.stringify({
+    status: 'error',
+    message: 'Not found',
+  }, null, 2), {
+    status: 404,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'private, no-store',
+    },
+  });
+}
 
 /**
  * Worker - Handlers - Handle Request.
@@ -44,6 +87,8 @@ async function handleRequest(
   config: Worker_Handlers_HandleRequest_Config,
   ctx: Worker_Handlers_HandleRequest_Ctx,
   emailBinding?: Worker_Handlers_HandleRequest_EmailBinding,
+  signInRateLimit?: Worker_Handlers_HandleRequest_SignInRateLimit,
+  tokenPepper?: Worker_Handlers_HandleRequest_TokenPepper,
 ): Worker_Handlers_HandleRequest_Returns {
   const requestUrl: Worker_Handlers_HandleRequest_RequestUrl = new URL(request['url']);
 
@@ -51,7 +96,17 @@ async function handleRequest(
   const pathname: Worker_Handlers_HandleRequest_Pathname = requestUrl['pathname'].replace(trailingSlashPattern, '') || '/';
 
   if (pathname === APP_LINKS_API_PATH) {
-    return handleAppLinksRequest(request, config, ctx, emailBinding);
+    return handleAppLinksRequest(request, config, ctx, emailBinding, signInRateLimit, tokenPepper);
+  }
+
+  const v2Route: Worker_Handlers_HandleRequest_V2Route = matchV2Route(pathname);
+
+  if (v2Route !== undefined) {
+    return handleConfigAppApiV2(request, config, v2Route, ctx, emailBinding, signInRateLimit, tokenPepper);
+  }
+
+  if (reservedAppPathRegex.test(pathname) === true) {
+    return reservedPathNotFoundResponse(request);
   }
 
   const shortcode: Worker_Handlers_HandleRequest_Shortcode = config['links']['items'].find((item) => pathname === item['shortcode']);
@@ -165,4 +220,6 @@ async function handleRequest(
 
 export {
   handleRequest,
+  reservedAppPathRegex,
+  reservedPathNotFoundResponse,
 };

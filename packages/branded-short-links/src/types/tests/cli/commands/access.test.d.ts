@@ -1,5 +1,8 @@
 import type { SpawnSyncReturns } from 'node:child_process';
 
+import type chalk from 'chalk';
+import type { MockInstance } from 'vitest';
+
 import type { validateConfig } from '../../../../cli/commands/validate.js';
 import type {
   Lib_Schema_AppAccessUserConfig,
@@ -29,6 +32,13 @@ export type Tests_Cli_Commands_Access_AccessCommands_OsTmpDir = string;
 export type Tests_Cli_Commands_Access_AccessCommands_TempDirPath = string;
 
 /**
+ * Tests - CLI - Commands - Access - Access Commands - Accepts The Random Format Silently And Refuses The Short Formats.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_AcceptsTheRandomFormatSilentlyAndRefusesTheShortFormats_RemovedMessage = string;
+
+/**
  * Tests - CLI - Commands - Access - Access Commands - Adds And Normalizes An Access User.
  *
  * @since 2.1.0
@@ -45,15 +55,22 @@ export type Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUs
 export type Tests_Cli_Commands_Access_AccessCommands_BuildsAPercentEncodedAddWorkerUrl_AddWorkerUrl = string;
 
 /**
- * Tests - CLI - Commands - Access - Access Commands - Generates All Supported Key Formats.
+ * Tests - CLI - Commands - Access - Access Commands - Generates Only Bsl Keys.
  *
- * @since 2.1.0
+ * @since UNRELEASED
  */
-export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_MemorableKey = string;
+export type Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_FirstKey = string;
 
-export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_CompactKey = string;
+export type Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_SecondKey = string;
 
-export type Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_RandomKey = string;
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Points The Add Worker Url At The Workers Dev Host Without A Base Domain.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_SubdomainSpy = MockInstance;
+
+export type Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_AddWorkerUrl = string;
 
 /**
  * Tests - CLI - Commands - Access - Access Commands - Prints The Qr Code From The Qr Subcommand.
@@ -103,9 +120,15 @@ export type Tests_Cli_Commands_Access_AccessCommands_RemovesTheAppAccessSectionW
  *
  * @since 2.2.0
  */
+export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_PreviousChalkLevel = typeof chalk['level'];
+
 export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode = string;
 
 export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines = string[];
+
+export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorQrCode = string;
+
+export type Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorLines = string[];
 
 /**
  * Tests - CLI - Commands - Access - Access Commands - Rotates An Access Key.

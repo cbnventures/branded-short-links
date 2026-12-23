@@ -1,7 +1,6 @@
 import { Buffer } from 'node:buffer';
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 
-import { wordlist } from '@scure/bip39/wordlists/english.js';
 import chalk from 'chalk';
 import { encode, renderUnicode } from 'uqr';
 
@@ -10,11 +9,9 @@ import { configSchema } from '../../lib/schema.js';
 import { loadConfig, saveConfig } from './config-io.js';
 
 import type {
-  Cli_Commands_Access_AccessKeyFormats,
   Cli_Commands_Access_AddAccessUser_AccessKey,
   Cli_Commands_Access_AddAccessUser_Config,
   Cli_Commands_Access_AddAccessUser_ConfigPath,
-  Cli_Commands_Access_AddAccessUser_Format,
   Cli_Commands_Access_AddAccessUser_NormalizedUsername,
   Cli_Commands_Access_AddAccessUser_Returns,
   Cli_Commands_Access_AddAccessUser_User,
@@ -27,15 +24,20 @@ import type {
   Cli_Commands_Access_BuildAddWorkerUrl_Host,
   Cli_Commands_Access_BuildAddWorkerUrl_Returns,
   Cli_Commands_Access_BuildAddWorkerUrl_Username,
-  Cli_Commands_Access_CompactAccessKeyAlphabet,
-  Cli_Commands_Access_GenerateAccessKey_CompactSegments,
-  Cli_Commands_Access_GenerateAccessKey_Format,
-  Cli_Commands_Access_GenerateAccessKey_MemorableSegments,
+  Cli_Commands_Access_CheckAccessKeyFormat_Format,
+  Cli_Commands_Access_CheckAccessKeyFormat_Returns,
   Cli_Commands_Access_GenerateAccessKey_RandomValue,
   Cli_Commands_Access_GenerateAccessKey_Returns,
+  Cli_Commands_Access_GetAddWorkerHost_Config,
+  Cli_Commands_Access_GetAddWorkerHost_ConfigPath,
+  Cli_Commands_Access_GetAddWorkerHost_DeployModule,
+  Cli_Commands_Access_GetAddWorkerHost_Interactive,
+  Cli_Commands_Access_GetAddWorkerHost_Returns,
   Cli_Commands_Access_GetAddWorkerUrl_Config,
   Cli_Commands_Access_GetAddWorkerUrl_ConfigPath,
+  Cli_Commands_Access_GetAddWorkerUrl_Interactive,
   Cli_Commands_Access_GetAddWorkerUrl_NormalizedUsername,
+  Cli_Commands_Access_GetAddWorkerUrl_PublicHost,
   Cli_Commands_Access_GetAddWorkerUrl_Returns,
   Cli_Commands_Access_GetAddWorkerUrl_User,
   Cli_Commands_Access_GetAddWorkerUrl_Username,
@@ -60,44 +62,16 @@ import type {
   Cli_Commands_Access_RenderAddWorkerQrCode_Lines,
   Cli_Commands_Access_RenderAddWorkerQrCode_QrCode,
   Cli_Commands_Access_RenderAddWorkerQrCode_Returns,
-  Cli_Commands_Access_ResolveAccessKeyFormat_Format,
-  Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat,
-  Cli_Commands_Access_ResolveAccessKeyFormat_Returns,
   Cli_Commands_Access_RotateAccessKey_AccessKey,
   Cli_Commands_Access_RotateAccessKey_AppAccess,
   Cli_Commands_Access_RotateAccessKey_Config,
   Cli_Commands_Access_RotateAccessKey_ConfigPath,
-  Cli_Commands_Access_RotateAccessKey_Format,
   Cli_Commands_Access_RotateAccessKey_NormalizedUsername,
   Cli_Commands_Access_RotateAccessKey_Returns,
   Cli_Commands_Access_RotateAccessKey_User,
   Cli_Commands_Access_RotateAccessKey_UserIndex,
   Cli_Commands_Access_RotateAccessKey_Username,
 } from '../../types/cli/commands/access.d.ts';
-
-/**
- * CLI - Commands - Access - Key Formats.
- *
- * Lists the supported access-key formats exposed by the CLI so command option
- * values can be validated consistently.
- *
- * @since 2.1.0
- */
-const accessKeyFormats: Cli_Commands_Access_AccessKeyFormats = [
-  'memorable',
-  'compact',
-  'random',
-];
-
-/**
- * CLI - Commands - Access - Compact Access Key Alphabet.
- *
- * Provides the Crockford Base32 alphabet used for compact keys while omitting
- * visually ambiguous characters.
- *
- * @since 2.1.0
- */
-const compactAccessKeyAlphabet: Cli_Commands_Access_CompactAccessKeyAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /**
  * CLI - Commands - Access - Normalize Access Username.
@@ -122,54 +96,36 @@ function normalizeAccessUsername(username: Cli_Commands_Access_NormalizeAccessUs
 }
 
 /**
- * CLI - Commands - Access - Resolve Access Key Format.
+ * CLI - Commands - Access - Check Access Key Format.
  *
- * Converts a CLI option value into one of the supported access-key formats and
- * rejects unknown values before a config file can be changed.
+ * Short access-key formats were removed. A script that still passes --format random
+ * keeps working; memorable, compact or any other value stops before anything changes.
  *
- * @param {Cli_Commands_Access_ResolveAccessKeyFormat_Format} format - Format.
+ * @param {Cli_Commands_Access_CheckAccessKeyFormat_Format} format - Format.
  *
- * @returns {Cli_Commands_Access_ResolveAccessKeyFormat_Returns}
+ * @returns {Cli_Commands_Access_CheckAccessKeyFormat_Returns}
  *
- * @since 2.1.0
+ * @since UNRELEASED
  */
-function resolveAccessKeyFormat(format: Cli_Commands_Access_ResolveAccessKeyFormat_Format): Cli_Commands_Access_ResolveAccessKeyFormat_Returns {
-  const resolvedFormat: Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat = format as Cli_Commands_Access_ResolveAccessKeyFormat_ResolvedFormat;
-
-  if (accessKeyFormats.includes(resolvedFormat) === false) {
-    throw new Error(`Unknown access-key format "${format}". Choose memorable, compact, or random.`);
+function checkAccessKeyFormat(format: Cli_Commands_Access_CheckAccessKeyFormat_Format): Cli_Commands_Access_CheckAccessKeyFormat_Returns {
+  if (format !== undefined && format !== 'random') {
+    throw new Error('Short access-key formats were removed. New keys always use the bsl_ format.');
   }
 
-  return resolvedFormat;
+  return;
 }
 
 /**
  * CLI - Commands - Access - Generate Access Key.
  *
- * Generates a cryptographically random key in the requested human-friendly or
- * copy-and-paste format.
- *
- * @param {Cli_Commands_Access_GenerateAccessKey_Format} format - Format.
+ * Generates a new access key: bsl_ and 32 random bytes in base64url, 47 characters.
+ * It is the only format new keys use.
  *
  * @returns {Cli_Commands_Access_GenerateAccessKey_Returns}
  *
  * @since 2.1.0
  */
-function generateAccessKey(format: Cli_Commands_Access_GenerateAccessKey_Format): Cli_Commands_Access_GenerateAccessKey_Returns {
-  if (format === 'memorable') {
-    const memorableSegments: Cli_Commands_Access_GenerateAccessKey_MemorableSegments = Array.from({ length: 5 }, () => wordlist.at(randomInt(wordlist['length'])) ?? 'abandon');
-
-    return memorableSegments.join('-');
-  }
-
-  if (format === 'compact') {
-    const compactSegments: Cli_Commands_Access_GenerateAccessKey_CompactSegments = Array.from({ length: 5 }, () => {
-      return Array.from({ length: 4 }, () => compactAccessKeyAlphabet.charAt(randomInt(compactAccessKeyAlphabet['length']))).join('');
-    });
-
-    return compactSegments.join('-');
-  }
-
+function generateAccessKey(): Cli_Commands_Access_GenerateAccessKey_Returns {
   const randomValue: Cli_Commands_Access_GenerateAccessKey_RandomValue = Buffer.from(randomBytes(32)).toString('base64url');
 
   return `bsl_${randomValue}`;
@@ -183,13 +139,12 @@ function generateAccessKey(format: Cli_Commands_Access_GenerateAccessKey_Format)
  *
  * @param {Cli_Commands_Access_AddAccessUser_ConfigPath} configPath - Config path.
  * @param {Cli_Commands_Access_AddAccessUser_Username}   username   - Username.
- * @param {Cli_Commands_Access_AddAccessUser_Format}     format     - Format.
  *
  * @returns {Cli_Commands_Access_AddAccessUser_Returns}
  *
  * @since 2.1.0
  */
-function addAccessUser(configPath: Cli_Commands_Access_AddAccessUser_ConfigPath, username: Cli_Commands_Access_AddAccessUser_Username, format: Cli_Commands_Access_AddAccessUser_Format): Cli_Commands_Access_AddAccessUser_Returns {
+function addAccessUser(configPath: Cli_Commands_Access_AddAccessUser_ConfigPath, username: Cli_Commands_Access_AddAccessUser_Username): Cli_Commands_Access_AddAccessUser_Returns {
   const config: Cli_Commands_Access_AddAccessUser_Config = configSchema.parse(loadConfig(configPath));
   const normalizedUsername: Cli_Commands_Access_AddAccessUser_NormalizedUsername = normalizeAccessUsername(username);
   const users: Cli_Commands_Access_AddAccessUser_Users = (config['app_access'] === undefined) ? [] : config['app_access']['users'];
@@ -198,7 +153,7 @@ function addAccessUser(configPath: Cli_Commands_Access_AddAccessUser_ConfigPath,
     throw new Error(`App access user "${normalizedUsername}" already exists.`);
   }
 
-  const accessKey: Cli_Commands_Access_AddAccessUser_AccessKey = generateAccessKey(format);
+  const accessKey: Cli_Commands_Access_AddAccessUser_AccessKey = generateAccessKey();
   const user: Cli_Commands_Access_AddAccessUser_User = {
     username: normalizedUsername,
     access_key: accessKey,
@@ -224,13 +179,12 @@ function addAccessUser(configPath: Cli_Commands_Access_AddAccessUser_ConfigPath,
  *
  * @param {Cli_Commands_Access_RotateAccessKey_ConfigPath} configPath - Config path.
  * @param {Cli_Commands_Access_RotateAccessKey_Username}   username   - Username.
- * @param {Cli_Commands_Access_RotateAccessKey_Format}     format     - Format.
  *
  * @returns {Cli_Commands_Access_RotateAccessKey_Returns}
  *
  * @since 2.1.0
  */
-function rotateAccessKey(configPath: Cli_Commands_Access_RotateAccessKey_ConfigPath, username: Cli_Commands_Access_RotateAccessKey_Username, format: Cli_Commands_Access_RotateAccessKey_Format): Cli_Commands_Access_RotateAccessKey_Returns {
+function rotateAccessKey(configPath: Cli_Commands_Access_RotateAccessKey_ConfigPath, username: Cli_Commands_Access_RotateAccessKey_Username): Cli_Commands_Access_RotateAccessKey_Returns {
   const config: Cli_Commands_Access_RotateAccessKey_Config = configSchema.parse(loadConfig(configPath));
   const normalizedUsername: Cli_Commands_Access_RotateAccessKey_NormalizedUsername = normalizeAccessUsername(username);
   const appAccess: Cli_Commands_Access_RotateAccessKey_AppAccess = config['app_access'];
@@ -240,7 +194,7 @@ function rotateAccessKey(configPath: Cli_Commands_Access_RotateAccessKey_ConfigP
     throw new Error(`App access user "${normalizedUsername}" not found.`);
   }
 
-  const accessKey: Cli_Commands_Access_RotateAccessKey_AccessKey = generateAccessKey(format);
+  const accessKey: Cli_Commands_Access_RotateAccessKey_AccessKey = generateAccessKey();
   const user: Cli_Commands_Access_RotateAccessKey_User = {
     username: normalizedUsername,
     access_key: accessKey,
@@ -312,17 +266,19 @@ function buildAddWorkerUrl(host: Cli_Commands_Access_BuildAddWorkerUrl_Host, use
 /**
  * CLI - Commands - Access - Get Add Worker URL.
  *
- * Reads the base domain and a user's current access key from the config so
- * the add, rotate, and qr commands all share one Add Worker link.
+ * Reads a user's current access key from the config and the host the Worker answers
+ * on (the base domain, or its workers.dev host) so the add, rotate, and qr commands
+ * all share one Add Worker link.
  *
- * @param {Cli_Commands_Access_GetAddWorkerUrl_ConfigPath} configPath - Config path.
- * @param {Cli_Commands_Access_GetAddWorkerUrl_Username}   username   - Username.
+ * @param {Cli_Commands_Access_GetAddWorkerUrl_ConfigPath}  configPath  - Config path.
+ * @param {Cli_Commands_Access_GetAddWorkerUrl_Username}    username    - Username.
+ * @param {Cli_Commands_Access_GetAddWorkerUrl_Interactive} interactive - Interactive.
  *
  * @returns {Cli_Commands_Access_GetAddWorkerUrl_Returns}
  *
  * @since 2.2.0
  */
-function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigPath, username: Cli_Commands_Access_GetAddWorkerUrl_Username): Cli_Commands_Access_GetAddWorkerUrl_Returns {
+async function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigPath, username: Cli_Commands_Access_GetAddWorkerUrl_Username, interactive: Cli_Commands_Access_GetAddWorkerUrl_Interactive): Cli_Commands_Access_GetAddWorkerUrl_Returns {
   const config: Cli_Commands_Access_GetAddWorkerUrl_Config = configSchema.parse(loadConfig(configPath));
   const normalizedUsername: Cli_Commands_Access_GetAddWorkerUrl_NormalizedUsername = normalizeAccessUsername(username);
   const users: Cli_Commands_Access_GetAddWorkerUrl_Users = (config['app_access'] === undefined) ? [] : config['app_access']['users'];
@@ -332,7 +288,31 @@ function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_ConfigP
     throw new Error(`App access user "${normalizedUsername}" not found.`);
   }
 
-  return buildAddWorkerUrl(config['settings']['base_domain'], user['username'], user['access_key']);
+  const publicHost: Cli_Commands_Access_GetAddWorkerUrl_PublicHost = await getAddWorkerHost(configPath, interactive);
+
+  return buildAddWorkerUrl(publicHost, user['username'], user['access_key']);
+}
+
+/**
+ * CLI - Commands - Access - Get Add Worker Host.
+ *
+ * The host Add Worker links point at. The add and rotate commands read it before they
+ * save a key, so a workers.dev lookup that fails never leaves a key without its QR code.
+ *
+ * @param {Cli_Commands_Access_GetAddWorkerHost_ConfigPath}  configPath  - Config path.
+ * @param {Cli_Commands_Access_GetAddWorkerHost_Interactive} interactive - Interactive.
+ *
+ * @returns {Cli_Commands_Access_GetAddWorkerHost_Returns}
+ *
+ * @since UNRELEASED
+ */
+async function getAddWorkerHost(configPath: Cli_Commands_Access_GetAddWorkerHost_ConfigPath, interactive: Cli_Commands_Access_GetAddWorkerHost_Interactive): Cli_Commands_Access_GetAddWorkerHost_Returns {
+  const config: Cli_Commands_Access_GetAddWorkerHost_Config = configSchema.parse(loadConfig(configPath));
+
+  // Deploy imports this module, so it is loaded only when the host is needed.
+  const deployModule: Cli_Commands_Access_GetAddWorkerHost_DeployModule = await import('./deploy.js');
+
+  return deployModule.resolvePublicHost(configPath, config['settings'], interactive);
 }
 
 /**
@@ -401,15 +381,15 @@ function printAddWorkerQrCode(addWorkerUrl: Cli_Commands_Access_PrintAddWorkerQr
 }
 
 export {
-  accessKeyFormats,
   addAccessUser,
   buildAddWorkerUrl,
+  checkAccessKeyFormat,
   generateAccessKey,
+  getAddWorkerHost,
   getAddWorkerUrl,
   normalizeAccessUsername,
   printAddWorkerQrCode,
   removeAccessUser,
   renderAddWorkerQrCode,
-  resolveAccessKeyFormat,
   rotateAccessKey,
 };

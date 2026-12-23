@@ -29,13 +29,18 @@ Define your short links, click <Terminology title="Logs each click in the backgr
 
 ## Config File Location
 
-The CLI resolves `config.json` by checking these locations in order:
+The CLI resolves `config.json` by checking these locations in order (unless `-c, --config <path>` or `-w, --worker <name>` is passed):
 
 1. Current working directory
 2. Project root (detected by `package.json`)
-3. User config directory (`~/.config/branded-short-links/`)
+3. Shared folder (`~/.config/branded-short-links/`, where older versions kept it)
+4. <Terminology title="One folder of settings per Worker" to="/docs/reference/terminology#config-and-access">Worker folders</Terminology> (`~/.config/branded-short-links/<name>/`)
 
-If no <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file exists, the CLI copies the starter template bundled with the npm package into the user config directory.
+If no <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> file exists, the CLI copies the starter template bundled with the npm package into `~/.config/branded-short-links/default/config.json`. To manage several Workers on one computer, use `npx branded-short-links worker create <name>`, or move old files from the shared folder into a worker folder with `npx branded-short-links worker migrate`. See [Worker folders](/docs/reference/cli/#worker-folders).
+
+:::note[Where worker folders live]
+Paths on this page use the macOS and Linux location, `~/.config/branded-short-links/`. When `XDG_CONFIG_HOME` is set, the CLI uses `$XDG_CONFIG_HOME/branded-short-links/` instead. On Windows, it's `%APPDATA%\branded-short-links\`.
+:::
 
 ## Structure
 
@@ -58,7 +63,7 @@ Controls <Terminology title="The code on Cloudflare that answers every short lin
 | Field                  | Type      | Required | Description                                                  |
 |------------------------|:---------:|----------|--------------------------------------------------------------|
 | `worker_name`          | `string`  |    Yes   | Name of the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Worker</Terminology> deployment. |
-| `base_domain`          | `string`  |    Yes   | <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">Base domain</Terminology> for short links (e.g., `example.com`). |
+| `base_domain`          | `string`  |    No    | <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">Base domain</Terminology> for short links (e.g., `example.com`). Leave it out or empty to use the Worker's free `workers.dev` address (see [No Custom Domain](/docs/deployment/cloudflare/#no-custom-domain-workersdev)). |
 | `show_response_output` | `boolean` |    Yes   | Show masked <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> on the root, redirect, and <Terminology title="The branded page for a short link that doesn't exist" to="/docs/reference/terminology#links-and-routing">404</Terminology> pages for debugging. |
 
 ```json title="config.json"
@@ -195,7 +200,7 @@ All types also accept optional `events`.
 
 ## App Access
 
-The optional `app_access` section enables the private read-only endpoint at `https://<base_domain>/__bsl/links`. A native client signs in with the deployment URL, a configured username, and its <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology> over HTTPS Basic authentication.
+The optional `app_access` section enables the private read-only endpoint at `https://<base_domain>/__bsl/links` (or `https://<worker_name>.<your-subdomain>.workers.dev/__bsl/links` without a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>). A native client signs in with the deployment URL, a configured username, and its <Terminology title="The password half of an app access sign-in" to="/docs/reference/terminology#config-and-access">access key</Terminology> over HTTPS Basic authentication.
 
 ```json title="config.json"
 {
@@ -214,15 +219,9 @@ The optional `app_access` section enables the private read-only endpoint at `htt
 |--------------|:--------:|----------|-------------|
 | `users`      | `array`  | Yes      | Deployer-managed app users. An empty array keeps the endpoint disabled. |
 | `username`   | `string` | Yes      | Unique lowercase username using letters, digits, periods, underscores, or hyphens. |
-| `access_key` | `string` | Yes      | Key generated by `bsl access add` or `bsl access rotate`. |
+| `access_key` | `string` | Yes      | Key generated by `npx branded-short-links access add` or `npx branded-short-links access rotate`. |
 
-The CLI supports three cryptographically random key formats:
-
-| Format      | Shape                      | Best For                                                            |
-|-------------|----------------------------|---------------------------------------------------------------------|
-| `memorable` | Five lowercase words       | Manual entry on another device.                                     |
-| `compact`   | Five four-character chunks | Shorter manual entry using unambiguous Crockford Base32 characters. |
-| `random`    | `bsl_` plus 43 characters  | Copy and paste when manual entry is not needed.                     |
+New keys always use the `bsl_` format: `bsl_` plus 43 random characters, made for scanning or copy and paste. Older five-word and compact keys keep working until the next `npx branded-short-links deploy` on your computer, which replaces them after asking (see [Database Mode](/docs/deployment/database-mode/#keys-that-change-on-their-own)). The CLI then records each replaced key in two fields it manages, `replaced_key_hash` and `replaced_at`, so for 90 days a device still using the old key is told the key changed. Leave both fields as they are.
 
 Credentials are intentionally stored as plain text in `config.json` because the app is read-only and configuration changes require a redeploy. Keep the config private. The authenticated response includes branded URLs, redirect destinations, response codes, fallback URL, and tracker configuration, but never includes the `app_access` section. Public landing and 404 debug output also omit the entire section.
 
@@ -232,13 +231,13 @@ If a Cloudflare <Terminology title="Cloudflare's firewall to block scanners prob
 
 ### Add a Worker with a QR Code
 
-`bsl access add` and `bsl access rotate` print a QR code under the new credential, and `bsl access qr <username>` shows it again later. Scanning it opens Add Worker at Step 2 with everything filled in.
+`npx branded-short-links access add` and `npx branded-short-links access rotate` print a QR code under the new credential, and `npx branded-short-links access qr <username>` shows it again later. Scanning it opens Add Worker at Step 2 with everything filled in.
 
 - **iPhone and iPad** — Tap **Scan QR Code** in Add Worker, or point the Camera app at the code.
 - **Android** — Tap **Scan QR Code** in Add Worker, which uses the Google Play services code scanner.
 - **Mac** — Copy the `bsl://add-worker` link printed under the QR code and choose **Paste Link** in Add Worker.
 
-The code holds a `bsl://add-worker?url=<base_domain>&username=<username>&key=<access key>` link. The app still checks the key with your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> when you tap **Add Worker**, and typing the details by hand keeps working.
+The code holds a `bsl://add-worker?url=<base_domain>&username=<username>&key=<access key>` link. Without a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, `url` is the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology>'s `workers.dev` host, which the CLI reads from Cloudflare with your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology>. The app still checks the key with your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> when you tap **Add Worker**, and typing the details by hand keeps working.
 
 ## Sample Config
 
@@ -282,7 +281,7 @@ The full sample configuration file:
 Run the validate command to check your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> against the schema:
 
 ```bash
-bsl validate
+npx branded-short-links validate
 ```
 
 Validation checks:
@@ -302,17 +301,18 @@ Validation checks:
 
 ## Environment Variables
 
-The CLI resolves `.env` by checking these locations in order (same as <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> resolution):
+A `.env` always lives with its `config.json`. The CLI reads secrets only from the `.env` in the same folder as the active `config.json`: a worker folder (for example, `~/.config/branded-short-links/default/.env` or `~/.config/branded-short-links/<name>/.env`), or the folder of the file you pass with `--config`. A `config.json` found in the working folder or project root uses the `.env` beside it. No other `.env` is read.
 
-1. Current working directory
-2. Project root (detected by `package.json`)
-3. User config directory (`~/.config/branded-short-links/`)
+The `.env` next to the active `config.json` wins; a shell variable is used only when that `.env` doesn't have the key. During first deploy, the CLI saves new <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">tokens</Terminology> (with `0600` permissions) to that same `.env`. Moving, renaming, or deleting a worker folder takes its `.env` with it.
 
-The first `.env` file found is loaded automatically. During first deploy, the CLI saves new <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">tokens</Terminology> to `~/.config/branded-short-links/.env`.
+Write each line as `KEY=value`. A `# comment` can follow a quoted value, such as `KEY="value" # note`; after an unquoted value it becomes part of the value. Lines that start with `export ` are skipped. The CLI ignores `NODE_OPTIONS` and other `NODE_*` keys in a worker folder's `.env` when loading it, and names each one it skips. New worker folders are readable only by you (`0700`), and Wrangler runs in the folder that holds the `wrangler.toml` it uses, so a `.env` in the folder you run a command from is never picked up.
+
+If an older setup keeps `CLOUDFLARE_API_TOKEN` or `BSL_TOKEN_PEPPER` in the shared `~/.config/branded-short-links/.env`, move them into the worker folder's `.env`. The CLI prints a one-line reminder when it finds a key there that the worker folder's `.env` doesn't have.
 
 | Variable               | Purpose                                                                                                                                                                                                                                                                                                                                           |
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `CLOUDFLARE_API_TOKEN` | <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> for <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> deployment. |
+| `BSL_TOKEN_PEPPER`     | Database mode only. The secret that turns each access key into the hash the auth database stores. The CLI creates it in the active worker folder's `.env` when you turn on [Database mode](/docs/deployment/database-mode/). Keep it: losing it breaks existing access keys.                                                                      |
 | `NODE_ENV`             | Node.js environment setting.                                                                                                                                                                                                                                                                                                                      |
 | `LOG_LEVEL`            | Controls CLI log verbosity.                                                                                                                                                                                                                                                                                                                       |
 | `LOG_TIME`             | Enables timestamps in CLI log output.                                                                                                                                                                                                                                                                                                             |

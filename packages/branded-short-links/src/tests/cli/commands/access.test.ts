@@ -5,13 +5,15 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import chalk from 'chalk';
 import {
-  afterEach, beforeEach, describe, expect, it,
+  afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
 import {
   addAccessUser,
   buildAddWorkerUrl,
+  checkAccessKeyFormat,
   generateAccessKey,
   getAddWorkerUrl,
   removeAccessUser,
@@ -21,23 +23,24 @@ import {
 import { loadConfig } from '../../../cli/commands/config-io.js';
 import { generateWranglerToml } from '../../../cli/commands/generate.js';
 import { validateConfig } from '../../../cli/commands/validate.js';
+import { Runner as CloudflareClient } from '../../../lib/cloudflare.js';
 import {
-  compactAccessKeyPattern,
-  memorableAccessKeyPattern,
   qrCodeBlockCharacterPattern,
   randomAccessKeyPattern,
 } from '../../../lib/regex.js';
 import { configSchema } from '../../../lib/schema.js';
 
 import type {
+  Tests_Cli_Commands_Access_AccessCommands_AcceptsTheRandomFormatSilentlyAndRefusesTheShortFormats_RemovedMessage,
   Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_SavedConfig,
   Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_User,
   Tests_Cli_Commands_Access_AccessCommands_BuildsAPercentEncodedAddWorkerUrl_AddWorkerUrl,
   Tests_Cli_Commands_Access_AccessCommands_ConfigPath,
-  Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_CompactKey,
-  Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_MemorableKey,
-  Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_RandomKey,
+  Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_FirstKey,
+  Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_SecondKey,
   Tests_Cli_Commands_Access_AccessCommands_OsTmpDir,
+  Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_AddWorkerUrl,
+  Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_SubdomainSpy,
   Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_CliPath,
   Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_Result,
   Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User,
@@ -45,7 +48,10 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_ParsedUrl,
   Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User,
   Tests_Cli_Commands_Access_AccessCommands_RemovesTheAppAccessSectionWithTheLastUser_SavedConfig,
+  Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorLines,
+  Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorQrCode,
   Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines,
+  Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_PreviousChalkLevel,
   Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_InitialUser,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedUser,
@@ -99,6 +105,8 @@ describe('access commands', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
+
     if (tempDir !== undefined && existsSync(tempDir) === true) {
       rmSync(tempDir, { recursive: true });
     }
@@ -106,22 +114,35 @@ describe('access commands', () => {
     return;
   });
 
-  it('generates all supported key formats', () => {
-    const memorableKey: Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_MemorableKey = generateAccessKey('memorable');
-    const compactKey: Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_CompactKey = generateAccessKey('compact');
-    const randomKey: Tests_Cli_Commands_Access_AccessCommands_GeneratesAllSupportedKeyFormats_RandomKey = generateAccessKey('random');
+  it('generates only bsl_ keys', () => {
+    const firstKey: Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_FirstKey = generateAccessKey();
+    const secondKey: Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_SecondKey = generateAccessKey();
 
-    expect(memorableAccessKeyPattern.test(memorableKey)).toBe(true);
+    expect(randomAccessKeyPattern.test(firstKey)).toBe(true);
 
-    expect(compactAccessKeyPattern.test(compactKey)).toBe(true);
+    expect(randomAccessKeyPattern.test(secondKey)).toBe(true);
 
-    expect(randomAccessKeyPattern.test(randomKey)).toBe(true);
+    expect(firstKey).not.toBe(secondKey);
+
+    return;
+  });
+
+  it('accepts the random format silently and refuses the short formats', () => {
+    const removedMessage: Tests_Cli_Commands_Access_AccessCommands_AcceptsTheRandomFormatSilentlyAndRefusesTheShortFormats_RemovedMessage = 'Short access-key formats were removed. New keys always use the bsl_ format.';
+
+    expect(() => checkAccessKeyFormat(undefined)).not.toThrow();
+
+    expect(() => checkAccessKeyFormat('random')).not.toThrow();
+
+    expect(() => checkAccessKeyFormat('memorable')).toThrow(removedMessage);
+
+    expect(() => checkAccessKeyFormat('compact')).toThrow(removedMessage);
 
     return;
   });
 
   it('adds and normalizes an access user', () => {
-    const user: Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_User = addAccessUser(configPath!, ' Jacky ', 'memorable');
+    const user: Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_User = addAccessUser(configPath!, ' Jacky ');
     const savedConfig: Tests_Cli_Commands_Access_AccessCommands_AddsAndNormalizesAnAccessUser_SavedConfig = configSchema.parse(loadConfig(configPath!));
 
     expect(user['username']).toBe('jacky');
@@ -132,16 +153,16 @@ describe('access commands', () => {
   });
 
   it('rejects duplicate access users', () => {
-    addAccessUser(configPath!, 'jacky', 'compact');
+    addAccessUser(configPath!, 'jacky');
 
-    expect(() => addAccessUser(configPath!, 'JACKY', 'random')).toThrow('already exists');
+    expect(() => addAccessUser(configPath!, 'JACKY')).toThrow('already exists');
 
     return;
   });
 
   it('rotates an access key', () => {
-    const initialUser: Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_InitialUser = addAccessUser(configPath!, 'jacky', 'memorable');
-    const rotatedUser: Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedUser = rotateAccessKey(configPath!, 'jacky', 'random');
+    const initialUser: Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_InitialUser = addAccessUser(configPath!, 'jacky');
+    const rotatedUser: Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedUser = rotateAccessKey(configPath!, 'jacky');
     const savedConfig: Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_SavedConfig = configSchema.parse(loadConfig(configPath!));
 
     expect(rotatedUser['access_key']).not.toBe(initialUser['access_key']);
@@ -152,7 +173,7 @@ describe('access commands', () => {
   });
 
   it('removes the app access section with the last user', () => {
-    addAccessUser(configPath!, 'jacky', 'compact');
+    addAccessUser(configPath!, 'jacky');
     removeAccessUser(configPath!, 'jacky');
 
     const savedConfig: Tests_Cli_Commands_Access_AccessCommands_RemovesTheAppAccessSectionWithTheLastUser_SavedConfig = configSchema.parse(loadConfig(configPath!));
@@ -163,7 +184,7 @@ describe('access commands', () => {
   });
 
   it('writes app access to the bundled config', () => {
-    addAccessUser(configPath!, 'jacky', 'compact');
+    addAccessUser(configPath!, 'jacky');
 
     const outputPath: Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath = join(tempDir!, 'wrangler.toml');
 
@@ -190,9 +211,9 @@ describe('access commands', () => {
     return;
   });
 
-  it('reads the add worker url from the config', () => {
-    const user: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User = addAccessUser(configPath!, 'jacky', 'random');
-    const addWorkerUrl: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_AddWorkerUrl = getAddWorkerUrl(configPath!, ' JACKY ');
+  it('reads the add worker url from the config', async () => {
+    const user: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_User = addAccessUser(configPath!, 'jacky');
+    const addWorkerUrl: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_AddWorkerUrl = await getAddWorkerUrl(configPath!, ' JACKY ', false);
     const parsedUrl: Tests_Cli_Commands_Access_AccessCommands_ReadsTheAddWorkerUrlFromTheConfig_ParsedUrl = new URL(addWorkerUrl);
 
     expect(parsedUrl['protocol']).toBe('bsl:');
@@ -208,25 +229,74 @@ describe('access commands', () => {
     return;
   });
 
-  it('rejects an add worker url for an unknown user', () => {
-    expect(() => getAddWorkerUrl(configPath!, 'nobody')).toThrow('not found');
+  it('rejects an add worker url for an unknown user', async () => {
+    await expect(getAddWorkerUrl(configPath!, 'nobody', false)).rejects.toThrow('not found');
+
+    return;
+  });
+
+  it('points the add worker url at the workers.dev host without a base domain', async () => {
+    writeFileSync(configPath!, `${JSON.stringify({
+      ...baseConfig,
+      settings: {
+        worker_name: 'test-worker',
+        show_response_output: false,
+      },
+    }, null, 2)}\n`);
+    writeFileSync(join(tempDir!, '.env'), 'CLOUDFLARE_API_TOKEN=worker-scoped-token\n');
+
+    const subdomainSpy: Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_SubdomainSpy = vi.spyOn(CloudflareClient, 'getWorkersSubdomain').mockResolvedValue('acme');
+
+    vi.spyOn(CloudflareClient, 'verifyToken').mockResolvedValue(true);
+
+    vi.spyOn(CloudflareClient, 'listAccounts').mockResolvedValue([{
+      id: 'account-1',
+      name: 'Personal',
+    }]);
+
+    addAccessUser(configPath!, 'jacky');
+
+    const addWorkerUrl: Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_AddWorkerUrl = await getAddWorkerUrl(configPath!, 'jacky', false);
+
+    expect(new URL(addWorkerUrl)['searchParams'].get('url')).toBe('test-worker.acme.workers.dev');
+
+    expect(subdomainSpy).toHaveBeenCalledWith('worker-scoped-token', 'account-1');
 
     return;
   });
 
   it('renders the add worker qr code', () => {
-    const qrCode: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode = renderAddWorkerQrCode('bsl://add-worker?url=go.example.com&username=jane&key=abc');
-    const lines: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines = qrCode.split('\n');
+    const previousChalkLevel: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_PreviousChalkLevel = chalk.level;
 
-    expect(lines['length']).toBeGreaterThan(10);
+    try {
+      chalk.level = 0;
 
-    expect(qrCode).toMatch(qrCodeBlockCharacterPattern);
+      const qrCode: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_QrCode = renderAddWorkerQrCode('bsl://add-worker?url=go.example.com&username=jane&key=abc');
+      const lines: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_Lines = qrCode.split('\n');
+
+      expect(lines['length']).toBeGreaterThan(10);
+
+      expect(qrCode).toMatch(qrCodeBlockCharacterPattern);
+
+      chalk.level = 1;
+
+      const colorQrCode: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorQrCode = renderAddWorkerQrCode('bsl://add-worker?url=go.example.com&username=jane&key=abc');
+      const colorLines: Tests_Cli_Commands_Access_AccessCommands_RendersTheAddWorkerQrCode_ColorLines = colorQrCode.split('\n');
+
+      expect(colorLines['length']).toBeGreaterThan(10);
+
+      expect(colorQrCode).toContain(chalk.bgBlack('  '));
+
+      expect(colorQrCode).toContain(chalk.bgWhiteBright('  '));
+    } finally {
+      chalk.level = previousChalkLevel;
+    }
 
     return;
   });
 
   it('prints the qr code from the qr subcommand', () => {
-    const user: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User = addAccessUser(configPath!, 'jacky', 'compact');
+    const user: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_User = addAccessUser(configPath!, 'jacky');
     const cliPath: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_CliPath = resolve('src/cli/index.ts');
     const result: Tests_Cli_Commands_Access_AccessCommands_PrintsTheQrCodeFromTheQrSubcommand_Result = spawnSync(process.execPath, [
       '--import',
@@ -288,7 +358,7 @@ describe('access commands', () => {
 
     expect(result['valid']).toBe(false);
 
-    expect(result['errors']).toContain('Shortcode "/__bsl/links" is reserved for app access.');
+    expect(result['errors']).toContain('Shortcodes can\'t start with /__bsl/. That path is reserved for the app. Rename "/__bsl/links".');
 
     expect(result['errors']).toContain('Duplicate app access username "jacky" found.');
 

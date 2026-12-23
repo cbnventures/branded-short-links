@@ -4,16 +4,31 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { Logger } from '@cbnventures/nova/toolkit';
+import promptsFn from 'prompts';
 import {
   afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
+import { resetTrackedWorkerEnv } from '../../../cli/commands/config-io.js';
+import {
+  editDatabaseLink,
+  editDatabaseTracker,
+  removeDatabaseLink,
+} from '../../../cli/commands/database-content.js';
+import { accessMenu, databaseMenu } from '../../../cli/menu/database.js';
 import { interactiveMenu } from '../../../cli/menu/interactive.js';
 
 import type {
   Tests_Cli_Menu_Interactive_Chalk_ChalkDefault,
   Tests_Cli_Menu_Interactive_ChalkIdentity_Returns,
   Tests_Cli_Menu_Interactive_ChalkIdentity_S,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_Actual,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseLinkMock,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseTrackerMock,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseLinksMock,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseTrackersMock,
+  Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_RemoveDatabaseLinkMock,
   Tests_Cli_Menu_Interactive_CliCommandsDeployJs_Deploy,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_AddLink,
   Tests_Cli_Menu_Interactive_CliCommandsLinksJs_EditLink,
@@ -30,6 +45,15 @@ import type {
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ListTrackers,
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_RemoveTracker,
   Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ReplaceTracker,
+  Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_AccessMenuMock,
+  Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_Actual,
+  Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_DatabaseMenuMock,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_InfoSpy,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LinksModule,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LoadedLink,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_TrackerQuestions,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_Validate,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_WarnSpy,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigJson,
   Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigPath,
   Tests_Cli_Menu_Interactive_InteractiveMenu_CtrlCAtLinkEditHTTPResponseAbortsWithoutWriting_EditLinkMock,
@@ -57,10 +81,10 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_MockPrompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_Prompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_PromptsDefaultUnknown,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts,
-  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Call,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_MockPrompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Prompts,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_PromptsDefaultUnknown,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_ExpectedChoices,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_LinksMenuCall,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToLinksSubmenuAndBack_MockPrompts,
@@ -75,6 +99,9 @@ import type {
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmenuAndBack_Prompts,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmenuAndBack_PromptsDefaultUnknown,
   Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmenuAndBack_TrackersMenuCall,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_OpensTheAccessTokenAndDatabaseModeMenus_MenuCalls,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalAppData,
+  Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalXdgConfigHome,
   Tests_Cli_Menu_Interactive_InteractiveMenu_OsTmpDir,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TempDir,
   Tests_Cli_Menu_Interactive_InteractiveMenu_TempDirPath,
@@ -129,11 +156,54 @@ vi.mock('chalk', () => {
   };
 });
 
+vi.mock('../../../cli/commands/database-content.js', async (importOriginal) => {
+  const actual: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_Actual = await importOriginal();
+  const listDatabaseLinksMock: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseLinksMock = vi.fn().mockResolvedValue([{
+    id: 'link-1',
+    etag: 'etag-link-1',
+    shortcode: '/gh',
+    http_response: 302 as const,
+    redirect_url: 'https://github.com/example',
+  }]);
+  const editDatabaseLinkMock: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseLinkMock = vi.fn().mockResolvedValue(true);
+  const removeDatabaseLinkMock: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_RemoveDatabaseLinkMock = vi.fn().mockResolvedValue(true);
+  const listDatabaseTrackersMock: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseTrackersMock = vi.fn().mockResolvedValue([{
+    id: 'tracker-1',
+    etag: 'etag-tracker-1',
+    name: 'GA4 Tracker',
+    type: 'ga4',
+    measurement_id: 'G-TEST123',
+    api_secret: '(unchanged …t123)',
+  }]);
+  const editDatabaseTrackerMock: Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseTrackerMock = vi.fn().mockResolvedValue(true);
+
+  return {
+    ...actual,
+    listDatabaseLinks: listDatabaseLinksMock,
+    editDatabaseLink: editDatabaseLinkMock,
+    removeDatabaseLink: removeDatabaseLinkMock,
+    listDatabaseTrackers: listDatabaseTrackersMock,
+    editDatabaseTracker: editDatabaseTrackerMock,
+  };
+});
+
 vi.mock('../../../cli/commands/deploy.js', () => {
   const deploy: Tests_Cli_Menu_Interactive_CliCommandsDeployJs_Deploy = vi.fn();
 
   return {
     deploy,
+  };
+});
+
+vi.mock('../../../cli/menu/database.js', async (importOriginal) => {
+  const actual: Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_Actual = await importOriginal();
+  const accessMenuMock: Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_AccessMenuMock = vi.fn();
+  const databaseMenuMock: Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_DatabaseMenuMock = vi.fn();
+
+  return {
+    ...actual,
+    accessMenu: accessMenuMock,
+    databaseMenu: databaseMenuMock,
   };
 });
 
@@ -231,6 +301,8 @@ const validConfig: Tests_Cli_Menu_Interactive_ValidConfig = {
 describe('interactiveMenu', () => {
   let tempDir: Tests_Cli_Menu_Interactive_InteractiveMenu_TempDir = undefined;
   let configPath: Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigPath = undefined;
+  let originalXdgConfigHome: Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalXdgConfigHome = undefined;
+  let originalAppData: Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalAppData = undefined;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -240,6 +312,12 @@ describe('interactiveMenu', () => {
 
     tempDir = mkdtempSync(tempDirPath);
     configPath = join(tempDir, 'config.json');
+    originalXdgConfigHome = process.env['XDG_CONFIG_HOME'];
+    originalAppData = process.env['APPDATA'];
+
+    // Keep config and .env lookups inside the temp folder, never the real home.
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', join(tempDir, 'xdg'));
+    Reflect.set(process.env, 'APPDATA', join(tempDir, 'xdg'));
 
     const configJson: Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigJson = JSON.stringify(validConfig, null, 2);
 
@@ -249,6 +327,20 @@ describe('interactiveMenu', () => {
   });
 
   afterEach(() => {
+    resetTrackedWorkerEnv();
+
+    if (originalXdgConfigHome === undefined) {
+      Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+    } else {
+      Reflect.set(process.env, 'XDG_CONFIG_HOME', originalXdgConfigHome);
+    }
+
+    if (originalAppData === undefined) {
+      Reflect.deleteProperty(process.env, 'APPDATA');
+    } else {
+      Reflect.set(process.env, 'APPDATA', originalAppData);
+    }
+
     if (tempDir !== undefined && existsSync(tempDir) === true) {
       rmSync(tempDir, { recursive: true });
     }
@@ -319,18 +411,119 @@ describe('interactiveMenu', () => {
     return;
   });
 
-  it('main menu has exactly 6 choices', async () => {
-    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts = await import('prompts');
-    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown = prompts['default'];
-    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts;
+  it('main menu has exactly 10 choices', async () => {
+    const prompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Prompts = await import('prompts');
+    const promptsDefaultUnknown: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_PromptsDefaultUnknown = prompts['default'];
+    const mockPrompts: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_MockPrompts = promptsDefaultUnknown as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_MockPrompts;
 
     mockPrompts.mockResolvedValueOnce({ action: 'exit' });
 
     await interactiveMenu([tempDir!]);
 
-    const call: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call = mockPrompts.mock.calls[0]![0] as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call;
+    const call: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Call = mockPrompts.mock.calls[0]![0] as Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Call;
 
-    expect(call['choices']).toHaveLength(6);
+    expect(call['choices']).toHaveLength(10);
+
+    return;
+  });
+
+  it('opens the access token and Database Mode menus', async () => {
+    vi.mocked(promptsFn)
+      .mockResolvedValueOnce({ action: 'access' })
+      .mockResolvedValueOnce({ action: 'database' })
+      .mockResolvedValueOnce({ action: 'exit' });
+
+    await interactiveMenu([tempDir!]);
+
+    const menuCalls: Tests_Cli_Menu_Interactive_InteractiveMenu_OpensTheAccessTokenAndDatabaseModeMenus_MenuCalls = [
+      ...vi.mocked(accessMenu).mock.calls,
+      ...vi.mocked(databaseMenu).mock.calls,
+    ];
+
+    expect(menuCalls).toEqual([
+      [configPath],
+      [configPath],
+    ]);
+
+    return;
+  });
+
+  it('changes links and trackers through the Worker in Database mode', async () => {
+    const infoSpy: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_InfoSpy = vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
+    const warnSpy: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+    writeFileSync(configPath!, JSON.stringify({
+      notifiers: [],
+      settings: {
+        ...validConfig['settings'],
+        mode: 'database',
+      },
+    }));
+
+    vi.mocked(promptsFn)
+      .mockResolvedValueOnce({ action: 'links' })
+      .mockResolvedValueOnce({ action: 'edit' })
+      .mockResolvedValueOnce({ shortcode: '/gh' })
+      .mockResolvedValueOnce({
+        http_response: 301,
+        redirect_url: 'https://example.com/new',
+      })
+      .mockResolvedValueOnce({ action: 'remove' })
+      .mockResolvedValueOnce({ shortcode: '/gh' })
+      .mockResolvedValueOnce({ confirmed: true })
+      .mockResolvedValueOnce({ action: 'back' })
+      .mockResolvedValueOnce({ action: 'trackers' })
+      .mockResolvedValueOnce({ action: 'edit' })
+      .mockResolvedValueOnce({ name: 'GA4 Tracker' })
+      .mockResolvedValueOnce({ newType: 'ga4' })
+      .mockResolvedValueOnce({
+        measurement_id: 'G-NEW',
+        api_secret: '(unchanged …t123)',
+      })
+      .mockResolvedValueOnce({ action: 'back' })
+      .mockResolvedValueOnce({ action: 'exit' });
+
+    await interactiveMenu([tempDir!]);
+
+    const loadedLink: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LoadedLink = {
+      id: 'link-1',
+      etag: 'etag-link-1',
+      shortcode: '/gh',
+      http_response: 302,
+      redirect_url: 'https://github.com/example',
+    };
+    const trackerQuestions: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_TrackerQuestions = vi.mocked(promptsFn).mock.calls.map((call) => call[0]).flat().filter((question) => question['name'] === 'api_secret');
+    const validate: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_Validate = (trackerQuestions[0] !== undefined) ? trackerQuestions[0]['validate'] as Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_Validate : () => true;
+
+    expect(vi.mocked(editDatabaseLink)).toHaveBeenCalledWith(configPath, loadedLink, {
+      http_response: 301,
+      redirect_url: 'https://example.com/new',
+    });
+
+    expect(vi.mocked(removeDatabaseLink)).toHaveBeenCalledWith(configPath, loadedLink);
+
+    expect(vi.mocked(editDatabaseTracker)).toHaveBeenCalledWith(configPath, expect.objectContaining({
+      id: 'tracker-1',
+      etag: 'etag-tracker-1',
+    }), {
+      measurement_id: 'G-NEW',
+      api_secret: '(unchanged …t123)',
+    });
+
+    // The stored secret's placeholder passes the check, so leaving it keeps the secret.
+    expect(validate('(unchanged …t123)')).toBe(true);
+
+    expect(validate('')).toBe('API Secret is required');
+
+    expect(infoSpy).toHaveBeenCalledWith('Link "/gh" removed.');
+
+    const linksModule: Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LinksModule = await import('../../../cli/commands/links.js');
+
+    expect(linksModule['editLink']).not.toHaveBeenCalled();
+
+    expect(linksModule['removeLink']).not.toHaveBeenCalled();
+
+    expect(warnSpy).not.toHaveBeenCalled();
 
     return;
   });
@@ -455,6 +648,7 @@ describe('interactiveMenu', () => {
       .mockResolvedValueOnce({ worker_name: 'test-worker' })
       .mockResolvedValueOnce({ base_domain: 'example.com' })
       .mockResolvedValueOnce({ show_response_output: false })
+      .mockResolvedValueOnce({ link_storage: 'config' })
       .mockResolvedValueOnce({ action: 'exit' });
 
     await interactiveMenu([tempDir!]);

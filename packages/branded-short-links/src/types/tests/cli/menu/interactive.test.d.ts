@@ -1,10 +1,13 @@
 import prompts from 'prompts';
 
-import type { ExpectStatic, vi } from 'vitest';
+import type { Logger } from '@cbnventures/nova/toolkit';
+
+import type { ExpectStatic, MockInstance, vi } from 'vitest';
 
 import type { interactiveMenu } from '../../../../cli/menu/interactive.js';
 
 import type { Lib_Schema_Config } from '../../../lib/schema.d.ts';
+import type { Shared_DatabaseLink } from '../../../shared.d.ts';
 
 /**
  * Tests - CLI - Menu - Interactive.
@@ -28,6 +31,23 @@ export type Tests_Cli_Menu_Interactive_Chalk_ChalkDefault = Record<string, (inpu
 export type Tests_Cli_Menu_Interactive_ChalkIdentity_S = string;
 
 export type Tests_Cli_Menu_Interactive_ChalkIdentity_Returns = string;
+
+/**
+ * Tests - CLI - Menu - Interactive - Cli Commands Database Content Js.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_Actual = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseLinksMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseLinkMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_RemoveDatabaseLinkMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_ListDatabaseTrackersMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsDatabaseContentJs_EditDatabaseTrackerMock = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - Cli Commands Deploy Js.
@@ -82,6 +102,17 @@ export type Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_RemoveTracker = Ret
 export type Tests_Cli_Menu_Interactive_CliCommandsTrackersJs_ReplaceTracker = ReturnType<typeof vi['fn']>;
 
 /**
+ * Tests - CLI - Menu - Interactive - Cli Menu Database Js.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_Actual = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_AccessMenuMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliMenuDatabaseJs_DatabaseMenuMock = ReturnType<typeof vi['fn']>;
+
+/**
  * Tests - CLI - Menu - Interactive - Interactive Menu.
  *
  * @since 2.0.0
@@ -90,11 +121,32 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_TempDir = string | undefi
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigPath = string | undefined;
 
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_OriginalAppData = string | undefined;
+
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_OsTmpDir = string;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TempDirPath = string;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_ConfigJson = string;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Changes Links And Trackers Through The Worker In Database Mode.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_InfoSpy = MockInstance<typeof Logger.info>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_WarnSpy = MockInstance<typeof Logger.warn>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LoadedLink = Shared_DatabaseLink & {};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_TrackerQuestions = prompts.PromptObject[];
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_Validate = (value: string) => string | true;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ChangesLinksAndTrackersThroughTheWorkerInDatabaseMode_LinksModule = Record<string, unknown>;
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Ctrl C At Link Edit HTTP Response Aborts Without Writing.
@@ -199,21 +251,21 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoB
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_LinkEditSelectIncludesGoBackAsLastChoice_LastChoice = Record<string, unknown>;
 
 /**
- * Tests - CLI - Menu - Interactive - Interactive Menu - Main Menu Has Exactly 5 Choices.
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Main Menu Has Exactly 8 Choices.
  *
  * @since 2.0.0
  */
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts_Default = typeof prompts;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Prompts_Default = typeof prompts;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts = {
-  default: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Prompts_Default;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Prompts_Default;
 };
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_PromptsDefaultUnknown = unknown;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_PromptsDefaultUnknown = unknown;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_MockPrompts = ReturnType<typeof vi['fn']>;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_MockPrompts = ReturnType<typeof vi['fn']>;
 
-export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly6Choices_Call = Record<string, unknown>;
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_MainMenuHasExactly10Choices_Call = Record<string, unknown>;
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Navigates To Links Submenu And Back.
@@ -269,6 +321,13 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmen
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmenuAndBack_TrackersMenuCall = Record<string, unknown>;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_NavigatesToTrackersSubmenuAndBack_ExpectedChoices = ReturnType<ExpectStatic['arrayContaining']>;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Opens The Access Token And Database Mode Menus.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_OpensTheAccessTokenAndDatabaseModeMenus_MenuCalls = unknown[][];
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Tracker Edit Select Includes Go Back As Last Choice.

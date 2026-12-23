@@ -1,12 +1,12 @@
 ---
 id: quick-start
 title: Quick Start
-description: Install the CLI, configure your first short link with the interactive menu, and deploy to Cloudflare Workers in minutes.
+description: Run the Branded Short Links CLI with npx, configure your first short link with the interactive menu, and deploy to Cloudflare Workers in minutes.
 sidebar_position: 1
 keywords:
   - branded short links
   - quick start
-  - installation
+  - npx
   - cli setup
   - cloudflare workers
   - deploy
@@ -14,34 +14,40 @@ keywords:
   - interactive menu
 tags:
   - getting started
-  - installation
   - quick start
   - cli
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
-Install Branded Short Links and deploy your first short link to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.
+Run Branded Short Links with `npx` and deploy your first short link to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology>.
 
 Before you begin, you'll need a Cloudflare account with a registered domain — Cloudflare offers [domain registration](https://www.cloudflare.com/products/registrar/) at cost with no markup. You'll generate a Cloudflare <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> during the [Deploy](#5-deploy) step below.
 
-## Install
+## Run the CLI
 
-Install the package globally to use the `bsl` command anywhere:
+Run Branded Short Links directly with `npx` without installing anything. If you prefer to install it globally, `npm install -g branded-short-links` also makes the `branded-short-links` and short `bsl` commands available directly.
 
-```bash
-npm install -g branded-short-links
-```
+<Tabs groupId="install-state">
+  <TabItem value="npx" label="npx (no install)" default>
 
-Or run it directly without installing:
+    ```bash
+    npx branded-short-links --version
+    ```
 
-```bash
-npx branded-short-links
-```
+  </TabItem>
+  <TabItem value="global" label="Optional global install (branded-short-links / bsl)">
 
-Both `branded-short-links` and `bsl` are registered as CLI aliases — they do the same thing.
+    ```bash
+    npm install -g branded-short-links
+    ```
 
-The first command that needs configuration copies the starter template included with the npm package to your platform config directory. Global and `npx` installs don't require a repository clone or a separately downloaded `config.sample.json`.
+  </TabItem>
+</Tabs>
+
+The first command that needs configuration copies the starter template included with the npm package to your platform config directory. Running with `npx` or a global install doesn't require a repository clone or a separately downloaded `config.sample.json`.
 
 ## First-Time Setup
 
@@ -49,19 +55,35 @@ The first command that needs configuration copies the starter template included 
 
 Run the CLI with no arguments to start the guided setup:
 
-```bash
-bsl
-```
+<Tabs groupId="install-state">
+  <TabItem value="npx" label="npx (no install)" default>
+
+    ```bash
+    npx branded-short-links
+    ```
+
+  </TabItem>
+  <TabItem value="global" label="Optional global install (branded-short-links / bsl)">
+
+    ```bash
+    bsl
+    ```
+
+  </TabItem>
+</Tabs>
 
 The interactive menu walks you through configuring settings, links, and <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology> step by step.
 
 ### 2. Configure Settings
 
-Select **Settings** from the main menu. You're prompted for three values:
+Select **Settings** from the main menu. You're asked four questions:
 
 - **Worker name** — The name of your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Worker</Terminology> (e.g., `branded-short-links`).
-- **<Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">Base domain</Terminology>** — The custom domain your short links live on (e.g., `example.com`).
+- **<Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">Base domain</Terminology>** — The custom domain your short links live on (e.g., `example.com`). Leave it blank to use the free `workers.dev` address Cloudflare gives your <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>.
 - **Show response output** — Whether the <Terminology title="What visitors see at the bare root of your domain" to="/docs/reference/terminology#links-and-routing">landing page</Terminology> displays masked <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> for debugging. Keep this `false` in production.
+- **Where should your links live?** — Config file (`config.json`, the default) or Database (manage links from the apps). See [Database Mode](/docs/deployment/database-mode/).
+
+Your settings are saved in a worker folder named `default`. To look after more than one Worker from this computer, create another worker folder; see [Worker folders](/docs/reference/cli/#worker-folders).
 
 ### 3. Add Your First Link
 
@@ -91,7 +113,7 @@ See [Trackers](/docs/configuration/trackers/) for setup details on each type.
 Run the deploy command from the interactive menu or directly:
 
 ```bash
-bsl deploy
+npx branded-short-links deploy
 ```
 
 The deploy process validates your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology>, verifies Cloudflare API permissions, generates `wrangler.toml`, and deploys the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>. See [Deployment](/docs/deployment/cloudflare/) for the full walkthrough.

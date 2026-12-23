@@ -1,15 +1,21 @@
 import type { Logger } from '@cbnventures/nova/toolkit';
+import type prompts from 'prompts';
 import type { MockInstance, vi } from 'vitest';
 
 import type {
   checkCustomDomains,
+  deploy,
+  getWorkersDevUrl,
   loadEnvToken,
   printAppAccessHint,
   printLinksSummary,
+  resolveAccountId,
+  resolvePublicHost,
   saveEnvToken,
 } from '../../../../cli/commands/deploy.js';
 import type { Runner as PublicDnsAdapter } from '../../../../lib/public-dns.js';
 import type { Lib_Schema_Config } from '../../../lib/schema.d.ts';
+import type { Shared_CloudflareAccount } from '../../../shared.d.ts';
 
 /**
  * Tests - CLI - Commands - Deploy.
@@ -24,11 +30,19 @@ import type { Lib_Schema_Config } from '../../../lib/schema.d.ts';
  */
 export type Tests_Cli_Commands_Deploy_EnvTokenKey = string;
 
+export type Tests_Cli_Commands_Deploy_AccountIdKey = string;
+
+export type Tests_Cli_Commands_Deploy_TwoAccounts = Shared_CloudflareAccount[];
+
+export type Tests_Cli_Commands_Deploy_OriginalCwd = string | undefined;
+
 export type Tests_Cli_Commands_Deploy_OriginalXdgConfigHome = string | undefined;
 
 export type Tests_Cli_Commands_Deploy_TempConfigHome = string | undefined;
 
 export type Tests_Cli_Commands_Deploy_DeployModule_CheckCustomDomains = typeof checkCustomDomains;
+
+export type Tests_Cli_Commands_Deploy_DeployModule_Deploy = typeof deploy;
 
 export type Tests_Cli_Commands_Deploy_DeployModule_LoadEnvToken = typeof loadEnvToken;
 
@@ -38,15 +52,32 @@ export type Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary = typeof pr
 
 export type Tests_Cli_Commands_Deploy_DeployModule_PrintAppAccessHint = typeof printAppAccessHint;
 
+export type Tests_Cli_Commands_Deploy_DeployModule_ResolveAccountId = typeof resolveAccountId;
+
+export type Tests_Cli_Commands_Deploy_DeployModule_GetWorkersDevUrl = typeof getWorkersDevUrl;
+
+export type Tests_Cli_Commands_Deploy_DeployModule_ResolvePublicHost = typeof resolvePublicHost;
+
 export type Tests_Cli_Commands_Deploy_DeployModule = {
   checkCustomDomains: Tests_Cli_Commands_Deploy_DeployModule_CheckCustomDomains;
+  deploy: Tests_Cli_Commands_Deploy_DeployModule_Deploy;
   loadEnvToken: Tests_Cli_Commands_Deploy_DeployModule_LoadEnvToken;
   saveEnvToken: Tests_Cli_Commands_Deploy_DeployModule_SaveEnvToken;
   printLinksSummary: Tests_Cli_Commands_Deploy_DeployModule_PrintLinksSummary;
   printAppAccessHint: Tests_Cli_Commands_Deploy_DeployModule_PrintAppAccessHint;
+  resolveAccountId: Tests_Cli_Commands_Deploy_DeployModule_ResolveAccountId;
+  getWorkersDevUrl: Tests_Cli_Commands_Deploy_DeployModule_GetWorkersDevUrl;
+  resolvePublicHost: Tests_Cli_Commands_Deploy_DeployModule_ResolvePublicHost;
 } | undefined;
 
 export type Tests_Cli_Commands_Deploy_EnvFilePath = string | undefined;
+
+/**
+ * Tests - CLI - Commands - Deploy - Worker Dir.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_WorkerDir = string;
 
 export type Tests_Cli_Commands_Deploy_OsTmpDir = string;
 
@@ -107,6 +138,53 @@ export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCann
 export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCannotListTheCustomDomains_WarnSpy = MockInstance<typeof Logger['warn']>;
 
 /**
+ * Tests - CLI - Commands - Deploy - Deploy - Passes Worker Token To Wrangler Without Mutating Process Env.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_TempDir = string;
+
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_ConfigPath = string;
+
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_OriginalToken = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_ListAccountsSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_SubdomainSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_WranglerDeploySpy = MockInstance;
+
+/**
+ * Tests - CLI - Commands - Deploy - Deploy To Workers Dev.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_TempDir = string;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_ConfigPath = string;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_DeploysWithoutAZoneAndPrintsTheWorkersDevAddress_FindZoneSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_DeploysWithoutAZoneAndPrintsTheWorkersDevAddress_MissingSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_DeploysWithoutAZoneAndPrintsTheWorkersDevAddress_DomainsSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_DeploysWithoutAZoneAndPrintsTheWorkersDevAddress_WranglerDeploySpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_StopsBeforeUploadingWhenTheAccountHasNoWorkersDevSubdomain_WranglerDeploySpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_StopsBeforeUploadingWhenTheSubdomainLookupFails_WranglerDeploySpy = MockInstance;
+
+/**
+ * Tests - CLI - Commands - Deploy - Get Workers Dev Url.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_GetWorkersDevUrl_BuildsTheWorkersDevAddressOrReturnsUndefinedWithoutASubdomain_Url = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_GetWorkersDevUrl_BuildsTheWorkersDevAddressOrReturnsUndefinedWithoutASubdomain_Missing = string | undefined;
+
+/**
  * Tests - CLI - Commands - Deploy - Get Written Output.
  *
  * @since 2.0.3
@@ -131,7 +209,7 @@ export type Tests_Cli_Commands_Deploy_LoadEnvToken_FallsThroughToTheEnvFileWhenT
  *
  * @since 2.0.3
  */
-export type Tests_Cli_Commands_Deploy_LoadEnvToken_PrefersTheEnvironmentVariableOverTheEnvFile_Result = ReturnType<typeof loadEnvToken>;
+export type Tests_Cli_Commands_Deploy_LoadEnvToken_PrefersTheEnvFileOverTheEnvironmentVariable_Result = ReturnType<typeof loadEnvToken>;
 
 /**
  * Tests - CLI - Commands - Deploy - Load Env Token - Reads Back A Token After The First Write.
@@ -166,6 +244,15 @@ export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_ConfigPath = string | u
 export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_OsTmpDir = string;
 
 export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDirPath = string;
+
+/**
+ * Tests - CLI - Commands - Deploy - Print App Access Hint - Adds Worker For A Config In A Worker Folder.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_AddsWorkerForAConfigInAWorkerFolder_WorkerConfigPath = string;
+
+export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_AddsWorkerForAConfigInAWorkerFolder_WorkerConfig = Lib_Schema_Config & {};
 
 /**
  * Tests - CLI - Commands - Deploy - Print App Access Hint - Names Each App Access User And The Qr Command Without Printing Access Keys.
@@ -267,6 +354,71 @@ export type Tests_Cli_Commands_Deploy_PrintLinksSummary_ShowsAPlaceholderWhenNoT
 export type Tests_Cli_Commands_Deploy_PrintLinksSummary_ShowsAPlaceholderWhenNoTrackersAreConfigured_ConfigContent = string;
 
 export type Tests_Cli_Commands_Deploy_PrintLinksSummary_ShowsAPlaceholderWhenNoTrackersAreConfigured_Output = string;
+
+/**
+ * Tests - CLI - Commands - Deploy - Prompts.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_Prompts_ActualDefault = typeof prompts;
+
+export type Tests_Cli_Commands_Deploy_Prompts_Actual = {
+  default: Tests_Cli_Commands_Deploy_Prompts_ActualDefault;
+};
+
+export type Tests_Cli_Commands_Deploy_Prompts_PromptsDefault = typeof prompts;
+
+/**
+ * Tests - CLI - Commands - Deploy - Resolve Account Id.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_TempDir = string;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_OriginalAccountId = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_AsksWhichAccountToUseInATerminal_AccountId = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_ExplainsHowToPickAnAccountWithoutATerminal_Attempt = Promise<string | undefined>;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_ReadsTheAccountIdFromTheWorkerEnvFileBeforeTheShell_FromEnvFile = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_ReadsTheAccountIdFromTheWorkerEnvFileBeforeTheShell_FromShell = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_RejectsAMalformedAccountIdWithoutRepeatingIt_Attempt = Promise<string | undefined>;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_RejectsAnAccountIdTheTokenCannotReachEvenWithOneAccountNamingOnlyItsLastCharacters_Attempt = Promise<string | undefined>;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_ReturnsUndefinedWhenTheAccountChoiceIsCancelled_AccountId = string | undefined;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_StopsWhenTheTokenCannotListAccounts_Attempt = Promise<string | undefined>;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_StopsWhenTheTokenReachesNoAccount_Attempt = Promise<string | undefined>;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_StripsControlCharactersFromAccountNamesInThePicker_Question = string;
+
+export type Tests_Cli_Commands_Deploy_ResolveAccountId_UsesTheOnlyAccountTheTokenCanReach_AccountId = string | undefined;
+
+/**
+ * Tests - CLI - Commands - Deploy - Resolve Public Host.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_TempDir = string;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_LooksTheWorkersDevHostUpOncePerRunAndTriesAgainAfterAFailure_ConfigPath = string;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_LooksTheWorkersDevHostUpOncePerRunAndTriesAgainAfterAFailure_Settings = Lib_Schema_Config['settings'];
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_LooksTheWorkersDevHostUpOncePerRunAndTriesAgainAfterAFailure_SubdomainSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_LooksTheWorkersDevHostUpOncePerRunAndTriesAgainAfterAFailure_First = string;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_LooksTheWorkersDevHostUpOncePerRunAndTriesAgainAfterAFailure_Second = string;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_ReturnsTheBaseDomainWithoutAskingCloudflare_SubdomainSpy = MockInstance;
+
+export type Tests_Cli_Commands_Deploy_ResolvePublicHost_ReturnsTheBaseDomainWithoutAskingCloudflare_Host = string;
 
 /**
  * Tests - CLI - Commands - Deploy - Save Env Token - Appends The Token When The File Exists Without The Key.

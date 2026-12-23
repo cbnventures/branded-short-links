@@ -175,6 +175,30 @@ describe('notification formatting', () => {
     return;
   });
 
+  it('names a created access token and its role', () => {
+    expect(buildEventNotification('token-created', {
+      path: '/__bsl/v2/tokens',
+      tokenName: 'tablet',
+      tokenRole: 'editor',
+    }, Date.parse('2026-12-07T12:00:00.000Z'))).toMatchObject({
+      event: 'token-created',
+      title: 'Branded Short Links created an access token',
+      details: {
+        path: '/__bsl/v2/tokens',
+        tokenName: 'tablet',
+        tokenRole: 'editor',
+      },
+    });
+
+    expect(buildEventNotification('token-created', {
+      path: '/__bsl/v2/tokens',
+      tokenName: 'tablet',
+      tokenRole: 'editor',
+    }, Date.parse('2026-12-07T12:00:00.000Z'))['message']).toContain('Access token tablet (editor) was created');
+
+    return;
+  });
+
   it('builds a versioned test payload', () => {
     expect(buildTestNotification(Date.parse('2026-11-17T12:00:00.000Z'))).toMatchObject({
       version: 1,

@@ -1,30 +1,61 @@
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import {
+  basename, dirname, join, resolve,
+} from 'node:path';
 
 import { Bootstrap, CLIHeader, Logger } from '@cbnventures/nova/toolkit';
 import chalk from 'chalk';
 import prompts from 'prompts';
 
-import { getPackageVersion } from '../../lib/package-runtime.js';
-import { shortcodePattern } from '../../lib/regex.js';
-import { deploy } from '../commands/deploy.js';
 import {
-  addLink,
-  editLink,
-  getFallbackUrl,
-  getRootPage,
-  listLinks,
-  removeLink,
-  setFallbackUrl,
-  setRootPage,
-} from '../commands/links.js';
+  APP_NAME,
+  CONFIG_FILE_NAME,
+  DEFAULT_WORKER_FOLDER,
+  workerFolderNameRule,
+} from '../../lib/item.js';
+import { getPackageVersion } from '../../lib/package-runtime.js';
+import { baseDomainPattern, shortcodePattern } from '../../lib/regex.js';
+import {
+  createWorkerFolder,
+  deleteWorkerFolder,
+  discoverConfigDirs,
+  getCreatedWorkerFolderMessage,
+  getDeleteWorkerFolderPrompt,
+  getDeployHint,
+  getMigrateSkippedMessage,
+  getWorkerFolderName,
+  hasLegacyRootConfig,
+  listWorkerFolders,
+  loadEnvForConfig,
+  migrateLegacyRootConfig,
+  renameWorkerFolder,
+  resolveActiveConfigPath,
+} from '../commands/config-io.js';
+import { isKeptValue, startWorkerCommand } from '../commands/database-content.js';
+import { deploy } from '../commands/deploy.js';
 import { getSettings, updateSettings } from '../commands/settings.js';
 import {
-  addTracker,
-  editTracker,
-  listTrackers,
-  removeTracker,
-  replaceTracker,
-} from '../commands/trackers.js';
+  addMenuLink,
+  editMenuLink,
+  editMenuTracker,
+  getMenuFallbackUrl,
+  getMenuRootPage,
+  listMenuLinks,
+  listMenuTrackers,
+  removedNote,
+  removeMenuLink,
+  removeMenuTracker,
+  saveMenuTracker,
+  setMenuFallbackUrl,
+  setMenuRootPage,
+} from './content-store.js';
+import {
+  accessMenu,
+  chooseLinkStorage,
+  databaseMenu,
+  readLinkStorage,
+  switchLinkStorage,
+} from './database.js';
 import { notifiersMenu } from './notifiers.js';
 
 import type {
@@ -72,16 +103,20 @@ import type {
   Cli_Menu_Interactive_AddTrackerFlow_ProxyUrl,
   Cli_Menu_Interactive_AddTrackerFlow_ProxyUrlResponse,
   Cli_Menu_Interactive_AddTrackerFlow_Replacement,
-  Cli_Menu_Interactive_AddTrackerFlow_ReplacementName,
+  Cli_Menu_Interactive_AddTrackerFlow_Replacing,
   Cli_Menu_Interactive_AddTrackerFlow_Returns,
+  Cli_Menu_Interactive_AddTrackerFlow_Saved,
   Cli_Menu_Interactive_AddTrackerFlow_TrackerType,
   Cli_Menu_Interactive_AddTrackerFlow_TrackerTypeResponse,
   Cli_Menu_Interactive_AddTrackerFlow_UrlAsString,
+  Cli_Menu_Interactive_AskPrompts_CancelState,
+  Cli_Menu_Interactive_AskPrompts_Questions,
+  Cli_Menu_Interactive_AskPrompts_Result,
+  Cli_Menu_Interactive_AskPrompts_Returns,
   Cli_Menu_Interactive_EditTrackerFlow_ConfigPath,
   Cli_Menu_Interactive_EditTrackerFlow_Current,
   Cli_Menu_Interactive_EditTrackerFlow_ErrorMessage,
   Cli_Menu_Interactive_EditTrackerFlow_Name,
-  Cli_Menu_Interactive_EditTrackerFlow_NameAsString,
   Cli_Menu_Interactive_EditTrackerFlow_NameResponse,
   Cli_Menu_Interactive_EditTrackerFlow_NewType,
   Cli_Menu_Interactive_EditTrackerFlow_NtfyEditFields,
@@ -132,16 +167,23 @@ import type {
   Cli_Menu_Interactive_EditTrackerFlow_UpdatesApiSecretAsString,
   Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementId,
   Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementIdAsString,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Current,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Label,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Returns,
   Cli_Menu_Interactive_InteractiveMenu_Action,
   Cli_Menu_Interactive_InteractiveMenu_ActionResponse,
-  Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse,
   Cli_Menu_Interactive_InteractiveMenu_ConfigDirs,
   Cli_Menu_Interactive_InteractiveMenu_ConfigPath,
-  Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir,
   Cli_Menu_Interactive_InteractiveMenu_ErrorMessage,
   Cli_Menu_Interactive_InteractiveMenu_Header,
+  Cli_Menu_Interactive_InteractiveMenu_ManagedPath,
   Cli_Menu_Interactive_InteractiveMenu_Returns,
   Cli_Menu_Interactive_InteractiveMenu_Running,
+  Cli_Menu_Interactive_InteractiveMenu_SwitchPath,
   Cli_Menu_Interactive_InteractiveMenu_Version,
   Cli_Menu_Interactive_LinksMenu_Action,
   Cli_Menu_Interactive_LinksMenu_ActionResponse,
@@ -180,8 +222,8 @@ import type {
   Cli_Menu_Interactive_LinksMenu_RemoveErrorMessage,
   Cli_Menu_Interactive_LinksMenu_RemoveLinks,
   Cli_Menu_Interactive_LinksMenu_RemoveShortcode,
-  Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString,
   Cli_Menu_Interactive_LinksMenu_RemoveShortcodeResponse,
+  Cli_Menu_Interactive_LinksMenu_RemoveTarget,
   Cli_Menu_Interactive_LinksMenu_Returns,
   Cli_Menu_Interactive_LinksMenu_RootPage,
   Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean,
@@ -189,7 +231,6 @@ import type {
   Cli_Menu_Interactive_LinksMenu_RootPageResponse,
   Cli_Menu_Interactive_LinksMenu_RootPageState,
   Cli_Menu_Interactive_LinksMenu_Shortcode,
-  Cli_Menu_Interactive_LinksMenu_ShortcodeAsString,
   Cli_Menu_Interactive_LinksMenu_ShortcodeResponse,
   Cli_Menu_Interactive_LinksMenu_Updates,
   Cli_Menu_Interactive_LinksMenu_UpdatesHttpResponse,
@@ -198,20 +239,53 @@ import type {
   Cli_Menu_Interactive_LinksMenu_UrlAsString,
   Cli_Menu_Interactive_LinksMenu_UrlResponse,
   Cli_Menu_Interactive_LinksMenu_UrlTrimmed,
+  Cli_Menu_Interactive_ManageWorkerFolders_Action,
+  Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice,
+  Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath,
+  Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder,
+  Cli_Menu_Interactive_ManageWorkerFolders_Folders,
+  Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent,
+  Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewName,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath,
+  Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_OldName,
+  Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs,
+  Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig,
+  Cli_Menu_Interactive_ManageWorkerFolders_RenamePickFolder,
+  Cli_Menu_Interactive_ManageWorkerFolders_Result,
+  Cli_Menu_Interactive_ManageWorkerFolders_Returns,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetName,
   Cli_Menu_Interactive_PersistTracker_ConfigPath,
-  Cli_Menu_Interactive_PersistTracker_ReplacementName,
+  Cli_Menu_Interactive_PersistTracker_Replacing,
   Cli_Menu_Interactive_PersistTracker_Returns,
   Cli_Menu_Interactive_PersistTracker_Tracker,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns,
   Cli_Menu_Interactive_SettingsFlow_BaseDomain,
-  Cli_Menu_Interactive_SettingsFlow_BaseDomainAsString,
   Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse,
   Cli_Menu_Interactive_SettingsFlow_ConfigPath,
   Cli_Menu_Interactive_SettingsFlow_CurrentSettings,
   Cli_Menu_Interactive_SettingsFlow_ErrorMessage,
+  Cli_Menu_Interactive_SettingsFlow_LinkStorage,
   Cli_Menu_Interactive_SettingsFlow_Returns,
   Cli_Menu_Interactive_SettingsFlow_ShowResponseOutput,
   Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputAsBoolean,
   Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputResponse,
+  Cli_Menu_Interactive_SettingsFlow_Storage,
+  Cli_Menu_Interactive_SettingsFlow_TrimmedBaseDomain,
   Cli_Menu_Interactive_SettingsFlow_UpdateErrorMessage,
   Cli_Menu_Interactive_SettingsFlow_WorkerName,
   Cli_Menu_Interactive_SettingsFlow_WorkerNameAsString,
@@ -224,8 +298,8 @@ import type {
   Cli_Menu_Interactive_TrackersMenu_ErrorMessage,
   Cli_Menu_Interactive_TrackersMenu_InMenu,
   Cli_Menu_Interactive_TrackersMenu_Name,
-  Cli_Menu_Interactive_TrackersMenu_NameAsString,
   Cli_Menu_Interactive_TrackersMenu_NameResponse,
+  Cli_Menu_Interactive_TrackersMenu_RemoveTarget,
   Cli_Menu_Interactive_TrackersMenu_Returns,
   Cli_Menu_Interactive_TrackersMenu_Trackers,
 } from '../../types/cli/menu/interactive.d.ts';
@@ -234,33 +308,421 @@ import type {
  * CLI - Menu - Interactive - Persist Tracker.
  *
  * Adds a new tracker or atomically replaces an existing tracker after the full
- * replacement has been collected and validated.
+ * replacement has been collected and validated. Returns false when Database mode
+ * found that the tracker changed elsewhere, so nothing was saved.
  *
- * @param {Cli_Menu_Interactive_PersistTracker_ConfigPath}      configPath      - Config path.
- * @param {Cli_Menu_Interactive_PersistTracker_Tracker}         tracker         - Tracker.
- * @param {Cli_Menu_Interactive_PersistTracker_ReplacementName} replacementName - Replacement name.
+ * @param {Cli_Menu_Interactive_PersistTracker_ConfigPath} configPath  - Config path.
+ * @param {Cli_Menu_Interactive_PersistTracker_Tracker}    tracker     - Tracker.
+ * @param {Cli_Menu_Interactive_PersistTracker_Replacing}  [replacing] - Replacing.
  *
  * @returns {Cli_Menu_Interactive_PersistTracker_Returns}
  *
  * @since 2.2.0
  */
-function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_ConfigPath, tracker: Cli_Menu_Interactive_PersistTracker_Tracker, replacementName?: Cli_Menu_Interactive_PersistTracker_ReplacementName): Cli_Menu_Interactive_PersistTracker_Returns {
-  if (replacementName === undefined) {
-    addTracker(configPath, tracker);
+async function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_ConfigPath, tracker: Cli_Menu_Interactive_PersistTracker_Tracker, replacing?: Cli_Menu_Interactive_PersistTracker_Replacing): Cli_Menu_Interactive_PersistTracker_Returns {
+  return saveMenuTracker(configPath, tracker, replacing);
+}
 
-    return;
+/**
+ * CLI - Menu - Interactive - Ask Prompts.
+ *
+ * Wraps prompts() with an onCancel handler so Ctrl+C exits the current prompt
+ * cleanly without mutating files.
+ *
+ * @param {Cli_Menu_Interactive_Worker_PromptQuestions} questions - Questions.
+ *
+ * @returns {Cli_Menu_Interactive_Worker_OptionalPromptResultPromise}
+ *
+ * @since UNRELEASED
+ */
+async function askPrompts(questions: Cli_Menu_Interactive_AskPrompts_Questions): Cli_Menu_Interactive_AskPrompts_Returns {
+  const cancelState: Cli_Menu_Interactive_AskPrompts_CancelState = { cancelled: false };
+  const result: Cli_Menu_Interactive_AskPrompts_Result = await prompts(questions, {
+    onCancel: () => {
+      Reflect.set(cancelState, 'cancelled', true);
+
+      return false;
+    },
+  });
+
+  if (cancelState['cancelled'] === true) {
+    return undefined;
   }
 
-  replaceTracker(configPath, replacementName, tracker);
+  return result;
+}
 
-  return;
+/**
+ * CLI - Menu - Interactive - Get Worker Config Choices.
+ *
+ * Builds the worker folder picker choices: each folder as "name (path)" with the
+ * current one marked, then Create and Back (or Exit before any folder is open).
+ *
+ * @param {Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs}        configDirs          - Config dirs.
+ * @param {Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath} [currentConfigPath] - Current config path.
+ *
+ * @returns {Cli_Menu_Interactive_GetWorkerConfigChoices_Returns}
+ *
+ * @since UNRELEASED
+ */
+function getWorkerConfigChoices(configDirs: Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath): Cli_Menu_Interactive_GetWorkerConfigChoices_Returns {
+  return [
+    ...configDirs.map((configDir) => {
+      const configPath: Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath = join(configDir, CONFIG_FILE_NAME);
+      const folderName: Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName = getWorkerFolderName(configPath);
+      const label: Cli_Menu_Interactive_GetWorkerConfigChoices_Label = (folderName === undefined) ? configPath : `${folderName} (${configDir})`;
+      const current: Cli_Menu_Interactive_GetWorkerConfigChoices_Current = currentConfigPath !== undefined && resolve(currentConfigPath) === resolve(configPath);
+
+      return {
+        title: (current === true) ? `${label} (current)` : label,
+        value: configPath,
+      };
+    }),
+    {
+      title: '+ Create new worker folder',
+      value: '__create__',
+    },
+    {
+      title: chalk.dim((currentConfigPath === undefined) ? 'Exit' : 'Back'),
+      value: '__back__',
+    },
+  ];
+}
+
+/**
+ * CLI - Menu - Interactive - Pick Or Create Worker Config.
+ *
+ * Lets the user select among discovered config.json folders or create a new
+ * worker folder seeded from config.sample.json. Returns undefined on Back.
+ *
+ * @param {Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs}        configDirs          - Config dirs.
+ * @param {Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath} [currentConfigPath] - Current config path.
+ *
+ * @returns {Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns}
+ *
+ * @since UNRELEASED
+ */
+async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath): Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns {
+  const pick: Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick = await askPrompts({
+    type: 'select',
+    name: 'target',
+    message: chalk.cyan('Select a worker folder'),
+    choices: getWorkerConfigChoices(configDirs, currentConfigPath),
+  });
+
+  if (
+    pick === undefined
+    || typeof pick['target'] !== 'string'
+    || pick['target'] === '__back__'
+  ) {
+    return undefined;
+  }
+
+  if (pick['target'] !== '__create__') {
+    return pick['target'];
+  }
+
+  const folderAnswer: Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer = await askPrompts({
+    type: 'text',
+    name: 'folderName',
+    message: 'New worker folder name (for example, client-a):',
+    validate: (value) => {
+      if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+        return workerFolderNameRule;
+      }
+
+      try {
+        const candidateConfig: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig = join(Bootstrap.getConfigSubdirPath(APP_NAME, value.trim()), CONFIG_FILE_NAME);
+
+        if (existsSync(candidateConfig) === true) {
+          return `Worker folder "${value.trim()}" already exists.`;
+        }
+      } catch (error) {
+        return (error instanceof Error) ? error['message'] : String(error);
+      }
+
+      return true;
+    },
+  });
+
+  if (folderAnswer === undefined || typeof folderAnswer['folderName'] !== 'string') {
+    return undefined;
+  }
+
+  try {
+    const createdName: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName = folderAnswer['folderName'].trim();
+    const createdPath: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath = createWorkerFolder(createdName);
+
+    Logger.info(getCreatedWorkerFolderMessage(createdName, createdPath));
+
+    return createdPath;
+  } catch (error) {
+    Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+    return undefined;
+  }
+}
+
+/**
+ * CLI - Menu - Interactive - Manage Worker Folders.
+ *
+ * Opens the worker folder management submenu for moving old config files into
+ * a worker folder, renaming a worker folder, or deleting one with confirmation.
+ *
+ * @param {Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath} activeConfigPath - Active config path.
+ *
+ * @returns {Cli_Menu_Interactive_ManageWorkerFolders_Returns}
+ *
+ * @since UNRELEASED
+ */
+async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath): Cli_Menu_Interactive_ManageWorkerFolders_Returns {
+  const legacyPresent: Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent = hasLegacyRootConfig();
+  const actionChoice: Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice = await askPrompts({
+    type: 'select',
+    name: 'action',
+    message: chalk.cyan('Manage Worker Folders'),
+    choices: [
+      {
+        title: (legacyPresent === true) ? 'Move Old Config Files into a Worker Folder (old files found)' : 'Move Old Config Files into a Worker Folder',
+        value: 'migrate',
+      },
+      {
+        title: 'Rename Worker Folder',
+        value: 'rename',
+      },
+      {
+        title: 'Delete Worker Folder',
+        value: 'delete',
+      },
+      {
+        title: chalk.dim('Back'),
+        value: 'back',
+      },
+    ],
+  });
+
+  if (
+    actionChoice === undefined
+    || typeof actionChoice['action'] !== 'string'
+    || actionChoice['action'] === 'back'
+  ) {
+    return undefined;
+  }
+
+  const action: Cli_Menu_Interactive_ManageWorkerFolders_Action = actionChoice['action'];
+
+  if (action === 'migrate') {
+    if (legacyPresent === false) {
+      Logger.info('No old config files found to move.');
+
+      return undefined;
+    }
+
+    const targetAnswer: Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer = await askPrompts({
+      type: 'text',
+      name: 'targetFolder',
+      message: 'Worker folder to move the old files into:',
+      initial: DEFAULT_WORKER_FOLDER,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return workerFolderNameRule;
+        }
+
+        try {
+          Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (targetAnswer === undefined || typeof targetAnswer['targetFolder'] !== 'string') {
+      return undefined;
+    }
+
+    try {
+      const result: Cli_Menu_Interactive_ManageWorkerFolders_Result = migrateLegacyRootConfig(targetAnswer['targetFolder'].trim());
+
+      if (result['moved']['length'] > 0) {
+        Logger.info(`Moved ${result['moved'].join(', ')} into "${result['targetPath']}".`);
+      }
+
+      if (result['skipped']['length'] > 0) {
+        Logger.warn(getMigrateSkippedMessage(result));
+      }
+
+      if (result['moved']['length'] === 0 && result['skipped']['length'] === 0) {
+        Logger.info('No old config files found to move.');
+
+        return undefined;
+      }
+
+      const migratedConfig: Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig = join(result['targetPath'], CONFIG_FILE_NAME);
+
+      if (existsSync(migratedConfig) === true) {
+        if (resolve(migratedConfig) !== resolve(activeConfigPath)) {
+          Logger.info(`Switched active worker config to "${migratedConfig}".`);
+        }
+
+        return migratedConfig;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  const folders: Cli_Menu_Interactive_ManageWorkerFolders_Folders = listWorkerFolders();
+
+  if (folders['length'] === 0) {
+    Logger.info('No worker folders found.');
+
+    return undefined;
+  }
+
+  if (action === 'rename') {
+    const renamePickFolder: Cli_Menu_Interactive_ManageWorkerFolders_RenamePickFolder = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: chalk.cyan('Select a worker folder to rename'),
+      choices: folders.map((folderDir) => ({
+        title: `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (renamePickFolder === undefined || typeof renamePickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const oldFolderDir: Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir = renamePickFolder['folderDir'];
+    const oldName: Cli_Menu_Interactive_ManageWorkerFolders_OldName = basename(oldFolderDir);
+    const newNameAnswer: Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer = await askPrompts({
+      type: 'text',
+      name: 'newName',
+      message: `New name for "${oldName}":`,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return workerFolderNameRule;
+        }
+
+        if (value.trim() === oldName) {
+          return `Folder is already named "${oldName}".`;
+        }
+
+        try {
+          const candidateDir: Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir = Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+
+          if (existsSync(candidateDir) === true) {
+            return `Worker folder "${value.trim()}" already exists.`;
+          }
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (newNameAnswer === undefined || typeof newNameAnswer['newName'] !== 'string') {
+      return undefined;
+    }
+
+    const newName: Cli_Menu_Interactive_ManageWorkerFolders_NewName = newNameAnswer['newName'].trim();
+
+    try {
+      const newDir: Cli_Menu_Interactive_ManageWorkerFolders_NewDir = renameWorkerFolder(oldName, newName);
+
+      Logger.info(`Renamed worker folder "${oldName}" to "${newName}" at "${newDir}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(oldFolderDir)) {
+        const renamedConfig: Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig = join(newDir, CONFIG_FILE_NAME);
+
+        if (resolve(renamedConfig) !== resolve(activeConfigPath)) {
+          Logger.info(`Switched active worker config to "${renamedConfig}".`);
+        }
+
+        return renamedConfig;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  if (action === 'delete') {
+    const deletePickFolder: Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: chalk.cyan('Select a worker folder to delete'),
+      choices: folders.map((folderDir) => ({
+        title: (dirname(resolve(activeConfigPath)) === resolve(folderDir)) ? `${basename(folderDir)} (${folderDir}) (current)` : `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (deletePickFolder === undefined || typeof deletePickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const targetFolderDir: Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir = deletePickFolder['folderDir'];
+    const targetName: Cli_Menu_Interactive_ManageWorkerFolders_TargetName = basename(targetFolderDir);
+    const confirmAnswer: Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer = await askPrompts({
+      type: 'confirm',
+      name: 'confirmed',
+      message: getDeleteWorkerFolderPrompt(targetName, dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)),
+      initial: false,
+    });
+
+    if (confirmAnswer === undefined || confirmAnswer['confirmed'] !== true) {
+      Logger.warn('Deletion cancelled.');
+
+      return undefined;
+    }
+
+    try {
+      deleteWorkerFolder(targetName);
+
+      Logger.info(`Deleted worker folder "${targetName}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)) {
+        const remainingConfigs: Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs = discoverConfigDirs();
+        const nextConfigPath: Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath = resolveActiveConfigPath();
+
+        if (remainingConfigs['length'] === 0) {
+          Logger.info(`No worker folders left. Switched to a new "${DEFAULT_WORKER_FOLDER}" worker folder at "${nextConfigPath}".`);
+        } else {
+          Logger.info(`Switched active worker config to "${nextConfigPath}".`);
+        }
+
+        return nextConfigPath;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  return undefined;
 }
 
 /**
  * CLI - Menu - Interactive - Menu.
  *
  * Displays the main interactive menu for the Branded Short Links CLI.
- * Allows the user to manage links, trackers, notifiers, settings, or deploy.
+ * Allows the user to manage links, trackers, notifiers, access tokens, Database
+ * mode, settings, worker folders, or deploy.
  *
  * @param {Cli_Menu_Interactive_InteractiveMenu_ConfigDirs} configDirs - Config dirs.
  *
@@ -285,28 +747,18 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
   let configPath: Cli_Menu_Interactive_InteractiveMenu_ConfigPath = undefined;
 
   if (configDirs['length'] > 1) {
-    const configDirResponse: Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse = await prompts({
-      type: 'select',
-      name: 'dir',
-      message: chalk.cyan('Multiple config files found. Which one?'),
-      choices: configDirs.map((configDir) => ({
-        title: join(configDir, 'config.json'),
-        value: configDir,
-      })),
-    });
+    configPath = await pickOrCreateWorkerConfig(configDirs);
 
-    if (configDirResponse['dir'] === undefined) {
+    if (configPath === undefined) {
       return;
     }
-
-    configPath = join(configDirResponse['dir'], 'config.json');
   } else if (configDirs['length'] === 1) {
-    configPath = join(configDirs[0]!, 'config.json');
+    configPath = join(configDirs[0]!, CONFIG_FILE_NAME);
   } else {
-    const defaultConfigDir: Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir = Bootstrap.getConfigDir('branded-short-links');
-
-    configPath = join(defaultConfigDir, 'config.json');
+    configPath = resolveActiveConfigPath();
   }
+
+  loadEnvForConfig(dirname(resolve(configPath)));
 
   let running: Cli_Menu_Interactive_InteractiveMenu_Running = true;
 
@@ -314,7 +766,7 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
     const actionResponse: Cli_Menu_Interactive_InteractiveMenu_ActionResponse = await prompts({
       type: 'select',
       name: 'action',
-      message: chalk.cyan('What would you like to do?'),
+      message: chalk.cyan(`What would you like to do? (${configPath})`),
       choices: [
         {
           title: 'Manage Links',
@@ -329,12 +781,28 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
           value: 'notifiers',
         },
         {
+          title: 'Manage Access Tokens',
+          value: 'access',
+        },
+        {
+          title: 'Database Mode',
+          value: 'database',
+        },
+        {
           title: 'Settings',
           value: 'settings',
         },
         {
           title: 'Deploy',
           value: 'deploy',
+        },
+        {
+          title: 'Switch Worker Folder',
+          value: 'switch-worker',
+        },
+        {
+          title: 'Manage Worker Folders',
+          value: 'manage-workers',
         },
         {
           title: 'Exit',
@@ -356,6 +824,10 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
       await trackersMenu(configPath);
     } else if (action === 'notifiers') {
       await notifiersMenu(configPath);
+    } else if (action === 'access') {
+      await accessMenu(configPath);
+    } else if (action === 'database') {
+      await databaseMenu(configPath);
     } else if (action === 'settings') {
       await settingsFlow(configPath);
     } else if (action === 'deploy') {
@@ -365,6 +837,20 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
         const errorMessage: Cli_Menu_Interactive_InteractiveMenu_ErrorMessage = (error instanceof Error) ? error.message : String(error);
 
         Logger.error(`Error: ${errorMessage}`);
+      }
+    } else if (action === 'switch-worker') {
+      const switchPath: Cli_Menu_Interactive_InteractiveMenu_SwitchPath = await pickOrCreateWorkerConfig(discoverConfigDirs(), configPath);
+
+      if (switchPath !== undefined) {
+        configPath = switchPath;
+        loadEnvForConfig(dirname(resolve(configPath)));
+      }
+    } else if (action === 'manage-workers') {
+      const managedPath: Cli_Menu_Interactive_InteractiveMenu_ManagedPath = await manageWorkerFolders(configPath);
+
+      if (managedPath !== undefined) {
+        configPath = managedPath;
+        loadEnvForConfig(dirname(resolve(configPath)));
       }
     }
   }
@@ -388,6 +874,9 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
   let inMenu: Cli_Menu_Interactive_LinksMenu_InMenu = true;
 
   while (inMenu === true) {
+    // Each action is one command for the one-new-token rule.
+    startWorkerCommand();
+
     const actionResponse: Cli_Menu_Interactive_LinksMenu_ActionResponse = await prompts({
       type: 'select',
       name: 'action',
@@ -501,7 +990,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
         && answersRedirectUrl !== undefined
       ) {
         try {
-          addLink(configPath, {
+          await addMenuLink(configPath, {
             shortcode: answersShortcode as Cli_Menu_Interactive_LinksMenu_AnswersShortcodeAsString,
             http_response: answersHttpResponse as Cli_Menu_Interactive_LinksMenu_AnswersHttpResponseAsCode,
             redirect_url: answersRedirectUrl as Cli_Menu_Interactive_LinksMenu_AnswersRedirectUrlAsString,
@@ -516,7 +1005,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
       }
     } else if (action === 'edit') {
       try {
-        const links: Cli_Menu_Interactive_LinksMenu_Links = listLinks(configPath);
+        const links: Cli_Menu_Interactive_LinksMenu_Links = await listMenuLinks(configPath);
 
         links.sort((a, b) => a['shortcode'].localeCompare(b['shortcode']));
 
@@ -621,9 +1110,10 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
                 Reflect.set(editUpdates, 'redirect_url', updatesRedirectUrl);
               }
 
-              editLink(configPath, shortcode as Cli_Menu_Interactive_LinksMenu_ShortcodeAsString, editUpdates as Cli_Menu_Interactive_LinksMenu_EditUpdatesAsPartial);
-
-              Logger.info(`Link "${shortcode}" updated.`);
+              // Database mode says so and saves nothing when the link changed since it was listed.
+              if (current !== undefined && await editMenuLink(configPath, current, editUpdates as Cli_Menu_Interactive_LinksMenu_EditUpdatesAsPartial) === true) {
+                Logger.info(`Link "${shortcode}" updated.`);
+              }
             }
           }
         }
@@ -634,7 +1124,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
       }
     } else if (action === 'remove') {
       try {
-        const removeLinks: Cli_Menu_Interactive_LinksMenu_RemoveLinks = listLinks(configPath);
+        const removeLinks: Cli_Menu_Interactive_LinksMenu_RemoveLinks = await listMenuLinks(configPath);
 
         removeLinks.sort((a, b) => a['shortcode'].localeCompare(b['shortcode']));
 
@@ -669,10 +1159,14 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
 
             const confirmed: Cli_Menu_Interactive_LinksMenu_Confirmed = confirmedResponse['confirmed'];
 
-            if (confirmed === true) {
-              removeLink(configPath, removeShortcode as Cli_Menu_Interactive_LinksMenu_RemoveShortcodeAsString);
+            const removeTarget: Cli_Menu_Interactive_LinksMenu_RemoveTarget = removeLinks.find((link) => link['shortcode'] === removeShortcode);
 
-              Logger.info(`Link "${removeShortcode}" removed. Run "bsl deploy" to apply.`);
+            if (
+              confirmed === true
+              && removeTarget !== undefined
+              && await removeMenuLink(configPath, removeTarget) === true
+            ) {
+              Logger.info(`Link "${removeShortcode}" removed.${removedNote(configPath)}`);
             }
           }
         }
@@ -683,7 +1177,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
       }
     } else if (action === 'root-page') {
       try {
-        const currentRootPage: Cli_Menu_Interactive_LinksMenu_CurrentRootPage = getRootPage(configPath);
+        const currentRootPage: Cli_Menu_Interactive_LinksMenu_CurrentRootPage = await getMenuRootPage(configPath);
 
         const rootPageResponse: Cli_Menu_Interactive_LinksMenu_RootPageResponse = await prompts({
           type: 'confirm',
@@ -695,7 +1189,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
         const rootPage: Cli_Menu_Interactive_LinksMenu_RootPage = rootPageResponse['rootPage'];
 
         if (rootPage !== undefined) {
-          setRootPage(configPath, rootPage as Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean);
+          await setMenuRootPage(configPath, rootPage as Cli_Menu_Interactive_LinksMenu_RootPageAsBoolean);
 
           const rootPageState: Cli_Menu_Interactive_LinksMenu_RootPageState = (rootPage === true) ? 'enabled' : 'disabled';
 
@@ -708,7 +1202,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
       }
     } else if (action === 'fallback') {
       try {
-        const currentFallback: Cli_Menu_Interactive_LinksMenu_CurrentFallback = getFallbackUrl(configPath);
+        const currentFallback: Cli_Menu_Interactive_LinksMenu_CurrentFallback = await getMenuFallbackUrl(configPath);
 
         const fallbackMessage: Cli_Menu_Interactive_LinksMenu_FallbackMessage = (currentFallback !== undefined) ? chalk.cyan(`Fallback URL (${currentFallback})`) : chalk.cyan('Fallback URL (not set)');
 
@@ -746,7 +1240,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
         const fallbackAction: Cli_Menu_Interactive_LinksMenu_FallbackAction = fallbackActionResponse['fallbackAction'];
 
         if (fallbackAction === 'clear') {
-          setFallbackUrl(configPath, undefined);
+          await setMenuFallbackUrl(configPath, undefined);
 
           Logger.info('Fallback URL cleared.');
         } else if (fallbackAction === 'update') {
@@ -774,7 +1268,7 @@ async function linksMenu(configPath: Cli_Menu_Interactive_LinksMenu_ConfigPath):
           if (url !== undefined) {
             const urlTrimmed: Cli_Menu_Interactive_LinksMenu_UrlTrimmed = (url as Cli_Menu_Interactive_LinksMenu_UrlAsString).trim();
 
-            setFallbackUrl(configPath, urlTrimmed);
+            await setMenuFallbackUrl(configPath, urlTrimmed);
 
             Logger.info('Fallback URL updated.');
           }
@@ -806,6 +1300,9 @@ async function trackersMenu(configPath: Cli_Menu_Interactive_TrackersMenu_Config
   let inMenu: Cli_Menu_Interactive_TrackersMenu_InMenu = true;
 
   while (inMenu === true) {
+    // Each action is one command for the one-new-token rule.
+    startWorkerCommand();
+
     const actionResponse: Cli_Menu_Interactive_TrackersMenu_ActionResponse = await prompts({
       type: 'select',
       name: 'action',
@@ -843,7 +1340,7 @@ async function trackersMenu(configPath: Cli_Menu_Interactive_TrackersMenu_Config
       await editTrackerFlow(configPath);
     } else if (action === 'remove') {
       try {
-        const trackers: Cli_Menu_Interactive_TrackersMenu_Trackers = listTrackers(configPath);
+        const trackers: Cli_Menu_Interactive_TrackersMenu_Trackers = await listMenuTrackers(configPath);
 
         trackers.sort((a, b) => a['name'].localeCompare(b['name']));
 
@@ -878,10 +1375,14 @@ async function trackersMenu(configPath: Cli_Menu_Interactive_TrackersMenu_Config
 
             const confirmed: Cli_Menu_Interactive_TrackersMenu_Confirmed = confirmedResponse['confirmed'];
 
-            if (confirmed === true) {
-              removeTracker(configPath, name as Cli_Menu_Interactive_TrackersMenu_NameAsString);
+            const removeTarget: Cli_Menu_Interactive_TrackersMenu_RemoveTarget = trackers.find((tracker) => tracker['name'] === name);
 
-              Logger.info(`Tracker "${name}" removed. Run "bsl deploy" to apply.`);
+            if (
+              confirmed === true
+              && removeTarget !== undefined
+              && await removeMenuTracker(configPath, removeTarget) === true
+            ) {
+              Logger.info(`Tracker "${name}" removed.${removedNote(configPath)}`);
             }
           }
         }
@@ -961,7 +1462,8 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
     return;
   }
 
-  const replacementName: Cli_Menu_Interactive_AddTrackerFlow_ReplacementName = (replacement === undefined) ? undefined : replacement['name'];
+  const replacing: Cli_Menu_Interactive_AddTrackerFlow_Replacing = (replacement === undefined) ? undefined : replacement['current'];
+  let saved: Cli_Menu_Interactive_AddTrackerFlow_Saved = false;
 
   try {
     if (trackerType === 'ga4') {
@@ -988,12 +1490,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ga4',
         measurement_id: fieldsMeasurementId as Cli_Menu_Interactive_AddTrackerFlow_FieldsMeasurementIdAsString,
         api_secret: fieldsApiSecret as Cli_Menu_Interactive_AddTrackerFlow_FieldsApiSecretAsString,
-      }, replacementName);
+      }, replacing);
     } else if (trackerType === 'facebook') {
       const pixelIdResponse: Cli_Menu_Interactive_AddTrackerFlow_PixelIdResponse = await prompts({
         type: 'text',
@@ -1008,11 +1510,11 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'facebook',
         pixel_id: pixelId as Cli_Menu_Interactive_AddTrackerFlow_PixelIdAsString,
-      }, replacementName);
+      }, replacing);
     } else if (trackerType === 'ntfy') {
       const ntfyFields: Cli_Menu_Interactive_AddTrackerFlow_NtfyFields = await prompts([
         {
@@ -1061,13 +1563,13 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ntfy',
         server: fieldsServer as Cli_Menu_Interactive_AddTrackerFlow_FieldsServerAsString,
         topic: fieldsTopic as Cli_Menu_Interactive_AddTrackerFlow_FieldsTopicAsString,
         token: fieldsToken as Cli_Menu_Interactive_AddTrackerFlow_FieldsTokenAsString,
-      }, replacementName);
+      }, replacing);
     } else if (trackerType === 'ntfy-reverse-proxy') {
       const proxyUrlResponse: Cli_Menu_Interactive_AddTrackerFlow_ProxyUrlResponse = await prompts({
         type: 'text',
@@ -1110,12 +1612,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
 
       const proxyResolvedToken: Cli_Menu_Interactive_AddTrackerFlow_ProxyResolvedToken = (proxyTokenValue !== undefined && proxyTokenValue !== '') ? proxyTokenValue : undefined;
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'ntfy-reverse-proxy',
         url: proxyUrl as Cli_Menu_Interactive_AddTrackerFlow_UrlAsString,
         ...((proxyResolvedToken !== undefined) ? { token: proxyResolvedToken } : {}),
-      }, replacementName);
+      }, replacing);
     } else if (trackerType === 'plain-text') {
       const plainUrlResponse: Cli_Menu_Interactive_AddTrackerFlow_PlainUrlResponse = await prompts({
         type: 'text',
@@ -1158,12 +1660,12 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
 
       const plainResolvedToken: Cli_Menu_Interactive_AddTrackerFlow_PlainResolvedToken = (plainTokenValue !== undefined && plainTokenValue !== '') ? plainTokenValue : undefined;
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'plain-text',
         url: plainUrl as Cli_Menu_Interactive_AddTrackerFlow_UrlAsString,
         ...((plainResolvedToken !== undefined) ? { token: plainResolvedToken } : {}),
-      }, replacementName);
+      }, replacing);
     } else if (trackerType === 'posthog') {
       const posthogFields: Cli_Menu_Interactive_AddTrackerFlow_PosthogFields = await prompts([
         {
@@ -1200,17 +1702,17 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
         return;
       }
 
-      persistTracker(configPath, {
+      saved = await persistTracker(configPath, {
         name: name as Cli_Menu_Interactive_AddTrackerFlow_NameAsString,
         type: 'posthog',
         host: fieldsHost as Cli_Menu_Interactive_AddTrackerFlow_FieldsHostAsString,
         api_key: fieldsApiKey as Cli_Menu_Interactive_AddTrackerFlow_FieldsApiKeyAsString,
-      }, replacementName);
+      }, replacing);
     }
 
-    if (replacementName === undefined) {
+    if (saved === true && replacing === undefined) {
       Logger.info(`Tracker "${name}" added.`);
-    } else {
+    } else if (saved === true) {
       Logger.info(`Tracker "${name}" updated.`);
     }
   } catch (error) {
@@ -1236,7 +1738,7 @@ async function addTrackerFlow(configPath: Cli_Menu_Interactive_AddTrackerFlow_Co
  */
 async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_ConfigPath): Cli_Menu_Interactive_EditTrackerFlow_Returns {
   try {
-    const trackers: Cli_Menu_Interactive_EditTrackerFlow_Trackers = listTrackers(configPath);
+    const trackers: Cli_Menu_Interactive_EditTrackerFlow_Trackers = await listMenuTrackers(configPath);
 
     trackers.sort((a, b) => a['name'].localeCompare(b['name']));
 
@@ -1320,6 +1822,7 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       await addTrackerFlow(configPath, {
         name: current['name'],
         trackerType: newType,
+        current,
       });
 
       return;
@@ -1339,7 +1842,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
           name: 'api_secret',
           message: 'API Secret:',
           initial: current['api_secret'],
-          validate: (value) => value.trim().length > 0 || 'API Secret is required',
+          validate: (value) => (
+            isKeptValue(value) === true
+            || value.trim().length > 0
+            || 'API Secret is required'
+          ),
         },
       ]);
 
@@ -1348,12 +1855,12 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const updatesApiSecret: Cli_Menu_Interactive_EditTrackerFlow_UpdatesApiSecret = updates['api_secret'];
 
       if (updatesMeasurementId !== undefined && updatesApiSecret !== undefined) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, {
+        if (await editMenuTracker(configPath, current, {
           ...((updatesMeasurementId !== undefined) ? { measurement_id: updatesMeasurementId as Cli_Menu_Interactive_EditTrackerFlow_UpdatesMeasurementIdAsString } : {}),
           ...((updatesApiSecret !== undefined) ? { api_secret: updatesApiSecret as Cli_Menu_Interactive_EditTrackerFlow_UpdatesApiSecretAsString } : {}),
-        });
-
-        Logger.info(`Tracker "${name}" updated.`);
+        }) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     } else if (current['type'] === 'facebook') {
       const pixelIdResponse: Cli_Menu_Interactive_EditTrackerFlow_PixelIdResponse = await prompts({
@@ -1367,9 +1874,9 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const pixelId: Cli_Menu_Interactive_EditTrackerFlow_PixelId = pixelIdResponse['pixel_id'];
 
       if (pixelId !== undefined) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, { pixel_id: pixelId as Cli_Menu_Interactive_EditTrackerFlow_PixelIdAsString });
-
-        Logger.info(`Tracker "${name}" updated.`);
+        if (await editMenuTracker(configPath, current, { pixel_id: pixelId as Cli_Menu_Interactive_EditTrackerFlow_PixelIdAsString }) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     } else if (current['type'] === 'ntfy') {
       const ntfyEditFields: Cli_Menu_Interactive_EditTrackerFlow_NtfyEditFields = await prompts([
@@ -1379,6 +1886,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
           message: 'Server URL:',
           initial: current['server'],
           validate: (value) => {
+            // A stored URL the Worker keeps to itself stays as it is.
+            if (isKeptValue(value) === true) {
+              return true;
+            }
+
             if (value.startsWith('https://') === false) {
               return 'URL must start with https://';
             }
@@ -1404,7 +1916,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
           name: 'token',
           message: 'Token:',
           initial: current['token'],
-          validate: (value) => value.startsWith('tk_') === true || 'Token must start with tk_',
+          validate: (value) => (
+            isKeptValue(value) === true
+            || value.startsWith('tk_') === true
+            || 'Token must start with tk_'
+          ),
         },
       ]);
 
@@ -1439,9 +1955,9 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const ntfyUpdatesKeys: Cli_Menu_Interactive_EditTrackerFlow_NtfyUpdatesKeys = Object.keys(ntfyUpdates);
 
       if (ntfyUpdatesKeys.length > 0) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, ntfyUpdates as Cli_Menu_Interactive_EditTrackerFlow_NtfyUpdatesAsPartial);
-
-        Logger.info(`Tracker "${name}" updated.`);
+        if (await editMenuTracker(configPath, current, ntfyUpdates as Cli_Menu_Interactive_EditTrackerFlow_NtfyUpdatesAsPartial) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     } else if (current['type'] === 'posthog') {
       const posthogEditFields: Cli_Menu_Interactive_EditTrackerFlow_PosthogEditFields = await prompts([
@@ -1451,6 +1967,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
           message: 'Host URL:',
           initial: current['host'],
           validate: (value) => {
+            // A stored URL the Worker keeps to itself stays as it is.
+            if (isKeptValue(value) === true) {
+              return true;
+            }
+
             if (value.startsWith('https://') === false) {
               return 'URL must start with https://';
             }
@@ -1469,7 +1990,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
           name: 'api_key',
           message: 'API Key:',
           initial: current['api_key'],
-          validate: (value) => value.trim().length > 0 || 'API Key is required',
+          validate: (value) => (
+            isKeptValue(value) === true
+            || value.trim().length > 0
+            || 'API Key is required'
+          ),
         },
       ]);
 
@@ -1494,9 +2019,9 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const posthogUpdatesKeys: Cli_Menu_Interactive_EditTrackerFlow_PosthogUpdatesKeys = Object.keys(posthogUpdates);
 
       if (posthogUpdatesKeys.length > 0) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, posthogUpdates as Cli_Menu_Interactive_EditTrackerFlow_PosthogUpdatesAsPartial);
-
-        Logger.info(`Tracker "${name}" updated.`);
+        if (await editMenuTracker(configPath, current, posthogUpdates as Cli_Menu_Interactive_EditTrackerFlow_PosthogUpdatesAsPartial) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     } else if (current['type'] === 'ntfy-reverse-proxy') {
       const ntfyReverseProxyUrlResponse: Cli_Menu_Interactive_EditTrackerFlow_NtfyReverseProxyUrlResponse = await prompts({
@@ -1505,6 +2030,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
         message: 'URL:',
         initial: current['url'],
         validate: (value) => {
+          // A stored URL the Worker keeps to itself stays as it is.
+          if (isKeptValue(value) === true) {
+            return true;
+          }
+
           if (value.startsWith('https://') === false) {
             return 'URL must start with https://';
           }
@@ -1555,9 +2085,9 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const ntfyReverseProxyUpdatesKeys: Cli_Menu_Interactive_EditTrackerFlow_NtfyReverseProxyUpdatesKeys = Object.keys(ntfyReverseProxyUpdates);
 
       if (ntfyReverseProxyUpdatesKeys.length > 0) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, ntfyReverseProxyUpdates as Cli_Menu_Interactive_EditTrackerFlow_NtfyReverseProxyUpdatesAsPartial);
-
-        Logger.info(`Tracker "${name}" updated.`);
+        if (await editMenuTracker(configPath, current, ntfyReverseProxyUpdates as Cli_Menu_Interactive_EditTrackerFlow_NtfyReverseProxyUpdatesAsPartial) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     } else if (current['type'] === 'plain-text') {
       const plainTextUrlResponse: Cli_Menu_Interactive_EditTrackerFlow_PlainTextUrlResponse = await prompts({
@@ -1566,6 +2096,11 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
         message: 'URL:',
         initial: current['url'],
         validate: (value) => {
+          // A stored URL the Worker keeps to itself stays as it is.
+          if (isKeptValue(value) === true) {
+            return true;
+          }
+
           if (value.startsWith('https://') === false) {
             return 'URL must start with https://';
           }
@@ -1616,9 +2151,9 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
       const plainTextUpdatesKeys: Cli_Menu_Interactive_EditTrackerFlow_PlainTextUpdatesKeys = Object.keys(plainTextUpdates);
 
       if (plainTextUpdatesKeys.length > 0) {
-        editTracker(configPath, name as Cli_Menu_Interactive_EditTrackerFlow_NameAsString, plainTextUpdates as Cli_Menu_Interactive_EditTrackerFlow_PlainTextUpdatesAsPartial);
-
-        Logger.info(`Tracker "${name}" updated.`);
+        if (await editMenuTracker(configPath, current, plainTextUpdates as Cli_Menu_Interactive_EditTrackerFlow_PlainTextUpdatesAsPartial) === true) {
+          Logger.info(`Tracker "${name}" updated.`);
+        }
       }
     }
   } catch (error) {
@@ -1633,8 +2168,8 @@ async function editTrackerFlow(configPath: Cli_Menu_Interactive_EditTrackerFlow_
 /**
  * CLI - Menu - Interactive - Settings Flow.
  *
- * Allows the user to view and update the base domain
- * and debug output settings for the application.
+ * Allows the user to view and update the Worker name, base domain, debug output,
+ * and where links live. A new choice for the last one runs enable or disable.
  *
  * @param {Cli_Menu_Interactive_SettingsFlow_ConfigPath} configPath - Config path.
  *
@@ -1655,26 +2190,40 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
     return;
   }
 
-  const workerNameResponse: Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse = await prompts({
-    type: 'text',
-    name: 'worker_name',
-    message: 'Worker name:',
-    initial: currentSettings['worker_name'],
-    validate: (value) => value.trim().length > 0 || 'Worker name is required',
-  });
+  const storage: Cli_Menu_Interactive_SettingsFlow_Storage = readLinkStorage(configPath);
+  let workerName: Cli_Menu_Interactive_SettingsFlow_WorkerName = currentSettings['worker_name'];
 
-  const workerName: Cli_Menu_Interactive_SettingsFlow_WorkerName = workerNameResponse['worker_name'];
+  // Database mode finds its two databases by the Worker name, so the name stays as it is.
+  if (storage === 'database') {
+    Logger.info('The Worker name can\'t change in Database mode, because its databases are named after it.');
+  } else {
+    const workerNameResponse: Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse = await prompts({
+      type: 'text',
+      name: 'worker_name',
+      message: 'Worker name:',
+      initial: currentSettings['worker_name'],
+      validate: (value) => value.trim().length > 0 || 'Worker name is required',
+    });
+
+    workerName = workerNameResponse['worker_name'];
+  }
 
   if (workerName === undefined) {
     return;
   }
 
+  Logger.info('Leave the base domain blank to use the free workers.dev address Cloudflare gives your Worker.');
+
   const baseDomainResponse: Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse = await prompts({
     type: 'text',
     name: 'base_domain',
-    message: 'Base domain:',
-    initial: currentSettings['base_domain'],
-    validate: (value) => value.trim().length > 0 || 'Base domain is required',
+    message: 'Base domain (blank for workers.dev):',
+    initial: currentSettings['base_domain'] ?? '',
+    validate: (value) => (
+      value.trim() === ''
+      || baseDomainPattern.test(value.trim())
+      || 'Enter a domain like go.example.com, or leave it blank to use workers.dev'
+    ),
   });
 
   const baseDomain: Cli_Menu_Interactive_SettingsFlow_BaseDomain = baseDomainResponse['base_domain'];
@@ -1682,6 +2231,8 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
   if (baseDomain === undefined) {
     return;
   }
+
+  const trimmedBaseDomain: Cli_Menu_Interactive_SettingsFlow_TrimmedBaseDomain = String(baseDomain).trim();
 
   const showResponseOutputResponse: Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputResponse = await prompts({
     type: 'confirm',
@@ -1696,23 +2247,34 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
     return;
   }
 
+  const linkStorage: Cli_Menu_Interactive_SettingsFlow_LinkStorage = await chooseLinkStorage(storage);
+
+  if (linkStorage === undefined) {
+    return;
+  }
+
   try {
     updateSettings(configPath, {
       worker_name: workerName as Cli_Menu_Interactive_SettingsFlow_WorkerNameAsString,
-      base_domain: baseDomain as Cli_Menu_Interactive_SettingsFlow_BaseDomainAsString,
+      base_domain: (trimmedBaseDomain === '') ? undefined : trimmedBaseDomain,
       show_response_output: showResponseOutput as Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputAsBoolean,
     });
 
-    Logger.info('Settings updated. Run "bsl deploy" to apply.');
+    Logger.info(`Settings updated. ${getDeployHint(configPath)}`);
   } catch (error) {
     const updateErrorMessage: Cli_Menu_Interactive_SettingsFlow_UpdateErrorMessage = (error instanceof Error) ? error.message : String(error);
 
     Logger.error(`Error: ${updateErrorMessage}`);
+
+    return;
   }
+
+  await switchLinkStorage(configPath, storage, linkStorage);
 
   return;
 }
 
 export {
+  getWorkerConfigChoices,
   interactiveMenu,
 };

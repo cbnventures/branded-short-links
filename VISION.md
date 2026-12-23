@@ -2,13 +2,13 @@
 
 ## Purpose
 
+### Origin
+
+This project was originally built by Jacky to manage personal branded short links on a short domain with analytics tracking, so he could share clean, memorable URLs that redirect to his profiles and projects while capturing visit analytics.
+
 ### Problem Statement
 
 There is no simple way to manage branded short links with analytics tracking on a custom domain without running a full URL shortener platform. Existing solutions either lack direct analytics integration, require complex server infrastructure, or don't support custom domains cleanly. Developers and personal brand owners who want clean short links (e.g., `yourdomain.com/github`) with built-in tracking have to cobble together multiple services or self-host heavy platforms.
-
-### Origin
-
-This project was originally built by Jacky to manage personal branded short links on a short domain with analytics tracking, so he could share clean, memorable URLs that redirect to his profiles and projects while capturing visit analytics through GA4, Facebook Pixel, PostHog, ntfy, Reverse Proxy for ntfy, and plain-text webhook notifications.
 
 ### Target Audience
 
@@ -18,67 +18,123 @@ This project was originally built by Jacky to manage personal branded short link
 
 ### Value Proposition
 
-branded-short-links is a Cloudflare Workers-based URL shortener with direct analytics integration (GA4, Facebook Pixel, PostHog, ntfy, Reverse Proxy for ntfy, plain-text webhooks), managed through an interactive CLI. It redirects branded short links on a custom domain, fires tracker pixels directly without a GTM middleman, and serves a landing page for browser visits. Configure everything through a terminal UI — no config file hand-editing required.
+Branded Short Links redirects short links on a custom domain from a Cloudflare Worker and reports each click server-side to the trackers you configure, without a GTM middleman. An interactive CLI configures, validates, and deploys the Worker, so no config file needs hand-editing, and native Apple and Android apps show links and clicks from a deployed Worker.
 
 ## Product Direction
 
-No additional product-direction constraints are currently documented beyond the project purpose and existing capabilities.
+### Principles
+
+<!-- List the durable product beliefs and trade-offs that should guide future decisions. -->
+
+### Scope
+
+- **Redirects** — A Cloudflare Worker on the user's own domain that answers short links, the root page, and unknown paths.
+- **Click reporting** — Server-side tracker events and operational notifications sent from the Worker.
+- **Management** — The `branded-short-links` (`bsl`) CLI for configuration, validation, deployment, and Database mode.
+- **Apps** — Native Apple and Android clients that sign in to a deployed Worker with an access token.
+- **Documentation** — The public documentation site.
+
+### Explicit Non-Goals
+
+<!-- List responsibilities the project intentionally does not accept, with a short rationale for each. -->
 
 ## Product Design
 
-The current capabilities and intended experience are described by the value proposition and key features; domain terminology is defined in the glossary.
+### Core Capabilities
+
+- **Redirects** — A matched shortcode redirects with its configured HTTP status. Unknown paths go to the fallback URL when one is set; otherwise the root shows the landing page and other paths show a 404 page.
+- **Trackers** — Every configured tracker fires in the background on each redirect, so tracking never delays the visitor.
+- **Notifiers** — A separate notifier list delivers operational events, such as rejected app sign-ins, unknown short links, invalid Worker configuration, and failed tracker deliveries.
+- **Config mode** — Links, trackers, and app access live in `config.json` and are bundled into the Worker on deploy.
+- **Database mode** — Links, trackers, and access tokens live in Cloudflare D1, so they change without a redeploy and can be managed from the apps with roles, daily click counts, export, and restore.
+- **Apps** — The Apple and Android apps show links and clicks. Editing links, trackers, and access tokens in the apps needs Database mode and a one-time in-app purchase; a demo Worker lets people try the editing screens first.
+
+### User Experience
+
+<!-- Describe the intended user journey, important interaction expectations, and the experience the project should create. -->
+
+### Domain Model
+
+<!-- Define the durable entities, relationships, states, or concepts that shape the product. Use a diagram or table when it improves clarity. -->
 
 ## Positioning
 
+### Alternatives
+
+<!-- Identify realistic alternatives, including doing nothing or using a manual workflow. State what each alternative does well. -->
+
 ### Differentiators
 
-| This project                                                                                             | Alternatives                                                     |
-|----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
-| Direct analytics via server-side APIs (GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, plain-text) | Client-side tracking via GTM/JavaScript tags that can be blocked |
-| Runs on Cloudflare Workers edge — no origin server needed                                                | Traditional URL shorteners require a server or VPS               |
-| Interactive CLI for config management                                                                    | Manual JSON/YAML/TOML editing or web dashboards                  |
-| Custom domain short links with per-link tracker configuration                                            | Generic short link services with limited analytics customization |
-| Lightweight single-worker deployment                                                                     | Full platforms with databases, admin panels, and user management |
+| This project                                                                            | Alternatives                                                               |
+|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Direct analytics via server-side tracker APIs                                           | Client-side tracking via GTM/JavaScript tags that can be blocked           |
+| Runs on the Cloudflare Workers edge, with no origin server                              | Traditional URL shorteners require a server or VPS                         |
+| Interactive CLI for config management                                                   | Manual JSON/YAML/TOML editing or web dashboards                            |
+| Custom domain short links                                                               | Generic short link services with limited analytics customization           |
+| Config mode needs only one Worker; Database mode adds D1 in the same Cloudflare account | Full platforms with their own databases, admin panels, and user management |
 
 ## Risks and Future
 
-No additional risks, open questions, roadmap commitments, or success criteria are currently documented.
+### Risks
+
+<!-- Record assumptions, technical constraints, adoption risks, or product risks that could materially affect success. -->
+
+### Open Questions
+
+<!-- Record unresolved product decisions. Remove an entry after its answer is incorporated into the appropriate canonical section. -->
+
+### Roadmap
+
+<!-- Describe the sequence of outcomes the project should pursue without hard-coding release numbers or dates. Remove an outcome once it ships and describe it in the canonical section that now owns it. -->
+
+### Success Criteria
+
+<!-- Describe the observable outcomes that would indicate the project is succeeding or failing. -->
 
 ## Marketing Copy
 
 ### Tagline
 
-Branded short links with direct analytics tracking, deployed to the edge.
+Branded short links on Cloudflare Workers, with server-side analytics you host yourself.
 
 ### Elevator Pitch
 
-branded-short-links is a URL shortener that runs on Cloudflare Workers and redirects branded short links on your custom domain. It fires analytics trackers directly — GA4 Measurement Protocol, Meta Pixel, PostHog events, ntfy, Reverse Proxy for ntfy, and plain-text webhooks — without routing through Google Tag Manager. Each short link maps a shortcode to a destination URL with configurable trackers. Manage links, trackers, and settings through an interactive CLI, then deploy to Cloudflare Workers with a single command.
+Branded Short Links runs on Cloudflare Workers and redirects branded short links on your custom domain. Each click is reported server-side to GA4, Meta Pixel, PostHog, ntfy, or any plain-text webhook, without routing through Google Tag Manager. Configure, validate, and deploy from an interactive CLI, then follow your links and clicks from the Apple and Android apps.
 
 ### Key Features
 
-- **Direct analytics tracking** — Fire GA4, Facebook, PostHog, ntfy, Reverse Proxy for ntfy, and plain-text trackers directly from the worker. No GTM middleman, no client-side JavaScript, no tag containers.
-- **Interactive CLI** — Manage links, trackers, and settings through a terminal UI. Auto-generates Cloudflare config on deploy.
+- **Direct analytics tracking** — Trackers fire from the Worker. No GTM middleman, no client-side JavaScript, no tag containers.
+- **Operational notifications** — Notifiers report problems such as unknown short links or failed tracker deliveries through the services defined in `lib/notifiers/`.
+- **Interactive CLI** — Manage links, trackers, notifiers, and settings through a terminal UI. Cloudflare config is generated on deploy.
 - **Custom domain support** — Run short links on any domain you own (e.g., `yourdomain.com/github`) via Cloudflare Workers custom domains.
-- **Multiple tracker types** — Support for Google Analytics 4 (Measurement Protocol), Meta Pixel, PostHog event capture, ntfy push notifications, Reverse Proxy for ntfy, and plain-text webhooks.
-- **Landing page** — Browser GET requests serve a branded HTML page instead of a raw redirect, with optional debug config output.
-- **Edge deployment** — Runs on Cloudflare Workers for low-latency, globally distributed URL redirection and tracker firing.
+- **Database mode** — Keep links and trackers in Cloudflare D1 and change them live from the CLI or the apps.
+- **Native apps** — Apple and Android apps for viewing links and clicks, and editing them in Database mode.
+- **Edge deployment** — Runs on Cloudflare Workers for low-latency, globally distributed redirects and tracker firing.
+
+### Voice
+
+<!-- Record words, phrases, claims, or tones that product and documentation copy should use or avoid. -->
 
 ## Glossary
 
-| Term         | Definition                                                                                                                                                                                                                             |
-|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Shortcode    | The path segment of a short link (e.g., `github` in `yourdomain.com/github`). Maps to a destination URL and optional trackers.                                                                                                         |
-| Tracker      | An analytics integration that fires when a short link is visited. Supported types: GA4 (Measurement Protocol), Facebook (Meta Pixel), PostHog (event capture), ntfy (push notification), Reverse Proxy for ntfy, plain-text (webhook). |
-| Landing page | The HTML page served on browser GET requests, showing branded content instead of performing a raw redirect. Includes optional masked debug config output.                                                                              |
-| Fallback URL | The default redirect destination when a request doesn't match any configured shortcode.                                                                                                                                                |
-| Base domain  | The custom domain (e.g., `yourdomain.com`) under which all shortcodes are registered as Cloudflare Workers routes.                                                                                                                     |
-| Link item    | A single shortcode-to-URL mapping in the configuration, optionally with attached trackers and metadata.                                                                                                                                |
-| Config       | The JSON configuration file (`config.json`) that defines all links, trackers, and settings. Managed via CLI, gitignored.                                                                                                               |
-| GA4          | Google Analytics 4. Tracker type that sends events via the Measurement Protocol server-side API.                                                                                                                                       |
-| Facebook     | Meta Pixel. Tracker type that sends events server-side to Facebook for ad attribution.                                                                                                                                                 |
-| PostHog      | PostHog event capture API. Tracker type that sends custom events to a PostHog instance.                                                                                                                                                |
-| ntfy         | ntfy push notification service. Tracker type that sends a notification when a short link is visited.                                                                                                                                   |
+| Term          | Definition                                                                                                                                                                                                                       |
+|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Shortcode     | The path segment of a short link (e.g., `github` in `yourdomain.com/github`). Maps to a destination URL and HTTP redirect status.                                                                                                |
+| Link item     | A single shortcode-to-URL mapping with its redirect status.                                                                                                                                                                      |
+| Tracker       | An analytics integration that fires on every redirect. Types are defined in `lib/schema.ts`: GA4 (Measurement Protocol), Facebook (Meta Pixel), PostHog (event capture), ntfy, Reverse Proxy for ntfy, and plain-text (webhook). |
+| Notifier      | A delivery target for operational events, separate from trackers. Services are defined in `lib/notifiers/`.                                                                                                                      |
+| Landing page  | The HTML page served at the domain root when the root page is on, with optional masked debug config output.                                                                                                                      |
+| Fallback URL  | The redirect destination for a request that matches no shortcode.                                                                                                                                                                |
+| Base domain   | The custom domain (e.g., `yourdomain.com`) bound to the Worker; every path on it reaches the Worker.                                                                                                                             |
+| Config        | The `config.json` file managed by the CLI and gitignored. It always holds settings and notifiers; in Config mode it also holds links, trackers, and app access.                                                                  |
+| Config mode   | The default mode: the Worker serves the links bundled from `config.json` at deploy time.                                                                                                                                         |
+| Database mode | The mode where links, trackers, and access tokens live in Cloudflare D1 and change without a redeploy.                                                                                                                           |
+| Access token  | A named `bsl_` key that lets an app or the CLI sign in to a Worker. In Database mode it has a role: viewer, editor, or admin.                                                                                                    |
 
 ## Additional Vision Notes
 
-No additional vision notes are currently documented.
+<!--
+Place genuinely project-specific vision material here under descriptive third-level headings.
+Do not create additional second-level sections. Prefer a canonical section above whenever one
+fits, and do not use this section as a duplicate backlog or implementation log.
+-->

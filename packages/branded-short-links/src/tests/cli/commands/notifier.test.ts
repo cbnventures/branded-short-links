@@ -149,6 +149,8 @@ describe('notifier commands', () => {
       'unknown-short-link',
       'config-error',
       'tracker-failed',
+      'database-error',
+      'token-created',
     ]);
 
     const fetchSpy: Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));

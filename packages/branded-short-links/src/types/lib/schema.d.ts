@@ -7,14 +7,17 @@ import type { Shared_NotificationEvent } from '../shared.d.ts';
  */
 export type Lib_Schema_SettingsConfig_WorkerName = string;
 
-export type Lib_Schema_SettingsConfig_BaseDomain = string;
+export type Lib_Schema_SettingsConfig_BaseDomain = string | undefined;
 
 export type Lib_Schema_SettingsConfig_ShowResponseOutput = boolean;
 
+export type Lib_Schema_SettingsConfig_Mode = 'config' | 'database' | undefined;
+
 export type Lib_Schema_SettingsConfig = {
   worker_name: Lib_Schema_SettingsConfig_WorkerName;
-  base_domain: Lib_Schema_SettingsConfig_BaseDomain;
+  base_domain?: Lib_Schema_SettingsConfig_BaseDomain;
   show_response_output: Lib_Schema_SettingsConfig_ShowResponseOutput;
+  mode?: Lib_Schema_SettingsConfig_Mode;
 };
 
 export type Lib_Schema_LinkItemConfig_Shortcode = string;
@@ -45,9 +48,15 @@ export type Lib_Schema_AppAccessUserConfig_Username = string;
 
 export type Lib_Schema_AppAccessUserConfig_AccessKey = string;
 
+export type Lib_Schema_AppAccessUserConfig_ReplacedKeyHash = string | undefined;
+
+export type Lib_Schema_AppAccessUserConfig_ReplacedAt = string | undefined;
+
 export type Lib_Schema_AppAccessUserConfig = {
   username: Lib_Schema_AppAccessUserConfig_Username;
   access_key: Lib_Schema_AppAccessUserConfig_AccessKey;
+  replaced_key_hash?: Lib_Schema_AppAccessUserConfig_ReplacedKeyHash;
+  replaced_at?: Lib_Schema_AppAccessUserConfig_ReplacedAt;
 };
 
 export type Lib_Schema_AppAccessConfig_Users = Lib_Schema_AppAccessUserConfig[];
@@ -57,6 +66,8 @@ export type Lib_Schema_AppAccessConfig = {
 };
 
 export type Lib_Schema_NotifierEvents = readonly [
+  Shared_NotificationEvent,
+  Shared_NotificationEvent,
   Shared_NotificationEvent,
   Shared_NotificationEvent,
   Shared_NotificationEvent,
@@ -375,6 +386,31 @@ export type Lib_Schema_Config = {
   app_access?: Lib_Schema_Config_AppAccess;
 };
 
+export type Lib_Schema_CliAccessConfig_Name = string;
+
+export type Lib_Schema_CliAccessConfig_Key = string;
+
+export type Lib_Schema_CliAccessConfig = {
+  name: Lib_Schema_CliAccessConfig_Name;
+  key: Lib_Schema_CliAccessConfig_Key;
+};
+
+export type Lib_Schema_DatabaseConfig_Notifiers = Lib_Schema_NotifierConfig[];
+
+export type Lib_Schema_DatabaseConfig_Settings_Mode = 'database';
+
+export type Lib_Schema_DatabaseConfig_Settings = Lib_Schema_SettingsConfig & {
+  mode: Lib_Schema_DatabaseConfig_Settings_Mode;
+};
+
+export type Lib_Schema_DatabaseConfig_CliAccess = Lib_Schema_CliAccessConfig | undefined;
+
+export type Lib_Schema_DatabaseConfig = {
+  notifiers: Lib_Schema_DatabaseConfig_Notifiers;
+  settings: Lib_Schema_DatabaseConfig_Settings;
+  cli_access?: Lib_Schema_DatabaseConfig_CliAccess;
+};
+
 export type Lib_Schema_CloudflareEnvelopeErrorCode = number;
 
 export type Lib_Schema_CloudflareEnvelopeErrorMessage = string;
@@ -390,10 +426,19 @@ export type Lib_Schema_CloudflareEnvelopeErrors = Lib_Schema_CloudflareEnvelopeE
 
 export type Lib_Schema_CloudflareEnvelopeResult = unknown;
 
+export type Lib_Schema_CloudflareEnvelopeResultInfoObjectTotalPages = number | undefined;
+
+export type Lib_Schema_CloudflareEnvelopeResultInfoObject = {
+  total_pages?: Lib_Schema_CloudflareEnvelopeResultInfoObjectTotalPages;
+};
+
+export type Lib_Schema_CloudflareEnvelopeResultInfo = Lib_Schema_CloudflareEnvelopeResultInfoObject | null | undefined;
+
 export type Lib_Schema_CloudflareEnvelope = {
   success: Lib_Schema_CloudflareEnvelopeSuccess;
   errors?: Lib_Schema_CloudflareEnvelopeErrors;
   result: Lib_Schema_CloudflareEnvelopeResult;
+  result_info?: Lib_Schema_CloudflareEnvelopeResultInfo;
 };
 
 export type Lib_Schema_CloudflareZoneId = string;
@@ -424,6 +469,92 @@ export type Lib_Schema_CloudflareWorkerDomain = {
 };
 
 export type Lib_Schema_CloudflareWorkerDomains = Lib_Schema_CloudflareWorkerDomain[];
+
+export type Lib_Schema_CloudflareD1DatabaseUuid = string;
+
+export type Lib_Schema_CloudflareD1DatabaseName = string;
+
+export type Lib_Schema_CloudflareD1Database = {
+  uuid: Lib_Schema_CloudflareD1DatabaseUuid;
+  name: Lib_Schema_CloudflareD1DatabaseName;
+};
+
+export type Lib_Schema_CloudflareD1Databases = Lib_Schema_CloudflareD1Database[];
+
+export type Lib_Schema_CloudflareD1QueryResultRows = Record<string, unknown>[] | null | undefined;
+
+export type Lib_Schema_CloudflareD1QueryResultMetaChanges = number | null | undefined;
+
+export type Lib_Schema_CloudflareD1QueryResultMeta = {
+  changes?: Lib_Schema_CloudflareD1QueryResultMetaChanges;
+};
+
+export type Lib_Schema_CloudflareD1QueryResult_Meta = Lib_Schema_CloudflareD1QueryResultMeta | null | undefined;
+
+export type Lib_Schema_CloudflareD1QueryResult = {
+  results?: Lib_Schema_CloudflareD1QueryResultRows;
+  meta?: Lib_Schema_CloudflareD1QueryResult_Meta;
+};
+
+export type Lib_Schema_CloudflareD1QueryResults = Lib_Schema_CloudflareD1QueryResult[];
+
+export type Lib_Schema_CloudflareWorkerBindingType = string;
+
+export type Lib_Schema_CloudflareWorkerBindingId = string | undefined;
+
+export type Lib_Schema_CloudflareWorkerBinding = {
+  type: Lib_Schema_CloudflareWorkerBindingType;
+  id?: Lib_Schema_CloudflareWorkerBindingId;
+};
+
+export type Lib_Schema_CloudflareWorkerSettings_Bindings = Lib_Schema_CloudflareWorkerBinding[] | null | undefined;
+
+export type Lib_Schema_CloudflareWorkerSettings = {
+  bindings?: Lib_Schema_CloudflareWorkerSettings_Bindings;
+};
+
+export type Lib_Schema_CloudflareWorkerDeploymentId = string;
+
+export type Lib_Schema_CloudflareWorkerDeployment = {
+  id: Lib_Schema_CloudflareWorkerDeploymentId;
+};
+
+export type Lib_Schema_CloudflareWorkerDeployments_Deployments = Lib_Schema_CloudflareWorkerDeployment[];
+
+export type Lib_Schema_CloudflareWorkerDeployments = {
+  deployments: Lib_Schema_CloudflareWorkerDeployments_Deployments;
+};
+
+export type Lib_Schema_CloudflareWorkerSecretName = string;
+
+export type Lib_Schema_CloudflareWorkerSecret = {
+  name: Lib_Schema_CloudflareWorkerSecretName;
+};
+
+export type Lib_Schema_CloudflareWorkerSecrets = Lib_Schema_CloudflareWorkerSecret[];
+
+export type Lib_Schema_CloudflareAccountId = string;
+
+export type Lib_Schema_CloudflareAccountName = string;
+
+export type Lib_Schema_CloudflareAccount = {
+  id: Lib_Schema_CloudflareAccountId;
+  name: Lib_Schema_CloudflareAccountName;
+};
+
+export type Lib_Schema_CloudflareAccounts = Lib_Schema_CloudflareAccount[];
+
+export type Lib_Schema_CloudflareTokenVerifyStatus = string;
+
+export type Lib_Schema_CloudflareTokenVerify = {
+  status: Lib_Schema_CloudflareTokenVerifyStatus;
+};
+
+export type Lib_Schema_CloudflareWorkersSubdomainValue = string | null | undefined;
+
+export type Lib_Schema_CloudflareWorkersSubdomain = {
+  subdomain?: Lib_Schema_CloudflareWorkersSubdomainValue;
+};
 
 export type Lib_Schema_DnsOverHttpsAnswerStatus = number;
 

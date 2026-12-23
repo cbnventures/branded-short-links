@@ -1,25 +1,33 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import {
   dirname, relative, resolve, sep,
 } from 'node:path';
 
-import { getWorkerEntryPath } from '../../lib/package-runtime.js';
-import { configSchema } from '../../lib/schema.js';
-import { loadConfig } from './config-io.js';
+import { getMigrationsDir, getWorkerEntryPath } from '../../lib/package-runtime.js';
+import { getCustomDomain } from '../../lib/public-host.js';
+import { configSchema, databaseConfigSchema } from '../../lib/schema.js';
+import { getCommandHint, loadConfig } from './config-io.js';
 
 import type {
   Cli_Commands_Generate_GenerateWranglerToml_AccountId,
+  Cli_Commands_Generate_GenerateWranglerToml_BundleConfig,
   Cli_Commands_Generate_GenerateWranglerToml_BundleConfigPath,
   Cli_Commands_Generate_GenerateWranglerToml_BundleDir,
   Cli_Commands_Generate_GenerateWranglerToml_BundleEntryPath,
   Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate,
   Cli_Commands_Generate_GenerateWranglerToml_Config,
   Cli_Commands_Generate_GenerateWranglerToml_ConfigPath,
+  Cli_Commands_Generate_GenerateWranglerToml_CustomDomain,
+  Cli_Commands_Generate_GenerateWranglerToml_DatabaseIds,
+  Cli_Commands_Generate_GenerateWranglerToml_DatabaseMode,
+  Cli_Commands_Generate_GenerateWranglerToml_DatabaseNames,
   Cli_Commands_Generate_GenerateWranglerToml_EmailDestinations,
   Cli_Commands_Generate_GenerateWranglerToml_EntryLines,
   Cli_Commands_Generate_GenerateWranglerToml_Lines,
   Cli_Commands_Generate_GenerateWranglerToml_OutputDir,
   Cli_Commands_Generate_GenerateWranglerToml_OutputPath,
+  Cli_Commands_Generate_GenerateWranglerToml_Raw,
   Cli_Commands_Generate_GenerateWranglerToml_RealBundleDir,
   Cli_Commands_Generate_GenerateWranglerToml_Returns,
   Cli_Commands_Generate_GenerateWranglerToml_Settings,
@@ -29,8 +37,17 @@ import type {
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryRelativePath,
   Cli_Commands_Generate_GetCustomDomainHostnames_BaseDomain,
   Cli_Commands_Generate_GetCustomDomainHostnames_Returns,
+  Cli_Commands_Generate_GetDatabaseNames_Returns,
+  Cli_Commands_Generate_GetDatabaseNames_WorkerName,
+  Cli_Commands_Generate_GetRateLimitNamespaceId_Hash,
+  Cli_Commands_Generate_GetRateLimitNamespaceId_Returns,
+  Cli_Commands_Generate_GetRateLimitNamespaceId_WorkerName,
   Cli_Commands_Generate_GetWranglerTomlPath_ConfigPath,
   Cli_Commands_Generate_GetWranglerTomlPath_Returns,
+  Cli_Commands_Generate_IsDatabaseModeConfig_Raw,
+  Cli_Commands_Generate_IsDatabaseModeConfig_Returns,
+  Cli_Commands_Generate_IsDatabaseModeConfig_Settings,
+  Cli_Commands_Generate_SignInRateLimit,
 } from '../../types/cli/commands/generate.d.ts';
 
 /**
@@ -42,6 +59,93 @@ import type {
  * @since 2.2.0
  */
 const BUNDLE_DIRECTORY = '.wrangler/branded-short-links';
+
+/**
+ * CLI - Commands - Generate - Prune Cron.
+ *
+ * When a Database-mode Worker runs its daily cleanup of old click counts and
+ * replacement records, in UTC.
+ *
+ * @since UNRELEASED
+ */
+const PRUNE_CRON = '0 3 * * *';
+
+/**
+ * CLI - Commands - Generate - Sign In Rate Limit.
+ *
+ * Failed sign-ins one address may make per period before the Worker blocks its next
+ * failures for 60 seconds. Cloudflare accepts only 10 or 60 seconds as the period.
+ *
+ * @since UNRELEASED
+ */
+const signInRateLimit: Cli_Commands_Generate_SignInRateLimit = {
+  limit: 10,
+  period: 60,
+};
+
+/**
+ * CLI - Commands - Generate - Is Database Mode Config.
+ *
+ * Tells a Database-mode config from a Config-mode one by its settings, before either
+ * schema runs, so each is validated by its own schema.
+ *
+ * @param {Cli_Commands_Generate_IsDatabaseModeConfig_Raw} raw - Raw.
+ *
+ * @returns {Cli_Commands_Generate_IsDatabaseModeConfig_Returns}
+ *
+ * @since UNRELEASED
+ */
+function isDatabaseModeConfig(raw: Cli_Commands_Generate_IsDatabaseModeConfig_Raw): Cli_Commands_Generate_IsDatabaseModeConfig_Returns {
+  if (typeof raw !== 'object' || raw === null) {
+    return false;
+  }
+
+  const settings: Cli_Commands_Generate_IsDatabaseModeConfig_Settings = Reflect.get(raw, 'settings');
+
+  return (
+    typeof settings === 'object'
+    && settings !== null
+    && Reflect.get(settings, 'mode') === 'database'
+  );
+}
+
+/**
+ * CLI - Commands - Generate - Get Database Names.
+ *
+ * The two D1 database names a Worker uses in Database mode, derived from its name,
+ * so config.json never holds a Cloudflare ID.
+ *
+ * @param {Cli_Commands_Generate_GetDatabaseNames_WorkerName} workerName - Worker name.
+ *
+ * @returns {Cli_Commands_Generate_GetDatabaseNames_Returns}
+ *
+ * @since UNRELEASED
+ */
+function getDatabaseNames(workerName: Cli_Commands_Generate_GetDatabaseNames_WorkerName): Cli_Commands_Generate_GetDatabaseNames_Returns {
+  return {
+    content: `${workerName}-db`,
+    auth: `${workerName}-auth`,
+  };
+}
+
+/**
+ * CLI - Commands - Generate - Get Rate Limit Namespace ID.
+ *
+ * Cloudflare rate-limit namespaces are positive whole numbers shared across an
+ * account, so each Worker gets its own, derived from its name, and two Workers never
+ * share failed sign-in counts.
+ *
+ * @param {Cli_Commands_Generate_GetRateLimitNamespaceId_WorkerName} workerName - Worker name.
+ *
+ * @returns {Cli_Commands_Generate_GetRateLimitNamespaceId_Returns}
+ *
+ * @since UNRELEASED
+ */
+function getRateLimitNamespaceId(workerName: Cli_Commands_Generate_GetRateLimitNamespaceId_WorkerName): Cli_Commands_Generate_GetRateLimitNamespaceId_Returns {
+  const hash: Cli_Commands_Generate_GetRateLimitNamespaceId_Hash = createHash('sha256').update(`bsl-sign-in:${workerName}`).digest('hex');
+
+  return String(parseInt(hash.slice(0, 8), 16) + 1);
+}
 
 /**
  * CLI - Commands - Generate - Get Wrangler Toml Path.
@@ -84,17 +188,30 @@ function getCustomDomainHostnames(baseDomain: Cli_Commands_Generate_GetCustomDom
  * Builds a wrangler.toml plus a Worker entry and config file for Wrangler to bundle
  * together. The config ships inside the Worker instead of vars, which are capped at 5 KB.
  *
- * @param {Cli_Commands_Generate_GenerateWranglerToml_ConfigPath} configPath  - Config path.
- * @param {Cli_Commands_Generate_GenerateWranglerToml_OutputPath} outputPath  - Output path.
- * @param {Cli_Commands_Generate_GenerateWranglerToml_AccountId}  [accountId] - Account id.
+ * @param {Cli_Commands_Generate_GenerateWranglerToml_ConfigPath}  configPath    - Config path.
+ * @param {Cli_Commands_Generate_GenerateWranglerToml_OutputPath}  outputPath    - Output path.
+ * @param {Cli_Commands_Generate_GenerateWranglerToml_AccountId}   [accountId]   - Account id.
+ * @param {Cli_Commands_Generate_GenerateWranglerToml_DatabaseIds} [databaseIds] - Database ids.
  *
  * @returns {Cli_Commands_Generate_GenerateWranglerToml_Returns}
  *
  * @since 2.0.0
  */
-function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWranglerToml_ConfigPath, outputPath: Cli_Commands_Generate_GenerateWranglerToml_OutputPath = getWranglerTomlPath(configPath), accountId?: Cli_Commands_Generate_GenerateWranglerToml_AccountId): Cli_Commands_Generate_GenerateWranglerToml_Returns {
-  const config: Cli_Commands_Generate_GenerateWranglerToml_Config = configSchema.parse(loadConfig(configPath));
+function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWranglerToml_ConfigPath, outputPath: Cli_Commands_Generate_GenerateWranglerToml_OutputPath = getWranglerTomlPath(configPath), accountId?: Cli_Commands_Generate_GenerateWranglerToml_AccountId, databaseIds?: Cli_Commands_Generate_GenerateWranglerToml_DatabaseIds): Cli_Commands_Generate_GenerateWranglerToml_Returns {
+  const raw: Cli_Commands_Generate_GenerateWranglerToml_Raw = loadConfig(configPath);
+  const databaseMode: Cli_Commands_Generate_GenerateWranglerToml_DatabaseMode = isDatabaseModeConfig(raw);
+
+  if (databaseMode === true && databaseIds === undefined) {
+    throw new Error(`Database mode needs its two databases. Run "${getCommandHint(configPath, 'database enable')}" or "${getCommandHint(configPath, 'deploy')}".`);
+  }
+
+  const config: Cli_Commands_Generate_GenerateWranglerToml_Config = (databaseMode === true) ? databaseConfigSchema.parse(raw) : configSchema.parse(raw);
+
+  // The terminal's own access key stays on this computer, so the Worker bundle never carries it.
+  const bundleConfig: Cli_Commands_Generate_GenerateWranglerToml_BundleConfig = Object.fromEntries(Object.entries(config).filter((entry) => entry[0] !== 'cli_access'));
+  const databaseNames: Cli_Commands_Generate_GenerateWranglerToml_DatabaseNames = getDatabaseNames(config['settings']['worker_name']);
   const settings: Cli_Commands_Generate_GenerateWranglerToml_Settings = config['settings'];
+  const customDomain: Cli_Commands_Generate_GenerateWranglerToml_CustomDomain = getCustomDomain(settings);
   const compatibilityDate: Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate = new Date().toISOString().slice(0, 10);
   const outputDir: Cli_Commands_Generate_GenerateWranglerToml_OutputDir = dirname(outputPath);
   const bundleDir: Cli_Commands_Generate_GenerateWranglerToml_BundleDir = resolve(outputDir, BUNDLE_DIRECTORY);
@@ -112,7 +229,7 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
   const workerEntryImport: Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryImport = JSON.stringify((workerEntryImportPath.startsWith('.') === true) ? workerEntryImportPath : `./${workerEntryImportPath}`);
 
   const entryLines: Cli_Commands_Generate_GenerateWranglerToml_EntryLines = [
-    '// Generated by Branded Short Links. "bsl generate" and "bsl deploy" rewrite this file.',
+    '// Generated by Branded Short Links. "npx branded-short-links generate" and "npx branded-short-links deploy" rewrite this file.',
     `import { createWorker } from ${workerEntryImport};`,
     '',
     'import config from "./config.json";',
@@ -124,14 +241,19 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
     `name = "${settings['worker_name']}"`,
     `main = "${BUNDLE_DIRECTORY}/worker.js"`,
     `compatibility_date = "${compatibilityDate}"`,
-    ...((accountId !== undefined) ? [`account_id = "${accountId}"`] : []),
+    ...((accountId !== undefined) ? [`account_id = ${JSON.stringify(accountId)}`] : []),
     '',
     '################',
     '#### Routes ####',
     '################',
-    'routes = [',
-    ...getCustomDomainHostnames(settings['base_domain']).map((hostname) => `  { pattern = "${hostname}", custom_domain = true },`),
-    ']',
+
+    // Without a custom domain the Worker answers on its workers.dev address; with one, only on the domain.
+    ...((customDomain === undefined) ? ['workers_dev = true'] : [
+      'workers_dev = false',
+      'routes = [',
+      ...getCustomDomainHostnames(customDomain).map((hostname) => `  { pattern = "${hostname}", custom_domain = true },`),
+      ']',
+    ]),
     ...((emailDestinations.length === 0) ? [] : [
       '',
       '###################',
@@ -141,6 +263,37 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
       'name = "BRANDED_SHORT_LINKS_EMAIL"',
       `allowed_destination_addresses = ${JSON.stringify(emailDestinations)}`,
     ]),
+    ...((databaseMode === false || databaseIds === undefined) ? [] : [
+      '',
+      '###################',
+      '#### Databases ####',
+      '###################',
+      '[[d1_databases]]',
+      'binding = "BSL_DB"',
+      `database_name = ${JSON.stringify(databaseNames['content'])}`,
+      `database_id = ${JSON.stringify(databaseIds['contentId'])}`,
+      `migrations_dir = ${JSON.stringify(getMigrationsDir('content'))}`,
+      '',
+      '[[d1_databases]]',
+      'binding = "BSL_AUTH_DB"',
+      `database_name = ${JSON.stringify(databaseNames['auth'])}`,
+      `database_id = ${JSON.stringify(databaseIds['authId'])}`,
+      `migrations_dir = ${JSON.stringify(getMigrationsDir('auth'))}`,
+      '',
+      '##################',
+      '#### Triggers ####',
+      '##################',
+      '[triggers]',
+      `crons = ${JSON.stringify([PRUNE_CRON])}`,
+      '',
+      '####################',
+      '#### Rate Limit ####',
+      '####################',
+      '[[ratelimits]]',
+      'name = "BSL_SIGN_IN_RATE_LIMIT"',
+      `namespace_id = "${getRateLimitNamespaceId(settings['worker_name'])}"`,
+      `simple = { limit = ${String(signInRateLimit['limit'])}, period = ${String(signInRateLimit['period'])} }`,
+    ]),
     '',
     '################',
     '#### Config ####',
@@ -148,7 +301,7 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
     `# The config ships inside the Worker from ${BUNDLE_DIRECTORY}/config.json, not as vars.`,
   ];
 
-  writeFileSync(bundleConfigPath, `${JSON.stringify(config, null, 2)}\n`);
+  writeFileSync(bundleConfigPath, `${JSON.stringify(bundleConfig, null, 2)}\n`);
 
   writeFileSync(bundleEntryPath, `${entryLines.join('\n')}\n`);
 
@@ -160,5 +313,8 @@ function generateWranglerToml(configPath: Cli_Commands_Generate_GenerateWrangler
 export {
   generateWranglerToml,
   getCustomDomainHostnames,
+  getDatabaseNames,
+  getRateLimitNamespaceId,
   getWranglerTomlPath,
+  isDatabaseModeConfig,
 };

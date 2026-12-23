@@ -11,8 +11,8 @@ import {
 } from 'vitest';
 
 import { loadConfig } from '../../../cli/commands/config-io.js';
-import { generateWranglerToml, getWranglerTomlPath } from '../../../cli/commands/generate.js';
-import { getWorkerEntryPath } from '../../../lib/package-runtime.js';
+import { generateWranglerToml, getRateLimitNamespaceId, getWranglerTomlPath } from '../../../cli/commands/generate.js';
+import { getMigrationsDir, getWorkerEntryPath } from '../../../lib/package-runtime.js';
 import { configSchema } from '../../../lib/schema.js';
 
 import type {
@@ -20,6 +20,7 @@ import type {
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ConfigPath,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_EndsWithNewline,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_Output,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_KeepsWorkersDevOffWhenABaseDomainIsSet_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OsTmpDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputContainsNameBrandedShortLinks_Output,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_CustomPath,
@@ -39,6 +40,8 @@ import type {
   Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_RootDomainConfig,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDir,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_TempDirPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_Output,
+  Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_WorkersDevConfig,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_ValidConfig,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfig,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesEmailBindingForEmailNotifiers_EmailConfigContent,
@@ -53,6 +56,17 @@ import type {
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedConfig,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedImport,
   Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_WorkerEntryPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_NamespaceId,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_Output,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BindsBothDatabasesWithTheirMigrationsAndAddsADailyCron_Output,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BundlesOnlyTheSettingsAndNotifiers_BundledConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_ConfigPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_DatabaseConfig,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_BundledText,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_ConfigWithCliAccess,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_TomlText,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_RefusesDatabaseModeWithoutTheDatabaseIds_TomlPath,
+  Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_TempDir,
 } from '../../../types/tests/cli/commands/generate.test.d.ts';
 
 describe('generateWranglerToml', () => {
@@ -188,6 +202,47 @@ describe('generateWranglerToml', () => {
     return;
   });
 
+  it('turns on workers.dev and writes no routes without a base domain', () => {
+    const workersDevConfig: Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_WorkersDevConfig = {
+      ...validConfig,
+      settings: {
+        worker_name: validConfig['settings']['worker_name'],
+        show_response_output: validConfig['settings']['show_response_output'],
+      },
+    };
+
+    writeFileSync(configPath!, JSON.stringify(workersDevConfig, null, 2));
+
+    generateWranglerToml(configPath!, outputPath);
+
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_Output = readFileSync(outputPath!, 'utf-8');
+
+    expect(output).toContain('workers_dev = true');
+
+    expect(output).not.toContain('routes = [');
+
+    expect(output).not.toContain('custom_domain');
+
+    expect(output).not.toContain('preview_urls');
+
+    return;
+  });
+
+  it('keeps workers.dev off when a base domain is set', () => {
+    generateWranglerToml(configPath!, outputPath);
+
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerToml_KeepsWorkersDevOffWhenABaseDomainIsSet_Output = readFileSync(outputPath!, 'utf-8');
+
+    // A custom-domain Worker loses its workers.dev address on the next deploy.
+    expect(output).toContain('workers_dev = false');
+
+    expect(output).not.toContain('preview_urls');
+
+    expect(output).not.toContain('workers_dev = true');
+
+    return;
+  });
+
   it('output is written to specified path', () => {
     const customPath: Tests_Cli_Commands_Generate_GenerateWranglerToml_OutputIsWrittenToSpecifiedPath_CustomPath = join(tempDir!, 'custom-wrangler.toml');
 
@@ -274,6 +329,156 @@ describe('generateWranglerToml', () => {
     const endsWithNewline: Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_EndsWithNewline = output.endsWith('\n');
 
     expect(endsWithNewline).toBe(true);
+
+    return;
+  });
+
+  return;
+});
+
+describe('generateWranglerToml in database mode', () => {
+  let tempDir: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_TempDir = undefined;
+  let configPath: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_ConfigPath = undefined;
+
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'bsl-test-'));
+    configPath = join(tempDir, 'config.json');
+
+    const databaseConfig: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_DatabaseConfig = {
+      notifiers: [],
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'bsl.example.com',
+        show_response_output: false,
+        mode: 'database',
+      },
+    };
+
+    writeFileSync(configPath, JSON.stringify(databaseConfig, null, 2));
+
+    return;
+  });
+
+  afterEach(() => {
+    if (tempDir !== undefined && existsSync(tempDir) === true) {
+      rmSync(tempDir, { recursive: true });
+    }
+
+    return;
+  });
+
+  it('binds both databases with their migrations and adds a daily cron', () => {
+    generateWranglerToml(configPath!, undefined, 'account-1', {
+      contentId: 'content-id',
+      authId: 'auth-id',
+    });
+
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BindsBothDatabasesWithTheirMigrationsAndAddsADailyCron_Output = readFileSync(join(tempDir!, 'wrangler.toml'), 'utf-8');
+
+    expect(output).toContain([
+      'binding = "BSL_DB"',
+      'database_name = "test-worker-db"',
+      'database_id = "content-id"',
+    ].join('\n'));
+
+    expect(output).toContain([
+      'binding = "BSL_AUTH_DB"',
+      'database_name = "test-worker-auth"',
+      'database_id = "auth-id"',
+    ].join('\n'));
+
+    expect(output).toContain(`migrations_dir = ${JSON.stringify(getMigrationsDir('content'))}`);
+
+    expect(output).toContain(`migrations_dir = ${JSON.stringify(getMigrationsDir('auth'))}`);
+
+    expect(output).toContain([
+      '[triggers]',
+      'crons = ["0 3 * * *"]',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('adds the failed sign-in rate limit with a namespace for this Worker', () => {
+    generateWranglerToml(configPath!, undefined, 'account-1', {
+      contentId: 'content-id',
+      authId: 'auth-id',
+    });
+
+    const output: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_Output = readFileSync(join(tempDir!, 'wrangler.toml'), 'utf-8');
+    const namespaceId: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_NamespaceId = getRateLimitNamespaceId('test-worker');
+
+    expect(Number(namespaceId)).toBeGreaterThan(0);
+
+    expect(String(Number(namespaceId))).toBe(namespaceId);
+
+    expect(getRateLimitNamespaceId('other-worker')).not.toBe(namespaceId);
+
+    expect(output).toContain([
+      '[[ratelimits]]',
+      'name = "BSL_SIGN_IN_RATE_LIMIT"',
+      `namespace_id = "${namespaceId}"`,
+      'simple = { limit = 10, period = 60 }',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('bundles only the settings and notifiers', () => {
+    generateWranglerToml(configPath!, undefined, 'account-1', {
+      contentId: 'content-id',
+      authId: 'auth-id',
+    });
+
+    const bundledConfig: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BundlesOnlyTheSettingsAndNotifiers_BundledConfig = JSON.parse(readFileSync(join(tempDir!, '.wrangler', 'branded-short-links', 'config.json'), 'utf-8'));
+
+    expect(Object.keys(bundledConfig).sort()).toEqual([
+      'notifiers',
+      'settings',
+    ]);
+
+    return;
+  });
+
+  it('never bundles the terminal access key', () => {
+    const configWithCliAccess: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_ConfigWithCliAccess = {
+      ...JSON.parse(readFileSync(configPath!, 'utf-8')),
+      cli_access: {
+        name: 'build-box',
+        key: 'bsl_terminalKeyNeverBundled0123456789abcdefghij',
+      },
+    };
+
+    writeFileSync(configPath!, JSON.stringify(configWithCliAccess, null, 2));
+
+    generateWranglerToml(configPath!, undefined, 'account-1', {
+      contentId: 'content-id',
+      authId: 'auth-id',
+    });
+
+    const bundledText: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_BundledText = readFileSync(join(tempDir!, '.wrangler', 'branded-short-links', 'config.json'), 'utf-8');
+    const tomlText: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_TomlText = readFileSync(join(tempDir!, 'wrangler.toml'), 'utf-8');
+
+    expect(Object.keys(JSON.parse(bundledText)).sort()).toEqual([
+      'notifiers',
+      'settings',
+    ]);
+
+    expect(bundledText).not.toContain('cli_access');
+
+    expect(bundledText).not.toContain('bsl_terminalKeyNeverBundled0123456789abcdefghij');
+
+    expect(tomlText).not.toContain('bsl_terminalKeyNeverBundled0123456789abcdefghij');
+
+    return;
+  });
+
+  it('refuses database mode without the database ids', () => {
+    const tomlPath: Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_RefusesDatabaseModeWithoutTheDatabaseIds_TomlPath = join(tempDir!, 'wrangler.toml');
+
+    expect(() => generateWranglerToml(configPath!, tomlPath)).toThrow('Database mode needs its two databases. Run "npx branded-short-links database enable" or "npx branded-short-links deploy".');
+
+    expect(existsSync(tomlPath)).toBe(false);
 
     return;
   });

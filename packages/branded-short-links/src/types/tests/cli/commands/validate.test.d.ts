@@ -47,6 +47,15 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackUR
 export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackURL_Result = ReturnType<typeof validateConfig>;
 
 /**
+ * Tests - CLI - Commands - Validate - Validate Config - Fails For Links In A Database Mode Config.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_DatabaseConfig = Record<string, unknown>;
+
+export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_Result = ReturnType<typeof validateConfig>;
+
+/**
  * Tests - CLI - Commands - Validate - Validate Config - Fails For Missing Links Section.
  *
  * @since 2.0.0
@@ -67,6 +76,24 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFi
 export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFields_ConfigContent = string;
 
 export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFields_Result = ReturnType<typeof validateConfig>;
+
+/**
+ * Tests - CLI - Commands - Validate - Validate Config - Fails For Shortcodes Under The Reserved App Prefix.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_ReservedConfig = Record<string, unknown>;
+
+export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_Result = ReturnType<typeof validateConfig>;
+
+/**
+ * Tests - CLI - Commands - Validate - Validate Config - Passes For A Database Mode Config.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_DatabaseConfig = Record<string, unknown>;
+
+export type Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_Result = ReturnType<typeof validateConfig>;
 
 /**
  * Tests - CLI - Commands - Validate - Validate Config - Passes For A Valid Config.
@@ -100,3 +127,12 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_ReturnsValidTrueWithNoDup
 export type Tests_Cli_Commands_Validate_ValidateConfig_ReturnsValidTrueWithNoDuplicatesAcrossDifferentShortcodes_ConfigContent = string;
 
 export type Tests_Cli_Commands_Validate_ValidateConfig_ReturnsValidTrueWithNoDuplicatesAcrossDifferentShortcodes_Result = ReturnType<typeof validateConfig>;
+
+/**
+ * Tests - CLI - Commands - Validate - Validate Config - Warns Once Per Access Token With An Old Short Key And Still Passes.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_ShortKeyConfig = Record<string, unknown>;
+
+export type Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_Result = ReturnType<typeof validateConfig>;

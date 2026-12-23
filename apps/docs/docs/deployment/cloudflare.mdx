@@ -10,8 +10,9 @@ keywords:
   - wrangler
   - api token
   - custom domain
+  - workers.dev
   - dns
-  - bsl deploy
+  - npx branded-short-links deploy
 tags:
   - deployment
   - cloudflare
@@ -26,7 +27,7 @@ Deploy your branded short links to <Terminology title="The code on Cloudflare th
 
 ```mermaid
 graph TD
-    Start[bsl deploy] --> Step1["1. Resolve API token"]
+    Start[npx branded-short-links deploy] --> Step1["1. Resolve API token"]
     Step1 --> TokenOk{Token valid?}
     TokenOk --> TokenNo(["Invalid"]):::muted --> TokenFail[Prompt or error]
     TokenOk --> Step2(["Valid"]):::muted --> Validate["2. Validate config"]
@@ -39,13 +40,13 @@ graph TD
     Generate --> Deploy["5. Deploy worker"]
     Deploy --> DeployOk{Deploy succeeded?}
     DeployOk --> DeployNo(["Failed"]):::muted --> DeployFail[Throw error]
-    DeployOk --> Step6(["Succeeded"]):::muted --> Domains["6. Check custom domains"]
+    DeployOk --> Step6(["Succeeded"]):::muted --> Domains["6. Check custom domains or show the workers.dev address"]
     Domains --> Summary["7. Print summary"]
 ```
 
 ## Prerequisites
 
-- A Cloudflare account with a registered domain.
+- A Cloudflare account. A domain on Cloudflare is optional: without one, the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> runs on its free `workers.dev` address (see [No Custom Domain](#no-custom-domain-workersdev)).
 - A Cloudflare <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> with the required permissions (see below).
 - A valid `config.json` with at least one <Terminology title="One shortcode, its destination, and its redirect code" to="/docs/reference/terminology#links-and-routing">link item</Terminology> configured.
 
@@ -53,7 +54,7 @@ graph TD
 
 ### Create the Token
 
-1. Go to **Cloudflare Dashboard > My Profile > API Tokens**.
+1. Go to **Cloudflare Dashboard > My Profile > API Tokens**. An account API token also works: create it under **Manage Account > Account API Tokens** instead.
 2. Click **Create Token**.
 3. Use the **Custom token** template.
 4. Add these permissions:
@@ -63,19 +64,31 @@ graph TD
 | Account | Workers Scripts     | Edit       |
 | Zone    | Workers Routes      | Edit       |
 | Zone    | Email Routing Rules | Edit       |
+| Account | D1                  | Edit       |
 
-The Email Routing Rules permission is required when the Cloudflare zone has email routing enabled. The deploy process verifies all three permissions and reports which are missing.
+- Email Routing Rules is required when the Cloudflare zone has email routing enabled.
+- D1 is required only in [Database mode](/docs/deployment/database-mode/).
+- Without a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, you only need the Account permissions.
+- Deploy checks the permissions it needs and lists any that are missing.
 
-5. Under **Zone Resources**, select the zone that contains your <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>.
+5. Under **Zone Resources**, select the zone that contains your <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>. Skip this step if you don't use a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>.
 6. Click **Continue to summary**, then **Create Token**.
 7. Copy the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> and store it securely.
 
 ### Store the Token
 
-The CLI stores your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> in `~/.config/branded-short-links/.env`:
+The CLI stores your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> (with `0600` permissions) in the `.env` next to the active `config.json` (for example, `~/.config/branded-short-links/default/.env`). On Windows, worker folders live under `%APPDATA%\branded-short-links\` (see [where config files live](/docs/configuration/settings/#config-file-location)):
 
 ```text title=".env"
 CLOUDFLARE_API_TOKEN="your-token-here"
+```
+
+Without a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, the CLI also needs to know which Cloudflare account to deploy to. When your <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> can reach more than one account, add `CLOUDFLARE_ACCOUNT_ID` to the same `.env`, or pick the account when the interactive menu asks.
+
+The CLI reads it from that `.env` first, then from your shell:
+
+```text title=".env"
+CLOUDFLARE_ACCOUNT_ID="your-account-id"
 ```
 
 During the first deploy, if no <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> is found, the CLI prompts you to enter one interactively. It verifies the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> against the Cloudflare API before saving.
@@ -85,7 +98,7 @@ During the first deploy, if no <Terminology title="The key that lets the CLI dep
 Run the deploy from the CLI:
 
 ```bash
-bsl deploy
+npx branded-short-links deploy
 ```
 
 Or from the interactive menu by selecting **Deploy**.
@@ -96,14 +109,14 @@ The deploy command runs these steps in sequence:
 
 ### 1. Resolve API Token
 
-Loads the Cloudflare <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> from the `.env` file (resolved from current directory, project root, or `~/.config/branded-short-links/`) or the `CLOUDFLARE_API_TOKEN` environment variable.
+Loads the Cloudflare <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> from the `.env` next to the active `config.json`. The `.env` next to the active `config.json` wins; a shell variable is used only when that `.env` doesn't have the key.
 
 - **Interactive menu** — Prompts you to enter a <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> if none is found.
-- **Direct command (`bsl deploy`)** — Throws an error instead of prompting.
+- **Direct command (`npx branded-short-links deploy`)** — Throws an error instead of prompting.
 
 ### 2. Validate Config
 
-Runs the same checks as `bsl validate`:
+Runs the same checks as `npx branded-short-links validate`:
 
 - Schema validation for settings, links, <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, and optional app access.
 - Duplicate <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> detection.
@@ -114,7 +127,13 @@ Deployment stops if validation fails.
 
 ### 3. Verify Permissions
 
-Checks that the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> has the three required permission scopes against your configured `base_domain`. The CLI resolves the Cloudflare zone by progressively trying shorter domain segments until it finds a match.
+Checks that the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">API token</Terminology> has the required permission scopes against your configured `base_domain`. The CLI resolves the Cloudflare zone by progressively trying shorter domain segments until it finds a match.
+
+Without a `base_domain`, there is no zone to check. The CLI picks the account instead: `CLOUDFLARE_ACCOUNT_ID` when it's set (even if the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> reaches only one account), else the only account the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> can reach, else it asks (interactive menu only). The ID must be 32 characters of 0-9 and a-f. An ID the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> can't reach stops the deploy, and the message shows only its last 4 characters.
+
+Only the Account permissions are checked. The CLI then reads the account's `workers.dev` subdomain before anything is uploaded (see [No Custom Domain](#no-custom-domain-workersdev)).
+
+With a `base_domain`, the zone names the account: the CLI never lists accounts and ignores `CLOUDFLARE_ACCOUNT_ID`.
 
 If permissions are missing, the CLI lists which scopes need to be added and pauses for you to update the <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology>.
 
@@ -124,8 +143,8 @@ Creates a `wrangler.toml` file next to your `config.json` with:
 
 - <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Worker</Terminology> name from `settings.worker_name`.
 - Compatibility date (set to the current date).
-- Account ID (derived from zone info during permission verification).
-- <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">Custom domain</Terminology> routes for the <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>. Two-part domains (e.g., `example.com`) also get a `www.` route.
+- Account ID (derived from zone info during permission verification, or the account picked for a `workers.dev` deploy).
+- <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">Custom domain</Terminology> routes for the <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>. Two-part domains (e.g., `example.com`) also get a `www.` route. With a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, `workers_dev = false` is written too. Without one, `workers_dev = true` takes the place of the routes.
 - Main entry point pointing to `.wrangler/branded-short-links/worker.js`, a small generated file that hands your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> to the built <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> script.
 
 The CLI also writes your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> to `.wrangler/branded-short-links/config.json`, which ships inside the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> bundle instead of environment variables. Cloudflare caps each environment variable at 5 KB, so bundling the <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> lets you keep many thousands of links instead of about 50.
@@ -143,6 +162,8 @@ Confirms the <Terminology title="Binds the whole domain to the Worker so every p
 
 A pending host is normal right after the first deploy, because DNS changes usually take 5 to 15 minutes on Cloudflare DNS. Deploy again later to check. These checks only warn; they never undo the deploy.
 
+Without a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, this step prints the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology>'s address, such as `Worker URL: https://branded-short-links.your-subdomain.workers.dev`, and skips the custom domain checks.
+
 ### 7. Print Summary
 
 Displays a summary of all configured short links with their <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcodes</Terminology>, redirect URLs, HTTP response codes, and attached <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> names.
@@ -158,7 +179,22 @@ The CLI generates <Terminology title="The code on Cloudflare that answers every 
 
 Two-part domains automatically get a `www.` variant. Three-or-more-part domains (subdomains) get a single route.
 
+## No Custom Domain (workers.dev)
+
+You can deploy without owning a domain. Leave `base_domain` out of `config.json` (or leave it blank in the interactive **Settings**), and the <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> answers on its free `workers.dev` address:
+
+```text
+https://<worker_name>.<your-subdomain>.workers.dev
+```
+
+- **Set up the subdomain first.** Each Cloudflare account has one `workers.dev` subdomain, which you set up or change on the **Workers & Pages** page in the dashboard. The deploy reads it before uploading anything. When there is none, the deploy stops with nothing uploaded and says `This Cloudflare account has no workers.dev subdomain yet, so the Worker would have no public address.`, followed by a link to set it up. When Cloudflare can't return it, the deploy also stops before uploading and shows Cloudflare's error.
+- **Short links and app links use this address.** The links summary, the Add Worker QR codes, and the apps all use the `workers.dev` address.
+- **No `www.` address.** The `www.` route needs a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, so it is skipped.
+- **Moving to a domain later.** Add `base_domain` and deploy again. The deploy writes `workers_dev = false`, so the `workers.dev` address stops answering: short links shared with that address stop working. Scan the new Add Worker QR code in each app, because the apps saved the `workers.dev` address.
+
 ## Cloudflare Domain Requirements
+
+These apply when you set a <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>.
 
 - **A registered domain is required.** You can register domains within Cloudflare at cost with no markup via [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/).
 - **<Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">Custom domains</Terminology> only.** The <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> uses <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> <Terminology title="Binds the whole domain to the Worker so every path matches" to="/docs/reference/terminology#cloudflare-and-deploy">custom domains</Terminology> (`custom_domain = true` in the generated routes). Standard <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> routes (`custom_domain = false`) are not supported because the <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> matcher relies on the full path from the domain root.
@@ -174,11 +210,17 @@ npm run dev
 
 This regenerates `wrangler.toml` next to your `config.json` on every run, refreshes the bundled config and <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> entry in `.wrangler/branded-short-links/`, and starts `wrangler dev` with a local upstream. The entry imports the TypeScript source, so both config and code changes are picked up without manual cleanup. You can test your <Terminology title="The /github part of example.com/github" to="/docs/reference/terminology#links-and-routing">shortcode</Terminology> redirects and <Terminology title="What visitors see at the bare root of your domain" to="/docs/reference/terminology#links-and-routing">landing page</Terminology> locally before deploying.
 
+The dev script picks `config.json` the way the CLI does: `--config <path>`, then `--worker <name>`, then the working folder, project root, shared folder, and worker folders. When it finds several, it says which one it uses. `CLOUDFLARE_API_TOKEN` comes from the `.env` beside that `config.json`, then your shell. The local Worker doesn't get that `.env` (with your API token and `BSL_TOKEN_PEPPER`) as bindings; put any local-only values in a `.dev.vars` file instead. To pick a Worker, run the script directly:
+
+```bash
+npm run dev:worker --workspace branded-short-links -- --worker client-a
+```
+
 ## Post-Deploy Verification
 
 After deploying, you can verify your setup:
 
-1. Visit `https://yourdomain.com/` in a browser. You should see the <Terminology title="What visitors see at the bare root of your domain" to="/docs/reference/terminology#links-and-routing">landing page</Terminology> (if no <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback URL</Terminology> is set) or be redirected to the <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback URL</Terminology>.
+1. Visit `https://yourdomain.com/` (or your `workers.dev` address) in a browser. You should see the <Terminology title="What visitors see at the bare root of your domain" to="/docs/reference/terminology#links-and-routing">landing page</Terminology> (if no <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback URL</Terminology> is set) or be redirected to the <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">fallback URL</Terminology>.
 2. Visit `https://yourdomain.com/your-shortcode` and confirm it redirects to the correct destination.
 3. Check your analytics dashboards (<Terminology title="Counts each click as a Google Analytics event" to="/docs/reference/terminology#trackers">GA4</Terminology>, <Terminology title="Records each click as an event in PostHog" to="/docs/reference/terminology#trackers">PostHog</Terminology>, etc.) to confirm <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> events are arriving.
 4. Tail live <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> logs to see redirect and <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">tracker</Terminology> activity:
@@ -187,12 +229,16 @@ After deploying, you can verify your setup:
 npm run tail
 ```
 
+The tail script finds `config.json` the same way as the dev script and asks which Worker to tail when there are several. Pass `-- --worker <name>` or `-- --config <path>` to skip the question. It reads `CLOUDFLARE_API_TOKEN` from the `.env` beside the chosen `config.json`, then your shell, and hands Wrangler the Worker's account ID, so no `wrangler login` is needed. Without a base domain, it picks the account the same way deploy does, but stops instead of asking when the token reaches several accounts.
+
+`npm run tail` uses the same token; the deploy token's Workers Scripts: Edit already covers log streaming. A tail-only token needs just Account > Workers Tail > Read.
+
 ## Redeployment
 
 After changing your <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> (adding links, updating <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">trackers</Terminology>, changing app access, or changing settings), redeploy with the same command:
 
 ```bash
-bsl deploy
+npx branded-short-links deploy
 ```
 
 The CLI regenerates `wrangler.toml` from the current <Terminology title="The one config.json file that holds your whole setup" to="/docs/reference/terminology#config-and-access">config</Terminology> on every deploy, so your changes are always reflected.

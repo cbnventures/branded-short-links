@@ -66,6 +66,18 @@ function buildEventNotification(event: Lib_Notification_BuildEventNotification_E
       break;
     }
 
+    case 'database-error': {
+      title = 'Branded Short Links could not read its database';
+
+      break;
+    }
+
+    case 'token-created': {
+      title = 'Branded Short Links created an access token';
+
+      break;
+    }
+
     case 'test': {
       title = 'Branded Short Links test notification';
 
@@ -93,6 +105,10 @@ function buildEventNotification(event: Lib_Notification_BuildEventNotification_E
 
   if (details['trackerType'] !== undefined) {
     messageLines.push(`Tracker type: ${details['trackerType']}`);
+  }
+
+  if (details['tokenName'] !== undefined && details['tokenRole'] !== undefined) {
+    messageLines.push(`Access token ${details['tokenName']} (${details['tokenRole']}) was created`);
   }
 
   if (details['error'] !== undefined) {
@@ -125,6 +141,8 @@ function buildEventNotification(event: Lib_Notification_BuildEventNotification_E
       ...((details['shortcode'] === undefined) ? {} : { shortcode: details['shortcode'] }),
       ...((details['trackerName'] === undefined) ? {} : { trackerName: details['trackerName'] }),
       ...((details['trackerType'] === undefined) ? {} : { trackerType: details['trackerType'] }),
+      ...((details['tokenName'] === undefined) ? {} : { tokenName: details['tokenName'] }),
+      ...((details['tokenRole'] === undefined) ? {} : { tokenRole: details['tokenRole'] }),
       ...((details['error'] === undefined) ? {} : { error: details['error'] }),
       suppressed,
     },

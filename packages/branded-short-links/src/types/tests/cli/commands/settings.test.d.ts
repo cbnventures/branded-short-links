@@ -39,6 +39,15 @@ export type Tests_Cli_Commands_Settings_GetSettings_ReturnsCorrectShowResponseOu
 export type Tests_Cli_Commands_Settings_GetSettings_ReturnsTheSettingsObject_Settings = Lib_Schema_Config['settings'];
 
 /**
+ * Tests - CLI - Commands - Settings - Settings In Database Mode - Reads And Updates Settings Without Adding Links Or Trackers.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_TempDir = string;
+
+export type Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_ConfigPath = string;
+
+/**
  * Tests - CLI - Commands - Settings - Update Settings - Does Not Affect Other Config Sections.
  *
  * @since 2.0.0

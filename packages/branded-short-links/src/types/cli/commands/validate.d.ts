@@ -1,6 +1,24 @@
 import type { z } from 'zod';
 
-import type { Lib_Schema_Config } from '../../lib/schema.d.ts';
+import type { Lib_Schema_Config, Lib_Schema_DatabaseConfig } from '../../lib/schema.d.ts';
+
+/**
+ * CLI - Commands - Validate - Reserved App Path Regex.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_Validate_ReservedAppPathRegex = RegExp;
+
+/**
+ * CLI - Commands - Validate - Get Short Key Warnings.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath = string;
+
+export type Cli_Commands_Validate_GetShortKeyWarnings_Returns = string[];
+
+export type Cli_Commands_Validate_GetShortKeyWarnings_ParseResult = z.ZodSafeParseResult<Lib_Schema_Config>;
 
 /**
  * CLI - Commands - Validate.
@@ -14,6 +32,10 @@ export type Cli_Commands_Validate_ValidateConfig_Returns = Cli_Commands_Validate
 export type Cli_Commands_Validate_ValidateConfig_Errors = string[];
 
 export type Cli_Commands_Validate_ValidateConfig_Raw = unknown;
+
+export type Cli_Commands_Validate_ValidateConfig_DatabaseParseResult = z.ZodSafeParseResult<Lib_Schema_DatabaseConfig>;
+
+export type Cli_Commands_Validate_ValidateConfig_DatabaseNotifierNames = string[];
 
 export type Cli_Commands_Validate_ValidateConfig_ParseResult = z.ZodSafeParseResult<Lib_Schema_Config>;
 

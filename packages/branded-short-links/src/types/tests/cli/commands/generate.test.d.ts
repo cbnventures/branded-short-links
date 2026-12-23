@@ -1,4 +1,4 @@
-import type { Lib_Schema_Config } from '../../../lib/schema.d.ts';
+import type { Lib_Schema_Config, Lib_Schema_DatabaseConfig } from '../../../lib/schema.d.ts';
 
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml.
@@ -27,6 +27,13 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_ConfigContent = str
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_Output = string;
 
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline_EndsWithNewline = boolean;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Keeps Workers Dev Off When A Base Domain Is Set.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_KeepsWorkersDevOffWhenABaseDomainIsSet_Output = string;
 
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Output Contains Name Branded Short Links.
@@ -89,6 +96,15 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBas
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBaseDomainForRootDomain_Output = string;
 
 /**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Turns On Workers Dev And Writes No Routes Without A Base Domain.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_WorkersDevConfig = Lib_Schema_Config & {};
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_Output = string;
+
+/**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Writes Email Binding For Email Notifiers.
  *
  * @since 2.2.0
@@ -128,3 +144,55 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndA
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_WorkerEntryPath = string;
 
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndAnEntryThatImportsTheWorker_ExpectedImport = string;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_TempDir = string | undefined;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_ConfigPath = string | undefined;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_DatabaseConfig = Lib_Schema_DatabaseConfig & {};
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Adds The Failed Sign In Rate Limit With A Namespace For This Worker.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_Output = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_NamespaceId = string;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Binds Both Databases With Their Migrations And Adds A Daily Cron.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BindsBothDatabasesWithTheirMigrationsAndAddsADailyCron_Output = string;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Bundles Only The Settings And Notifiers.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BundlesOnlyTheSettingsAndNotifiers_BundledConfig = Record<string, unknown>;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Never Bundles The Terminal Access Key.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_ConfigWithCliAccess = Record<string, unknown>;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_BundledText = string;
+
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_TomlText = string;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Refuses Database Mode Without The Database Ids.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_RefusesDatabaseModeWithoutTheDatabaseIds_TomlPath = string;

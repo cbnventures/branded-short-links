@@ -10,6 +10,7 @@ import {
   afterAll, afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
+import { resetTrackedWorkerEnv } from '../../../cli/commands/config-io.js';
 import { deploy } from '../../../cli/commands/deploy.js';
 import { interactiveMenu } from '../../../cli/menu/interactive.js';
 
@@ -38,15 +39,23 @@ import type {
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_DeploysAndReportsAFailedDeploy_ErrorSpy,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_EditsAndRemovesLinks_Saved,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_EditsEveryTrackerTypeWithItsSavedValuesAsDefaults_Saved,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_KeepsDatabaseModeSettingsAndLeavesTheWorkerNameAlone_Saved,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_LeavesTrackersAloneWhenAPromptIsCancelled_Before,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_LeavesTrackersAloneWhenAPromptIsCancelled_ErrorSpy,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_PicksAConfigWhenSeveralAreFound_Saved,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTheBaseDomainWhenItIsLeftBlank_Saved,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTrackersOnlyAfterConfirmation_Saved,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SaysWhenThereIsNothingToEditOrRemove_WarnSpy,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SetsTheRootPageAndFallbackUrl_InfoSpy,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SetsTheRootPageAndFallbackUrl_Saved,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalAppData,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalXdg,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedXdgDir,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_StopsSettingsWhenTheConfigIsMissingOrAPromptIsCancelled_ErrorSpy,
   Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_DefaultPath,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalCwd,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalXdg,
+  Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_TempHome,
   Tests_Cli_Menu_InteractiveFlows_MissingDir,
   Tests_Cli_Menu_InteractiveFlows_PrimaryDir,
   Tests_Cli_Menu_InteractiveFlows_Prompts_PromptsDefault,
@@ -223,8 +232,20 @@ afterAll(() => {
 });
 
 describe('interactiveMenu', () => {
+  let sharedXdgDir: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedXdgDir = '';
+  let sharedOriginalXdg: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalXdg = undefined;
+  let sharedOriginalAppData: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedOriginalAppData = undefined;
+
   beforeEach(() => {
     vi.clearAllMocks();
+
+    sharedXdgDir = mkdtempSync(join(tmpdir(), 'bsl-menu-xdg-'));
+    sharedOriginalXdg = process.env['XDG_CONFIG_HOME'];
+    sharedOriginalAppData = process.env['APPDATA'];
+
+    // Keep config and .env lookups inside a temp folder, never the real home.
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', sharedXdgDir);
+    Reflect.set(process.env, 'APPDATA', sharedXdgDir);
 
     vi.spyOn(Logger, 'info').mockImplementation(() => undefined);
 
@@ -240,14 +261,33 @@ describe('interactiveMenu', () => {
   });
 
   afterEach(() => {
+    resetTrackedWorkerEnv();
+
     vi.restoreAllMocks();
+
+    if (sharedOriginalXdg === undefined) {
+      Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+    } else {
+      Reflect.set(process.env, 'XDG_CONFIG_HOME', sharedOriginalXdg);
+    }
+
+    if (sharedOriginalAppData === undefined) {
+      Reflect.deleteProperty(process.env, 'APPDATA');
+    } else {
+      Reflect.set(process.env, 'APPDATA', sharedOriginalAppData);
+    }
+
+    rmSync(sharedXdgDir, {
+      force: true,
+      recursive: true,
+    });
 
     return;
   });
 
   it('picks a config when several are found', async () => {
     answerPrompts([
-      { dir: secondaryDir },
+      { target: join(secondaryDir, 'config.json') },
       { action: 'settings' },
       {
         worker_name: [
@@ -257,11 +297,12 @@ describe('interactiveMenu', () => {
       },
       {
         base_domain: [
-          '',
+          'Not A Domain',
           'links.example.org',
         ],
       },
       { show_response_output: true },
+      { link_storage: 'config' },
       { action: 'exit' },
     ]);
 
@@ -288,7 +329,7 @@ describe('interactiveMenu', () => {
 
     expect(validationMessages).toEqual([
       'Worker name is required',
-      'Base domain is required',
+      'Enter a domain like go.example.com, or leave it blank to use workers.dev',
     ]);
 
     answerPrompts([{}]);
@@ -298,22 +339,45 @@ describe('interactiveMenu', () => {
       secondaryDir,
     ]);
 
-    expect(prompts).toHaveBeenCalledTimes(7);
+    expect(prompts).toHaveBeenCalledTimes(8);
 
     return;
   });
 
   it('uses the default config folder when none was found', async () => {
-    const defaultPath: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_DefaultPath = join(Bootstrap.getConfigDir('branded-short-links'), 'config.json');
+    const tempHome: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_TempHome = mkdtempSync(join(tmpdir(), 'bsl-menu-default-'));
+    const originalXdg: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalXdg = process.env['XDG_CONFIG_HOME'];
+    const originalCwd: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_OriginalCwd = process.cwd();
 
-    answerPrompts([
-      { action: 'deploy' },
-      {},
-    ]);
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', tempHome);
 
-    await interactiveMenu([]);
+    process.chdir(tempHome);
 
-    expect(deploy).toHaveBeenCalledWith(defaultPath, true);
+    try {
+      const defaultPath: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_UsesTheDefaultConfigFolderWhenNoneWasFound_DefaultPath = join(Bootstrap.getConfigSubdir('branded-short-links', 'default'), 'config.json');
+
+      answerPrompts([
+        { action: 'deploy' },
+        {},
+      ]);
+
+      await interactiveMenu([]);
+
+      expect(deploy).toHaveBeenCalledWith(defaultPath, true);
+    } finally {
+      process.chdir(originalCwd);
+
+      if (originalXdg === undefined) {
+        Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+      } else {
+        Reflect.set(process.env, 'XDG_CONFIG_HOME', originalXdg);
+      }
+
+      rmSync(tempHome, {
+        force: true,
+        recursive: true,
+      });
+    }
 
     return;
   });
@@ -1018,6 +1082,70 @@ describe('interactiveMenu', () => {
     const saved: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTrackersOnlyAfterConfirmation_Saved = savedConfig(primaryDir);
 
     expect(saved['trackers'].map((tracker) => tracker['name'])).toEqual(['FB']);
+
+    return;
+  });
+
+  it('keeps Database mode settings and leaves the Worker name alone', async () => {
+    writeFileSync(join(primaryDir, 'config.json'), JSON.stringify({
+      notifiers: [],
+      settings: {
+        worker_name: 'branded-short-links',
+        base_domain: 'go.example.com',
+        show_response_output: false,
+        mode: 'database',
+      },
+    }));
+
+    answerPrompts([
+      { action: 'settings' },
+      { base_domain: 'links.example.org' },
+      { show_response_output: true },
+      { link_storage: 'database' },
+      { action: 'exit' },
+    ]);
+
+    await interactiveMenu([primaryDir]);
+
+    const saved: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_KeepsDatabaseModeSettingsAndLeavesTheWorkerNameAlone_Saved = savedConfig(primaryDir);
+
+    expect(saved).toEqual({
+      notifiers: [],
+      settings: {
+        worker_name: 'branded-short-links',
+        base_domain: 'links.example.org',
+        show_response_output: true,
+        mode: 'database',
+      },
+    });
+
+    expect(initialValues).toMatchObject({ link_storage: 1 });
+
+    expect(Logger['info']).toHaveBeenCalledWith('The Worker name can\'t change in Database mode, because its databases are named after it.');
+
+    return;
+  });
+
+  it('removes the base domain when it is left blank', async () => {
+    answerPrompts([
+      { action: 'settings' },
+      { worker_name: 'branded-short-links' },
+      { base_domain: '   ' },
+      { show_response_output: false },
+      { link_storage: 'config' },
+      { action: 'exit' },
+    ]);
+
+    await interactiveMenu([primaryDir]);
+
+    const saved: Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTheBaseDomainWhenItIsLeftBlank_Saved = savedConfig(primaryDir);
+
+    expect(saved['settings']).toEqual({
+      worker_name: 'branded-short-links',
+      show_response_output: false,
+    });
+
+    expect(Logger['info']).toHaveBeenCalledWith('Leave the base domain blank to use the free workers.dev address Cloudflare gives your Worker.');
 
     return;
   });

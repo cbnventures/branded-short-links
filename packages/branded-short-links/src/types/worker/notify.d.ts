@@ -11,6 +11,13 @@ import type {
  * @since 2.2.0
  */
 /**
+ * Worker - Notify - Database Error Rate Limit Milliseconds.
+ *
+ * @since UNRELEASED
+ */
+export type Worker_Notify_DatabaseErrorRateLimitMilliseconds = number;
+
+/**
  * Worker - Notify - Rate Limits.
  *
  * @since 2.2.0
@@ -70,6 +77,8 @@ export type Worker_Notify_SendEventNotification_SelectedNotifiers = Array<Lib_Sc
 export type Worker_Notify_SendEventNotification_Events = Shared_NotificationEvent[] | readonly Shared_NotificationEvent[];
 
 export type Worker_Notify_SendEventNotification_Suppressed = number;
+
+export type Worker_Notify_SendEventNotification_RateLimitMilliseconds = number;
 
 export type Worker_Notify_SendEventNotification_CurrentRateLimit_SentAt = number;
 
