@@ -4,6 +4,7 @@
 
 ### ADDED
 - The links list warns when Cloudflare's security rules block the session check before it reaches the Worker, like the Apple app does.
+- The link page shows Clicks after the short link card, with the key changed card on top, like the Apple app does.
 
 ## 2.2.3 (13) - 2026-12-06
 
