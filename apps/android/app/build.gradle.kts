@@ -29,7 +29,7 @@ val uploadSigningConfigured = listOf(
 
 android {
   namespace = "io.cbnventures.brandedshortlinks"
-  compileSdk = 36
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "io.cbnventures.brandedshortlinks"
