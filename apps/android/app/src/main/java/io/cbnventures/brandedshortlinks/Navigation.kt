@@ -290,11 +290,6 @@ public fun MainNavigation(
                     SettingsScreen(
                         deploymentState = deploymentState,
                         onBack = { backStack.remove(SettingsKey) },
-                        onShowWorker = { workerId ->
-                            viewModel.selectWorker(workerId)
-
-                            popToLinks(backStack)
-                        },
                         onRemoveWorker = { worker ->
                             if (deploymentState.workers.size == 1) {
                                 popToLinks(backStack)

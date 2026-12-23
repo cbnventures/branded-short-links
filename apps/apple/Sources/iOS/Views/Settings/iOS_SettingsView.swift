@@ -16,8 +16,8 @@ internal struct iOS_SettingsView: View {
     ///
     /// Settings View - Deployment store.
     ///
-    /// Shared store that supplies the Workers and switches, removes, or ends
-    /// the demo.
+    /// Shared store that supplies the Workers and removes them or ends the
+    /// demo.
     ///
     /// - Since: 2.2.0
     ///
@@ -26,8 +26,8 @@ internal struct iOS_SettingsView: View {
     ///
     /// Settings View - Dismiss.
     ///
-    /// Closes the sheet after picking a Worker, or before the last Worker
-    /// goes so the Add Worker screen appears without the sheet on top. People
+    /// Closes the sheet before the last Worker goes, so the Add Worker screen
+    /// appears without the sheet on top, and after Exit Demo. People
     /// otherwise close it by swiping down.
     ///
     /// - Since: 2.2.0
@@ -179,8 +179,8 @@ internal struct iOS_SettingsView: View {
     ///
     /// Settings View - Workers section.
     ///
-    /// Each added Worker, checked on the one showing and opening its Worker
-    /// page, followed by Add Worker, or the demo followed by Exit Demo.
+    /// Each added Worker, opening its Worker page, followed by Add Worker,
+    /// or the demo followed by Exit Demo.
     ///
     /// - Since: 2.2.0
     ///
@@ -210,15 +210,12 @@ internal struct iOS_SettingsView: View {
                     NavigationLink {
                         iOS_WorkerDetailView(
                             worker: worker,
-                            onShowLinks: {
-                                self.showWorker(worker);
-                            },
                             onRemove: {
                                 self.removeWorker(worker);
                             }
                         );
                     } label: {
-                        WorkerRowView(worker: worker, isShowing: worker.id == self.deploymentStore.selectedWorkerID);
+                        WorkerRowView(worker: worker);
                     };
                 }
 
@@ -233,22 +230,6 @@ internal struct iOS_SettingsView: View {
                 Text("Tap a Worker to see its details or remove it. Removing a Worker deletes its access key from all your Apple devices through iCloud Keychain.");
             }
         }
-    }
-
-    ///
-    /// Settings View - Show worker.
-    ///
-    /// Switches the links screen to the picked Worker and closes the sheet so
-    /// its links are in view.
-    ///
-    /// - Parameter worker: Worker.
-    ///
-    /// - Since: 2.2.0
-    ///
-    private func showWorker(_ worker: DeploymentCredentials) {
-        self.deploymentStore.selectWorker(worker.id);
-
-        self.dismiss();
     }
 
     ///
@@ -433,8 +414,8 @@ private struct SettingsVersionRow: View {
 ///
 /// Worker Row View.
 ///
-/// One row of the Workers list: the Worker's host over its username, with a
-/// checkmark on the Worker showing.
+/// One row of the Workers list: the Worker's host over its username. The
+/// Worker name menu in the links header shows which Worker is open.
 ///
 /// - Since: 2.2.0
 ///
@@ -449,43 +430,21 @@ private struct WorkerRowView: View {
     fileprivate let worker: DeploymentCredentials;
 
     ///
-    /// Worker Row View - Is showing.
-    ///
-    /// Whether the links screen is showing this Worker, which adds the
-    /// checkmark.
-    ///
-    /// - Since: 2.2.0
-    ///
-    fileprivate let isShowing: Bool;
-
-    ///
     /// Worker Row View - Body.
     ///
-    /// Stacks the host over the username on the leading side, with the
-    /// checkmark on the trailing side.
+    /// Stacks the host over the username on the leading side.
     ///
     /// - Since: 2.2.0
     ///
     fileprivate var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: self.worker.deploymentHost)
-                    .foregroundStyle(Color.primary);
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: self.worker.deploymentHost)
+                .foregroundStyle(Color.primary);
 
-                Text(verbatim: self.worker.username)
-                    .font(.caption)
-                    .foregroundStyle(Color.secondary);
-            }
-
-            Spacer(minLength: 8);
-
-            if self.isShowing {
-                Image(systemName: "checkmark")
-                    .foregroundStyle(.tint)
-                    .accessibilityLabel("Showing");
-            }
+            Text(verbatim: self.worker.username)
+                .font(.caption)
+                .foregroundStyle(Color.secondary);
         }
-        .contentShape(Rectangle());
     }
 }
 

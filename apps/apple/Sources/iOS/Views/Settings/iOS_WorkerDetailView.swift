@@ -5,9 +5,9 @@ import UIKit;
 /// Worker Detail View.
 ///
 /// Page opened from a Worker row in Settings, laid out like the system's own
-/// account and network pages: the Worker's mark and name, a Show Links row
-/// when another Worker is on screen, its domain and username, its status
-/// when it is the one shown, and Remove Worker as red text in its own group.
+/// account and network pages: the Worker's mark and name, its domain and
+/// username, its status when it is the one shown, and Remove Worker as red
+/// text in its own group. Switching Workers stays in the links header.
 ///
 /// - Since: 2.2.0
 ///
@@ -69,15 +69,6 @@ internal struct iOS_WorkerDetailView: View {
     /// - Since: 2.2.0
     ///
     internal let worker: DeploymentCredentials;
-
-    ///
-    /// Worker Detail View - On show links.
-    ///
-    /// Switches the links screen to this Worker and closes Settings.
-    ///
-    /// - Since: 2.2.0
-    ///
-    internal let onShowLinks: () -> Void;
 
     ///
     /// Worker Detail View - On remove.
@@ -144,18 +135,6 @@ internal struct iOS_WorkerDetailView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0));
 
-            if !self.isCurrent {
-                Section {
-                    Button {
-                        self.onShowLinks();
-                    } label: {
-                        Label("Show Links", systemImage: "link")
-                            .foregroundStyle(BrandPalette.accent);
-                    }
-                    .accessibilityIdentifier("worker_detail_show_links");
-                }
-            }
-
             Section {
                 self.domainRow;
 
@@ -210,8 +189,7 @@ internal struct iOS_WorkerDetailView: View {
     /// Worker Detail View - Header.
     ///
     /// The app's mark over the Worker's name, with the domain under it when
-    /// the name came from the Worker, and a "Currently Shown" pill on the
-    /// Worker on screen.
+    /// the name came from the Worker.
     ///
     /// - Since: 2.2.0
     ///
@@ -230,20 +208,6 @@ internal struct iOS_WorkerDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(Color.secondary)
                     .padding(.top, 2);
-            }
-
-            if self.isCurrent {
-                HStack(spacing: 5) {
-                    Image(systemName: "checkmark.circle.fill");
-
-                    Text("Currently Shown");
-                }
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(BrandPalette.accent)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(BrandPalette.tonalFill))
-                .padding(.top, 10);
             }
         }
         .frame(maxWidth: .infinity)

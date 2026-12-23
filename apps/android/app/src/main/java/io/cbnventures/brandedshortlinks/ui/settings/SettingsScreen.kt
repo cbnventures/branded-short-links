@@ -2,7 +2,6 @@ package io.cbnventures.brandedshortlinks.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -23,12 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,7 +49,6 @@ import kotlinx.coroutines.launch
  *
  * @param deploymentState - Deployment state.
  * @param onBack - On back.
- * @param onShowWorker - On show worker.
  * @param onRemoveWorker - On remove worker.
  * @param onAddWorker - On add worker.
  * @param onExitDemo - On exit demo.
@@ -66,7 +64,6 @@ import kotlinx.coroutines.launch
 public fun SettingsScreen(
     deploymentState: DeploymentState,
     onBack: () -> Unit,
-    onShowWorker: (String) -> Unit,
     onRemoveWorker: (DeploymentCredentials) -> Unit,
     onAddWorker: () -> Unit,
     onExitDemo: () -> Unit,
@@ -113,7 +110,6 @@ public fun SettingsScreen(
 
                 WorkersSection(
                     deploymentState = deploymentState,
-                    onShowWorker = onShowWorker,
                     onRequestRemoval = { worker -> workerPendingRemoval = worker },
                     onAddWorker = onAddWorker,
                     onExitDemo = onExitDemo,
@@ -211,11 +207,11 @@ public fun SettingsScreen(
 /**
  * Workers Section.
  *
- * Lists the added Workers with the showing one checked and a remove button
- * each, or the demo summary with Exit Demo while the demo is on.
+ * Lists the added Workers with a remove button each, or the demo summary
+ * with Exit Demo while the demo is on. Switching Workers stays in the links
+ * header.
  *
  * @param deploymentState - Deployment state.
- * @param onShowWorker - On show worker.
  * @param onRequestRemoval - On request removal.
  * @param onAddWorker - On add worker.
  * @param onExitDemo - On exit demo.
@@ -226,7 +222,6 @@ public fun SettingsScreen(
 @Composable
 private fun WorkersSection(
     deploymentState: DeploymentState,
-    onShowWorker: (String) -> Unit,
     onRequestRemoval: (DeploymentCredentials) -> Unit,
     onAddWorker: () -> Unit,
     onExitDemo: () -> Unit,
@@ -262,30 +257,18 @@ private fun WorkersSection(
         footer = stringResource(R.string.settings_workers_footer),
     ) {
         for (worker in deploymentState.workers) {
-            val isShowing = worker.id == deploymentState.selectedWorkerId
-
             SectionRow(
                 headline = worker.deploymentHost,
+                modifier = Modifier.semantics(mergeDescendants = true) {},
                 supporting = worker.username,
                 trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (isShowing) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_check),
-                                contentDescription = stringResource(R.string.worker_showing),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-
-                        IconButton(onClick = { onRequestRemoval(worker) }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_delete),
-                                contentDescription = stringResource(R.string.action_remove_named_worker, worker.deploymentHost),
-                            )
-                        }
+                    IconButton(onClick = { onRequestRemoval(worker) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = stringResource(R.string.action_remove_named_worker, worker.deploymentHost),
+                        )
                     }
                 },
-                onClick = { onShowWorker(worker.id) },
             )
         }
 

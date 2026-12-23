@@ -3,9 +3,9 @@ import SwiftUI;
 ///
 /// macOS Workers Pane.
 ///
-/// Settings pane for the added Workers: the one showing in the main window
-/// with its address, name, username, and link count, every added Worker with
-/// Remove, and Add Worker, or Exit Demo during the demo.
+/// Settings pane for the added Workers: every added Worker with Details…
+/// and Remove, and Add Worker, or Exit Demo during the demo. Switching
+/// Workers stays in the main window.
 ///
 /// - Since: 2.2.0
 ///
@@ -38,6 +38,15 @@ internal struct MacOS_WorkersPane: View {
     /// - Since: 2.2.0
     ///
     @State private var isShowingAddWorker: Bool = false;
+
+    ///
+    /// macOS Workers Pane - Worker showing details.
+    ///
+    /// Worker whose details sheet is open, set by its Details… button.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var workerShowingDetails: DeploymentCredentials? = nil;
 
     ///
     /// macOS Workers Pane - Removal confirmation binding.
@@ -79,8 +88,8 @@ internal struct MacOS_WorkersPane: View {
     ///
     /// macOS Workers Pane - Body.
     ///
-    /// Shows the demo section during the demo, or the Worker on screen, the
-    /// Workers list, and Add Worker, in a grouped form.
+    /// Shows the demo section during the demo, or the Workers list and Add
+    /// Worker, in a grouped form.
     ///
     /// - Since: 2.2.0
     ///
@@ -89,10 +98,6 @@ internal struct MacOS_WorkersPane: View {
             if self.deploymentStore.isDemo {
                 self.demoSection;
             } else {
-                if self.deploymentStore.selectedWorker != nil {
-                    self.showingSection;
-                }
-
                 self.workersSection;
             }
         }
@@ -110,48 +115,17 @@ internal struct MacOS_WorkersPane: View {
         .sheet(isPresented: self.$isShowingAddWorker) {
             MacOS_AddWorkerView(isFirstWorker: false)
                 .environmentObject(self.deploymentStore);
-        };
-    }
-
-    ///
-    /// macOS Workers Pane - Showing section.
-    ///
-    /// Address, Worker name, username, link count, and last update of the
-    /// Worker in the main window, skipping anything not known yet.
-    ///
-    /// - Since: 2.2.0
-    ///
-    @ViewBuilder
-    private var showingSection: some View {
-        Section("Showing") {
-            if let deploymentDisplayHost = self.deploymentStore.deploymentDisplayHost {
-                LabeledContent("Address", value: deploymentDisplayHost);
-            }
-
-            if let deployment = self.deploymentStore.deployment {
-                LabeledContent("Name", value: deployment.name);
-            }
-
-            if let selectedWorkerUsername = self.deploymentStore.selectedWorkerUsername {
-                LabeledContent("Username", value: selectedWorkerUsername);
-            }
-
-            if self.deploymentStore.hasLoadedLinks {
-                LabeledContent("Links", value: self.deploymentStore.linkCountLabel);
-            }
-
-            if let lastUpdatedLabel = self.deploymentStore.lastUpdatedLabel {
-                Text(verbatim: lastUpdatedLabel)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary);
-            }
         }
+        .sheet(item: self.$workerShowingDetails) { worker in
+            MacOS_WorkerDetailsSheet(worker: worker)
+                .environmentObject(self.deploymentStore);
+        };
     }
 
     ///
     /// macOS Workers Pane - Workers section.
     ///
-    /// Each added Worker with a Remove button, followed by Add Worker and a
+    /// Each added Worker with Details… and Remove…, followed by Add Worker and a
     /// note that removing deletes the saved access key.
     ///
     /// - Since: 2.2.0
@@ -176,16 +150,16 @@ internal struct MacOS_WorkersPane: View {
 
                     Spacer(minLength: 8);
 
-                    if worker.id == self.deploymentStore.selectedWorkerID {
-                        Text("Showing")
-                            .font(.caption)
-                            .foregroundStyle(.secondary);
-                    }
+                    Button("Details…") {
+                        self.workerShowingDetails = worker;
+                    };
 
                     Button("Remove…", role: .destructive) {
                         self.workerPendingRemoval = worker;
                     };
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text(verbatim: worker.deploymentHost));
             }
 
             Button("Add Worker…") {

@@ -105,7 +105,6 @@
     <string name="demo_banner_message">Sample links on this device. Nothing is sent over the network.</string>
     <string name="refresh_issue_title">Couldn\'t Refresh</string>
     <string name="workers_title">Workers</string>
-    <string name="worker_showing">Showing</string>
     <plurals name="link_count">
         <item quantity="one">%1$d Link</item>
         <item quantity="other">%1$d Links</item>
