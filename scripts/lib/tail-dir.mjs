@@ -12,7 +12,7 @@ import { join } from 'node:path';
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function createTailDir(scriptName) {
   const tailDir = mkdtempSync(join(tmpdir(), 'bsl-tail-'));
@@ -32,7 +32,7 @@ export function createTailDir(scriptName) {
  *
  * @returns {void}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function removeTailDir(tailDir) {
   if (tailDir === undefined) {
@@ -58,7 +58,7 @@ export function removeTailDir(tailDir) {
  *
  * @returns {void}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function removeTailDirOnClose(child, tailDir) {
   child.once('close', () => removeTailDir(tailDir));

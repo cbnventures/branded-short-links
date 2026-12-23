@@ -5,7 +5,7 @@ import SwiftUI;
 ///
 /// "Mode" (Database or Config, or Demo) and, in Database mode, "Role".
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct WorkerModeRows: View {
     ///
@@ -13,7 +13,7 @@ internal struct WorkerModeRows: View {
     ///
     /// Shared store holding the mode and role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -22,7 +22,7 @@ internal struct WorkerModeRows: View {
     ///
     /// The rows, or nothing before the mode is known.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if self.deploymentStore.isDemo {

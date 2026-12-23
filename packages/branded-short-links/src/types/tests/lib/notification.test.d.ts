@@ -41,6 +41,6 @@ export type Tests_Lib_Notification_NotificationFormatting_FormatsEmailThroughThe
 /**
  * Tests - Lib - Notification - Notification Formatting - Names A Created Access Token And Its Role.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Notification_NotificationFormatting_NamesACreatedAccessTokenAndItsRole_Returns = void;

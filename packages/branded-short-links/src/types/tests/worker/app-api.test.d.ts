@@ -80,7 +80,7 @@ export type Tests_Worker_AppApi_HandleAppLinksRequest_UsesAGenericAuthentication
 /**
  * Tests - Worker - App API - Handle App Links Request - Uses The Workers Dev Host The Request Reached When No Base Domain Is Set.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApi_HandleAppLinksRequest_UsesTheWorkersDevHostTheRequestReachedWhenNoBaseDomainIsSet_WorkersDevConfig = Lib_Schema_Config & {};
 

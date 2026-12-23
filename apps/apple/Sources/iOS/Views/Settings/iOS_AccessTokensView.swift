@@ -7,7 +7,7 @@ import SwiftUI;
 /// role, and the last day each was used, with New Token and Revoke. The
 /// token in use is marked "This device".
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_AccessTokensView: View {
     ///
@@ -15,7 +15,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Shared store whose editor reads and changes tokens.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -24,7 +24,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Shared store passed into the New Token sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -33,7 +33,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Loaded tokens, or nil before the first load.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var tokens: [DeploymentAccessToken]? = nil;
 
@@ -42,7 +42,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Why the tokens couldn't load or the last revoke failed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -52,7 +52,7 @@ internal struct iOS_AccessTokensView: View {
     /// Session the New Token sheet was opened for, or nil while it is
     /// closed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var newTokenSessionID: DeploymentSessionID? = nil;
 
@@ -61,7 +61,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// The token the revoke confirmation asks about.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var tokenPendingRevoke: DeploymentAccessToken? = nil;
 
@@ -71,7 +71,7 @@ internal struct iOS_AccessTokensView: View {
     /// Session the pending token was shown in. Revoke sends nothing to any
     /// other.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var revokeSessionID: DeploymentSessionID? = nil;
 
@@ -81,7 +81,7 @@ internal struct iOS_AccessTokensView: View {
     /// Whether editing is unlocked, or the demo is open. Checked while
     /// drawing, so a refund locks the screen at once.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -94,7 +94,7 @@ internal struct iOS_AccessTokensView: View {
     /// another Worker opens, the demo ends, editing locks, or the role
     /// changes, which closes the confirmation.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isRevokeAllowed: Bool {
         guard let revokeSessionID = self.revokeSessionID else {
@@ -110,7 +110,7 @@ internal struct iOS_AccessTokensView: View {
     /// What revoking does. Revoking this device's own token warns that it
     /// signs this device out.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var revokeMessage: String {
         if let tokenPendingRevoke = self.tokenPendingRevoke, self.deploymentStore.isThisDevice(tokenPendingRevoke) {
@@ -125,7 +125,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Presents the confirmation while a token is pending.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var revokeBinding: Binding<Bool> {
         return Binding(
@@ -146,7 +146,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// "Revoke team-laptop?"
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var revokeTitle: String {
         guard let tokenPendingRevoke = self.tokenPendingRevoke else {
@@ -161,7 +161,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// The list, or the locked state while editing isn't unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if self.isUnlocked {
@@ -177,7 +177,7 @@ internal struct iOS_AccessTokensView: View {
     /// The list with New Token in the toolbar. Revoke is a swipe action and
     /// a context menu item; it asks first with a confirmation dialog.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var list: some View {
         List {
@@ -267,7 +267,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// - Parameter token: Token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func askToRevoke(_ token: DeploymentAccessToken) {
         self.revokeSessionID = self.deploymentStore.sessionID;
@@ -279,7 +279,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// Reads the tokens.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() async {
         guard let editor = self.deploymentStore.editor else {
@@ -304,7 +304,7 @@ internal struct iOS_AccessTokensView: View {
     ///
     /// - Parameter token: Token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func revoke(_ token: DeploymentAccessToken) {
         guard let revokeSessionID = self.revokeSessionID else {
@@ -335,7 +335,7 @@ internal struct iOS_AccessTokensView: View {
 /// Name, "This device" when it is the token in use, the last-used day, and
 /// a role badge.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_AccessTokenRow: View {
     ///
@@ -343,7 +343,7 @@ private struct iOS_AccessTokenRow: View {
     ///
     /// Token shown.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let token: DeploymentAccessToken;
 
@@ -352,7 +352,7 @@ private struct iOS_AccessTokenRow: View {
     ///
     /// Whether to mark the token "This device".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let isThisDevice: Bool;
 
@@ -361,7 +361,7 @@ private struct iOS_AccessTokenRow: View {
     ///
     /// The texts on the leading side and the role badge on the trailing side.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         HStack(spacing: 12) {
@@ -390,7 +390,7 @@ private struct iOS_AccessTokenRow: View {
 ///
 /// A token's role in a small capsule.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_RoleBadge: View {
     ///
@@ -398,7 +398,7 @@ private struct iOS_RoleBadge: View {
     ///
     /// Role shown.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let role: DeploymentRole;
 
@@ -407,7 +407,7 @@ private struct iOS_RoleBadge: View {
     ///
     /// The role's name on a tonal capsule.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         Text(verbatim: self.role.title)
@@ -426,7 +426,7 @@ private struct iOS_RoleBadge: View {
 /// sheet, the new key shown once with Copy, Share, and a QR code that adds
 /// the Worker on another device.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_NewAccessTokenView: View {
     ///
@@ -434,7 +434,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Session the form was opened for. Create sends nothing to any other.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let sessionID: DeploymentSessionID;
 
@@ -443,7 +443,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Runs after the token is created, so the list reloads.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let onCreate: () -> Void;
 
@@ -452,7 +452,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Shared store that creates the token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -461,7 +461,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Shared store checked again when Create is pressed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -471,7 +471,7 @@ internal struct iOS_NewAccessTokenView: View {
     /// Host of the Worker the token was created on, kept so the setup link
     /// and QR code point at it even if another Worker opens meanwhile.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var createdHost: String = "";
 
@@ -480,7 +480,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Closes the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -489,7 +489,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Name and role as chosen.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var draft: AccessTokenDraft = AccessTokenDraft();
 
@@ -498,7 +498,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Whether Create is in progress.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isCreating: Bool = false;
 
@@ -507,7 +507,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// A name problem or the Worker's answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var formIssue: String? = nil;
 
@@ -516,7 +516,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// The new token and its key, shown once.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var createdToken: CreatedAccessToken? = nil;
 
@@ -525,7 +525,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// The form, or the created state.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         NavigationStack {
@@ -569,7 +569,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Host of the open Worker, kept when the token is created.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var deploymentHost: String {
         if let selectedWorker = self.deploymentStore.selectedWorker {
@@ -584,7 +584,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Name, then the three roles, each with one line of description.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var form: some View {
         Form {
@@ -632,7 +632,7 @@ internal struct iOS_NewAccessTokenView: View {
     ///
     /// Checks the name, then creates the token and shows its key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func create() {
         if let nameIssue = self.draft.nameIssue {
@@ -670,7 +670,7 @@ internal struct iOS_NewAccessTokenView: View {
 /// The new key, shown once, in the long bsl_ format wrapped to fit, with
 /// Copy, Share, and a QR code for adding the Worker on another device.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_CreatedAccessTokenView: View {
     ///
@@ -678,7 +678,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// The token and its key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let createdToken: CreatedAccessToken;
 
@@ -687,7 +687,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// Host for the add-worker link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let deploymentHost: String;
 
@@ -696,7 +696,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// Whether Copy was just used.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isCopied: Bool = false;
 
@@ -706,7 +706,7 @@ private struct iOS_CreatedAccessTokenView: View {
     /// Counts copies, so each one plays the haptic and only the latest one
     /// resets Copied.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var copyCount: Int = 0;
 
@@ -716,7 +716,7 @@ private struct iOS_CreatedAccessTokenView: View {
     /// Stacks the action buttons vertically on compact widths so neither
     /// capsule crowds or wraps on iPhone.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass;
 
@@ -725,7 +725,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// The warning line, the key, the buttons, and the QR code.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         let addWorkerURL = self.createdToken.addWorkerURL(deploymentHost: self.deploymentHost);
@@ -790,7 +790,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// - Returns: The laid-out action buttons.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private func actionButtons(addWorkerURL: URL?) -> some View {
@@ -832,7 +832,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// - Returns: The Copy button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func copyButton(singleLine: Bool) -> some View {
         return Button {
@@ -851,7 +851,7 @@ private struct iOS_CreatedAccessTokenView: View {
     /// Puts the access key on the pasteboard, announces it, and resets Copy
     /// after a short delay.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func copyKey() {
         PlatformClipboard.copy(self.createdToken.key);
@@ -887,7 +887,7 @@ private struct iOS_CreatedAccessTokenView: View {
     ///
     /// - Returns: The Share Setup Link button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func shareButton(url: URL, singleLine: Bool) -> some View {
         return iOS_ShareButton(url: url) {

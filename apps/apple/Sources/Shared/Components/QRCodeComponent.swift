@@ -7,7 +7,7 @@ import SwiftUI;
 ///
 /// A crisp QR code for a piece of text, drawn on the device.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct QRCodeView: View {
     ///
@@ -15,7 +15,7 @@ internal struct QRCodeView: View {
     ///
     /// What the code holds.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let text: String;
 
@@ -24,7 +24,7 @@ internal struct QRCodeView: View {
     ///
     /// The code on white with a quiet zone, scaled without smoothing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if let cgImage = QRCodeView.makeImage(self.text) {
@@ -58,7 +58,7 @@ internal struct QRCodeView: View {
     ///
     /// - Returns: The QR code image, or nil when it can't be made.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func makeImage(_ text: String) -> CGImage? {
         let qrCodeFilter = CIFilter.qrCodeGenerator();

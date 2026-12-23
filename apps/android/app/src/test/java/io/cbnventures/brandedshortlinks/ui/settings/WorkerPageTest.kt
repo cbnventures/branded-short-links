@@ -19,14 +19,14 @@ import org.junit.Test
  * domain and username, and only the Worker that is open adds its link
  * count, last update, and, in Database mode, the Worker Details row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class WorkerPageTest {
     /**
      * Worker Page Test - Open Worker.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val openWorker: DeploymentCredentials = DeploymentCredentials.create("links.example.com", "jane", "key")
 
@@ -34,7 +34,7 @@ public class WorkerPageTest {
      * Worker Page Test - Other Worker.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val otherWorker: DeploymentCredentials = DeploymentCredentials.create("other.example.com", "sam", "key")
 
@@ -48,7 +48,7 @@ public class WorkerPageTest {
      * @returns The state.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun state(access: DeploymentAccess? = null): DeploymentState {
         return DeploymentState(
@@ -65,7 +65,7 @@ public class WorkerPageTest {
      *
      * A Worker that isn't open shows only what is saved for it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun otherWorkerShowsSavedDetailsOnly() {
@@ -85,7 +85,7 @@ public class WorkerPageTest {
      * The open Worker adds its link count and last update, and the Worker
      * Details row in Database mode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun openWorkerAddsLoadedDetails() {
@@ -103,7 +103,7 @@ public class WorkerPageTest {
      * The open Worker in Config mode, or before its mode is known, has no
      * Worker Details row.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun configModeHasNoWorkerDetails() {
@@ -120,7 +120,7 @@ public class WorkerPageTest {
      * Before the open Worker's links load, the page leaves out the link
      * count.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun openWorkerBeforeLoadingSkipsLinkCount() {
@@ -135,7 +135,7 @@ public class WorkerPageTest {
      *
      * A Worker that is no longer added has no page, so the screen closes.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun removedWorkerHasNoPage() {
@@ -148,7 +148,7 @@ public class WorkerPageTest {
      * While the demo is on, Settings lists no Workers, so an open Worker's
      * page closes too.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun demoHidesWorkerPages() {
@@ -163,7 +163,7 @@ public class WorkerPageTest {
      * Settings keeps its own Worker Details row only for the demo; a real
      * Worker's row lives on its page.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun settingsKeepsWorkerDetailsOnlyForTheDemo() {

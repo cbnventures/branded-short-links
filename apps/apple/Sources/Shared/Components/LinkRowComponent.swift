@@ -36,7 +36,7 @@ internal struct LinkRowView: View {
     /// Whether the row is selected in the iPad split sidebar, which gives the
     /// status badge and Copy button higher-contrast opaque backings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isSelected: Bool = false;
 
@@ -46,7 +46,7 @@ internal struct LinkRowView: View {
     /// Side length of the trailing Copy button (42 points on iOS, 30 points
     /// on macOS).
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let copyButtonSide: CGFloat;
 
@@ -153,7 +153,7 @@ internal struct LinkCopyButton: View {
     /// backing to the opaque card surface so it stays legible on the lime
     /// selection fill.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isSelected: Bool = false;
 
@@ -237,7 +237,7 @@ internal struct RedirectStatusBadge: View {
     /// neutral backing so amber and lime badges stay crisp over the selection
     /// fill.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isSelected: Bool = false;
 
@@ -336,7 +336,7 @@ internal struct LinkContextMenuItems<ShareItem: View>: View {
     ///
     /// Platform-native share menu item for the link's branded URL.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder internal let shareItem: (URL) -> ShareItem;
 

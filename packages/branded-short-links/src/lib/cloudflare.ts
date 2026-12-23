@@ -167,7 +167,7 @@ const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4';
  * How many accounts listAccounts asks Cloudflare for at a time; a page with fewer
  * is the last one.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const accountsPerPage = 50;
 
@@ -177,7 +177,7 @@ const accountsPerPage = 50;
  * The most account pages listAccounts reads, so a list that never ends can't keep the
  * CLI waiting.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const accountsMaxPages = 100;
 
@@ -202,7 +202,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_CreateD1Database_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async createD1Database(token: Lib_Cloudflare_Runner_CreateD1Database_Token, accountId: Lib_Cloudflare_Runner_CreateD1Database_AccountId, name: Lib_Cloudflare_Runner_CreateD1Database_Name): Lib_Cloudflare_Runner_CreateD1Database_Returns {
     const path: Lib_Cloudflare_Runner_CreateD1Database_Path = `/accounts/${accountId}/d1/database`;
@@ -240,7 +240,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_DeleteD1Database_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async deleteD1Database(token: Lib_Cloudflare_Runner_DeleteD1Database_Token, accountId: Lib_Cloudflare_Runner_DeleteD1Database_AccountId, databaseId: Lib_Cloudflare_Runner_DeleteD1Database_DatabaseId): Lib_Cloudflare_Runner_DeleteD1Database_Returns {
     const path: Lib_Cloudflare_Runner_DeleteD1Database_Path = `/accounts/${accountId}/d1/database/${databaseId}`;
@@ -269,7 +269,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_FindD1Database_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async findD1Database(token: Lib_Cloudflare_Runner_FindD1Database_Token, accountId: Lib_Cloudflare_Runner_FindD1Database_AccountId, name: Lib_Cloudflare_Runner_FindD1Database_Name): Lib_Cloudflare_Runner_FindD1Database_Returns {
     const path: Lib_Cloudflare_Runner_FindD1Database_Path = `/accounts/${accountId}/d1/database?name=${encodeURIComponent(name)}`;
@@ -390,7 +390,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_GetLatestDeploymentId_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async getLatestDeploymentId(token: Lib_Cloudflare_Runner_GetLatestDeploymentId_Token, accountId: Lib_Cloudflare_Runner_GetLatestDeploymentId_AccountId, workerName: Lib_Cloudflare_Runner_GetLatestDeploymentId_WorkerName): Lib_Cloudflare_Runner_GetLatestDeploymentId_Returns {
     const path: Lib_Cloudflare_Runner_GetLatestDeploymentId_Path = `/accounts/${accountId}/workers/scripts/${workerName}/deployments`;
@@ -422,7 +422,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_GetWorkerDatabaseIds_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async getWorkerDatabaseIds(token: Lib_Cloudflare_Runner_GetWorkerDatabaseIds_Token, accountId: Lib_Cloudflare_Runner_GetWorkerDatabaseIds_AccountId, workerName: Lib_Cloudflare_Runner_GetWorkerDatabaseIds_WorkerName): Lib_Cloudflare_Runner_GetWorkerDatabaseIds_Returns {
     const path: Lib_Cloudflare_Runner_GetWorkerDatabaseIds_Path = `/accounts/${accountId}/workers/scripts/${workerName}/settings`;
@@ -459,7 +459,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_GetWorkersSubdomain_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async getWorkersSubdomain(token: Lib_Cloudflare_Runner_GetWorkersSubdomain_Token, accountId: Lib_Cloudflare_Runner_GetWorkersSubdomain_AccountId): Lib_Cloudflare_Runner_GetWorkersSubdomain_Returns {
     const path: Lib_Cloudflare_Runner_GetWorkersSubdomain_Path = `/accounts/${encodeURIComponent(accountId)}/workers/subdomain`;
@@ -506,7 +506,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_ListAccounts_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async listAccounts(token: Lib_Cloudflare_Runner_ListAccounts_Token): Lib_Cloudflare_Runner_ListAccounts_Returns {
     return Runner.readAccountPages(token, 1);
@@ -556,7 +556,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_ListWorkerSecretNames_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async listWorkerSecretNames(token: Lib_Cloudflare_Runner_ListWorkerSecretNames_Token, accountId: Lib_Cloudflare_Runner_ListWorkerSecretNames_AccountId, workerName: Lib_Cloudflare_Runner_ListWorkerSecretNames_WorkerName): Lib_Cloudflare_Runner_ListWorkerSecretNames_Returns {
     const path: Lib_Cloudflare_Runner_ListWorkerSecretNames_Path = `/accounts/${accountId}/workers/scripts/${workerName}/secrets`;
@@ -589,7 +589,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_PutWorkerSecret_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async putWorkerSecret(token: Lib_Cloudflare_Runner_PutWorkerSecret_Token, accountId: Lib_Cloudflare_Runner_PutWorkerSecret_AccountId, workerName: Lib_Cloudflare_Runner_PutWorkerSecret_WorkerName, name: Lib_Cloudflare_Runner_PutWorkerSecret_Name, value: Lib_Cloudflare_Runner_PutWorkerSecret_Value): Lib_Cloudflare_Runner_PutWorkerSecret_Returns {
     const path: Lib_Cloudflare_Runner_PutWorkerSecret_Path = `/accounts/${accountId}/workers/scripts/${workerName}/secrets`;
@@ -623,7 +623,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_RestoreD1Database_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async restoreD1Database(token: Lib_Cloudflare_Runner_RestoreD1Database_Token, accountId: Lib_Cloudflare_Runner_RestoreD1Database_AccountId, databaseId: Lib_Cloudflare_Runner_RestoreD1Database_DatabaseId, timestamp: Lib_Cloudflare_Runner_RestoreD1Database_Timestamp): Lib_Cloudflare_Runner_RestoreD1Database_Returns {
     const path: Lib_Cloudflare_Runner_RestoreD1Database_Path = `/accounts/${accountId}/d1/database/${databaseId}/time_travel/restore?timestamp=${encodeURIComponent(timestamp)}`;
@@ -662,7 +662,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_RunD1Batch_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async runD1Batch(token: Lib_Cloudflare_Runner_RunD1Batch_Token, accountId: Lib_Cloudflare_Runner_RunD1Batch_AccountId, databaseId: Lib_Cloudflare_Runner_RunD1Batch_DatabaseId, statements: Lib_Cloudflare_Runner_RunD1Batch_Statements): Lib_Cloudflare_Runner_RunD1Batch_Returns {
     const path: Lib_Cloudflare_Runner_RunD1Batch_Path = `/accounts/${accountId}/d1/database/${databaseId}/query`;
@@ -727,7 +727,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_DescribeErrors_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   private static describeErrors(envelope: Lib_Cloudflare_Runner_DescribeErrors_Envelope): Lib_Cloudflare_Runner_DescribeErrors_Returns {
     return (envelope['errors'] ?? []).map((error) => `${String(error['code'])}: ${error['message']}`).join(', ');
@@ -746,7 +746,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_ReadAccountPages_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   private static async readAccountPages(token: Lib_Cloudflare_Runner_ReadAccountPages_Token, page: Lib_Cloudflare_Runner_ReadAccountPages_Page): Lib_Cloudflare_Runner_ReadAccountPages_Returns {
     if (page > accountsMaxPages) {
@@ -816,7 +816,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_IsActiveToken_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   private static async isActiveToken(token: Lib_Cloudflare_Runner_IsActiveToken_Token, path: Lib_Cloudflare_Runner_IsActiveToken_Path): Lib_Cloudflare_Runner_IsActiveToken_Returns {
     try {
@@ -873,7 +873,7 @@ export class Runner {
    *
    * @returns {Lib_Cloudflare_Runner_Send_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   private static async send(token: Lib_Cloudflare_Runner_Send_Token, method: Lib_Cloudflare_Runner_Send_Method, path: Lib_Cloudflare_Runner_Send_Path, body: Lib_Cloudflare_Runner_Send_Body): Lib_Cloudflare_Runner_Send_Returns {
     const headers: Lib_Cloudflare_Runner_Send_Headers = { Authorization: `Bearer ${token}` };

@@ -9,13 +9,13 @@ import io.cbnventures.brandedshortlinks.billing.PurchaseState
 /**
  * Full App Access Status.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class FullAppAccessStatus {
     /**
      * Full App Access Status - Locked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Locked,
 
@@ -24,14 +24,14 @@ public enum class FullAppAccessStatus {
      *
      * Google Play waits for payment; nothing unlocks yet.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Pending,
 
     /**
      * Full App Access Status - Unlocked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Unlocked,
 }
@@ -41,26 +41,26 @@ public enum class FullAppAccessStatus {
  *
  * The one card shown above the feature list.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface FullAppAccessNotice {
     /**
      * Full App Access Notice - Pending.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Pending : FullAppAccessNotice
 
     /**
      * Full App Access Notice - Error.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Error(
         /**
          * Full App Access Notice - Error - Issue.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val issue: PurchaseIssue,
     ) : FullAppAccessNotice
@@ -71,13 +71,13 @@ public sealed interface FullAppAccessNotice {
  *
  * What the Settings card shows on its right.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface SettingsBadge {
     /**
      * Settings Badge - Price.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Price(
         /**
@@ -85,7 +85,7 @@ public sealed interface SettingsBadge {
          *
          * Google Play's own formatted price.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val formattedPrice: String,
     ) : SettingsBadge
@@ -93,7 +93,7 @@ public sealed interface SettingsBadge {
     /**
      * Settings Badge - Unlocked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Unlocked : SettingsBadge
 
@@ -102,7 +102,7 @@ public sealed interface SettingsBadge {
      *
      * Nothing while the price loads.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object None : SettingsBadge
 }
@@ -113,13 +113,13 @@ public sealed interface SettingsBadge {
  * What the Full App Access screen, the bottom sheet, and the Settings card
  * show for the current purchase state.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class FullAppAccessUiState(
     /**
      * Full App Access UI State - Status.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val status: FullAppAccessStatus,
 
@@ -128,7 +128,7 @@ public data class FullAppAccessUiState(
      *
      * At most one card; an error wins over pending.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val notice: FullAppAccessNotice?,
 
@@ -137,49 +137,49 @@ public data class FullAppAccessUiState(
      *
      * Buy and Restore Purchase show until editing is unlocked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val showsPurchaseButtons: Boolean,
 
     /**
      * Full App Access UI State - Is Buy Enabled.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isBuyEnabled: Boolean,
 
     /**
      * Full App Access UI State - Is Restore Enabled.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isRestoreEnabled: Boolean,
 
     /**
      * Full App Access UI State - Is Busy.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isBusy: Boolean,
 
     /**
      * Full App Access UI State - Formatted Price.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val formattedPrice: String?,
 
     /**
      * Full App Access UI State - Settings Badge.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val settingsBadge: SettingsBadge,
 ) {
     /**
      * Full App Access UI State - Companion.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -191,7 +191,7 @@ public data class FullAppAccessUiState(
          *
          * @return FullAppAccessUiState
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun from(purchaseState: PurchaseState): FullAppAccessUiState {
             val status = when {
@@ -262,55 +262,55 @@ public data class FullAppAccessUiState(
  *
  * What Full App Access unlocks, in the order shown.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class FullAppAccessFeature(
     /**
      * Full App Access Feature - Title Resource.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @param:StringRes public val titleResource: Int,
 
     /**
      * Full App Access Feature - Detail Resource.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @param:StringRes public val detailResource: Int,
 
     /**
      * Full App Access Feature - Icon Resource.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @param:DrawableRes public val iconResource: Int,
 ) {
     /**
      * Full App Access Feature - Links.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Links(R.string.links_title, R.string.full_app_access_feature_links, R.drawable.ic_link),
 
     /**
      * Full App Access Feature - Trackers.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Trackers(R.string.trackers_title, R.string.full_app_access_feature_trackers, R.drawable.ic_track_changes),
 
     /**
      * Full App Access Feature - Access Tokens.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     AccessTokens(R.string.access_tokens_title, R.string.full_app_access_feature_access_tokens, R.drawable.ic_key),
 
     /**
      * Full App Access Feature - Worker Settings.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     WorkerSettings(R.string.worker_settings_title, R.string.full_app_access_feature_worker_settings, R.drawable.ic_settings),
 }
@@ -322,7 +322,7 @@ public enum class FullAppAccessFeature(
  *
  * @param messageResource - Message resource.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class DatabaseModeHint(
     /**
@@ -330,7 +330,7 @@ public enum class DatabaseModeHint(
      *
      * Holds the note's body.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @param:StringRes public val messageResource: Int,
 ) {
@@ -340,7 +340,7 @@ public enum class DatabaseModeHint(
      * Shown near Buy, so nobody buys editing for a Worker that can't use it
      * yet without knowing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     BeforePurchase(R.string.database_mode_hint_before_purchase),
 
@@ -349,14 +349,14 @@ public enum class DatabaseModeHint(
      *
      * Shown where editing would appear, once editing is unlocked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     AfterPurchase(R.string.database_mode_hint_after_purchase);
 
     /**
      * Database Mode Hint - Companion.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -369,7 +369,7 @@ public enum class DatabaseModeHint(
          *
          * @return DatabaseModeHint?
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun current(isConfigMode: Boolean, isUnlocked: Boolean): DatabaseModeHint? {
             if (!isConfigMode) {
@@ -394,7 +394,7 @@ public enum class DatabaseModeHint(
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun showsLinksCard(isConfigMode: Boolean, isUnlocked: Boolean, isKeyChanged: Boolean, hasEditingNotice: Boolean, isDismissed: Boolean): Boolean {
             return isConfigMode && isUnlocked && !isKeyChanged && !hasEditingNotice && !isDismissed

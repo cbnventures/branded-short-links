@@ -12,7 +12,7 @@ import type {
 /**
  * Tests - CLI - Commands - Database Fake - Create Cloudflare Fake.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Returns_Database_Id = string;
 
@@ -167,7 +167,7 @@ export type Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_BundledConfigPa
 /**
  * Tests - CLI - Commands - Database Fake - Read Tables.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_ReadTables_Sqlite = Tests_Worker_LocalD1_WrapSqlite_Sqlite & {};
 
@@ -180,7 +180,7 @@ export type Tests_Cli_Commands_DatabaseFake_ReadTables_TableName = string;
 /**
  * Tests - CLI - Commands - Database Fake - Run Fake Batch.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Fake_Databases_Database_Sqlite = Tests_Worker_LocalD1_WrapSqlite_Sqlite & {};
 
@@ -228,7 +228,7 @@ export type Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Message = string;
 /**
  * Tests - CLI - Commands - Database Fake - Silence Output.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_SilenceOutput_Returns = () => string;
 
@@ -237,7 +237,7 @@ export type Tests_Cli_Commands_DatabaseFake_SilenceOutput_Lines = string[];
 /**
  * Tests - CLI - Commands - Database Fake - Write Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_WriteJson_Path = string;
 
@@ -248,7 +248,7 @@ export type Tests_Cli_Commands_DatabaseFake_WriteJson_Returns = void;
 /**
  * Tests - CLI - Commands - Database Fake - Write Tables.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseFake_WriteTables_Sqlite = Tests_Worker_LocalD1_WrapSqlite_Sqlite & {};
 

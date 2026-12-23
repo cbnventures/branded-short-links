@@ -14,7 +14,7 @@ import type {
  * How many characters from the end of a bsl_ key are kept to tell keys apart. Four
  * characters give away 22 of the key's 256 random bits.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const keyHintLength: Lib_KeyHint_KeyHintLength = 4;
 
@@ -28,7 +28,7 @@ const keyHintLength: Lib_KeyHint_KeyHintLength = 4;
  *
  * @returns {Lib_KeyHint_FormatKeyHint_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatKeyHint(hint: Lib_KeyHint_FormatKeyHint_Hint): Lib_KeyHint_FormatKeyHint_Returns {
   return `bsl_…${hint}`;
@@ -44,7 +44,7 @@ function formatKeyHint(hint: Lib_KeyHint_FormatKeyHint_Hint): Lib_KeyHint_Format
  *
  * @returns {Lib_KeyHint_GetKeyHint_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getKeyHint(accessKey: Lib_KeyHint_GetKeyHint_AccessKey): Lib_KeyHint_GetKeyHint_Returns {
   if (randomAccessKeyPattern.test(accessKey) === false) {

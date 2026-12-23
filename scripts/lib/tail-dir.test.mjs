@@ -13,7 +13,7 @@ import { createTailDir, removeTailDir, removeTailDirOnClose } from './tail-dir.m
  * Every restart of wrangler tail gets a fresh throwaway folder, so each one is removed
  * when its tail process closes or when Ctrl+C stops the script.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Tail dir', () => {
   it('creates a throwaway folder holding only the script name', () => {

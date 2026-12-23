@@ -6,7 +6,7 @@ import SwiftUI;
 /// A problem under a field or at the top of a form, with a warning symbol so
 /// it never depends on color alone.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct FormIssueLabel: View {
     ///
@@ -14,7 +14,7 @@ internal struct FormIssueLabel: View {
     ///
     /// The problem, word for word.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let message: String;
 
@@ -23,7 +23,7 @@ internal struct FormIssueLabel: View {
     ///
     /// The symbol and message in red.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         Label {

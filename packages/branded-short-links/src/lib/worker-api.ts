@@ -18,7 +18,7 @@ import type {
  * Project-owned adapter for the CLI's calls to a deployed Worker's v2 app API, so the
  * rest of the CLI never calls fetch for it and tests replace one class.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export class Runner {
   /**
@@ -34,7 +34,7 @@ export class Runner {
    *
    * @returns {Lib_WorkerApi_Runner_Send_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async send(host: Lib_WorkerApi_Runner_Send_Host, token: Lib_WorkerApi_Runner_Send_Token, request: Lib_WorkerApi_Runner_Send_Request): Lib_WorkerApi_Runner_Send_Returns {
     const credentials: Lib_WorkerApi_Runner_Send_Credentials = Buffer.from(`${token['name']}:${token['key']}`).toString('base64');

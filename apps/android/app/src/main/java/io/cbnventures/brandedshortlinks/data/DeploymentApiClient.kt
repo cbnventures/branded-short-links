@@ -21,7 +21,7 @@ import kotlinx.serialization.json.jsonObject
  * detection: the v1 links request first, then the v2 session only when the
  * Worker says it answers v2, so older Workers never see a v2 path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DeploymentApiClient(
     /**
@@ -29,7 +29,7 @@ public class DeploymentApiClient(
      *
      * The Worker and the access token every request signs in with.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val credentials: DeploymentCredentials,
 
@@ -39,7 +39,7 @@ public class DeploymentApiClient(
      * Sends the v1 request; its transport also carries every v2 request.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val linksClient: DeploymentLinksClient,
 ) : DeploymentEditing {
@@ -50,7 +50,7 @@ public class DeploymentApiClient(
      *
      * @return DeploymentSessionResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun session(): DeploymentSessionResponse {
         val request = this.makeRequest(method = "GET", path = listOf("session"))
@@ -80,7 +80,7 @@ public class DeploymentApiClient(
      * @throws DeploymentException When the v1 request fails, or when v2 says
      *   the key changed or is wrong.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun loadWorker(): DeploymentWorkerLoad {
         val response = this.linksClient.fetchLinks(this.credentials)
@@ -151,7 +151,7 @@ public class DeploymentApiClient(
      *
      * @return List<DeploymentLink>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun links(): List<DeploymentLink> {
         val request = this.makeRequest(method = "GET", path = listOf("links"))
@@ -170,7 +170,7 @@ public class DeploymentApiClient(
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createLink(draft: LinkDraft): DeploymentLink {
         val request = this.makeRequest(method = "POST", path = listOf("links"), body = draft.requestBody)
@@ -191,7 +191,7 @@ public class DeploymentApiClient(
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateLink(id: String, etag: String, draft: LinkDraft): DeploymentLink {
         val request = this.makeRequest(method = "PATCH", path = listOf("links", id), etag = etag, body = draft.requestBody)
@@ -209,7 +209,7 @@ public class DeploymentApiClient(
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun deleteLink(id: String, etag: String) {
         val request = this.makeRequest(method = "DELETE", path = listOf("links", id), etag = etag)
@@ -227,7 +227,7 @@ public class DeploymentApiClient(
      *
      * @return LinkClicks
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun clicks(linkId: String, range: ClickRange): LinkClicks {
         val request = this.makeRequest(method = "GET", path = listOf("links", linkId, "clicks"), query = "days=${range.days}")
@@ -244,7 +244,7 @@ public class DeploymentApiClient(
      *
      * @return List<DeploymentTracker>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun trackers(): List<DeploymentTracker> {
         val request = this.makeRequest(method = "GET", path = listOf("trackers"))
@@ -272,7 +272,7 @@ public class DeploymentApiClient(
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createTracker(draft: TrackerDraft): DeploymentTracker {
         val trimmedName = draft.name.trim()
@@ -293,7 +293,7 @@ public class DeploymentApiClient(
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateTracker(id: String, etag: String, draft: TrackerDraft): DeploymentTracker {
         val trimmedName = draft.name.trim()
@@ -311,7 +311,7 @@ public class DeploymentApiClient(
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun deleteTracker(id: String, etag: String) {
         val request = this.makeRequest(method = "DELETE", path = listOf("trackers", id), etag = etag)
@@ -326,7 +326,7 @@ public class DeploymentApiClient(
      *
      * @return List<DeploymentAccessToken>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun accessTokens(): List<DeploymentAccessToken> {
         val request = this.makeRequest(method = "GET", path = listOf("tokens"))
@@ -345,7 +345,7 @@ public class DeploymentApiClient(
      *
      * @return CreatedAccessToken
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createAccessToken(draft: AccessTokenDraft): CreatedAccessToken {
         val request = this.makeRequest(method = "POST", path = listOf("tokens"), body = draft.requestBody)
@@ -363,7 +363,7 @@ public class DeploymentApiClient(
      *
      * @param id - ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun revokeAccessToken(id: String) {
         val request = this.makeRequest(method = "DELETE", path = listOf("tokens", id))
@@ -386,7 +386,7 @@ public class DeploymentApiClient(
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun settings(): WorkerSettings {
         val request = this.makeRequest(method = "GET", path = listOf("settings"))
@@ -405,7 +405,7 @@ public class DeploymentApiClient(
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateSettings(change: WorkerSettingsChange): WorkerSettings {
         val request = this.makeRequest(method = "PATCH", path = listOf("settings"), body = change.requestBody)
@@ -429,7 +429,7 @@ public class DeploymentApiClient(
      *
      * @return TransportRequest
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun makeRequest(
         method: String,
@@ -471,7 +471,7 @@ public class DeploymentApiClient(
      * Holds the supported version and the pure answer mapping, shared with
      * tests.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -479,7 +479,7 @@ public class DeploymentApiClient(
          *
          * The v2 session version this build understands.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public const val SUPPORTED_API_VERSION: Int = 2
 
@@ -490,7 +490,7 @@ public class DeploymentApiClient(
          * add fields.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private val json: Json = Json {
             ignoreUnknownKeys = true
@@ -509,7 +509,7 @@ public class DeploymentApiClient(
          *
          * @return EditingIssue
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun issue(response: TransportResponse, item: EditedItem, takenName: String = ""): EditingIssue {
             val errorObject = try {
@@ -578,7 +578,7 @@ public class DeploymentApiClient(
          * @return String
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun encodePathComponent(pathComponent: String): String {
             val formEncodedComponent = URLEncoder.encode(pathComponent, StandardCharsets.UTF_8.name())
@@ -599,7 +599,7 @@ public class DeploymentApiClient(
          * @return EditingIssue
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun conflictIssue(code: String, reason: String, item: EditedItem, takenName: String): EditingIssue {
             return when (code) {
@@ -648,7 +648,7 @@ public class DeploymentApiClient(
          * @return EditingIssue
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun serviceUnavailableIssue(code: String, resetsAt: String, statusCode: Int): EditingIssue {
             return when (code) {
@@ -679,7 +679,7 @@ public class DeploymentApiClient(
          * @return String
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun stringField(errorObject: JsonObject, key: String): String {
             val fieldElement = errorObject[key]
@@ -700,7 +700,7 @@ public class DeploymentApiClient(
          * @param editingIssue - Editing issue.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun rethrowCredentialIssue(editingIssue: EditingIssue) {
             if (editingIssue == EditingIssue.KeyChanged) {
@@ -723,7 +723,7 @@ public class DeploymentApiClient(
          * @return JsonObject
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun decodeObject(body: String): JsonObject {
             return try {
@@ -745,7 +745,7 @@ public class DeploymentApiClient(
          * @return Value
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun <Value> decode(serializer: KSerializer<Value>, element: JsonElement): Value {
             return try {
@@ -769,7 +769,7 @@ public class DeploymentApiClient(
          * @return Value
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun <Value> decodeField(serializer: KSerializer<Value>, responseObject: JsonObject, key: String): Value {
             val fieldElement = responseObject[key]
@@ -791,7 +791,7 @@ public class DeploymentApiClient(
          * @return DeploymentTracker
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun decodeTracker(body: String): DeploymentTracker {
             val responseObject = decodeObject(body)
@@ -822,7 +822,7 @@ public class DeploymentApiClient(
      * @return String
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun perform(request: TransportRequest, item: EditedItem, takenName: String = ""): String {
         val response = try {

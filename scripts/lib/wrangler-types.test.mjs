@@ -30,7 +30,7 @@ import {
  *
  * @type {string[]}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const tempDirs = [];
 
@@ -42,7 +42,7 @@ const tempDirs = [];
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function createTempDir() {
   const dir = mkdtempSync(join(tmpdir(), 'bsl-wrangler-types-test-'));
@@ -73,7 +73,7 @@ afterEach(() => {
  * Verifies the CI fallback wrangler.toml declares every Worker binding and
  * compatibility setting required for wrangler types to produce a complete Env.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('buildFallbackWranglerConfig', () => {
   it('includes all required Worker bindings and compatibility settings', () => {
@@ -113,7 +113,7 @@ describe('buildFallbackWranglerConfig', () => {
  * Verifies package-local config takes precedence over root config and returns
  * undefined when neither exists.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('resolveWranglerConfigPath', () => {
   it('prefers local config, falls back to root config, and returns undefined when absent', () => {
@@ -146,7 +146,7 @@ describe('resolveWranglerConfigPath', () => {
  * Verifies GlobalProps stripping and trailing whitespace removal so generated
  * declarations do not reference gitignored build artifacts or fail lint checks.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('postProcessWranglerTypes', () => {
   it('strips GlobalProps and trailing whitespace', () => {
@@ -181,7 +181,7 @@ describe('postProcessWranglerTypes', () => {
  * Verifies CI fallback temporary config creation, Wrangler invocation,
  * post-processing, and guaranteed temporary directory cleanup.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('runGenerateWranglerTypes', () => {
   it('creates a temporary wrangler.toml in CI, post-processes output, and cleans up tempDir', () => {

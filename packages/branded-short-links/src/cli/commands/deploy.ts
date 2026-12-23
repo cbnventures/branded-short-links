@@ -210,7 +210,7 @@ const envTokenKey: Cli_Commands_Deploy_EnvTokenKey = 'CLOUDFLARE_API_TOKEN';
  * Environment variable that picks the Cloudflare account for a workers.dev Worker
  * when the API token can reach more than one account.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const envAccountIdKey: Cli_Commands_Deploy_EnvAccountIdKey = 'CLOUDFLARE_ACCOUNT_ID';
 
@@ -220,7 +220,7 @@ const envAccountIdKey: Cli_Commands_Deploy_EnvAccountIdKey = 'CLOUDFLARE_ACCOUNT
  * How long a replaced key's hash stays in config.json, so a device still using the old
  * key hears that its key changed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const replacedKeyDays: Cli_Commands_Deploy_ReplacedKeyDays = 90;
 
@@ -390,7 +390,7 @@ async function deploy(configPath: Cli_Commands_Deploy_Deploy_ConfigPath, interac
  *
  * @returns {Cli_Commands_Deploy_CheckPublicAddress_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function checkPublicAddress(token: Cli_Commands_Deploy_CheckPublicAddress_Token, target: Cli_Commands_Deploy_CheckPublicAddress_Target, workerName: Cli_Commands_Deploy_CheckPublicAddress_WorkerName, publicHost: Cli_Commands_Deploy_CheckPublicAddress_PublicHost): Cli_Commands_Deploy_CheckPublicAddress_Returns {
   if (target['zone'] === undefined) {
@@ -732,7 +732,7 @@ async function promptForApiToken(configDir: Cli_Commands_Deploy_PromptForApiToke
  *
  * @returns {Cli_Commands_Deploy_PublishWorker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function publishWorker(token: Cli_Commands_Deploy_PublishWorker_Token, accountId: Cli_Commands_Deploy_PublishWorker_AccountId, workerName: Cli_Commands_Deploy_PublishWorker_WorkerName, wranglerTomlPath: Cli_Commands_Deploy_PublishWorker_WranglerTomlPath): Cli_Commands_Deploy_PublishWorker_Returns {
   let before: Cli_Commands_Deploy_PublishWorker_Before = undefined;
@@ -779,7 +779,7 @@ async function publishWorker(token: Cli_Commands_Deploy_PublishWorker_Token, acc
  *
  * @returns {Cli_Commands_Deploy_ReplaceShortKeys_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function replaceShortKeys(configPath: Cli_Commands_Deploy_ReplaceShortKeys_ConfigPath, config: Cli_Commands_Deploy_ReplaceShortKeys_Config, now: Cli_Commands_Deploy_ReplaceShortKeys_Now): Cli_Commands_Deploy_ReplaceShortKeys_Returns {
   const newKeys: Cli_Commands_Deploy_ReplaceShortKeys_NewKeys = new Map();
@@ -855,7 +855,7 @@ function replaceShortKeys(configPath: Cli_Commands_Deploy_ReplaceShortKeys_Confi
  *
  * @returns {Cli_Commands_Deploy_ResolveAccountId_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function resolveAccountId(token: Cli_Commands_Deploy_ResolveAccountId_Token, configDir: Cli_Commands_Deploy_ResolveAccountId_ConfigDir, interactive: Cli_Commands_Deploy_ResolveAccountId_Interactive): Cli_Commands_Deploy_ResolveAccountId_Returns {
   const accounts: Cli_Commands_Deploy_ResolveAccountId_Accounts = await CloudflareClient.listAccounts(token);
@@ -922,7 +922,7 @@ async function resolveAccountId(token: Cli_Commands_Deploy_ResolveAccountId_Toke
  *
  * @returns {Cli_Commands_Deploy_GetOnboardingUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getOnboardingUrl(accountId: Cli_Commands_Deploy_GetOnboardingUrl_AccountId): Cli_Commands_Deploy_GetOnboardingUrl_Returns {
   return `https://dash.cloudflare.com/${encodeURIComponent(accountId)}/workers/onboarding`;
@@ -940,7 +940,7 @@ function getOnboardingUrl(accountId: Cli_Commands_Deploy_GetOnboardingUrl_Accoun
  *
  * @returns {Cli_Commands_Deploy_GetWorkersDevUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function getWorkersDevUrl(token: Cli_Commands_Deploy_GetWorkersDevUrl_Token, accountId: Cli_Commands_Deploy_GetWorkersDevUrl_AccountId, workerName: Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName): Cli_Commands_Deploy_GetWorkersDevUrl_Returns {
   const subdomain: Cli_Commands_Deploy_GetWorkersDevUrl_Subdomain = await CloudflareClient.getWorkersSubdomain(token, accountId);
@@ -954,7 +954,7 @@ async function getWorkersDevUrl(token: Cli_Commands_Deploy_GetWorkersDevUrl_Toke
  * Remembers each Worker's resolved host for this run, so commands that call the
  * Worker repeatedly look up the account and subdomain (and ask for an account) once.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const publicHostCache: Cli_Commands_Deploy_PublicHostCache = new Map();
 
@@ -971,7 +971,7 @@ const publicHostCache: Cli_Commands_Deploy_PublicHostCache = new Map();
  *
  * @returns {Cli_Commands_Deploy_ResolvePublicHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function resolvePublicHost(configPath: Cli_Commands_Deploy_ResolvePublicHost_ConfigPath, settings: Cli_Commands_Deploy_ResolvePublicHost_Settings, interactive: Cli_Commands_Deploy_ResolvePublicHost_Interactive): Cli_Commands_Deploy_ResolvePublicHost_Returns {
   const customDomain: Cli_Commands_Deploy_ResolvePublicHost_CustomDomain = getCustomDomain(settings);
@@ -1024,7 +1024,7 @@ async function resolvePublicHost(configPath: Cli_Commands_Deploy_ResolvePublicHo
  *
  * @returns {Cli_Commands_Deploy_RequirePublicHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function requirePublicHost(target: Cli_Commands_Deploy_RequirePublicHost_Target): Cli_Commands_Deploy_RequirePublicHost_Returns {
   if (target['publicHost'] === undefined) {
@@ -1046,7 +1046,7 @@ function requirePublicHost(target: Cli_Commands_Deploy_RequirePublicHost_Target)
  *
  * @returns {Cli_Commands_Deploy_RequireWorkersDevHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function requireWorkersDevHost(token: Cli_Commands_Deploy_RequireWorkersDevHost_Token, accountId: Cli_Commands_Deploy_RequireWorkersDevHost_AccountId, workerName: Cli_Commands_Deploy_RequireWorkersDevHost_WorkerName): Cli_Commands_Deploy_RequireWorkersDevHost_Returns {
   const workersDevUrl: Cli_Commands_Deploy_RequireWorkersDevHost_WorkersDevUrl = await getWorkersDevUrl(token, accountId, workerName);
@@ -1136,7 +1136,7 @@ function saveEnvToken(
  *
  * @returns {Cli_Commands_Deploy_RequirePermissions_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function requirePermissions(token: Cli_Commands_Deploy_RequirePermissions_Token, zoneId: Cli_Commands_Deploy_RequirePermissions_ZoneId, accountId: Cli_Commands_Deploy_RequirePermissions_AccountId, interactive: Cli_Commands_Deploy_RequirePermissions_Interactive, includeDatabase: Cli_Commands_Deploy_RequirePermissions_IncludeDatabase): Cli_Commands_Deploy_RequirePermissions_Returns {
   const missing: Cli_Commands_Deploy_RequirePermissions_Missing = await CloudflareClient.findMissingPermissions(token, zoneId, accountId, includeDatabase);

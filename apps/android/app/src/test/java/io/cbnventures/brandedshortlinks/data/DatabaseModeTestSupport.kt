@@ -7,20 +7,20 @@ package io.cbnventures.brandedshortlinks.data
  * "GET /__bsl/v2/session", and records what was sent. A request with no
  * route gets a 500, so a test never reaches the network.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal class RouteTransport : DeploymentTransport {
     /**
      * Route Transport - Routes.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val routes: MutableMap<String, suspend (TransportRequest) -> TransportResponse> = mutableMapOf()
 
     /**
      * Route Transport - Requests.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requests: MutableList<TransportRequest> = mutableListOf()
 
@@ -31,7 +31,7 @@ internal class RouteTransport : DeploymentTransport {
      *
      * @return TransportResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun get(request: TransportRequest): TransportResponse {
         this.requests.add(request)
@@ -53,7 +53,7 @@ internal class RouteTransport : DeploymentTransport {
      * @param route - Route.
      * @param response - Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun answer(route: String, response: TransportResponse) {
         this.routes[route] = { _ -> response }
@@ -67,7 +67,7 @@ internal class RouteTransport : DeploymentTransport {
      * @param role - Role.
      * @param tokenName - Token name.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun serveDatabaseWorker(role: String = "admin", tokenName: String = "phone") {
         this.answer(V1_ROUTE, TransportResponse(200, v1Body(apiV2 = true, mode = "database")))
@@ -79,35 +79,35 @@ internal class RouteTransport : DeploymentTransport {
 /**
  * Database Mode Test Support - V1 Route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal const val V1_ROUTE: String = "GET /__bsl/links"
 
 /**
  * Database Mode Test Support - Session Route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal const val SESSION_ROUTE: String = "GET /__bsl/v2/session"
 
 /**
  * Database Mode Test Support - Links Route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal const val LINKS_ROUTE: String = "GET /__bsl/v2/links"
 
 /**
  * Database Mode Test Support - V2 Link JSON.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal const val V2_LINK_JSON: String = """{"id": "lnk_1", "etag": "e1", "shortcode": "/docs", "http_response": 302, "redirect_url": "https://example.com/docs-home", "branded_url": "https://example.com/docs", "clicks_7d": 12}"""
 
 /**
  * Database Mode Test Support - V2 Links Body.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal const val V2_LINKS_BODY: String = """{"status": "ok", "links": [$V2_LINK_JSON]}"""
 
@@ -121,7 +121,7 @@ internal const val V2_LINKS_BODY: String = """{"status": "ok", "links": [$V2_LIN
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal fun v1Body(apiV2: Boolean?, mode: String?): String {
     val apiV2Field = if (apiV2 == null) "" else """, "api_v2": $apiV2"""
@@ -146,7 +146,7 @@ internal fun v1Body(apiV2: Boolean?, mode: String?): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal fun sessionBody(role: String = "admin", tokenName: String = "phone", mode: String = "database", apiVersion: Int = 2): String {
     return """{"status": "ok", "api_version": $apiVersion, "mode": "$mode", "role": "$role", "token_name": "$tokenName"}"""
@@ -163,7 +163,7 @@ internal fun sessionBody(role: String = "admin", tokenName: String = "phone", mo
  *
  * @return TransportResponse
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal fun errorResponse(statusCode: Int, code: String, reason: String? = null): TransportResponse {
     val reasonField = if (reason == null) "" else """, "reason": "$reason""""
@@ -178,7 +178,7 @@ internal fun errorResponse(statusCode: Int, code: String, reason: String? = null
  *
  * @return DeploymentCredentials
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal fun sampleCredentials(accessKey: String = "bsl_SampleKeyOne"): DeploymentCredentials {
     return DeploymentCredentials.create(

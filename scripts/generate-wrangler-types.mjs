@@ -29,7 +29,7 @@ const packageDir = resolve(projectRoot, 'packages', 'branded-short-links');
  * Candidate path for a workspace-local gitignored wrangler.toml file.
  * Checked before the monorepo root so package settings take precedence.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const localConfig = resolve(packageDir, 'wrangler.toml');
 
@@ -59,7 +59,7 @@ const outputFile = resolve(packageDir, 'worker-configuration.d.ts');
  * Runs Wrangler type generation against an existing wrangler.toml or a temporary
  * fallback config in CI, propagating any non-zero exit status to the caller.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const exitCode = runGenerateWranglerTypes({
   localConfig,

@@ -36,7 +36,7 @@ internal struct iOS_SplitHomeView: View {
     ///
     /// The screen's link sheets and confirmations, shown as form sheets.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
 
@@ -45,7 +45,7 @@ internal struct iOS_SplitHomeView: View {
     ///
     /// Shared store passed into the Settings sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 

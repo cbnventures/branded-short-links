@@ -7,7 +7,7 @@ import Foundation;
 /// username; the name, link count, and last update are only known for the
 /// Worker that is open, so other Workers leave them out.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct WorkerDetails: Equatable {
     ///
@@ -16,7 +16,7 @@ internal struct WorkerDetails: Equatable {
     /// The address the Worker reports once it is open and loaded, otherwise
     /// the saved one.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let address: String;
 
@@ -25,7 +25,7 @@ internal struct WorkerDetails: Equatable {
     ///
     /// Name the open Worker reports, such as "Jane's Links", or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let name: String?;
 
@@ -34,7 +34,7 @@ internal struct WorkerDetails: Equatable {
     ///
     /// Username saved for the Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let username: String;
 
@@ -43,7 +43,7 @@ internal struct WorkerDetails: Equatable {
     ///
     /// Link count of the open Worker, such as "3 Links", or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let linkCountLabel: String?;
 
@@ -53,7 +53,7 @@ internal struct WorkerDetails: Equatable {
     /// When the open Worker's links last loaded, such as "Updated 3:41 PM",
     /// or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let lastUpdatedLabel: String?;
 
@@ -68,7 +68,7 @@ internal struct WorkerDetails: Equatable {
     ///   load.
     /// - Parameter lastUpdatedLabel: Last update label, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(worker: DeploymentCredentials, isOpen: Bool, displayHost: String?, deploymentName: String?, linkCountLabel: String?, lastUpdatedLabel: String?) {
         self.username = worker.username;
@@ -102,7 +102,7 @@ extension DeploymentStore {
     ///
     /// - Returns: The Worker's details.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func workerDetails(for worker: DeploymentCredentials) -> WorkerDetails {
         return WorkerDetails(

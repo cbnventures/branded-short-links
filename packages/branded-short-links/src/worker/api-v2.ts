@@ -82,7 +82,7 @@ import type {
  * Matches the D1 Free-plan daily read and write limit errors, which v2 passes on as
  * 503 daily_limit with the next reset.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const dailyLimitErrorRegex: Worker_ApiV2_DailyLimitErrorRegex = new RegExp(d1DailyLimitErrorPattern, 'i');
 
@@ -92,7 +92,7 @@ const dailyLimitErrorRegex: Worker_ApiV2_DailyLimitErrorRegex = new RegExp(d1Dai
  * The characters a link, tracker, or token ID can hold. Anything else in an ID
  * position is an unknown route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const routeIdPattern: Worker_ApiV2_RouteIdPattern = new RegExp(apiRouteIdPattern);
 
@@ -102,7 +102,7 @@ const routeIdPattern: Worker_ApiV2_RouteIdPattern = new RegExp(apiRouteIdPattern
  * How long this isolate refuses sign-ins from an address after the rate-limiting
  * binding said its failed attempts went over the limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const signInBlockMilliseconds: Worker_ApiV2_SignInBlockMilliseconds = 60000;
 
@@ -112,7 +112,7 @@ const signInBlockMilliseconds: Worker_ApiV2_SignInBlockMilliseconds = 60000;
  * The most addresses one isolate keeps blocked. Ended blocks are pruned first; past
  * the limit the oldest block is dropped, so a flood of addresses can't grow memory.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const signInBlockLimit: Worker_ApiV2_SignInBlockLimit = 10000;
 
@@ -122,7 +122,7 @@ const signInBlockLimit: Worker_ApiV2_SignInBlockLimit = 10000;
  * Addresses this isolate refuses sign-ins
  * from, with the time the block ends.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const signInBlocks: Worker_ApiV2_SignInBlocks = new Map();
 
@@ -132,7 +132,7 @@ const signInBlocks: Worker_ApiV2_SignInBlocks = new Map();
  * Every v2 route lives under this prefix,
  * next to the unchanged v1 /__bsl/links.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const v2PathPrefix: Worker_ApiV2_V2PathPrefix = '/__bsl/v2/';
 
@@ -146,7 +146,7 @@ const v2PathPrefix: Worker_ApiV2_V2PathPrefix = '/__bsl/v2/';
  *
  * @returns {Worker_ApiV2_MatchV2Route_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function matchV2Route(pathname: Worker_ApiV2_MatchV2Route_Pathname): Worker_ApiV2_MatchV2Route_Returns {
   if (pathname.startsWith(v2PathPrefix) === false) {
@@ -239,7 +239,7 @@ function matchV2Route(pathname: Worker_ApiV2_MatchV2Route_Pathname): Worker_ApiV
  *
  * @returns {Worker_ApiV2_AllowedMethods_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function allowedMethods(resource: Worker_ApiV2_AllowedMethods_Resource): Worker_ApiV2_AllowedMethods_Returns {
   switch (resource) {
@@ -293,7 +293,7 @@ function allowedMethods(resource: Worker_ApiV2_AllowedMethods_Resource): Worker_
  *
  * @returns {Worker_ApiV2_AllowedRoles_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function allowedRoles(resource: Worker_ApiV2_AllowedRoles_Resource, method: Worker_ApiV2_AllowedRoles_Method): Worker_ApiV2_AllowedRoles_Returns {
   const isRead: Worker_ApiV2_AllowedRoles_IsRead = method === 'GET' || method === 'HEAD';
@@ -338,7 +338,7 @@ function allowedRoles(resource: Worker_ApiV2_AllowedRoles_Resource, method: Work
  *
  * @returns {Worker_ApiV2_BuildDeployment_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function buildDeployment(workerName: Worker_ApiV2_BuildDeployment_WorkerName, baseDomain: Worker_ApiV2_BuildDeployment_BaseDomain, fallbackUrl: Worker_ApiV2_BuildDeployment_FallbackUrl, mode: Worker_ApiV2_BuildDeployment_Mode): Worker_ApiV2_BuildDeployment_Returns {
   return {
@@ -363,7 +363,7 @@ function buildDeployment(workerName: Worker_ApiV2_BuildDeployment_WorkerName, ba
  *
  * @returns {Worker_ApiV2_V2Json_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function v2Json(request: Worker_ApiV2_V2Json_Request, status: Worker_ApiV2_V2Json_Status, body: Worker_ApiV2_V2Json_Body, extraHeaders: Worker_ApiV2_V2Json_ExtraHeaders = {}): Worker_ApiV2_V2Json_Returns {
   return new Response((request['method'] === 'HEAD' || status === 204) ? null : JSON.stringify(body, null, 2), {
@@ -390,7 +390,7 @@ function v2Json(request: Worker_ApiV2_V2Json_Request, status: Worker_ApiV2_V2Jso
  *
  * @returns {Worker_ApiV2_V2Error_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function v2Error(request: Worker_ApiV2_V2Error_Request, status: Worker_ApiV2_V2Error_Status, error: Worker_ApiV2_V2Error_Error, message: Worker_ApiV2_V2Error_Message, extra: Worker_ApiV2_V2Error_Extra = {}): Worker_ApiV2_V2Error_Returns {
   return v2Json(request, status, {
@@ -412,7 +412,7 @@ function v2Error(request: Worker_ApiV2_V2Error_Request, status: Worker_ApiV2_V2E
  *
  * @returns {Worker_ApiV2_V2MethodNotAllowed_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function v2MethodNotAllowed(request: Worker_ApiV2_V2MethodNotAllowed_Request, methods: Worker_ApiV2_V2MethodNotAllowed_Methods): Worker_ApiV2_V2MethodNotAllowed_Returns {
   return v2Json(request, 405, {
@@ -435,7 +435,7 @@ function v2MethodNotAllowed(request: Worker_ApiV2_V2MethodNotAllowed_Request, me
  *
  * @returns {Worker_ApiV2_V2Unauthorized_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function v2Unauthorized(request: Worker_ApiV2_V2Unauthorized_Request, reason: Worker_ApiV2_V2Unauthorized_Reason): Worker_ApiV2_V2Unauthorized_Returns {
   return v2Json(request, 401, {
@@ -457,7 +457,7 @@ function v2Unauthorized(request: Worker_ApiV2_V2Unauthorized_Request, reason: Wo
  *
  * @returns {Worker_ApiV2_ParseIfMatch_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseIfMatch(request: Worker_ApiV2_ParseIfMatch_Request): Worker_ApiV2_ParseIfMatch_Returns {
   const header: Worker_ApiV2_ParseIfMatch_Header = request['headers'].get('If-Match');
@@ -488,7 +488,7 @@ function parseIfMatch(request: Worker_ApiV2_ParseIfMatch_Request): Worker_ApiV2_
  *
  * @returns {Worker_ApiV2_ReadJsonBody_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readJsonBody(request: Worker_ApiV2_ReadJsonBody_Request): Worker_ApiV2_ReadJsonBody_Returns {
   let body: Worker_ApiV2_ReadJsonBody_Body = undefined;
@@ -520,7 +520,7 @@ async function readJsonBody(request: Worker_ApiV2_ReadJsonBody_Request): Worker_
  *
  * @returns {Worker_ApiV2_IsDailyLimitMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDailyLimitMessage(message: Worker_ApiV2_IsDailyLimitMessage_Message): Worker_ApiV2_IsDailyLimitMessage_Returns {
   return dailyLimitErrorRegex.test(message);
@@ -536,7 +536,7 @@ function isDailyLimitMessage(message: Worker_ApiV2_IsDailyLimitMessage_Message):
  *
  * @returns {Worker_ApiV2_NextUtcMidnightIso_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function nextUtcMidnightIso(now: Worker_ApiV2_NextUtcMidnightIso_Now): Worker_ApiV2_NextUtcMidnightIso_Returns {
   const day: Worker_ApiV2_NextUtcMidnightIso_Day = new Date(now);
@@ -554,7 +554,7 @@ function nextUtcMidnightIso(now: Worker_ApiV2_NextUtcMidnightIso_Now): Worker_Ap
  *
  * @returns {Worker_ApiV2_ClientAddress_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function clientAddress(request: Worker_ApiV2_ClientAddress_Request): Worker_ApiV2_ClientAddress_Returns {
   return request['headers'].get('CF-Connecting-IP') ?? undefined;
@@ -571,7 +571,7 @@ function clientAddress(request: Worker_ApiV2_ClientAddress_Request): Worker_ApiV
  *
  * @returns {Worker_ApiV2_IsSignInBlocked_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isSignInBlocked(request: Worker_ApiV2_IsSignInBlocked_Request, now: Worker_ApiV2_IsSignInBlocked_Now): Worker_ApiV2_IsSignInBlocked_Returns {
   const address: Worker_ApiV2_IsSignInBlocked_Address = clientAddress(request);
@@ -597,7 +597,7 @@ function isSignInBlocked(request: Worker_ApiV2_IsSignInBlocked_Request, now: Wor
  *
  * @returns {Worker_ApiV2_RecordFailedSignIn_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function recordFailedSignIn(signInRateLimit: Worker_ApiV2_RecordFailedSignIn_SignInRateLimit, request: Worker_ApiV2_RecordFailedSignIn_Request, now: Worker_ApiV2_RecordFailedSignIn_Now): Worker_ApiV2_RecordFailedSignIn_Returns {
   const address: Worker_ApiV2_RecordFailedSignIn_Address = clientAddress(request);
@@ -652,7 +652,7 @@ async function recordFailedSignIn(signInRateLimit: Worker_ApiV2_RecordFailedSign
  *
  * @returns {Worker_ApiV2_CountSignInBlocks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function countSignInBlocks(): Worker_ApiV2_CountSignInBlocks_Returns {
   return signInBlocks['size'];
@@ -666,7 +666,7 @@ function countSignInBlocks(): Worker_ApiV2_CountSignInBlocks_Returns {
  *
  * @returns {Worker_ApiV2_ResetSignInBlocks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resetSignInBlocks(): Worker_ApiV2_ResetSignInBlocks_Returns {
   signInBlocks.clear();

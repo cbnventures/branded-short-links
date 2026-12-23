@@ -1,7 +1,7 @@
 /**
  * Worker - Access Keys - Constant Time Equal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_ConstantTimeEqual_Left = string;
 
@@ -18,7 +18,7 @@ export type Worker_AccessKeys_ConstantTimeEqual_RightDigest = ArrayBuffer;
 /**
  * Worker - Access Keys - Create Access Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_CreateAccessKey_Returns = string;
 
@@ -29,7 +29,7 @@ export type Worker_AccessKeys_CreateAccessKey_Base64 = string;
 /**
  * Worker - Access Keys - Create Random ID.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_CreateRandomId_Returns = string;
 
@@ -40,7 +40,7 @@ export type Worker_AccessKeys_CreateRandomId_Bytes = Uint8Array;
 /**
  * Worker - Access Keys - Hash Access Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_HashAccessKey_Pepper = string;
 
@@ -57,7 +57,7 @@ export type Worker_AccessKeys_HashAccessKey_Digest = ArrayBuffer;
 /**
  * Worker - Access Keys - Is Access Key Format.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_IsAccessKeyFormat_AccessKey = string;
 
@@ -66,7 +66,7 @@ export type Worker_AccessKeys_IsAccessKeyFormat_Returns = boolean;
 /**
  * Worker - Access Keys - Is Legacy Access Key Format.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_IsLegacyAccessKeyFormat_AccessKey = string;
 
@@ -75,7 +75,7 @@ export type Worker_AccessKeys_IsLegacyAccessKeyFormat_Returns = boolean;
 /**
  * Worker - Access Keys - Parse Basic Credentials.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_ParseBasicCredentials_Request = Request;
 
@@ -99,7 +99,7 @@ export type Worker_AccessKeys_ParseBasicCredentials_Username = string;
 /**
  * Worker - Access Keys - Timing Safe Bytes Equal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AccessKeys_TimingSafeBytesEqual_Left = Uint8Array;
 

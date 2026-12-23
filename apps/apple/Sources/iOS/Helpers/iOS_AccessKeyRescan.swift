@@ -7,7 +7,7 @@ import SwiftUI;
 /// iPad: Scan QR Code. The new key replaces the old one on the same Worker
 /// entry, keeping its place.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum iOS_AccessKeyRescan {
     ///
@@ -15,7 +15,7 @@ internal enum iOS_AccessKeyRescan {
     ///
     /// The existing "Scan QR Code" title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static var buttonTitle: LocalizedStringKey {
         return "Scan QR Code";
@@ -28,7 +28,7 @@ internal enum iOS_AccessKeyRescan {
     /// can't scan; opening the bsl link from the Camera app on another device
     /// still works.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @MainActor
     internal static var isAvailable: Bool {
@@ -42,7 +42,7 @@ internal enum iOS_AccessKeyRescan {
 /// Presents the QR code scanner sheet when asked and shows an alert if the
 /// new key cannot be saved.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
@@ -50,7 +50,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Set by the Scan QR Code button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Binding fileprivate var isRequested: Bool;
 
@@ -59,7 +59,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Shared store that checks and saves the new key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -68,7 +68,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Why the new key wasn't saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -77,7 +77,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Presents the alert while there is an issue.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var issueBinding: Binding<Bool> {
         return Binding(
@@ -101,7 +101,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// - Returns: The content with the re-scan attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -125,7 +125,7 @@ private struct iOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// - Parameter appLink: App link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func handle(_ appLink: AppLink) {
         guard case .addWorker(let addWorkerLink) = appLink else {
@@ -154,7 +154,7 @@ extension View {
     ///
     /// - Returns: The view with the re-scan attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func accessKeyRescan(isRequested: Binding<Bool>) -> some View {
         return self.modifier(iOS_AccessKeyRescanModifier(isRequested: isRequested));

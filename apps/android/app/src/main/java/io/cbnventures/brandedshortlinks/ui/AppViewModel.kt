@@ -70,7 +70,7 @@ public class AppViewModel(
      * scenes use one that never does.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val billingGateway: PlayBillingGateway = UnavailableBillingGateway(),
 ) : ViewModel() {
@@ -78,14 +78,14 @@ public class AppViewModel(
      * App View Model - Purchase Store.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val purchaseStore: PurchaseStore = PurchaseStore(this.billingGateway, this.viewModelScope)
 
     /**
      * App View Model - Purchase State.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val purchaseState: StateFlow<PurchaseState> = this.purchaseStore.state
 
@@ -93,7 +93,7 @@ public class AppViewModel(
      * App View Model - Mutable Rescan Issue.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val mutableRescanIssue: MutableStateFlow<RescanIssue?> = MutableStateFlow(null)
 
@@ -102,7 +102,7 @@ public class AppViewModel(
      *
      * Why the last re-scan of a changed access key didn't work.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val rescanIssue: StateFlow<RescanIssue?> = this.mutableRescanIssue.asStateFlow()
 
@@ -114,7 +114,7 @@ public class AppViewModel(
      * state.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val mutableCreatedAccessToken: MutableStateFlow<CreatedAccessToken?> = MutableStateFlow(null)
 
@@ -124,7 +124,7 @@ public class AppViewModel(
      * The one-time access token currently shown in the Created Token sheet, or
      * null once dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val createdAccessToken: StateFlow<CreatedAccessToken?> = this.mutableCreatedAccessToken.asStateFlow()
 
@@ -133,7 +133,7 @@ public class AppViewModel(
      *
      * @param token - Token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun showCreatedAccessToken(token: CreatedAccessToken) {
         this.mutableCreatedAccessToken.value = token
@@ -142,7 +142,7 @@ public class AppViewModel(
     /**
      * App View Model - Dismiss Created Access Token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissCreatedAccessToken() {
         this.mutableCreatedAccessToken.value = null
@@ -153,7 +153,7 @@ public class AppViewModel(
      *
      * Re-checks the Google Play purchase each time the app comes back.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun onResume() {
         this.viewModelScope.launch {
@@ -166,7 +166,7 @@ public class AppViewModel(
      *
      * @param host - Host.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun buyEditing(host: PurchaseHost) {
         this.viewModelScope.launch {
@@ -177,7 +177,7 @@ public class AppViewModel(
     /**
      * App View Model - Restore Purchase.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun restorePurchase() {
         this.viewModelScope.launch {
@@ -190,7 +190,7 @@ public class AppViewModel(
      *
      * Retries reading the price when the unlock sheet opens without one.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun loadProductIfNeeded() {
         if (this.purchaseStore.state.value.product != null) {
@@ -205,7 +205,7 @@ public class AppViewModel(
     /**
      * App View Model - Dismiss Purchase Issue.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissPurchaseIssue() {
         this.purchaseStore.dismissIssue()
@@ -214,7 +214,7 @@ public class AppViewModel(
     /**
      * App View Model - Dismiss Unlocked Notice.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissUnlockedNotice() {
         this.purchaseStore.dismissUnlockedNotice()
@@ -223,7 +223,7 @@ public class AppViewModel(
     /**
      * App View Model - Is Purchased.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isPurchased: Boolean
         get() = this.purchaseStore.state.value.isUnlocked
@@ -235,7 +235,7 @@ public class AppViewModel(
      *
      * @param override - Override.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun debugSetFullAppAccessOverride(override: DebugFullAppAccessOverride) {
         this.purchaseStore.debugSetOverride(override)
@@ -250,7 +250,7 @@ public class AppViewModel(
      *
      * @return DeploymentEditing?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun reader(sessionId: EditingSessionId): DeploymentEditing? {
         return this.deploymentStore.reader(sessionId)
@@ -266,7 +266,7 @@ public class AppViewModel(
      * @param action - Action.
      * @param onResult - On result.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun <Value> runEditing(action: suspend (DeploymentStore) -> Value, onResult: (Value?, EditingIssue?) -> Unit) {
         this.viewModelScope.launch {
@@ -290,7 +290,7 @@ public class AppViewModel(
      * @param issue - Issue.
      * @param sessionId - Session ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun handleEditingIssue(issue: EditingIssue, sessionId: EditingSessionId) {
         this.viewModelScope.launch {
@@ -308,7 +308,7 @@ public class AppViewModel(
      * @param link - Link.
      * @param sessionId - Session ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun deleteLink(link: DeploymentLink, sessionId: EditingSessionId) {
         this.viewModelScope.launch {
@@ -319,7 +319,7 @@ public class AppViewModel(
     /**
      * App View Model - Dismiss Editing Issue.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissEditingIssue() {
         this.deploymentStore.dismissEditingIssue()
@@ -333,7 +333,7 @@ public class AppViewModel(
      *
      * @param scannedText - Scanned text.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun rescanAccessKey(scannedText: String) {
         val appLink = AppLink.parse(scannedText)
@@ -360,7 +360,7 @@ public class AppViewModel(
     /**
      * App View Model - Dismiss Rescan Issue.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissRescanIssue() {
         this.mutableRescanIssue.value = null
@@ -399,7 +399,7 @@ public class AppViewModel(
      * App View Model - Mutable Is Edit In App Dismissed.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val mutableIsEditInAppDismissed: MutableStateFlow<Boolean> = MutableStateFlow(this.appSettingsStorage.loadEditInAppDismissed())
 
@@ -409,7 +409,7 @@ public class AppViewModel(
      * Reports whether the "Edit in the App" card was dismissed; the choice
      * is remembered across launches.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isEditInAppDismissed: StateFlow<Boolean> = this.mutableIsEditInAppDismissed.asStateFlow()
 
@@ -417,7 +417,7 @@ public class AppViewModel(
      * App View Model - Mutable Is Config Mode Dismissed.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val mutableIsConfigModeDismissed: MutableStateFlow<Boolean> = MutableStateFlow(this.appSettingsStorage.loadConfigModeDismissed())
 
@@ -427,7 +427,7 @@ public class AppViewModel(
      * Reports whether the "Editing Needs Database Mode" card was dismissed;
      * the choice is remembered across launches.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isConfigModeDismissed: StateFlow<Boolean> = this.mutableIsConfigModeDismissed.asStateFlow()
 
@@ -717,7 +717,7 @@ public class AppViewModel(
      *
      * Hides the "Edit in the App" card and remembers it for later launches.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissEditInApp() {
         this.appSettingsStorage.saveEditInAppDismissed(true)
@@ -731,7 +731,7 @@ public class AppViewModel(
      * Hides the "Editing Needs Database Mode" card and remembers it for later
      * launches.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissConfigMode() {
         this.appSettingsStorage.saveConfigModeDismissed(true)
@@ -860,7 +860,7 @@ public class AppViewModel(
  *
  * Why a re-scan of a changed access key didn't work.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface RescanIssue {
     /**
@@ -868,7 +868,7 @@ public sealed interface RescanIssue {
      *
      * The QR code is for another Worker, or isn't a setup code.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object DifferentWorker : RescanIssue
 
@@ -877,13 +877,13 @@ public sealed interface RescanIssue {
      *
      * The new key didn't work.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Failed(
         /**
          * Rescan Issue - Failed - Issue.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val issue: DeploymentIssue,
     ) : RescanIssue

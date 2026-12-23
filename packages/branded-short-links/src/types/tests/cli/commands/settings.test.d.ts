@@ -41,7 +41,7 @@ export type Tests_Cli_Commands_Settings_GetSettings_ReturnsTheSettingsObject_Set
 /**
  * Tests - CLI - Commands - Settings - Settings In Database Mode - Reads And Updates Settings Without Adding Links Or Trackers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Settings_SettingsInDatabaseMode_ReadsAndUpdatesSettingsWithoutAddingLinksOrTrackers_TempDir = string;
 

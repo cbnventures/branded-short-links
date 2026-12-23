@@ -35,7 +35,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// The window's link sheets and confirmations.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
 
@@ -44,7 +44,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -53,7 +53,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Whether the "Edit in the App" card was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
 
@@ -93,7 +93,7 @@ internal struct MacOS_HomeView: View {
     /// Columns on screen, bound so Search Links (⌘F) can bring back a
     /// hidden sidebar before focusing its search field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic;
 
@@ -102,7 +102,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Whether the keyboard is in the sidebar search field, set by ⌘F.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @FocusState private var isSearchFocused: Bool;
 
@@ -180,7 +180,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Search action published to the menu bar commands.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var commandActions: MacOS_HomeCommandActions {
         let router = self.linkEditingRouter;
@@ -230,7 +230,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Whether editing opens straight away, or the unlock sheet first.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isEditingUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -242,7 +242,7 @@ internal struct MacOS_HomeView: View {
     /// Trackers, Worker Settings, or Access Tokens when one of them is
     /// selected instead of a link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var selectedSidebarItem: MacOS_SidebarItem? {
         guard let selectedLinkID = self.selectedLinkID else {
@@ -260,7 +260,7 @@ internal struct MacOS_HomeView: View {
     /// the last verified mode and role, so the sections (and any form open
     /// on them) stay while the Worker is offline or briefly unavailable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var sidebarItems: [MacOS_SidebarItem] {
         guard self.deploymentStore.isDatabaseMode else {
@@ -280,7 +280,7 @@ internal struct MacOS_HomeView: View {
     /// The Database-mode card, or the Config-mode card after the purchase,
     /// at the top of the sidebar list, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var databaseModeNotice: DatabaseModeNotice? {
         return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed, isConfigModeDismissed: false);
@@ -370,7 +370,7 @@ internal struct MacOS_HomeView: View {
     /// - Parameter oldSelection: Old selection.
     /// - Parameter newSelection: New selection.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func gateSidebarSelection(from oldSelection: DeploymentLink.ID?, to newSelection: DeploymentLink.ID?) {
         guard let newSelection, let sidebarItem = MacOS_SidebarItem(rawValue: newSelection), sidebarItem.needsUnlock else {

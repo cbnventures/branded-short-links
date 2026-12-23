@@ -105,7 +105,7 @@ public class AppViewModelTest {
      * Dismissing the "Edit in the App" card hides it and keeps it hidden for
      * the next view model on the same storage.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun editInAppDismissalIsRemembered() {
@@ -127,7 +127,7 @@ public class AppViewModelTest {
      * hidden for the next view model on the same storage, without hiding the
      * "Edit in the App" card.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun configModeDismissalIsRemembered() {
@@ -194,7 +194,7 @@ public class AppViewModelTest {
      * any session transition (worker switch, demo enter/exit, or worker
      * removal) clears it automatically.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun createdAccessTokenClearsOnDismissAndSessionChange() {

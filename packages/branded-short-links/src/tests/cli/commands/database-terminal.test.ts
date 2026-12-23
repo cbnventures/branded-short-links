@@ -145,7 +145,7 @@ vi.mock('node:os', async (importOriginal) => {
  * Runs enable, the token commands, and the terminal's link and tracker edits against an
  * in-memory Cloudflare account, with the CLI's v2 calls answered by the deployed fake Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const contentName: Tests_Cli_Commands_DatabaseTerminal_ContentName = 'test-worker-db';
 
@@ -169,7 +169,7 @@ let stdoutTty: Tests_Cli_Commands_DatabaseTerminal_StdoutTty = undefined;
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function addSecondComputer(): Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Returns {
   const secondDir: Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_SecondDir = join(tempDir, 'second');
@@ -192,7 +192,7 @@ async function addSecondComputer(): Tests_Cli_Commands_DatabaseTerminal_AddSecon
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_BaseConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function baseConfig(): Tests_Cli_Commands_DatabaseTerminal_BaseConfig_Returns {
   return {
@@ -237,7 +237,7 @@ function baseConfig(): Tests_Cli_Commands_DatabaseTerminal_BaseConfig_Returns {
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function changeBeforeWrite(sql: Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_Sql): Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_Returns {
   const original: Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_Original = vi.mocked(WorkerApiClient['send']).getMockImplementation();
@@ -269,7 +269,7 @@ function changeBeforeWrite(sql: Tests_Cli_Commands_DatabaseTerminal_ChangeBefore
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_GetFake_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getFake(): Tests_Cli_Commands_DatabaseTerminal_GetFake_Returns {
   if (fake === undefined) {
@@ -286,7 +286,7 @@ function getFake(): Tests_Cli_Commands_DatabaseTerminal_GetFake_Returns {
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getModule(): Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns {
   if (commandsModule === undefined) {
@@ -306,7 +306,7 @@ function getModule(): Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns {
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_Query_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function query(name: Tests_Cli_Commands_DatabaseTerminal_Query_Name, sql: Tests_Cli_Commands_DatabaseTerminal_Query_Sql): Tests_Cli_Commands_DatabaseTerminal_Query_Returns {
   const database: Tests_Cli_Commands_DatabaseTerminal_Query_Database = getFake().findByName(name);
@@ -325,7 +325,7 @@ function query(name: Tests_Cli_Commands_DatabaseTerminal_Query_Name, sql: Tests_
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_ReadCliAccess_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readCliAccess(): Tests_Cli_Commands_DatabaseTerminal_ReadCliAccess_Returns {
   return JSON.parse(readFileSync(configPath, 'utf-8'))['cli_access'];
@@ -338,7 +338,7 @@ function readCliAccess(): Tests_Cli_Commands_DatabaseTerminal_ReadCliAccess_Retu
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_ReadPrintedNames_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readPrintedNames(): Tests_Cli_Commands_DatabaseTerminal_ReadPrintedNames_Returns {
   const names: Tests_Cli_Commands_DatabaseTerminal_ReadPrintedNames_Names = [];
@@ -362,7 +362,7 @@ function readPrintedNames(): Tests_Cli_Commands_DatabaseTerminal_ReadPrintedName
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function refuseCall(index: Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Index): Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Returns {
   const original: Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Original = vi.mocked(WorkerApiClient['send']).getMockImplementation();
@@ -397,7 +397,7 @@ function refuseCall(index: Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Index)
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_RunEnable_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runEnable(): Tests_Cli_Commands_DatabaseTerminal_RunEnable_Returns {
   writeJson(configPath, baseConfig());
@@ -422,7 +422,7 @@ async function runEnable(): Tests_Cli_Commands_DatabaseTerminal_RunEnable_Return
  *
  * @returns {Tests_Cli_Commands_DatabaseTerminal_SignIn_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function signIn(name: Tests_Cli_Commands_DatabaseTerminal_SignIn_Name, key: Tests_Cli_Commands_DatabaseTerminal_SignIn_Key): Tests_Cli_Commands_DatabaseTerminal_SignIn_Returns {
   const response: Tests_Cli_Commands_DatabaseTerminal_SignIn_Response = await getFake().request('/__bsl/v2/session', {

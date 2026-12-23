@@ -51,7 +51,7 @@ export type Cli_Commands_Access_BuildAddWorkerUrl_EncodedAccessKey = string;
 /**
  * CLI - Commands - Access - Check Access Key Format.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Access_CheckAccessKeyFormat_Format = string | undefined;
 
@@ -69,7 +69,7 @@ export type Cli_Commands_Access_GenerateAccessKey_RandomValue = string;
 /**
  * CLI - Commands - Access - Get Add Worker Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Access_GetAddWorkerHost_ConfigPath = string;
 
@@ -111,7 +111,7 @@ export type Cli_Commands_Access_GetAddWorkerUrl_PublicHost = string;
 /**
  * CLI - Commands - Access - List Access Users.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Access_ListAccessUsers_ConfigPath = string;
 

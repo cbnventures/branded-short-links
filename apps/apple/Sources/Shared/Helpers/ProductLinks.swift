@@ -35,7 +35,7 @@ internal enum ProductLinks {
     /// Deployment docs page that explains how to turn on Database mode,
     /// linked from the "Editing Needs Database Mode" note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let databaseModeGuideURL: URL? = URL(string: "https://bsl.cbnventures.io/docs/deployment/database-mode/");
 

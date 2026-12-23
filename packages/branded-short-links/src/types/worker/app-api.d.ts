@@ -10,14 +10,14 @@ import type { Worker_ApiV2_BuildDeployment_Returns } from './api-v2.d.ts';
 /**
  * Worker - App API - Replaced Key Milliseconds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AppApi_ReplacedKeyMilliseconds = number;
 
 /**
  * Worker - App API - Find App Access User.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AppApi_FindAppAccessUser_Request = Request;
 
@@ -93,7 +93,7 @@ export type Worker_AppApi_HandleAppLinksRequest_ResponseJson = string;
 /**
  * Worker - App API - Matches Replaced Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AppApi_MatchesReplacedKey_Request = Request;
 
@@ -127,7 +127,7 @@ export type Worker_AppApi_MatchesReplacedKey_SubmittedHash = string;
 /**
  * Worker - App API - Sha256 Hex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AppApi_Sha256Hex_Value = string;
 

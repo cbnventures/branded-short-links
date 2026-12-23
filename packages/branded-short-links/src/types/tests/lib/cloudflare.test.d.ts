@@ -12,7 +12,7 @@ import type {
 /**
  * Tests - Lib - Cloudflare - Client - Accepts An Account Token That The User Endpoint Rejects.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_Client_AcceptsAnAccountTokenThatTheUserEndpointRejects_FetchSpy = MockInstance<typeof fetch>;
 
@@ -21,7 +21,7 @@ export type Tests_Lib_Cloudflare_Client_AcceptsAnAccountTokenThatTheUserEndpoint
 /**
  * Tests - Lib - Cloudflare - Client - Accepts A User Token Without Checking Any Account.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_Client_AcceptsAUserTokenWithoutCheckingAnyAccount_FetchSpy = MockInstance<typeof fetch>;
 
@@ -51,14 +51,14 @@ export type Tests_Lib_Cloudflare_Client_NamesEachMissingPermission_Missing = str
 /**
  * Tests - Lib - Cloudflare - Client - Rejects A Token That Cloudflare Reports As Not Active.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_Client_RejectsATokenThatCloudflareReportsAsNotActive_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Client - Rejects A Token That Neither The User Nor Any Account Endpoint Accepts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_Client_RejectsATokenThatNeitherTheUserNorAnyAccountEndpointAccepts_FetchSpy = MockInstance<typeof fetch>;
 
@@ -72,7 +72,7 @@ export type Tests_Lib_Cloudflare_Client_TreatsATokenCheckThatCannotReachCloudfla
 /**
  * Tests - Lib - Cloudflare - Cloudflare Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_CloudflareError_Status = number;
 
@@ -96,14 +96,14 @@ export type Tests_Lib_Cloudflare_CloudflareResponse_Returns = Response;
 /**
  * Tests - Lib - Cloudflare - Database Mode - Checks The D1 Permission Only For Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_ChecksTheD1PermissionOnlyForDatabaseMode_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Database Mode - Creates A D1 Database Or Reports The Account Database Limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_CreatesAD1DatabaseOrReportsTheAccountDatabaseLimit_FetchSpy = MockInstance<typeof fetch>;
 
@@ -114,14 +114,14 @@ export type Tests_Lib_Cloudflare_DatabaseMode_CreatesAD1DatabaseOrReportsTheAcco
 /**
  * Tests - Lib - Cloudflare - Database Mode - Deletes A D1 Database And Treats A Missing One As Gone.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_DeletesAD1DatabaseAndTreatsAMissingOneAsGone_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Database Mode - Finds A D1 Database By Its Exact Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_FindsAD1DatabaseByItsExactName_FetchSpy = MockInstance<typeof fetch>;
 
@@ -130,7 +130,7 @@ export type Tests_Lib_Cloudflare_DatabaseMode_FindsAD1DatabaseByItsExactName_Dat
 /**
  * Tests - Lib - Cloudflare - Database Mode - Lists And Saves Worker Secrets By Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_ListsAndSavesWorkerSecretsByName_FetchSpy = MockInstance<typeof fetch>;
 
@@ -139,28 +139,28 @@ export type Tests_Lib_Cloudflare_DatabaseMode_ListsAndSavesWorkerSecretsByName_R
 /**
  * Tests - Lib - Cloudflare - Database Mode - Reads The Latest Deployment Of A Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_ReadsTheLatestDeploymentOfAWorker_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Database Mode - Reads Which D1 Databases The Deployed Worker Binds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_ReadsWhichD1DatabasesTheDeployedWorkerBinds_DatabaseIds = string[] | undefined;
 
 /**
  * Tests - Lib - Cloudflare - Database Mode - Restores A D1 Database To A Time And Separates Refusals From Uncertain Failures.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_RestoresAD1DatabaseToATimeAndSeparatesRefusalsFromUncertainFailures_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Database Mode - Runs Statements As One Batch And Returns Their Rows And Changes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_DatabaseMode_RunsStatementsAsOneBatchAndReturnsTheirRowsAndChanges_FetchSpy = MockInstance<typeof fetch>;
 
@@ -171,14 +171,14 @@ export type Tests_Lib_Cloudflare_DatabaseMode_RunsStatementsAsOneBatchAndReturns
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Checks Only Account Permissions Without A Zone.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Lists The Accounts The Token Can Reach.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_FetchSpy = MockInstance<typeof fetch>;
 
@@ -187,7 +187,7 @@ export type Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_Acc
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Reads Every Page Of Accounts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_ReadsEveryPageOfAccounts_FirstPage = Shared_CloudflareAccount[];
 
@@ -198,21 +198,21 @@ export type Tests_Lib_Cloudflare_WorkersDev_ReadsEveryPageOfAccounts_Accounts = 
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Reads The Account Workers Dev Subdomain.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_FetchSpy = MockInstance<typeof fetch>;
 
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Refuses A Workers Dev Subdomain That Is Not A DNS Label.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_RefusesAWorkersDevSubdomainThatIsNotADNSLabel_Lookup = Promise<string | undefined>;
 
 /**
  * Tests - Lib - Cloudflare - Workers Dev - Stops At The Total Page Count And Refuses A List That Never Ends.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Cloudflare_WorkersDev_StopsAtTheTotalPageCountAndRefusesAListThatNeverEnds_FullPage = Shared_CloudflareAccount[];
 

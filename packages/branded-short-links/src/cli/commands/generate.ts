@@ -66,7 +66,7 @@ const BUNDLE_DIRECTORY = '.wrangler/branded-short-links';
  * When a Database-mode Worker runs its daily cleanup of old click counts and
  * replacement records, in UTC.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const PRUNE_CRON = '0 3 * * *';
 
@@ -76,7 +76,7 @@ const PRUNE_CRON = '0 3 * * *';
  * Failed sign-ins one address may make per period before the Worker blocks its next
  * failures for 60 seconds. Cloudflare accepts only 10 or 60 seconds as the period.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const signInRateLimit: Cli_Commands_Generate_SignInRateLimit = {
   limit: 10,
@@ -93,7 +93,7 @@ const signInRateLimit: Cli_Commands_Generate_SignInRateLimit = {
  *
  * @returns {Cli_Commands_Generate_IsDatabaseModeConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDatabaseModeConfig(raw: Cli_Commands_Generate_IsDatabaseModeConfig_Raw): Cli_Commands_Generate_IsDatabaseModeConfig_Returns {
   if (typeof raw !== 'object' || raw === null) {
@@ -119,7 +119,7 @@ function isDatabaseModeConfig(raw: Cli_Commands_Generate_IsDatabaseModeConfig_Ra
  *
  * @returns {Cli_Commands_Generate_GetDatabaseNames_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getDatabaseNames(workerName: Cli_Commands_Generate_GetDatabaseNames_WorkerName): Cli_Commands_Generate_GetDatabaseNames_Returns {
   return {
@@ -139,7 +139,7 @@ function getDatabaseNames(workerName: Cli_Commands_Generate_GetDatabaseNames_Wor
  *
  * @returns {Cli_Commands_Generate_GetRateLimitNamespaceId_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getRateLimitNamespaceId(workerName: Cli_Commands_Generate_GetRateLimitNamespaceId_WorkerName): Cli_Commands_Generate_GetRateLimitNamespaceId_Returns {
   const hash: Cli_Commands_Generate_GetRateLimitNamespaceId_Hash = createHash('sha256').update(`bsl-sign-in:${workerName}`).digest('hex');

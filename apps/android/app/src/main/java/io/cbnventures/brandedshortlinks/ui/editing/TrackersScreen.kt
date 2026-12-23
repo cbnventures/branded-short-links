@@ -70,7 +70,7 @@ import io.cbnventures.brandedshortlinks.ui.common.SectionRow
  * @param onBack - On back.
  * @param onUnlock - On unlock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -196,20 +196,20 @@ public fun TrackersScreen(
 /**
  * Tracker Editor Target.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private data class TrackerEditorTarget(
     /**
      * Tracker Editor Target - Session ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val sessionId: EditingSessionId,
 
     /**
      * Tracker Editor Target - Tracker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val tracker: DeploymentTracker?,
 )
@@ -230,7 +230,7 @@ private data class TrackerEditorTarget(
  * @param onDismiss - On dismiss.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

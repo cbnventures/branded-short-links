@@ -265,7 +265,7 @@ const wranglerArguments = [
  * beside the chosen config.json (then the shell), never from another folder, and
  * with that .env kept out of the local Worker's bindings.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const wranglerEnv = buildWranglerDevEnv(process.env, readTokenBesideConfig(configPath, process.env));
 
@@ -275,7 +275,7 @@ const wranglerEnv = buildWranglerDevEnv(process.env, readTokenBesideConfig(confi
  * Command, arguments, and options for the local wrangler dev worker. Wrangler runs in
  * the folder that holds wrangler.toml, so a .env in the shell's folder is never loaded.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const wranglerSpawn = buildWranglerSpawn(wranglerArguments, configPath, wranglerEnv);
 

@@ -72,7 +72,7 @@ function getConfigSamplePath(): Lib_PackageRuntime_GetConfigSamplePath_Returns {
  *
  * @returns {Lib_PackageRuntime_GetMigrationsDir_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getMigrationsDir(role: Lib_PackageRuntime_GetMigrationsDir_Role): Lib_PackageRuntime_GetMigrationsDir_Returns {
   const packageRoot: Lib_PackageRuntime_GetMigrationsDir_PackageRoot = getPackageRoot();

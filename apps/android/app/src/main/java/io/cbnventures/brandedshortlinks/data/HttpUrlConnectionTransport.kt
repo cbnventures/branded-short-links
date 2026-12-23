@@ -29,7 +29,7 @@ public class HttpUrlConnectionTransport(
      * while offline says "You're offline" instead of naming the exception.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val isNetworkAvailable: () -> Boolean = { true },
 ) : DeploymentTransport {
@@ -158,7 +158,7 @@ public class HttpUrlConnectionTransport(
      * @return Map<String, String>
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun readHeaders(connection: HttpsURLConnection): Map<String, String> {
         val headers = mutableMapOf<String, String>()

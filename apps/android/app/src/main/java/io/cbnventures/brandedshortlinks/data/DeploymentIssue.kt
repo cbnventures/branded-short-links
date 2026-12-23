@@ -86,7 +86,7 @@ public sealed interface DeploymentIssue {
      * a deploy replaced this access key, so the person scans the new QR code
      * from the terminal.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object KeyChanged : DeploymentIssue
 
@@ -216,7 +216,7 @@ public enum class ConnectionFailure {
      * Used when the request failed while the device had no usable network,
      * so the app shows "You're offline" and turns editing off.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Offline,
 

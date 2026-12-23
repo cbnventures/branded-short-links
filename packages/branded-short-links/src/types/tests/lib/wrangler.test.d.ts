@@ -6,21 +6,21 @@ import type { Shared_D1MigrationTarget } from '../../shared.d.ts';
 /**
  * Tests - Lib - Wrangler.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Database = Shared_D1MigrationTarget & {};
 
 /**
  * Tests - Lib - Wrangler - Node Child Process.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_NodeChildProcess_Original = typeof NodeChildProcess;
 
 /**
  * Tests - Lib - Wrangler - Runner.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_OriginalToken = string | undefined;
 
@@ -31,14 +31,14 @@ export type Tests_Lib_Wrangler_Runner_EnvBefore = NodeJS.ProcessEnv;
 /**
  * Tests - Lib - Wrangler - Runner - Apply Migrations Passes The Token To Wrangler Only And Drops The Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_ApplyMigrationsPassesTheTokenToWranglerOnlyAndDropsThePepper_Env = NodeJS.ProcessEnv | undefined;
 
 /**
  * Tests - Lib - Wrangler - Runner - Apply Migrations Runs Wrangler In The Temporary Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_ApplyMigrationsRunsWranglerInTheTemporaryFolder_EnvFileExisted = boolean;
 
@@ -55,35 +55,35 @@ export type Tests_Lib_Wrangler_Runner_ApplyMigrationsRunsWranglerInTheTemporaryF
 /**
  * Tests - Lib - Wrangler - Runner - Deploy Drops The Pepper Even Without A Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_DeployDropsThePepperEvenWithoutAToken_Env = NodeJS.ProcessEnv | undefined;
 
 /**
  * Tests - Lib - Wrangler - Runner - Deploy Gives Wrangler The Account ID Without Changing Process Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_DeployGivesWranglerTheAccountIDWithoutChangingProcessEnv_Env = NodeJS.ProcessEnv | undefined;
 
 /**
  * Tests - Lib - Wrangler - Runner - Deploy Passes The Token To Wrangler Only And Drops The Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_DeployPassesTheTokenToWranglerOnlyAndDropsThePepper_Env = NodeJS.ProcessEnv | undefined;
 
 /**
  * Tests - Lib - Wrangler - Runner - Deploy Runs Wrangler In The Folder That Holds Wrangler Toml.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_Runner_DeployRunsWranglerInTheFolderThatHoldsWranglerToml_Options = SpawnSyncOptions | undefined;
 
 /**
  * Tests - Lib - Wrangler - Spawn Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_SpawnEnv_Returns = NodeJS.ProcessEnv | undefined;
 
@@ -94,7 +94,7 @@ export type Tests_Lib_Wrangler_SpawnEnv_Options = SpawnSyncOptions | null | unde
 /**
  * Tests - Lib - Wrangler - Spawn Options.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Lib_Wrangler_SpawnOptions_Returns = SpawnSyncOptions | undefined;
 

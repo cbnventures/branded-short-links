@@ -20,7 +20,7 @@ import type {
  *
  * @returns {Lib_PublicHost_GetCustomDomain_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getCustomDomain(settings: Lib_PublicHost_GetCustomDomain_Settings): Lib_PublicHost_GetCustomDomain_Returns {
   const baseDomain: Lib_PublicHost_GetCustomDomain_BaseDomain = settings['base_domain'];
@@ -39,7 +39,7 @@ function getCustomDomain(settings: Lib_PublicHost_GetCustomDomain_Settings): Lib
  *
  * @returns {Lib_PublicHost_GetPublicHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getPublicHost(settings: Lib_PublicHost_GetPublicHost_Settings, url: Lib_PublicHost_GetPublicHost_Url): Lib_PublicHost_GetPublicHost_Returns {
   return getCustomDomain(settings) ?? new URL(url)['host'];
@@ -56,7 +56,7 @@ function getPublicHost(settings: Lib_PublicHost_GetPublicHost_Settings, url: Lib
  *
  * @returns {Lib_PublicHost_GetWorkersDevHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getWorkersDevHost(workerName: Lib_PublicHost_GetWorkersDevHost_WorkerName, subdomain: Lib_PublicHost_GetWorkersDevHost_Subdomain): Lib_PublicHost_GetWorkersDevHost_Returns {
   return `${workerName}.${subdomain}.workers.dev`;

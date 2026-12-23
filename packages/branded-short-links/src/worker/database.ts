@@ -237,7 +237,7 @@ import type {
  * How long daily click counts are kept, so the graph can always show the last
  * twelve months. The daily cron deletes older rows.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const clickRetentionDays: Worker_Database_ClickRetentionDays = 400;
 
@@ -247,7 +247,7 @@ const clickRetentionDays: Worker_Database_ClickRetentionDays = 400;
  * The clause every link, tracker, and settings write carries, so a write that lands
  * after a restore or disable paused edits changes nothing.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const contentWriteFence: Worker_Database_ContentWriteFence = 'NOT EXISTS (SELECT 1 FROM meta WHERE key = \'content_writes_paused\')';
 
@@ -257,7 +257,7 @@ const contentWriteFence: Worker_Database_ContentWriteFence = 'NOT EXISTS (SELECT
  * Reads only the markers and schema version from the content meta, so no API answer
  * can ever carry the paused flag or any other internal value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const contentMetaQuery: Worker_Database_ContentMetaQuery = 'SELECT key, value FROM meta WHERE key IN (\'bsl_role\', \'bsl_worker\', \'schema_version\', \'restore_generation\')';
 
@@ -267,7 +267,7 @@ const contentMetaQuery: Worker_Database_ContentMetaQuery = 'SELECT key, value FR
  * Milliseconds in one day, used for retention cut-offs. Timestamps in both databases
  * are epoch milliseconds, except the lock expiry, which uses D1's own clock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const dayMilliseconds: Worker_Database_DayMilliseconds = 86400000;
 
@@ -277,7 +277,7 @@ const dayMilliseconds: Worker_Database_DayMilliseconds = 86400000;
  * True while a CLI command holds the Worker lock, by D1's clock. An expired lock can
  * be taken over, so it no longer holds app token writes back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const liveLockCondition: Worker_Database_LiveLockCondition = 'EXISTS (SELECT 1 FROM locks WHERE name = \'worker\' AND expires_at > unixepoch())';
 
@@ -287,7 +287,7 @@ const liveLockCondition: Worker_Database_LiveLockCondition = 'EXISTS (SELECT 1 F
  * How long a replacement record still answers key_changed. Older records are
  * ignored at sign-in and deleted by the daily cron.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const replacementRetentionDays: Worker_Database_ReplacementRetentionDays = 90;
 
@@ -297,7 +297,7 @@ const replacementRetentionDays: Worker_Database_ReplacementRetentionDays = 90;
  * The oldest schema the app API works with. The redirect path never checks it,
  * because it reads only columns that exist since the first migration.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const requiredSchemaVersion: Worker_Database_RequiredSchemaVersion = 1;
 
@@ -311,7 +311,7 @@ const requiredSchemaVersion: Worker_Database_RequiredSchemaVersion = 1;
  *
  * @returns {Worker_Database_ToUtcDay_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function toUtcDay(milliseconds: Worker_Database_ToUtcDay_Milliseconds): Worker_Database_ToUtcDay_Returns {
   return new Date(milliseconds).toISOString().slice(0, 10);
@@ -328,7 +328,7 @@ function toUtcDay(milliseconds: Worker_Database_ToUtcDay_Milliseconds): Worker_D
  *
  * @returns {Worker_Database_ResultRows_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resultRows(results: Worker_Database_ResultRows_Results, index: Worker_Database_ResultRows_Index): Worker_Database_ResultRows_Returns {
   const result: Worker_Database_ResultRows_Result = results[index];
@@ -351,7 +351,7 @@ function resultRows(results: Worker_Database_ResultRows_Results, index: Worker_D
  *
  * @returns {Worker_Database_DescribeDatabaseProblem_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function describeDatabaseProblem(role: Worker_Database_DescribeDatabaseProblem_Role, problem: Worker_Database_DescribeDatabaseProblem_Problem): Worker_Database_DescribeDatabaseProblem_Returns {
   const label: Worker_Database_DescribeDatabaseProblem_Label = (role === 'content') ? 'Content database (BSL_DB)' : 'Auth database (BSL_AUTH_DB)';
@@ -370,7 +370,7 @@ function describeDatabaseProblem(role: Worker_Database_DescribeDatabaseProblem_R
  *
  * @returns {Worker_Database_FindLinkByShortcode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findLinkByShortcode(contentDb: Worker_Database_FindLinkByShortcode_ContentDb, shortcode: Worker_Database_FindLinkByShortcode_Shortcode): Worker_Database_FindLinkByShortcode_Returns {
   return contentDb.prepare('SELECT id, redirect_url, http_response FROM links WHERE shortcode = ?1').bind(shortcode).first<Worker_Database_FindLinkByShortcode_LinkRow>();
@@ -387,7 +387,7 @@ async function findLinkByShortcode(contentDb: Worker_Database_FindLinkByShortcod
  *
  * @returns {Worker_Database_FlushClickCounts_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function flushClickCounts(contentDb: Worker_Database_FlushClickCounts_ContentDb, entries: Worker_Database_FlushClickCounts_Entries): Worker_Database_FlushClickCounts_Returns {
   if (entries['length'] === 0) {
@@ -415,7 +415,7 @@ async function flushClickCounts(contentDb: Worker_Database_FlushClickCounts_Cont
  *
  * @returns {Worker_Database_HasRequiredSchema_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function hasRequiredSchema(metaRows: Worker_Database_HasRequiredSchema_MetaRows): Worker_Database_HasRequiredSchema_Returns {
   const schemaVersionRow: Worker_Database_HasRequiredSchema_SchemaVersionRow = metaRows.find((row) => row['key'] === 'schema_version');
@@ -436,7 +436,7 @@ function hasRequiredSchema(metaRows: Worker_Database_HasRequiredSchema_MetaRows)
  *
  * @returns {Worker_Database_IsOwnedDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isOwnedDatabase(metaRows: Worker_Database_IsOwnedDatabase_MetaRows, role: Worker_Database_IsOwnedDatabase_Role, workerName: Worker_Database_IsOwnedDatabase_WorkerName): Worker_Database_IsOwnedDatabase_Returns {
   const roleRow: Worker_Database_IsOwnedDatabase_RoleRow = metaRows.find((row) => row['key'] === 'bsl_role');
@@ -462,7 +462,7 @@ function isOwnedDatabase(metaRows: Worker_Database_IsOwnedDatabase_MetaRows, rol
  *
  * @returns {Worker_Database_MarkTokenUsed_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function markTokenUsed(authDb: Worker_Database_MarkTokenUsed_AuthDb, tokenId: Worker_Database_MarkTokenUsed_TokenId, day: Worker_Database_MarkTokenUsed_Day): Worker_Database_MarkTokenUsed_Returns {
   await authDb.prepare('UPDATE tokens SET last_used_on = ?2 WHERE id = ?1 AND revoked_at IS NULL AND (last_used_on IS NULL OR last_used_on <> ?2)').bind(tokenId, day).run();
@@ -480,7 +480,7 @@ async function markTokenUsed(authDb: Worker_Database_MarkTokenUsed_AuthDb, token
  *
  * @returns {Worker_Database_ParseSettingRows_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseSettingRows(rows: Worker_Database_ParseSettingRows_Rows): Worker_Database_ParseSettingRows_Returns {
   const rootPageRow: Worker_Database_ParseSettingRows_RootPageRow = rows.find((row) => row['key'] === 'root_page');
@@ -527,7 +527,7 @@ function parseSettingRows(rows: Worker_Database_ParseSettingRows_Rows): Worker_D
  *
  * @returns {Worker_Database_ParseTrackerRows_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseTrackerRows(rows: Worker_Database_ParseTrackerRows_Rows): Worker_Database_ParseTrackerRows_Returns {
   const trackers: Worker_Database_ParseTrackerRows_Trackers = [];
@@ -581,7 +581,7 @@ function parseTrackerRows(rows: Worker_Database_ParseTrackerRows_Rows): Worker_D
  *
  * @returns {Worker_Database_PrepareSettingWrite_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function prepareSettingWrite(contentDb: Worker_Database_PrepareSettingWrite_ContentDb, key: Worker_Database_PrepareSettingWrite_Key, value: Worker_Database_PrepareSettingWrite_Value): Worker_Database_PrepareSettingWrite_Returns {
   return contentDb.prepare([
@@ -602,7 +602,7 @@ function prepareSettingWrite(contentDb: Worker_Database_PrepareSettingWrite_Cont
  *
  * @returns {Worker_Database_OwnershipCondition_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function ownershipCondition(role: Worker_Database_OwnershipCondition_Role, workerNameParameter: Worker_Database_OwnershipCondition_WorkerNameParameter): Worker_Database_OwnershipCondition_Returns {
   return [
@@ -621,7 +621,7 @@ function ownershipCondition(role: Worker_Database_OwnershipCondition_Role, worke
  *
  * @returns {Worker_Database_RestoreGeneration_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function restoreGeneration(metaRows: Worker_Database_RestoreGeneration_MetaRows): Worker_Database_RestoreGeneration_Returns {
   const generationRow: Worker_Database_RestoreGeneration_GenerationRow = metaRows.find((row) => row['key'] === 'restore_generation');
@@ -639,7 +639,7 @@ function restoreGeneration(metaRows: Worker_Database_RestoreGeneration_MetaRows)
  *
  * @returns {Worker_Database_RestoreGenerationCondition_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function restoreGenerationCondition(parameter: Worker_Database_RestoreGenerationCondition_Parameter): Worker_Database_RestoreGenerationCondition_Returns {
   return `COALESCE((SELECT value FROM meta WHERE key = 'restore_generation'), '') = ?${String(parameter)}`;
@@ -656,7 +656,7 @@ function restoreGenerationCondition(parameter: Worker_Database_RestoreGeneration
  *
  * @returns {Worker_Database_TokenWriteFence_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function tokenWriteFence(callerParameter: Worker_Database_TokenWriteFence_CallerParameter, pepperParameter: Worker_Database_TokenWriteFence_PepperParameter): Worker_Database_TokenWriteFence_Returns {
   return [
@@ -678,7 +678,7 @@ function tokenWriteFence(callerParameter: Worker_Database_TokenWriteFence_Caller
  *
  * @returns {Worker_Database_TokenFenceState_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function tokenFenceState(authDb: Worker_Database_TokenFenceState_AuthDb, callerId: Worker_Database_TokenFenceState_CallerId, pepperCheck: Worker_Database_TokenFenceState_PepperCheck): Worker_Database_TokenFenceState_Returns {
   return authDb.prepare([
@@ -699,7 +699,7 @@ function tokenFenceState(authDb: Worker_Database_TokenFenceState_AuthDb, callerI
  *
  * @returns {Worker_Database_TokenFenceOutcome_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function tokenFenceOutcome(results: Worker_Database_TokenFenceOutcome_Results, index: Worker_Database_TokenFenceOutcome_Index): Worker_Database_TokenFenceOutcome_Returns {
   const stateRows: Worker_Database_TokenFenceOutcome_StateRows = resultRows(results, index) as Worker_Database_TokenFenceOutcome_StateRows;
@@ -738,7 +738,7 @@ function tokenFenceOutcome(results: Worker_Database_TokenFenceOutcome_Results, i
  *
  * @returns {Worker_Database_PruneClickCounts_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function pruneClickCounts(contentDb: Worker_Database_PruneClickCounts_ContentDb, workerName: Worker_Database_PruneClickCounts_WorkerName, now: Worker_Database_PruneClickCounts_Now): Worker_Database_PruneClickCounts_Returns {
   const results: Worker_Database_PruneClickCounts_Results = await contentDb.batch([
@@ -761,7 +761,7 @@ async function pruneClickCounts(contentDb: Worker_Database_PruneClickCounts_Cont
  *
  * @returns {Worker_Database_PruneReplacementRecords_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function pruneReplacementRecords(authDb: Worker_Database_PruneReplacementRecords_AuthDb, workerName: Worker_Database_PruneReplacementRecords_WorkerName, now: Worker_Database_PruneReplacementRecords_Now): Worker_Database_PruneReplacementRecords_Returns {
   const results: Worker_Database_PruneReplacementRecords_Results = await authDb.batch([
@@ -784,7 +784,7 @@ async function pruneReplacementRecords(authDb: Worker_Database_PruneReplacementR
  *
  * @returns {Worker_Database_ReadAuthState_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readAuthState(authDb: Worker_Database_ReadAuthState_AuthDb, name: Worker_Database_ReadAuthState_Name, now: Worker_Database_ReadAuthState_Now): Worker_Database_ReadAuthState_Returns {
   const results: Worker_Database_ReadAuthState_Results = await authDb.batch([
@@ -816,7 +816,7 @@ async function readAuthState(authDb: Worker_Database_ReadAuthState_AuthDb, name:
  *
  * @returns {Worker_Database_ReadLinkList_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readLinkList(contentDb: Worker_Database_ReadLinkList_ContentDb): Worker_Database_ReadLinkList_Returns {
   const results: Worker_Database_ReadLinkList_Results = await contentDb.batch([
@@ -842,7 +842,7 @@ async function readLinkList(contentDb: Worker_Database_ReadLinkList_ContentDb): 
  *
  * @returns {Worker_Database_ReadRedirectSnapshot_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readRedirectSnapshot(contentDb: Worker_Database_ReadRedirectSnapshot_ContentDb): Worker_Database_ReadRedirectSnapshot_Returns {
   const results: Worker_Database_ReadRedirectSnapshot_Results = await contentDb.batch([
@@ -870,7 +870,7 @@ async function readRedirectSnapshot(contentDb: Worker_Database_ReadRedirectSnaps
  *
  * @returns {Worker_Database_RunFencedContentWrite_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runFencedContentWrite(contentDb: Worker_Database_RunFencedContentWrite_ContentDb, statements: Worker_Database_RunFencedContentWrite_Statements, restorePending: Worker_Database_RunFencedContentWrite_RestorePending): Worker_Database_RunFencedContentWrite_Returns {
   // The auth-database barrier is checked first: Time Travel can rewind the content flag away.
@@ -924,7 +924,7 @@ async function runFencedContentWrite(contentDb: Worker_Database_RunFencedContent
  *
  * @returns {Worker_Database_ClassifyMissedWrite_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function classifyMissedWrite(db: Worker_Database_ClassifyMissedWrite_Db, table: Worker_Database_ClassifyMissedWrite_Table, id: Worker_Database_ClassifyMissedWrite_Id, uniqueValue: Worker_Database_ClassifyMissedWrite_UniqueValue): Worker_Database_ClassifyMissedWrite_Returns {
   const uniqueColumn: Worker_Database_ClassifyMissedWrite_UniqueColumn = (table === 'links') ? 'shortcode' : 'name';
@@ -964,7 +964,7 @@ async function classifyMissedWrite(db: Worker_Database_ClassifyMissedWrite_Db, t
  *
  * @returns {Worker_Database_FencedOutcome_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function fencedOutcome(result: Worker_Database_FencedOutcome_Result, classify: Worker_Database_FencedOutcome_Classify): Worker_Database_FencedOutcome_Returns {
   if (result['status'] === 'applied') {
@@ -996,7 +996,7 @@ async function fencedOutcome(result: Worker_Database_FencedOutcome_Result, class
  *
  * @returns {Worker_Database_CreateLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function createLink(contentDb: Worker_Database_CreateLink_ContentDb, values: Worker_Database_CreateLink_Values, restorePending: Worker_Database_CreateLink_RestorePending): Worker_Database_CreateLink_Returns {
   const statement: Worker_Database_CreateLink_Statement = contentDb.prepare([
@@ -1024,7 +1024,7 @@ async function createLink(contentDb: Worker_Database_CreateLink_ContentDb, value
  *
  * @returns {Worker_Database_UpdateLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function updateLink(contentDb: Worker_Database_UpdateLink_ContentDb, values: Worker_Database_UpdateLink_Values, restorePending: Worker_Database_UpdateLink_RestorePending): Worker_Database_UpdateLink_Returns {
   const statement: Worker_Database_UpdateLink_Statement = contentDb.prepare([
@@ -1050,7 +1050,7 @@ async function updateLink(contentDb: Worker_Database_UpdateLink_ContentDb, value
  *
  * @returns {Worker_Database_DeleteLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deleteLink(contentDb: Worker_Database_DeleteLink_ContentDb, id: Worker_Database_DeleteLink_Id, expectedEtag: Worker_Database_DeleteLink_ExpectedEtag, generation: Worker_Database_DeleteLink_Generation, restorePending: Worker_Database_DeleteLink_RestorePending): Worker_Database_DeleteLink_Returns {
   const condition: Worker_Database_DeleteLink_Condition = `etag = ?2 AND ${restoreGenerationCondition(3)}`;
@@ -1073,7 +1073,7 @@ async function deleteLink(contentDb: Worker_Database_DeleteLink_ContentDb, id: W
  *
  * @returns {Worker_Database_ReadV2LinkList_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readV2LinkList(contentDb: Worker_Database_ReadV2LinkList_ContentDb, sinceDay: Worker_Database_ReadV2LinkList_SinceDay): Worker_Database_ReadV2LinkList_Returns {
   const results: Worker_Database_ReadV2LinkList_Results = await contentDb.batch([
@@ -1100,7 +1100,7 @@ async function readV2LinkList(contentDb: Worker_Database_ReadV2LinkList_ContentD
  *
  * @returns {Worker_Database_ReadV2Link_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readV2Link(contentDb: Worker_Database_ReadV2Link_ContentDb, id: Worker_Database_ReadV2Link_Id): Worker_Database_ReadV2Link_Returns {
   const results: Worker_Database_ReadV2Link_Results = await contentDb.batch([
@@ -1127,7 +1127,7 @@ async function readV2Link(contentDb: Worker_Database_ReadV2Link_ContentDb, id: W
  *
  * @returns {Worker_Database_ReadLinkClicks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readLinkClicks(contentDb: Worker_Database_ReadLinkClicks_ContentDb, id: Worker_Database_ReadLinkClicks_Id, sinceDay: Worker_Database_ReadLinkClicks_SinceDay): Worker_Database_ReadLinkClicks_Returns {
   const results: Worker_Database_ReadLinkClicks_Results = await contentDb.batch([
@@ -1153,7 +1153,7 @@ async function readLinkClicks(contentDb: Worker_Database_ReadLinkClicks_ContentD
  *
  * @returns {Worker_Database_ReadContentMeta_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readContentMeta(contentDb: Worker_Database_ReadContentMeta_ContentDb): Worker_Database_ReadContentMeta_Returns {
   const result: Worker_Database_ReadContentMeta_Result = await contentDb.prepare(contentMetaQuery).all<Worker_Database_ReadContentMeta_Row>();
@@ -1171,7 +1171,7 @@ async function readContentMeta(contentDb: Worker_Database_ReadContentMeta_Conten
  *
  * @returns {Worker_Database_ReadSettingsState_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readSettingsState(contentDb: Worker_Database_ReadSettingsState_ContentDb): Worker_Database_ReadSettingsState_Returns {
   const results: Worker_Database_ReadSettingsState_Results = await contentDb.batch([
@@ -1197,7 +1197,7 @@ async function readSettingsState(contentDb: Worker_Database_ReadSettingsState_Co
  *
  * @returns {Worker_Database_WriteSettings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function writeSettings(contentDb: Worker_Database_WriteSettings_ContentDb, values: Worker_Database_WriteSettings_Values, restorePending: Worker_Database_WriteSettings_RestorePending): Worker_Database_WriteSettings_Returns {
   const statements: Worker_Database_WriteSettings_Statements = [];
@@ -1232,7 +1232,7 @@ async function writeSettings(contentDb: Worker_Database_WriteSettings_ContentDb,
  *
  * @returns {Worker_Database_ReadV2TrackerList_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readV2TrackerList(contentDb: Worker_Database_ReadV2TrackerList_ContentDb): Worker_Database_ReadV2TrackerList_Returns {
   const results: Worker_Database_ReadV2TrackerList_Results = await contentDb.batch([
@@ -1257,7 +1257,7 @@ async function readV2TrackerList(contentDb: Worker_Database_ReadV2TrackerList_Co
  *
  * @returns {Worker_Database_ReadV2Tracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readV2Tracker(contentDb: Worker_Database_ReadV2Tracker_ContentDb, id: Worker_Database_ReadV2Tracker_Id): Worker_Database_ReadV2Tracker_Returns {
   const results: Worker_Database_ReadV2Tracker_Results = await contentDb.batch([
@@ -1284,7 +1284,7 @@ async function readV2Tracker(contentDb: Worker_Database_ReadV2Tracker_ContentDb,
  *
  * @returns {Worker_Database_CreateTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function createTracker(contentDb: Worker_Database_CreateTracker_ContentDb, values: Worker_Database_CreateTracker_Values, restorePending: Worker_Database_CreateTracker_RestorePending): Worker_Database_CreateTracker_Returns {
   const statement: Worker_Database_CreateTracker_Statement = contentDb.prepare([
@@ -1312,7 +1312,7 @@ async function createTracker(contentDb: Worker_Database_CreateTracker_ContentDb,
  *
  * @returns {Worker_Database_UpdateTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function updateTracker(contentDb: Worker_Database_UpdateTracker_ContentDb, values: Worker_Database_UpdateTracker_Values, restorePending: Worker_Database_UpdateTracker_RestorePending): Worker_Database_UpdateTracker_Returns {
   const statement: Worker_Database_UpdateTracker_Statement = contentDb.prepare([
@@ -1338,7 +1338,7 @@ async function updateTracker(contentDb: Worker_Database_UpdateTracker_ContentDb,
  *
  * @returns {Worker_Database_DeleteTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deleteTracker(contentDb: Worker_Database_DeleteTracker_ContentDb, id: Worker_Database_DeleteTracker_Id, expectedEtag: Worker_Database_DeleteTracker_ExpectedEtag, generation: Worker_Database_DeleteTracker_Generation, restorePending: Worker_Database_DeleteTracker_RestorePending): Worker_Database_DeleteTracker_Returns {
   const result: Worker_Database_DeleteTracker_Result = await runFencedContentWrite(contentDb, [contentDb.prepare(`DELETE FROM trackers WHERE id = ?1 AND etag = ?2 AND ${restoreGenerationCondition(3)} AND ${contentWriteFence}`).bind(id, expectedEtag, generation)], restorePending);
@@ -1356,7 +1356,7 @@ async function deleteTracker(contentDb: Worker_Database_DeleteTracker_ContentDb,
  *
  * @returns {Worker_Database_ListActiveTokens_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function listActiveTokens(authDb: Worker_Database_ListActiveTokens_AuthDb): Worker_Database_ListActiveTokens_Returns {
   const result: Worker_Database_ListActiveTokens_Result = await authDb.prepare('SELECT id, name, role, created_at, last_used_on FROM tokens WHERE revoked_at IS NULL ORDER BY name').all<Worker_Database_ListActiveTokens_Row>();
@@ -1376,7 +1376,7 @@ async function listActiveTokens(authDb: Worker_Database_ListActiveTokens_AuthDb)
  *
  * @returns {Worker_Database_CreateToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function createToken(authDb: Worker_Database_CreateToken_AuthDb, values: Worker_Database_CreateToken_Values): Worker_Database_CreateToken_Returns {
   const results: Worker_Database_CreateToken_Results = await authDb.batch([
@@ -1413,7 +1413,7 @@ async function createToken(authDb: Worker_Database_CreateToken_AuthDb, values: W
  *
  * @returns {Worker_Database_RevokeToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function revokeToken(authDb: Worker_Database_RevokeToken_AuthDb, values: Worker_Database_RevokeToken_Values): Worker_Database_RevokeToken_Returns {
   const results: Worker_Database_RevokeToken_Results = await authDb.batch([

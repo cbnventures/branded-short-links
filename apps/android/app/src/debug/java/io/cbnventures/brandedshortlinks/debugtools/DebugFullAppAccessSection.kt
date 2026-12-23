@@ -32,7 +32,7 @@ import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
  * @param override - Override.
  * @param onSelect - On select.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

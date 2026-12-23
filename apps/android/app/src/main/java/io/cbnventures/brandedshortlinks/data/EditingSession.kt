@@ -6,27 +6,27 @@ package io.cbnventures.brandedshortlinks.data
  * Binds an editing form to the Worker and session it opened in, so a result
  * from an older session is dropped instead of reaching another Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class EditingSessionId(
     /**
      * Editing Session ID - Generation.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val generation: Int,
 
     /**
      * Editing Session ID - Worker ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val workerId: String?,
 
     /**
      * Editing Session ID - Is Demo.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isDemo: Boolean,
 )
@@ -36,7 +36,7 @@ public data class EditingSessionId(
  *
  * Names what a change needs from the signed-in role.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class EditingPermission {
     /**
@@ -44,7 +44,7 @@ public enum class EditingPermission {
      *
      * Editors and Admins.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     EditLinks,
 
@@ -53,7 +53,7 @@ public enum class EditingPermission {
      *
      * Admins only: trackers, access tokens and Worker settings.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ManageWorker;
 
@@ -64,7 +64,7 @@ public enum class EditingPermission {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun isAllowed(role: DeploymentRole): Boolean {
         return when (this) {
@@ -88,19 +88,19 @@ public enum class EditingPermission {
  *
  * Says what reloading a tracker after a conflict found.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface TrackerReload {
     /**
      * Tracker Reload - Latest.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Latest(
         /**
          * Tracker Reload - Latest - Tracker.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val tracker: DeploymentTracker,
     ) : TrackerReload
@@ -110,7 +110,7 @@ public sealed interface TrackerReload {
      *
      * The tracker was deleted elsewhere.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Gone : TrackerReload
 
@@ -119,7 +119,7 @@ public sealed interface TrackerReload {
      *
      * The session changed or the Worker didn't answer.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Unavailable : TrackerReload
 }
@@ -130,6 +130,6 @@ public sealed interface TrackerReload {
  * Thrown when a re-scanned QR code belongs to another Worker; nothing is
  * changed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class AccessKeyReplacementException : Exception("This QR code is for a different Worker.")

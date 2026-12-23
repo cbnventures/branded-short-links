@@ -97,7 +97,7 @@ public class DeploymentStore(
      * demo starts from the sample data again.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var demoEditor: DemoEditingService? = null
 
@@ -324,7 +324,7 @@ public class DeploymentStore(
      *
      * Clears a failed change shown outside a form once it has been read.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissEditingIssue() {
         this.mutableState.update { currentState -> currentState.copy(editingIssue = null) }
@@ -340,7 +340,7 @@ public class DeploymentStore(
      *
      * @return DeploymentEditing?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun reader(sessionId: EditingSessionId): DeploymentEditing? {
         if (sessionId != this.mutableState.value.sessionId) {
@@ -365,7 +365,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When any check fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun editor(sessionId: EditingSessionId, isPurchased: Boolean, permission: EditingPermission): DeploymentEditing {
         val editingBlock = this.mutableState.value.editingBlock(sessionId, isPurchased, permission)
@@ -398,7 +398,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun saveLink(draft: LinkDraft, link: DeploymentLink?, sessionId: EditingSessionId, isPurchased: Boolean): DeploymentLink {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.EditLinks)
@@ -434,7 +434,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun deleteLink(link: DeploymentLink, sessionId: EditingSessionId, isPurchased: Boolean) {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.EditLinks)
@@ -474,7 +474,7 @@ public class DeploymentStore(
      *
      * @return Boolean - Whether the link is gone.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun deleteLinkShowingIssues(link: DeploymentLink, sessionId: EditingSessionId, isPurchased: Boolean): Boolean {
         try {
@@ -501,7 +501,7 @@ public class DeploymentStore(
      *
      * @return EditingIssue
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun handleEditingError(issue: EditingIssue, requestGeneration: Int? = null): EditingIssue {
         if (requestGeneration != null && requestGeneration != this.sessionGeneration) {
@@ -540,7 +540,7 @@ public class DeploymentStore(
      * @throws AccessKeyReplacementException When the QR code is for another Worker.
      * @throws DeploymentException When the new key doesn't work.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun replaceAccessKey(addWorkerLink: AppLink.AddWorker) {
         val selectedWorker = this.mutableState.value.selectedWorker
@@ -589,7 +589,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun saveTracker(draft: TrackerDraft, sessionId: EditingSessionId, isPurchased: Boolean): DeploymentTracker {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -617,7 +617,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun deleteTracker(tracker: DeploymentTracker, sessionId: EditingSessionId, isPurchased: Boolean) {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -642,7 +642,7 @@ public class DeploymentStore(
      *
      * @return TrackerReload
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun reloadTracker(trackerId: String, sessionId: EditingSessionId): TrackerReload {
         val reader = this.reader(sessionId)
@@ -677,7 +677,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun createAccessToken(draft: AccessTokenDraft, sessionId: EditingSessionId, isPurchased: Boolean): CreatedAccessToken {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -704,7 +704,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun revokeAccessToken(token: DeploymentAccessToken, sessionId: EditingSessionId, isPurchased: Boolean): Boolean {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -752,7 +752,7 @@ public class DeploymentStore(
      *
      * @throws EditingException When the change is blocked or fails.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun updateSettings(change: WorkerSettingsChange, sessionId: EditingSessionId, isPurchased: Boolean): WorkerSettings {
         val editor = this.editor(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -827,7 +827,7 @@ public class DeploymentStore(
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun isSameWorker(addWorkerLink: AppLink.AddWorker, worker: DeploymentCredentials): Boolean {
             val linkUrl = try {
@@ -928,7 +928,7 @@ public class DeploymentStore(
      * Starts the demo with a fresh on-device editor, signed in as an Admin.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun beginDemo() {
         this.clear(DeploymentSession.Demo)
@@ -946,7 +946,7 @@ public class DeploymentStore(
      * Reloads the demo's links from its on-device editor, so edits stay.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun refreshDemo() {
         val currentDemoEditor = this.demoEditor
@@ -977,7 +977,7 @@ public class DeploymentStore(
      * @return DeploymentEditing?
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun currentEditor(): DeploymentEditing? {
         val currentState = this.mutableState.value
@@ -1008,7 +1008,7 @@ public class DeploymentStore(
      * @param previousLink - Previous link, or null when added.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun replaceLink(savedLink: DeploymentLink, previousLink: DeploymentLink?) {
         this.mutableState.update { currentState ->
@@ -1142,7 +1142,7 @@ public class DeploymentStore(
      * @param load - Load.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun applyLoad(load: DeploymentWorkerLoad) {
         this.applyResponse(load.response)

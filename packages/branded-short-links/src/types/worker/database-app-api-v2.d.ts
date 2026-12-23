@@ -35,7 +35,7 @@ import type {
 /**
  * Worker - Database App API V2.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_ClickRangeDays = number[];
 
@@ -68,7 +68,7 @@ export type Worker_DatabaseAppApiV2_TrackerUrlFields = Record<string, string[]>;
 /**
  * Worker - Database App API V2 - Content Problem Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_ContentProblemResponse_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -79,7 +79,7 @@ export type Worker_DatabaseAppApiV2_ContentProblemResponse_Returns = Response | 
 /**
  * Worker - Database App API V2 - Dispatch Route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_DispatchRoute_Resource = Worker_ApiV2_MatchV2Route_Returns_Value_Resource;
 
@@ -90,7 +90,7 @@ export type Worker_DatabaseAppApiV2_DispatchRoute_Returns = Promise<Response>;
 /**
  * Worker - Database App API V2 - Etag Headers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_EtagHeaders_Etag = string;
 
@@ -99,7 +99,7 @@ export type Worker_DatabaseAppApiV2_EtagHeaders_Returns = Record<string, string>
 /**
  * Worker - Database App API V2 - Forget Cached Redirect.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_ForgetCachedRedirect_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -112,7 +112,7 @@ export type Worker_DatabaseAppApiV2_ForgetCachedRedirect_Cache = Cache | undefin
 /**
  * Worker - Database App API V2 - Forget Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_ForgetSnapshot_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -121,7 +121,7 @@ export type Worker_DatabaseAppApiV2_ForgetSnapshot_Returns = void;
 /**
  * Worker - Database App API V2 - Format Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_FormatLink_Row = Shared_D1V2LinkRow;
 
@@ -153,7 +153,7 @@ export type Worker_DatabaseAppApiV2_FormatLink_Returns = {
 /**
  * Worker - Database App API V2 - Format Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_FormatToken_Row = Shared_D1V2TokenRow;
 
@@ -178,7 +178,7 @@ export type Worker_DatabaseAppApiV2_FormatToken_Returns = {
 /**
  * Worker - Database App API V2 - Format Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_FormatTracker_Row = Shared_D1V2TrackerRow;
 
@@ -199,7 +199,7 @@ export type Worker_DatabaseAppApiV2_FormatTracker_Formatted = Record<string, unk
 /**
  * Worker - Database App API V2 - Handle Database App Api V2.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Request = Request;
 
@@ -238,7 +238,7 @@ export type Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Message = string;
 /**
  * Worker - Database App API V2 - Handle Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleLink_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -273,7 +273,7 @@ export type Worker_DatabaseAppApiV2_HandleLink_Outcome = Shared_D1WriteOutcome;
 /**
  * Worker - Database App API V2 - Handle Link Clicks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleLinkClicks_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -315,7 +315,7 @@ export type Worker_DatabaseAppApiV2_HandleLinkClicks_Clicks = number;
 /**
  * Worker - Database App API V2 - Handle Links.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleLinks_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -350,7 +350,7 @@ export type Worker_DatabaseAppApiV2_HandleLinks_Generation = string;
 /**
  * Worker - Database App API V2 - Handle Session.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleSession_Request = Request;
 
@@ -371,7 +371,7 @@ export type Worker_DatabaseAppApiV2_HandleSession_FallbackUrl = string | undefin
 /**
  * Worker - Database App API V2 - Handle Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleSettings_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -400,7 +400,7 @@ export type Worker_DatabaseAppApiV2_HandleSettings_Outcome = Shared_D1WriteOutco
 /**
  * Worker - Database App API V2 - Handle Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleToken_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -411,7 +411,7 @@ export type Worker_DatabaseAppApiV2_HandleToken_Outcome = Shared_D1WriteOutcome;
 /**
  * Worker - Database App API V2 - Handle Tokens.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleTokens_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -440,7 +440,7 @@ export type Worker_DatabaseAppApiV2_HandleTokens_NotificationPromise = Promise<v
 /**
  * Worker - Database App API V2 - Handle Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleTracker_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -479,7 +479,7 @@ export type Worker_DatabaseAppApiV2_HandleTracker_Outcome = Shared_D1WriteOutcom
 /**
  * Worker - Database App API V2 - Handle Trackers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HandleTrackers_Context = Shared_D1V2RouteContext<D1Database, ExecutionContext, SendEmail>;
 
@@ -516,7 +516,7 @@ export type Worker_DatabaseAppApiV2_HandleTrackers_Generation = string;
 /**
  * Worker - Database App API V2 - Has Only Keys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_HasOnlyKeys_Body = Record<string, unknown>;
 
@@ -527,7 +527,7 @@ export type Worker_DatabaseAppApiV2_HasOnlyKeys_Returns = boolean;
 /**
  * Worker - Database App API V2 - Invalid Request.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_InvalidRequest_Request = Request;
 
@@ -538,7 +538,7 @@ export type Worker_DatabaseAppApiV2_InvalidRequest_Returns = Response;
 /**
  * Worker - Database App API V2 - Mask Secret.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_MaskSecret_Value = unknown;
 
@@ -554,7 +554,7 @@ export type Worker_DatabaseAppApiV2_MaskSecret_Returns = {
 /**
  * Worker - Database App API V2 - Mask URL.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_MaskUrl_Value = unknown;
 
@@ -567,7 +567,7 @@ export type Worker_DatabaseAppApiV2_MaskUrl_Returns = {
 /**
  * Worker - Database App API V2 - Parse Tracker Fields.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_ParseTrackerFields_Row = Shared_D1V2TrackerRow;
 
@@ -580,7 +580,7 @@ export type Worker_DatabaseAppApiV2_ParseTrackerFields_FieldsRecord = Record<str
 /**
  * Worker - Database App API V2 - Version Tag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_VersionTag_Etag = string;
 
@@ -591,7 +591,7 @@ export type Worker_DatabaseAppApiV2_VersionTag_Returns = string;
 /**
  * Worker - Database App API V2 - Write Outcome Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApiV2_WriteOutcomeResponse_Request = Request;
 

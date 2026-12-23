@@ -493,14 +493,14 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
     /**
      * Fake App Settings Storage - Is Edit In App Dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var isEditInAppDismissed: Boolean = false
 
     /**
      * Fake App Settings Storage - Is Config Mode Dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var isConfigModeDismissed: Boolean = false
 
@@ -561,7 +561,7 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadEditInAppDismissed(): Boolean {
         return this.isEditInAppDismissed
@@ -572,7 +572,7 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         this.isEditInAppDismissed = isDismissed
@@ -583,7 +583,7 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadConfigModeDismissed(): Boolean {
         return this.isConfigModeDismissed
@@ -594,7 +594,7 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveConfigModeDismissed(isDismissed: Boolean) {
         this.isConfigModeDismissed = isDismissed

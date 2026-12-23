@@ -10,7 +10,7 @@ import Testing;
 /// address and username, and only the Worker open in the main window adds
 /// its name, link count, and last update.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct WorkerDetailsTests {
@@ -20,7 +20,7 @@ internal struct WorkerDetailsTests {
     /// A Worker that isn't open shows only what is saved for it, even when
     /// the open Worker's details are known.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func otherWorkerShowsSavedDetailsOnly() throws {
@@ -40,7 +40,7 @@ internal struct WorkerDetailsTests {
     /// The Worker open in the main window adds its reported address, name,
     /// link count, and last update.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func openWorkerAddsLoadedDetails() throws {
@@ -60,7 +60,7 @@ internal struct WorkerDetailsTests {
     /// Before the open Worker answers, the sheet falls back to the saved
     /// address and skips what isn't known, including a blank name.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func openWorkerSkipsUnknownDetails() throws {
@@ -80,7 +80,7 @@ internal struct WorkerDetailsTests {
     /// open on screen, and leaves another added Worker with its saved
     /// details.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func storeFillsInOnlyTheOpenWorker() throws {

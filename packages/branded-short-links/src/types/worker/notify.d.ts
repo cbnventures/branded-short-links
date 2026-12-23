@@ -13,7 +13,7 @@ import type {
 /**
  * Worker - Notify - Database Error Rate Limit Milliseconds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_Notify_DatabaseErrorRateLimitMilliseconds = number;
 

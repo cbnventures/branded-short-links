@@ -15,14 +15,14 @@ import org.junit.Test
  * role gates, kept drafts, offline and key-changed handling, re-scans, and
  * revoking this device's own token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class EditingSessionTest {
     /**
      * Editing Session Test - Transport.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val transport: RouteTransport = RouteTransport()
 
@@ -30,7 +30,7 @@ public class EditingSessionTest {
      * Editing Session Test - Vault.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val vault: FakeCredentialsVault = FakeCredentialsVault()
 
@@ -38,7 +38,7 @@ public class EditingSessionTest {
      * Editing Session Test - Store.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val store: DeploymentStore = DeploymentStore(
         linksClient = DeploymentLinksClient(this.transport),
@@ -51,14 +51,14 @@ public class EditingSessionTest {
      * Editing Session Test - Sample Draft.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val sampleDraft: LinkDraft = LinkDraft(shortcode = "/new", redirectUrl = "https://example.com/new-page", httpResponse = 302)
 
     /**
      * Editing Session Test - Admin Can Edit Only After Purchase.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun adminCanEditOnlyAfterPurchase() = runTest {
@@ -74,7 +74,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Viewer Is Read Only.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun viewerIsReadOnly() = runTest {
@@ -90,7 +90,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Admin Keeps Panels When Links Fail.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun adminKeepsPanelsWhenLinksFail() = runTest {
@@ -109,7 +109,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Verified Config Mode Clears Access.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun verifiedConfigModeClearsAccess() = runTest {
@@ -129,7 +129,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Unanswered Session Keeps Access And Blocks.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unansweredSessionKeepsAccessAndBlocks() = runTest {
@@ -149,7 +149,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Offline Is Read Only.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun offlineIsReadOnly() = runTest {
@@ -173,7 +173,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Result From Old Session Is Dropped.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun resultFromOldSessionIsDropped() = runTest {
@@ -206,7 +206,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Conflict Reloads And Reports.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun conflictReloadsAndReports() = runTest {
@@ -240,7 +240,7 @@ public class EditingSessionTest {
      * instead of being overwritten. The newer ETag is taken only after the
      * conflict is shown.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun linkSaveKeepsTheOpenedEtag() = runTest {
@@ -297,7 +297,7 @@ public class EditingSessionTest {
      * detail screen stays open behind the alert; a delete that lands
      * reports true.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun failedDeleteKeepsTheLink() = runTest {
@@ -321,7 +321,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Key Changed On Edit Marks The Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun keyChangedOnEditMarksTheWorker() = runTest {
@@ -349,7 +349,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Re-Scan Of Another Worker Changes Nothing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun rescanOfAnotherWorkerChangesNothing() = runTest {
@@ -371,7 +371,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Re-Scan Updates The Same Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun rescanUpdatesTheSameWorker() = runTest {
@@ -390,7 +390,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Revoking Own Token Removes The Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun revokingOwnTokenRemovesTheWorker() = runTest {
@@ -412,7 +412,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Revoking Own Token Keeps A Re-Keyed Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun revokingOwnTokenKeepsReKeyedWorker() = runTest {
@@ -438,7 +438,7 @@ public class EditingSessionTest {
     /**
      * Editing Session Test - Demo Edits Without Purchase And Resets.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun demoEditsWithoutPurchaseAndResets() = runTest {
@@ -466,7 +466,7 @@ public class EditingSessionTest {
      * @param role - Role.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun addDatabaseWorker(role: String) {
         this.transport.serveDatabaseWorker(role)

@@ -5,7 +5,7 @@ import Foundation;
 ///
 /// What the tracker editor opens on.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum TrackerEditorTarget: Identifiable {
     ///
@@ -13,7 +13,7 @@ internal enum TrackerEditorTarget: Identifiable {
     ///
     /// An empty form, for the session it was opened in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case newTracker(DeploymentSessionID);
 
@@ -22,7 +22,7 @@ internal enum TrackerEditorTarget: Identifiable {
     ///
     /// A form holding an existing tracker, for the session it was shown in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case edit(DeploymentTracker, DeploymentSessionID);
 
@@ -31,7 +31,7 @@ internal enum TrackerEditorTarget: Identifiable {
     ///
     /// Stable identity for the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         switch self {
@@ -51,7 +51,7 @@ internal enum TrackerEditorTarget: Identifiable {
     /// Session the editor was opened for. Save and Delete send nothing to
     /// any other.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var sessionID: DeploymentSessionID {
         switch self {

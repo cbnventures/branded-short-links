@@ -10,7 +10,7 @@ import Testing;
 /// is turned into the message the app shows. A fake transport stands in for
 /// the Worker; nothing touches the network.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentEditingServiceTests {
     ///
@@ -19,7 +19,7 @@ internal struct DeploymentEditingServiceTests {
     /// A Worker without api_v2 gets only the v1 request, and editing stays
     /// off without a notice.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func configModeNeverCallsV2() async throws {
@@ -43,7 +43,7 @@ internal struct DeploymentEditingServiceTests {
     /// With api_v2, the session and v2 links follow, and the links carry
     /// IDs, ETags, and seven-day clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func databaseModeLoadsV2Links() async throws {
@@ -73,7 +73,7 @@ internal struct DeploymentEditingServiceTests {
     /// A Database-mode Worker that doesn't answer v2 keeps its links and
     /// says to update the Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func olderDatabaseWorkerAsksForUpdate() async throws {
@@ -94,7 +94,7 @@ internal struct DeploymentEditingServiceTests {
     /// A 401 with reason key_changed is reported as a changed key, and any
     /// other 401 keeps the existing message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func keyChangedIsReported() async throws {
@@ -120,7 +120,7 @@ internal struct DeploymentEditingServiceTests {
     /// A link change is a PATCH with a quoted strong ETag and a JSON body
     /// holding the normalized fields.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func updateSendsIfMatchAndBody() async throws {
@@ -156,7 +156,7 @@ internal struct DeploymentEditingServiceTests {
     /// Revoking an access token is a DELETE without If-Match, and a token
     /// that is already gone counts as revoked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func revokeSendsNoIfMatch() async throws {
@@ -180,7 +180,7 @@ internal struct DeploymentEditingServiceTests {
     ///
     /// Clicks are read with the range as days, and decode into buckets.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func clicksRequestUsesDays() async throws {
@@ -204,7 +204,7 @@ internal struct DeploymentEditingServiceTests {
     ///
     /// Each Worker answer maps to the error the app shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func mapsStatusCodes() {
@@ -236,7 +236,7 @@ internal struct DeploymentEditingServiceTests {
     /// The daily limit carries the reset time from resets_at, shown in the
     /// device's own clock, never as UTC.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func dailyLimitCarriesResetTime() throws {
@@ -254,7 +254,7 @@ internal struct DeploymentEditingServiceTests {
     ///
     /// The approved sentences for conflicts, roles, and paused writes.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func usesApprovedMessages() {

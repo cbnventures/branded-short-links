@@ -6,7 +6,7 @@ import Foundation;
 /// The one Database-mode card at the top of the links list, in order of
 /// importance, or the Config-mode card once editing is unlocked.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DatabaseModeNotice: Equatable {
     ///
@@ -14,7 +14,7 @@ internal enum DatabaseModeNotice: Equatable {
     ///
     /// The access key changed; re-scan.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case keyChanged;
 
@@ -23,7 +23,7 @@ internal enum DatabaseModeNotice: Equatable {
     ///
     /// Why editing is off, such as an older Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case editingUnavailable(String);
 
@@ -32,7 +32,7 @@ internal enum DatabaseModeNotice: Equatable {
     ///
     /// The token can view but not change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case viewerRole;
 
@@ -41,7 +41,7 @@ internal enum DatabaseModeNotice: Equatable {
     ///
     /// The "Edit in the App" card, before editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case editInApp;
 
@@ -51,7 +51,7 @@ internal enum DatabaseModeNotice: Equatable {
     /// The "Editing Needs Database Mode" card, after editing is unlocked on a
     /// Worker in Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case configMode;
 
@@ -61,7 +61,7 @@ internal enum DatabaseModeNotice: Equatable {
     /// User defaults key that remembers the "Edit in the App" card was
     /// dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let editInAppDismissedKey: String = "EditInAppCardDismissed";
 
@@ -71,7 +71,7 @@ internal enum DatabaseModeNotice: Equatable {
     /// User defaults key that remembers the "Editing Needs Database Mode"
     /// card was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let configModeDismissedKey: String = "ConfigModeCardDismissed";
 
@@ -92,7 +92,7 @@ internal enum DatabaseModeNotice: Equatable {
     ///
     /// - Returns: The card, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func current(isKeyChanged: Bool, isDatabaseMode: Bool, isConfigMode: Bool, editingNotice: String?, role: DeploymentRole?, isReachable: Bool, isUnlocked: Bool, isEditInAppDismissed: Bool, isConfigModeDismissed: Bool) -> DatabaseModeNotice? {
         if isKeyChanged {
@@ -128,7 +128,7 @@ internal enum DatabaseModeNotice: Equatable {
 ///
 /// Works out the current notice from the stores, for the links lists.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal enum DatabaseModeNoticeReader {
@@ -146,7 +146,7 @@ internal enum DatabaseModeNoticeReader {
     ///
     /// - Returns: The card, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func notice(deploymentStore: DeploymentStore, purchaseStore: PurchaseStore, isEditInAppDismissed: Bool, isConfigModeDismissed: Bool) -> DatabaseModeNotice? {
         return DatabaseModeNotice.current(

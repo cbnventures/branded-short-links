@@ -6,7 +6,7 @@ import SwiftUI;
 /// The unlock window sheet on macOS: what Full App Access does, Restore
 /// Purchase, Not Now, and Buy with the store's localized price.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_UnlockEditingSheet: View {
     ///
@@ -14,7 +14,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// Shared store that holds the product and buys it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -23,7 +23,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// Shared store holding the open Worker's mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -32,7 +32,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// Closes the sheet once editing is unlocked, or from Not Now.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -41,7 +41,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// The description and feature list over the bottom button bar.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -94,7 +94,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// Starts the purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func buy() {
         Task {
@@ -107,7 +107,7 @@ internal struct MacOS_UnlockEditingSheet: View {
     ///
     /// Syncs purchases from the App Store, only from this click.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func restore() {
         Task {
@@ -122,7 +122,7 @@ internal struct MacOS_UnlockEditingSheet: View {
 /// Presents the macOS unlock sheet with the purchase store passed in, since
 /// a Mac window sheet doesn't always inherit environment objects.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     ///
@@ -130,7 +130,7 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Whether the sheet shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Binding fileprivate var isPresented: Bool;
 
@@ -139,7 +139,7 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Shared store passed into the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -148,7 +148,7 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Shared store passed into the sheet, for the open Worker's mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -161,7 +161,7 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// - Returns: The content with the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -183,7 +183,7 @@ extension View {
     ///
     /// - Returns: The view with the sheet attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func macOS_unlockEditingSheet(isPresented: Binding<Bool>) -> some View {
         return self.modifier(MacOS_UnlockEditingSheetModifier(isPresented: isPresented));

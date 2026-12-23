@@ -5,7 +5,7 @@ import SwiftUI;
 ///
 /// Shows "Editing Unlocked" for a moment after a purchase or restore.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct EditingUnlockedToast: ViewModifier {
     ///
@@ -13,7 +13,7 @@ private struct EditingUnlockedToast: ViewModifier {
     ///
     /// Shared store whose notice flag drives the toast.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -26,7 +26,7 @@ private struct EditingUnlockedToast: ViewModifier {
     ///
     /// - Returns: The content with the toast.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -55,7 +55,7 @@ extension View {
     ///
     /// - Returns: The view with the toast.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func editingUnlockedToast() -> some View {
         return self.modifier(EditingUnlockedToast());

@@ -31,7 +31,7 @@ import type {
  *
  * @returns {Worker_EdgeCache_CacheKeyUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function cacheKeyUrl(baseDomain: Worker_EdgeCache_CacheKeyUrl_BaseDomain, name: Worker_EdgeCache_CacheKeyUrl_Name): Worker_EdgeCache_CacheKeyUrl_Returns {
   return `https://${baseDomain}/__bsl/cache/${encodeURIComponent(name)}`;
@@ -49,7 +49,7 @@ function cacheKeyUrl(baseDomain: Worker_EdgeCache_CacheKeyUrl_BaseDomain, name: 
  *
  * @returns {Worker_EdgeCache_DeleteCachedJson_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deleteCachedJson(cache: Worker_EdgeCache_DeleteCachedJson_Cache, baseDomain: Worker_EdgeCache_DeleteCachedJson_BaseDomain, name: Worker_EdgeCache_DeleteCachedJson_Name): Worker_EdgeCache_DeleteCachedJson_Returns {
   if (cache === undefined) {
@@ -76,7 +76,7 @@ async function deleteCachedJson(cache: Worker_EdgeCache_DeleteCachedJson_Cache, 
  *
  * @returns {Worker_EdgeCache_GetEdgeCache_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getEdgeCache(): Worker_EdgeCache_GetEdgeCache_Returns {
   const storage: Worker_EdgeCache_GetEdgeCache_Storage = (typeof caches === 'undefined') ? undefined : caches;
@@ -100,7 +100,7 @@ function getEdgeCache(): Worker_EdgeCache_GetEdgeCache_Returns {
  *
  * @returns {Worker_EdgeCache_ReadCachedJson_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readCachedJson(cache: Worker_EdgeCache_ReadCachedJson_Cache, baseDomain: Worker_EdgeCache_ReadCachedJson_BaseDomain, name: Worker_EdgeCache_ReadCachedJson_Name): Worker_EdgeCache_ReadCachedJson_Returns {
   if (cache === undefined) {
@@ -133,7 +133,7 @@ async function readCachedJson(cache: Worker_EdgeCache_ReadCachedJson_Cache, base
  *
  * @returns {Worker_EdgeCache_WriteCachedJson_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function writeCachedJson(cache: Worker_EdgeCache_WriteCachedJson_Cache, baseDomain: Worker_EdgeCache_WriteCachedJson_BaseDomain, name: Worker_EdgeCache_WriteCachedJson_Name, value: Worker_EdgeCache_WriteCachedJson_Value): Worker_EdgeCache_WriteCachedJson_Returns {
   if (cache === undefined) {

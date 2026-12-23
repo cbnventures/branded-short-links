@@ -8,7 +8,7 @@ import SwiftUI;
 /// the store's localized price, and Restore Purchase. Dismisses by swiping,
 /// so it has no close button, and closes itself once editing unlocks.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_UnlockEditingSheet: View {
     ///
@@ -16,7 +16,7 @@ internal struct iOS_UnlockEditingSheet: View {
     ///
     /// Shared store that says when editing unlocks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -25,14 +25,14 @@ internal struct iOS_UnlockEditingSheet: View {
     ///
     /// Closes the sheet once editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
     ///
     /// iOS Unlock Editing Sheet - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         iOS_FullAppAccessPanel()
@@ -52,7 +52,7 @@ internal struct iOS_UnlockEditingSheet: View {
 ///
 /// Presents the iOS unlock sheet with the purchase store passed in.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     ///
@@ -60,7 +60,7 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Whether the sheet shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Binding fileprivate var isPresented: Bool;
 
@@ -69,7 +69,7 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Shared store passed into the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -78,7 +78,7 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// Shared store passed into the sheet, for the open Worker's mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -91,7 +91,7 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     ///
     /// - Returns: The content with the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -113,7 +113,7 @@ extension View {
     ///
     /// - Returns: The view with the sheet attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func iOS_unlockEditingSheet(isPresented: Binding<Bool>) -> some View {
         return self.modifier(iOS_UnlockEditingSheetModifier(isPresented: isPresented));

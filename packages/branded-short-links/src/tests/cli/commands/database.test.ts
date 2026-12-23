@@ -189,7 +189,7 @@ vi.mock('node:os', async (importOriginal) => {
  * Runs the database commands against an in-memory Cloudflare account. The env file
  * path comes from XDG_CONFIG_HOME, so it points at a temp directory for every test.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const workerName: Tests_Cli_Commands_Database_WorkerName = 'test-worker';
 
@@ -217,7 +217,7 @@ let stdoutTty: Tests_Cli_Commands_Database_StdoutTty = undefined;
  *
  * @returns {Tests_Cli_Commands_Database_BaseConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function baseConfig(users: Tests_Cli_Commands_Database_BaseConfig_Users): Tests_Cli_Commands_Database_BaseConfig_Returns {
   return {
@@ -260,7 +260,7 @@ function baseConfig(users: Tests_Cli_Commands_Database_BaseConfig_Users): Tests_
  *
  * @returns {Tests_Cli_Commands_Database_GetFake_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getFake(): Tests_Cli_Commands_Database_GetFake_Returns {
   if (fake === undefined) {
@@ -278,7 +278,7 @@ function getFake(): Tests_Cli_Commands_Database_GetFake_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_ExpireLock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function expireLock(): Tests_Cli_Commands_Database_ExpireLock_Returns {
   query(authName, 'UPDATE locks SET expires_at = unixepoch() - 1');
@@ -294,7 +294,7 @@ function expireLock(): Tests_Cli_Commands_Database_ExpireLock_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_FailMetaReads_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function failMetaReads(): Tests_Cli_Commands_Database_FailMetaReads_Returns {
   getFake()['failures'].set('SET operation_id = ?2', 'D1 is unavailable.');
@@ -309,7 +309,7 @@ function failMetaReads(): Tests_Cli_Commands_Database_FailMetaReads_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_GetModule_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getModule(): Tests_Cli_Commands_Database_GetModule_Returns {
   if (databaseModule === undefined) {
@@ -329,7 +329,7 @@ function getModule(): Tests_Cli_Commands_Database_GetModule_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_Query_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function query(name: Tests_Cli_Commands_Database_Query_Name, sql: Tests_Cli_Commands_Database_Query_Sql): Tests_Cli_Commands_Database_Query_Returns {
   const database: Tests_Cli_Commands_Database_Query_Database = getFake().findByName(name);
@@ -348,7 +348,7 @@ function query(name: Tests_Cli_Commands_Database_Query_Name, sql: Tests_Cli_Comm
  *
  * @returns {Tests_Cli_Commands_Database_ReadConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readConfig(): Tests_Cli_Commands_Database_ReadConfig_Returns {
   return readFileSync(configPath, 'utf-8');
@@ -361,7 +361,7 @@ function readConfig(): Tests_Cli_Commands_Database_ReadConfig_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_ReadPrintedKeys_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readPrintedKeys(): Tests_Cli_Commands_Database_ReadPrintedKeys_Returns {
   const keys: Tests_Cli_Commands_Database_ReadPrintedKeys_Keys = new Map();
@@ -385,7 +385,7 @@ function readPrintedKeys(): Tests_Cli_Commands_Database_ReadPrintedKeys_Returns 
  *
  * @returns {Tests_Cli_Commands_Database_ReadSnapshot_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readSnapshot(): Tests_Cli_Commands_Database_ReadSnapshot_Returns {
   return {
@@ -405,7 +405,7 @@ function readSnapshot(): Tests_Cli_Commands_Database_ReadSnapshot_Returns {
  *
  * @returns {Tests_Cli_Commands_Database_RunEnable_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runEnable(answers: Tests_Cli_Commands_Database_RunEnable_Answers): Tests_Cli_Commands_Database_RunEnable_Returns {
   prompts.inject(answers);
@@ -425,7 +425,7 @@ async function runEnable(answers: Tests_Cli_Commands_Database_RunEnable_Answers)
  *
  * @returns {Tests_Cli_Commands_Database_SignIn_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function signIn(name: Tests_Cli_Commands_Database_SignIn_Name, key: Tests_Cli_Commands_Database_SignIn_Key): Tests_Cli_Commands_Database_SignIn_Returns {
   const response: Tests_Cli_Commands_Database_SignIn_Response = await getFake().request('/__bsl/v2/session', {

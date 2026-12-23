@@ -6,7 +6,7 @@ package io.cbnventures.brandedshortlinks.billing
  * Answers as if Google Play Billing isn't on this device. Used for
  * screenshot scenes and view model tests, so they never reach Google Play.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class UnavailableBillingGateway : PlayBillingGateway {
     /**
@@ -14,7 +14,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun connect(): StoreResponse {
         return StoreResponse.BillingUnavailable
@@ -27,7 +27,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @return ProductQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryProduct(productId: String): ProductQueryResult {
         return ProductQueryResult(StoreResponse.BillingUnavailable, null)
@@ -38,7 +38,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @return PurchasesQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryPurchases(): PurchasesQueryResult {
         return PurchasesQueryResult(StoreResponse.BillingUnavailable, emptyList())
@@ -51,7 +51,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun acknowledge(purchaseToken: String): StoreResponse {
         return StoreResponse.BillingUnavailable
@@ -65,7 +65,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun launchPurchase(host: PurchaseHost, productId: String): StoreResponse {
         return StoreResponse.BillingUnavailable
@@ -76,7 +76,7 @@ public class UnavailableBillingGateway : PlayBillingGateway {
      *
      * @param listener - Listener.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun setPurchasesListener(listener: (StoreResponse, List<StorePurchase>) -> Unit) {
         // Nothing ever changes.

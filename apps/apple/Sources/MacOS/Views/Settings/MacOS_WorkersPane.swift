@@ -44,7 +44,7 @@ internal struct MacOS_WorkersPane: View {
     ///
     /// Worker whose details sheet is open, set by its Details… button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var workerShowingDetails: DeploymentCredentials? = nil;
 

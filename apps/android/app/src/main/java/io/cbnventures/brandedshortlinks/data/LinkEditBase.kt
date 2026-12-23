@@ -6,20 +6,20 @@ package io.cbnventures.brandedshortlinks.data
  * What saving a link form sends: a new link, a change based on the link
  * the form holds, or nothing because the link was deleted elsewhere.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface LinkSaveTarget {
     /**
      * Link Save Target - Add.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Add : LinkSaveTarget
 
     /**
      * Link Save Target - Update.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Update(
         /**
@@ -27,7 +27,7 @@ public sealed interface LinkSaveTarget {
          *
          * The link the form is based on; its ETag goes in If-Match.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         val link: DeploymentLink,
     ) : LinkSaveTarget
@@ -35,7 +35,7 @@ public sealed interface LinkSaveTarget {
     /**
      * Link Save Target - Removed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Removed : LinkSaveTarget
 }
@@ -49,7 +49,7 @@ public sealed interface LinkSaveTarget {
  * shown, the form takes the newer version once; any later change waits
  * for its own conflict.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class LinkEditBase(
     /**
@@ -57,7 +57,7 @@ public data class LinkEditBase(
      *
      * The version the form saves against, or null when adding.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val link: DeploymentLink?,
 
@@ -67,7 +67,7 @@ public data class LinkEditBase(
      * Whether a shown conflict is waiting to move the form to the latest
      * version.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val isAdoptingLatest: Boolean = false,
 ) {
@@ -78,7 +78,7 @@ public data class LinkEditBase(
      *
      * @return LinkSaveTarget
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun saveTarget(latestLink: DeploymentLink?): LinkSaveTarget {
         val baseLink = this.link
@@ -102,7 +102,7 @@ public data class LinkEditBase(
      *
      * @return LinkEditBase
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun conflictShown(): LinkEditBase {
         return this.copy(isAdoptingLatest = true)
@@ -119,7 +119,7 @@ public data class LinkEditBase(
      *
      * @return LinkEditBase
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun adoptLatest(latestLink: DeploymentLink?): LinkEditBase {
         if (!this.isAdoptingLatest || latestLink == null) {

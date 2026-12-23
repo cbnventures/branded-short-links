@@ -65,7 +65,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     /// Square tap/click target size for the destination copy and open buttons
     /// (44 points on iOS, 30 points on macOS).
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let actionButtonSize: CGFloat;
 
@@ -75,7 +75,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     /// Title for the key-changed action button, such as "Scan QR Code" on
     /// iPhone and iPad or "Paste Link" on macOS.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let rescanButtonTitle: LocalizedStringKey?;
 
@@ -84,7 +84,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     ///
     /// Whether the current device can run the re-scan flow.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isRescanAvailable: Bool;
 
@@ -93,7 +93,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     ///
     /// Platform-native share control for the link's branded URL.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder internal let shareButton: (URL) -> ShareButton;
 
@@ -102,7 +102,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     ///
     /// The window's link editing router, which runs the re-scan.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 
@@ -111,7 +111,7 @@ internal struct LinkDetailSections<ShareButton: View>: View {
     ///
     /// Starts Scan QR Code or Paste Link, or nil when the device can't.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var rescanAction: (() -> Void)? {
         guard let router = self.router, self.isRescanAvailable else {

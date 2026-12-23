@@ -13,7 +13,7 @@ export type Cli_Index_Program = Command;
 /**
  * CLI - Index - Create Program.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Index_CreateProgram_Returns = Command;
 
@@ -213,7 +213,7 @@ export type Cli_Index_CreateProgram_DeployConfigPath = string;
 /**
  * CLI - Index - Is Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Index_IsDatabaseMode_ConfigPath = string;
 
@@ -222,7 +222,7 @@ export type Cli_Index_IsDatabaseMode_Returns = boolean;
 /**
  * CLI - Index - Is Direct Execution.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Index_IsDirectExecution_Returns = boolean;
 
@@ -246,7 +246,7 @@ export type Cli_Index_Main_CliProgram = Command;
 /**
  * CLI - Index - Resolve Command Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Index_ResolveCommandConfig_Options = Record<string, unknown>;
 
@@ -265,7 +265,7 @@ export type Cli_Index_ResolveCommandConfig_FolderName = string | undefined;
 /**
  * CLI - Index - Run Action.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Index_RunAction_Action = () => Promise<void>;
 

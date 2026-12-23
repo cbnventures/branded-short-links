@@ -18,21 +18,21 @@ import org.junit.Test
  * Settings card: which card shows, when Buy and Restore are on, the price
  * chip, and the feature list.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class FullAppAccessModelTest {
     /**
      * Full App Access Model Test - Product.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val product: StoreProduct = StoreProduct(productId = "io.cbnventures.brandedshortlinks.full_app_access", formattedPrice = "£9.99")
 
     /**
      * Full App Access Model Test - Locked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun locked() {
@@ -52,7 +52,7 @@ public class FullAppAccessModelTest {
      *
      * A PENDING purchase unlocks nothing: Buy is off, Restore stays on.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun pending() {
@@ -71,7 +71,7 @@ public class FullAppAccessModelTest {
      *
      * Only one card shows at a time; the latest error wins over pending.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun error() {
@@ -87,7 +87,7 @@ public class FullAppAccessModelTest {
     /**
      * Full App Access Model Test - Purchasing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun purchasing() {
@@ -104,7 +104,7 @@ public class FullAppAccessModelTest {
      * No Buy or Restore, no stale card, and the Settings card says
      * "Unlocked".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unlocked() {
@@ -121,7 +121,7 @@ public class FullAppAccessModelTest {
      *
      * Before Google Play answers there's no price; it's never hardcoded.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun priceNotLoaded() {
@@ -137,7 +137,7 @@ public class FullAppAccessModelTest {
      * The four paid features in order, each with its own title, detail and
      * Material icon.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun features() {

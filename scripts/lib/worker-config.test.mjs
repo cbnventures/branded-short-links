@@ -34,7 +34,7 @@ import {
  * --worker, then the working directory, project root, shared folder, and
  * worker folders in that order.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Worker config', () => {
   const appName = 'branded-short-links';
@@ -56,7 +56,7 @@ describe('Worker config', () => {
    *
    * @returns {string}
    *
-   * @since UNRELEASED
+   * @since 0.0.0
    */
   const makeWorker = (name) => {
     const folderDir = join(configRoot, name);
@@ -218,7 +218,7 @@ describe('Worker config', () => {
  * Without a base domain the dev scripts use the Worker's workers.dev address and
  * pick the account the way the CLI does.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Workers dev', () => {
   it('writes custom domain routes only when a base domain is set', () => {

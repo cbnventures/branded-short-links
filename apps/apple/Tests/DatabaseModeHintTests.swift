@@ -11,7 +11,7 @@ import Testing;
 /// before the mode is known, and with the right message before and after
 /// the purchase. Also covers the links list card that follows it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct DatabaseModeHintTests {
@@ -20,7 +20,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// A v2 session that says Config mode counts as Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedConfigMode() {
@@ -32,7 +32,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// A v2 session in Database mode never shows the note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedDatabaseMode() {
@@ -45,7 +45,7 @@ internal struct DatabaseModeHintTests {
     /// A Worker without the v2 session reports Config mode, or no mode at
     /// all when it's older than Database mode; both count as Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func olderConfigWorker() {
@@ -59,7 +59,7 @@ internal struct DatabaseModeHintTests {
     /// A Worker that answers v2 always reports its mode, so a missing one
     /// means the mode is unknown, not Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func missingModeOnV2Worker() {
@@ -72,7 +72,7 @@ internal struct DatabaseModeHintTests {
     /// A Worker that reports Database mode without the v2 session is in
     /// Database mode already; its own "update this Worker" notice applies.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func outdatedDatabaseWorker() {
@@ -84,7 +84,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// Before the Worker answers, the mode is unknown, so nothing shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func unknownMode() {
@@ -96,7 +96,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// The demo never shows the note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func demo() {
@@ -109,7 +109,7 @@ internal struct DatabaseModeHintTests {
     /// A Config-mode Worker gets the before-purchase message until editing
     /// is unlocked, then the after-purchase one. Database mode gets none.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func hintBeforeAndAfterPurchase() {
@@ -124,7 +124,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// The note uses the approved wording and the real CLI command.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func approvedCopy() {
@@ -144,7 +144,7 @@ internal struct DatabaseModeHintTests {
     /// Once unlocked, a Config-mode Worker shows the card above its links
     /// until it's dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func linksCardAfterPurchase() {
@@ -158,7 +158,7 @@ internal struct DatabaseModeHintTests {
     /// Before the purchase, a Config-mode Worker shows no card above its
     /// links; the note lives on the Full App Access screen.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func noLinksCardBeforePurchase() {
@@ -170,7 +170,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// A changed access key still shows first.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func keyChangedWins() {
@@ -182,7 +182,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// A reason editing is off still shows instead of the Config-mode card.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func editingNoticeWins() {
@@ -194,7 +194,7 @@ internal struct DatabaseModeHintTests {
     ///
     /// The existing Database-mode cards still show as before.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func databaseModeCardsUnchanged() {

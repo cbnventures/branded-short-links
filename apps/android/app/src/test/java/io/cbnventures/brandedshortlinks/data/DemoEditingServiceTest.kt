@@ -12,7 +12,7 @@ import org.junit.Test
  *
  * Covers the on-device demo editor's Worker-like checks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DemoEditingServiceTest {
     /**
@@ -21,7 +21,7 @@ public class DemoEditingServiceTest {
      * 2026-12-08T12:00:00Z.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val todayMillis: Long = 1_796_731_200_000L
 
@@ -29,14 +29,14 @@ public class DemoEditingServiceTest {
      * Demo Editing Service Test - Service.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val service: DemoEditingService = DemoEditingService { this.todayMillis }
 
     /**
      * Demo Editing Service Test - Creates And Updates With ETags.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun createsAndUpdatesWithEtags() = runTest {
@@ -58,7 +58,7 @@ public class DemoEditingServiceTest {
     /**
      * Demo Editing Service Test - Rejects Taken And Reserved Shortcodes.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun rejectsTakenAndReservedShortcodes() = runTest {
@@ -74,7 +74,7 @@ public class DemoEditingServiceTest {
     /**
      * Demo Editing Service Test - Keeps The Last Admin.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun keepsTheLastAdmin() = runTest {
@@ -91,7 +91,7 @@ public class DemoEditingServiceTest {
     /**
      * Demo Editing Service Test - Creates Token With Sample Key.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun createsTokenWithSampleKey() = runTest {
@@ -109,7 +109,7 @@ public class DemoEditingServiceTest {
     /**
      * Demo Editing Service Test - Tracker Secrets Are Masked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun trackerSecretsAreMasked() = runTest {
@@ -131,7 +131,7 @@ public class DemoEditingServiceTest {
     /**
      * Demo Editing Service Test - Sample Clicks Are Steady.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun sampleClicksAreSteady() = runTest {
@@ -155,7 +155,7 @@ public class DemoEditingServiceTest {
      * @param block - Block.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun expectIssue(issue: EditingIssue, block: suspend () -> Unit) {
         try {

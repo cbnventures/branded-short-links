@@ -75,7 +75,7 @@ export type Tests_Cli_Commands_Deploy_EnvFilePath = string | undefined;
 /**
  * Tests - CLI - Commands - Deploy - Worker Dir.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_WorkerDir = string;
 
@@ -140,7 +140,7 @@ export type Tests_Cli_Commands_Deploy_CheckCustomDomains_WarnsWhenCloudflareCann
 /**
  * Tests - CLI - Commands - Deploy - Deploy - Passes Worker Token To Wrangler Without Mutating Process Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutMutatingProcessEnv_TempDir = string;
 
@@ -157,7 +157,7 @@ export type Tests_Cli_Commands_Deploy_Deploy_PassesWorkerTokenToWranglerWithoutM
 /**
  * Tests - CLI - Commands - Deploy - Deploy To Workers Dev.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_TempDir = string;
 
@@ -178,7 +178,7 @@ export type Tests_Cli_Commands_Deploy_DeployToWorkersDev_StopsBeforeUploadingWhe
 /**
  * Tests - CLI - Commands - Deploy - Get Workers Dev Url.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_GetWorkersDevUrl_BuildsTheWorkersDevAddressOrReturnsUndefinedWithoutASubdomain_Url = string | undefined;
 
@@ -248,7 +248,7 @@ export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_TempDirPath = string;
 /**
  * Tests - CLI - Commands - Deploy - Print App Access Hint - Adds Worker For A Config In A Worker Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_PrintAppAccessHint_AddsWorkerForAConfigInAWorkerFolder_WorkerConfigPath = string;
 
@@ -358,7 +358,7 @@ export type Tests_Cli_Commands_Deploy_PrintLinksSummary_ShowsAPlaceholderWhenNoT
 /**
  * Tests - CLI - Commands - Deploy - Prompts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_Prompts_ActualDefault = typeof prompts;
 
@@ -371,7 +371,7 @@ export type Tests_Cli_Commands_Deploy_Prompts_PromptsDefault = typeof prompts;
 /**
  * Tests - CLI - Commands - Deploy - Resolve Account Id.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_ResolveAccountId_TempDir = string;
 
@@ -402,7 +402,7 @@ export type Tests_Cli_Commands_Deploy_ResolveAccountId_UsesTheOnlyAccountTheToke
 /**
  * Tests - CLI - Commands - Deploy - Resolve Public Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Deploy_ResolvePublicHost_TempDir = string;
 

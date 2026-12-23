@@ -65,7 +65,7 @@ public interface AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun loadEditInAppDismissed(): Boolean
 
@@ -77,7 +77,7 @@ public interface AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun saveEditInAppDismissed(isDismissed: Boolean)
 
@@ -89,7 +89,7 @@ public interface AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun loadConfigModeDismissed(): Boolean
 
@@ -101,7 +101,7 @@ public interface AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun saveConfigModeDismissed(isDismissed: Boolean)
 }

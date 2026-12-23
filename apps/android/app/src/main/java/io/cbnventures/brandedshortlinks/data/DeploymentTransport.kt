@@ -60,7 +60,7 @@ public data class TransportRequest(
      * Holds the HTTP method; v1 only reads, while the v2 app API also
      * creates, changes, and deletes.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val method: String = "GET",
 
@@ -70,7 +70,7 @@ public data class TransportRequest(
      * Holds the JSON body for a create or change, or null when the request
      * sends none.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val body: String? = null,
 ) {
@@ -80,7 +80,7 @@ public data class TransportRequest(
      * Gives the URL's path, such as "/__bsl/v2/links", so fakes can answer
      * by route.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val path: String
         get() {
@@ -152,7 +152,7 @@ public data class TransportResponse(
      * "content-type" and "cf-mitigated", which tell a Cloudflare block page
      * from the Worker's own answer.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val headers: Map<String, String> = emptyMap(),
 )

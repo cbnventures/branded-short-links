@@ -14,7 +14,7 @@ export type Lib_PackageRuntime_GetConfigSamplePath_RepositorySamplePath = string
 /**
  * Lib - Package Runtime - Get Migrations Dir.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_PackageRuntime_GetMigrationsDir_Role = 'auth' | 'content';
 

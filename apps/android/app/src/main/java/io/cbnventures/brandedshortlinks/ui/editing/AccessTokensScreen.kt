@@ -94,7 +94,7 @@ import java.util.Date
  * @param onUnlock - On unlock.
  * @param onSignedOut - On signed out, after revoking this device's token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -278,7 +278,7 @@ public fun AccessTokensScreen(
  * @return String
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun lastUsedLabel(lastUsedOn: String?): String {
@@ -308,7 +308,7 @@ private fun lastUsedLabel(lastUsedOn: String?): String {
  * @param onDismiss - On dismiss.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -485,7 +485,7 @@ private fun NewTokenDialog(
  * @param onDismiss - On dismiss.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -594,7 +594,7 @@ private fun CreatedTokenSheet(createdToken: CreatedAccessToken, deploymentHost: 
  * @return Bitmap?
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private fun qrCodeBitmap(text: String): Bitmap? {
     val bitMatrix = try {

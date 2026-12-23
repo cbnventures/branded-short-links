@@ -63,7 +63,7 @@ export type Tests_Cli_Menu_InteractiveFlows_CliCommandsDeployJs_DeployMock = Moc
 /**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_SharedXdgDir = string;
 
@@ -122,7 +122,7 @@ export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_EditsEveryTrackerTyp
 /**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Keeps Database Mode Settings And Leaves The Worker Name Alone.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_KeepsDatabaseModeSettingsAndLeavesTheWorkerNameAlone_Saved = Lib_Schema_Config & {};
 
@@ -145,7 +145,7 @@ export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_PicksAConfigWhenSeve
 /**
  * Tests - CLI - Menu - Interactive Flows - Interactive Menu - Removes The Base Domain When It Is Left Blank.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_InteractiveFlows_InteractiveMenu_RemovesTheBaseDomainWhenItIsLeftBlank_Saved = Lib_Schema_Config & {};
 

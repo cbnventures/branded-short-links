@@ -139,7 +139,7 @@ public class SharedPreferencesAppSettingsStorage(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadEditInAppDismissed(): Boolean {
         return this.preferences.getBoolean(KEY_EDIT_IN_APP_DISMISSED, false)
@@ -150,7 +150,7 @@ public class SharedPreferencesAppSettingsStorage(
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         this.writeScope.launch {
@@ -165,7 +165,7 @@ public class SharedPreferencesAppSettingsStorage(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadConfigModeDismissed(): Boolean {
         return this.preferences.getBoolean(KEY_CONFIG_MODE_DISMISSED, false)
@@ -176,7 +176,7 @@ public class SharedPreferencesAppSettingsStorage(
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveConfigModeDismissed(isDismissed: Boolean) {
         this.writeScope.launch {
@@ -234,7 +234,7 @@ public class SharedPreferencesAppSettingsStorage(
          * was dismissed.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private const val KEY_EDIT_IN_APP_DISMISSED: String = "edit_in_app_dismissed"
 
@@ -245,7 +245,7 @@ public class SharedPreferencesAppSettingsStorage(
          * Mode" card was dismissed.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private const val KEY_CONFIG_MODE_DISMISSED: String = "config_mode_dismissed"
     }

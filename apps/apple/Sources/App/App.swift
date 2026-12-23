@@ -16,7 +16,7 @@ internal struct BrandedShortLinksApp: App {
     /// ID of the main window group, so the Mac's New Window (⌥⌘N) can open
     /// another one now that ⌘N is New Link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let mainWindowID: String = "main";
 
@@ -36,7 +36,7 @@ internal struct BrandedShortLinksApp: App {
     /// Owns the Full App Access purchase. Kept as a plain constant, like the
     /// deployment store, and read from the environment.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private let purchaseStore: PurchaseStore;
 

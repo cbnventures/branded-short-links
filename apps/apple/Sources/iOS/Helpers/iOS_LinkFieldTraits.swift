@@ -8,7 +8,7 @@ extension View {
     ///
     /// - Returns: The configured field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func linkFieldTraits() -> some View {
         return self

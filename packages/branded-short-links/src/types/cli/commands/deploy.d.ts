@@ -28,7 +28,7 @@ export type Cli_Commands_Deploy_ReplacedKeyDays = number;
 /**
  * CLI - Commands - Deploy - Public Host Cache.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_PublicHostCache = Map<string, Promise<string>>;
 
@@ -66,7 +66,7 @@ export type Cli_Commands_Deploy_CheckCustomDomains_PendingRecords = Cli_Commands
 /**
  * CLI - Commands - Deploy - Check Public Address.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_CheckPublicAddress_Token = string;
 
@@ -153,7 +153,7 @@ export type Cli_Commands_Deploy_DeployWorker_DeployError = Error;
 /**
  * CLI - Commands - Deploy - Get Onboarding URL.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_GetOnboardingUrl_AccountId = string;
 
@@ -162,7 +162,7 @@ export type Cli_Commands_Deploy_GetOnboardingUrl_Returns = string;
 /**
  * CLI - Commands - Deploy - Get Workers Dev Url.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_GetWorkersDevUrl_Token = string;
 
@@ -260,7 +260,7 @@ export type Cli_Commands_Deploy_PromptForApiToken_VerifyResult = boolean;
 /**
  * CLI - Commands - Deploy - Publish Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_PublishWorker_Token = string;
 
@@ -289,7 +289,7 @@ export type Cli_Commands_Deploy_PublishWorker_ExitedCleanly = boolean;
 /**
  * CLI - Commands - Deploy - Replace Short Keys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_ReplaceShortKeys_ConfigPath = string;
 
@@ -316,7 +316,7 @@ export type Cli_Commands_Deploy_ReplaceShortKeys_BackupPath = string | undefined
 /**
  * CLI - Commands - Deploy - Require Permissions.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_RequirePermissions_Token = string;
 
@@ -347,7 +347,7 @@ export type Cli_Commands_Deploy_RequirePermissions_Ready = boolean | undefined;
 /**
  * CLI - Commands - Deploy - Require Public Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_RequirePublicHost_Target = Shared_CloudflareTarget;
 
@@ -356,7 +356,7 @@ export type Cli_Commands_Deploy_RequirePublicHost_Returns = string;
 /**
  * CLI - Commands - Deploy - Require Workers Dev Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_RequireWorkersDevHost_Token = string;
 
@@ -371,7 +371,7 @@ export type Cli_Commands_Deploy_RequireWorkersDevHost_WorkersDevUrl = string | u
 /**
  * CLI - Commands - Deploy - Resolve Account Id.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_ResolveAccountId_Token = string;
 
@@ -417,7 +417,7 @@ export type Cli_Commands_Deploy_ResolveApiToken_EnvTokenValid = boolean;
 /**
  * CLI - Commands - Deploy - Resolve Public Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Deploy_ResolvePublicHost_ConfigPath = string;
 

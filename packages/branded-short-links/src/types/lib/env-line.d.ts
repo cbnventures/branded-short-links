@@ -1,7 +1,7 @@
 /**
  * Lib - Env Line - Is Value Tail.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_EnvLine_IsValueTail_Tail = string;
 
@@ -12,7 +12,7 @@ export type Lib_EnvLine_IsValueTail_TrimmedTail = string;
 /**
  * Lib - Env Line - Parse Env Line.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_EnvLine_ParseEnvLine_Line = string;
 
@@ -34,7 +34,7 @@ export type Lib_EnvLine_ParseEnvLine_Value = string | undefined;
 /**
  * Lib - Env Line - Parse Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_EnvLine_ParseEnvValue_RawValue = string;
 

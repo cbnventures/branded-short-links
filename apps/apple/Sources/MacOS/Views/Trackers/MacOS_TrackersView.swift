@@ -6,7 +6,7 @@ import SwiftUI;
 /// An Admin's list of the Worker's trackers on macOS, with Add Tracker and
 /// an editor for each. Trackers fire on every short link.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_TrackersView: View {
     ///
@@ -14,7 +14,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// Shared store whose editor reads and changes trackers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -23,7 +23,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// Shared store passed into the editor sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -32,7 +32,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// Loaded trackers, or nil before the first load.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var trackers: [DeploymentTracker]? = nil;
 
@@ -41,7 +41,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// Why the trackers couldn't load.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -50,7 +50,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// The tracker sheet's target, or nil when it is closed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var editorTarget: TrackerEditorTarget? = nil;
 
@@ -60,7 +60,7 @@ internal struct MacOS_TrackersView: View {
     /// Whether editing is unlocked, or the demo is open. Checked while
     /// drawing, so a refund locks the screen at once.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -71,7 +71,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// The list, or the locked state while editing isn't unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if self.isUnlocked {
@@ -86,7 +86,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// The list, its footer, and Add Tracker in the toolbar.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var list: some View {
         List {
@@ -150,7 +150,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// Reads the trackers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() async {
         guard let editor = self.deploymentStore.editor else {
@@ -173,7 +173,7 @@ internal struct MacOS_TrackersView: View {
 ///
 /// A tracker's name over its type name.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct MacOS_TrackerRow: View {
     ///
@@ -181,7 +181,7 @@ private struct MacOS_TrackerRow: View {
     ///
     /// Tracker shown.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let tracker: DeploymentTracker;
 
@@ -190,7 +190,7 @@ private struct MacOS_TrackerRow: View {
     ///
     /// Name, type, and a chevron.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         HStack(spacing: 12) {
@@ -226,7 +226,7 @@ private struct MacOS_TrackerRow: View {
 /// fields. A stored URL or secret shows "Saved" with Replace, so it is
 /// never sent back to the app.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_TrackerEditorView: View {
     ///
@@ -234,7 +234,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// New tracker, or the tracker being edited.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let target: TrackerEditorTarget;
 
@@ -243,7 +243,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Runs after a save or delete, so the list reloads.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let onChange: () -> Void;
 
@@ -252,7 +252,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Shared store that saves the tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -261,7 +261,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Shared store checked again when Save or Delete is pressed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -270,7 +270,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Closes the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -279,7 +279,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Fields as typed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var draft: TrackerDraft = TrackerDraft();
 
@@ -288,7 +288,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Fields when the form opened.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var startingDraft: TrackerDraft = TrackerDraft();
 
@@ -297,7 +297,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Whether the draft was filled from the target.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var hasLoaded: Bool = false;
 
@@ -306,7 +306,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Whether Save or Delete is in progress.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isSaving: Bool = false;
 
@@ -315,7 +315,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// A field problem or the Worker's answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var formIssue: String? = nil;
 
@@ -324,7 +324,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Whether the delete confirmation shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isConfirmingDelete: Bool = false;
 
@@ -333,7 +333,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// "Add Tracker" or "Edit Tracker".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var title: LocalizedStringKey {
         if self.draft.original == nil {
@@ -348,7 +348,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Whether anything changed since the form opened.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var hasChanges: Bool {
         return self.draft != self.startingDraft;
@@ -360,7 +360,7 @@ internal struct MacOS_TrackerEditorView: View {
     /// The form with Cancel and Save, and Delete Tracker for an existing
     /// tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         NavigationStack {
@@ -450,7 +450,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// "Delete Site analytics?"
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var deleteTitle: String {
         guard let original = self.draft.original else {
@@ -470,7 +470,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// - Returns: The row.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private func fieldRow(_ trackerField: TrackerField) -> some View {
@@ -511,7 +511,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// - Returns: The prompt.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func prompt(_ trackerField: TrackerField) -> Text {
         if let requiredPrefix = trackerField.requiredPrefix {
@@ -534,7 +534,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// - Returns: The binding.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func valueBinding(_ trackerField: TrackerField) -> Binding<String> {
         return Binding(
@@ -552,7 +552,7 @@ internal struct MacOS_TrackerEditorView: View {
     ///
     /// Fills the form from the target once.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() {
         guard !self.hasLoaded else {
@@ -574,7 +574,7 @@ internal struct MacOS_TrackerEditorView: View {
     /// Checks the fields, then sends the change. A conflict loads the
     /// latest version into the form; a tracker deleted elsewhere closes it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func save() {
         if let draftIssue = self.draft.issue {
@@ -623,7 +623,7 @@ internal struct MacOS_TrackerEditorView: View {
     /// - Parameter keepsChangesVisible: Whether Save stays on for review,
     ///   after a Save. After a Delete the form just shows the latest version.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func reloadLatest(trackerID: String, keepsChangesVisible: Bool) async {
         switch await self.deploymentStore.reloadTracker(id: trackerID, sessionID: self.target.sessionID) {
@@ -650,7 +650,7 @@ internal struct MacOS_TrackerEditorView: View {
     /// latest version so Delete can be tried again; a tracker already gone
     /// counts as deleted.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func delete() {
         guard let original = self.draft.original else {

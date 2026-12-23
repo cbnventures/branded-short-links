@@ -9,7 +9,7 @@ import SwiftUI;
 /// whether editing is unlocked, and buying and restoring. The unlock lives
 /// only on the device; Workers never check it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal final class PurchaseStore: ObservableObject {
@@ -18,7 +18,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Non-consumable product that unlocks editing on every Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let productID: String = "io.cbnventures.brandedshortlinks.full_app_access";
 
@@ -28,7 +28,7 @@ internal final class PurchaseStore: ObservableObject {
     /// The product from the App Store, with its display name and localized
     /// price, or nil before it loads.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal private(set) var product: Product? = nil;
 
@@ -38,7 +38,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Whether this Apple Account, or its Family Sharing group, owns the
     /// purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal private(set) var isUnlocked: Bool = false;
 
@@ -48,7 +48,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Whether a purchase or restore is in progress, which disables the
     /// buttons.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal private(set) var isPurchasing: Bool = false;
 
@@ -57,7 +57,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Whether the last purchase waits for approval, such as Ask to Buy.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal private(set) var isPending: Bool = false;
 
@@ -67,7 +67,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Why the last purchase, restore, or product load failed, shown on the
     /// unlock sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var purchaseIssue: String? = nil;
 
@@ -77,7 +77,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Set once a purchase or restore unlocks editing, so the screen can
     /// show "Editing Unlocked" and clear it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var unlockedNotice: Bool = false;
 
@@ -87,7 +87,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Listens for transactions made outside the sheet: Ask to Buy approvals,
     /// refunds, Family Sharing changes, and purchases on other devices.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var updatesTask: Task<Void, Never>? = nil;
 
@@ -96,7 +96,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Starts locked. The app entry point calls start.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init() {}
 
@@ -106,7 +106,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Listens for transaction updates, checks the current entitlement, and
     /// loads the product.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func start() {
         guard self.updatesTask == nil else {
@@ -146,7 +146,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Fetches the product so the sheet can show its name and price.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func loadProduct() async {
         do {
@@ -165,7 +165,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Reads the current entitlements, including ones shared through Family
     /// Sharing, and unlocks when a verified, unrevoked one is found.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func refreshEntitlement() async {
         var entitlements: [PurchaseEntitlement] = [];
@@ -225,7 +225,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: Whether editing is unlocked afterwards.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @discardableResult
     internal func purchase() async -> Bool {
@@ -292,7 +292,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: Whether editing is unlocked afterwards.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @discardableResult
     internal func completePurchase(_ transaction: StoreKit.Transaction) async -> Bool {
@@ -321,7 +321,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: Whether editing is unlocked afterwards.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @discardableResult
     internal func restore() async -> Bool {
@@ -359,7 +359,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Clears the last purchase or restore error, such as when Full App
     /// Access opens again.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func dismissIssue() {
         self.purchaseIssue = nil;
@@ -376,7 +376,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: The message, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func restoreIssue(isUnlocked: Bool, isPending: Bool) -> String? {
         if isUnlocked || isPending {
@@ -392,7 +392,7 @@ internal final class PurchaseStore: ObservableObject {
     /// "Buy for £9.99" with the store's localized price, or "Buy" while the
     /// product loads. The price is never written into the app.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var buyButtonTitle: String {
         return PurchaseStore.buyButtonTitle(displayPrice: self.product.map { product in product.displayPrice });
@@ -408,7 +408,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: Whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func unlocks(_ entitlements: [PurchaseEntitlement]) -> Bool {
         return entitlements.contains { entitlement in
@@ -425,7 +425,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Returns: The title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func buyButtonTitle(displayPrice: String?) -> String {
         guard let displayPrice, !displayPrice.isEmpty else {
@@ -444,7 +444,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Parameter isUnlocked: Is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func setUnlockedForPreviews(_ isUnlocked: Bool) {
         self.isUnlocked = isUnlocked;
@@ -455,7 +455,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Debug-only. User defaults key of the developer override.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let debugOverrideKey: String = "debug.fullAppAccess.override";
 
@@ -466,7 +466,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Full App Access off or on. A completed purchase turns Locked back to
     /// Real, so the purchase flow can be tested again and again.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var debugOverride: DebugFullAppAccessOverride {
         get {
@@ -483,7 +483,7 @@ internal final class PurchaseStore: ObservableObject {
     /// Debug-only. StoreKit environment of the Full App Access purchase
     /// (Xcode, Sandbox or Production), or nil when there is none.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal private(set) var debugEntitlementEnvironment: String? = nil;
 
@@ -494,7 +494,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// - Parameter override: Override.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func debugSetOverride(_ override: DebugFullAppAccessOverride) async {
         self.objectWillChange.send();
@@ -510,7 +510,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Shown when the App Store refused or couldn't check the purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let purchaseFailedMessage: String = "The purchase didn't go through. Try again.";
 
@@ -519,7 +519,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Shown when the App Store can't be reached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let storeUnavailableMessage: String = "The App Store isn't available right now. Try again later.";
 
@@ -528,7 +528,7 @@ internal final class PurchaseStore: ObservableObject {
     ///
     /// Shown when Restore Purchase found no purchase for this Apple Account.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let nothingToRestoreMessage: String = "No purchase was found for this Apple Account.";
 }
@@ -538,7 +538,7 @@ internal final class PurchaseStore: ObservableObject {
 ///
 /// The parts of a verified transaction that decide the unlock.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct PurchaseEntitlement: Equatable, Sendable {
     ///
@@ -546,7 +546,7 @@ internal struct PurchaseEntitlement: Equatable, Sendable {
     ///
     /// Product the transaction is for.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let productID: String;
 
@@ -555,7 +555,7 @@ internal struct PurchaseEntitlement: Equatable, Sendable {
     ///
     /// Whether the App Store refunded or revoked it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isRevoked: Bool;
 }
@@ -566,7 +566,7 @@ internal struct PurchaseEntitlement: Equatable, Sendable {
 ///
 /// Debug-only developer override, in picker order.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DebugFullAppAccessOverride: String, CaseIterable, Identifiable {
     ///
@@ -574,7 +574,7 @@ internal enum DebugFullAppAccessOverride: String, CaseIterable, Identifiable {
     ///
     /// Shows what StoreKit reports.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case real = "Real";
 
@@ -583,7 +583,7 @@ internal enum DebugFullAppAccessOverride: String, CaseIterable, Identifiable {
     ///
     /// Shows Full App Access as locked, even with a purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case locked = "Locked";
 
@@ -592,14 +592,14 @@ internal enum DebugFullAppAccessOverride: String, CaseIterable, Identifiable {
     ///
     /// Shows Full App Access as unlocked, even without a purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unlocked = "Unlocked";
 
     ///
     /// Debug Full App Access Override - ID.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.rawValue;

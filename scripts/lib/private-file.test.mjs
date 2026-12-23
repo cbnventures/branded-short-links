@@ -29,7 +29,7 @@ import { writePrivateFile } from './private-file.mjs';
  * as the worker's config.json, so it is written in one step and readable only by
  * its owner.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Private file', () => {
   let tempRoot = '';

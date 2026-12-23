@@ -1,14 +1,14 @@
 /**
  * CLI - Commands - Env File.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_WarnedSharedRootKeys = Set<string>;
 
 /**
  * CLI - Commands - Env File - Get Env File Path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_GetEnvFilePath_ConfigDir = string;
 
@@ -17,7 +17,7 @@ export type Cli_Commands_EnvFile_GetEnvFilePath_Returns = string;
 /**
  * CLI - Commands - Env File - Read Env File Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_ReadEnvFileValue_EnvFilePath = string;
 
@@ -37,7 +37,7 @@ export type Cli_Commands_EnvFile_ReadEnvFileValue_Entry = {
 /**
  * CLI - Commands - Env File - Read Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_ReadEnvValue_Key = string;
 
@@ -54,7 +54,7 @@ export type Cli_Commands_EnvFile_ReadEnvValue_FallbackEnvironmentValue = string 
 /**
  * CLI - Commands - Env File - Warn About Shared Root Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_WarnAboutSharedRootKey_EnvFilePath = string;
 
@@ -69,7 +69,7 @@ export type Cli_Commands_EnvFile_WarnAboutSharedRootKey_WarningKey = string;
 /**
  * CLI - Commands - Env File - Write Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_EnvFile_WriteEnvValue_Key = string;
 

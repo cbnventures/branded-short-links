@@ -8,7 +8,7 @@ import { PATTERN_LINE_BREAK } from './regex.mjs';
  * A .env saved on Windows may use CRLF, so the line break pattern the token
  * reader uses must split both endings without leaving a carriage return behind.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Regex', () => {
   it('splits LF and CRLF output into the same lines', () => {

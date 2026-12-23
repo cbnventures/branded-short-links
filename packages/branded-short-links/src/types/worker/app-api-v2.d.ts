@@ -5,7 +5,7 @@ import type { Worker_ApiV2_MatchV2Route_Returns_Value } from './api-v2.d.ts';
 /**
  * Worker - App API V2 - Handle Config App API V2.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_AppApiV2_HandleConfigAppApiV2_Request = Request;
 

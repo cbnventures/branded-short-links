@@ -10,7 +10,7 @@ import Testing;
 /// Settings row: which note shows, when Buy and Restore are on, the price
 /// pill, and the feature list.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct FullAppAccessModelTests {
@@ -20,7 +20,7 @@ internal struct FullAppAccessModelTests {
     /// Nothing bought yet: Buy and Restore are on, no note shows, and the
     /// Settings row shows the store's price.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func locked() {
@@ -40,7 +40,7 @@ internal struct FullAppAccessModelTests {
     /// Ask to Buy waits: the pending note shows, Buy is off, Restore stays
     /// on, and nothing unlocks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func pending() {
@@ -60,7 +60,7 @@ internal struct FullAppAccessModelTests {
     /// A failed purchase shows its message, and only one note shows at a
     /// time, even while a purchase is pending.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func error() {
@@ -78,7 +78,7 @@ internal struct FullAppAccessModelTests {
     ///
     /// While a purchase or restore runs, both buttons are off.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func purchasing() {
@@ -95,7 +95,7 @@ internal struct FullAppAccessModelTests {
     /// Once bought, no Buy or Restore shows, no stale note shows, and the
     /// Settings row says "Unlocked" instead of a price.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func unlocked() {
@@ -113,7 +113,7 @@ internal struct FullAppAccessModelTests {
     /// Before the App Store answers, the Settings row shows no price; the
     /// price is never written into the app.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func priceNotLoaded() {
@@ -127,7 +127,7 @@ internal struct FullAppAccessModelTests {
     /// The four paid features, in order, each with its SF Symbol and its own
     /// title and detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func features() {
@@ -143,7 +143,7 @@ internal struct FullAppAccessModelTests {
     ///
     /// Viewing, the CLI, and the demo stay free, each with an SF Symbol.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func alwaysFree() {

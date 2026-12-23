@@ -333,7 +333,7 @@ async function persistTracker(configPath: Cli_Menu_Interactive_PersistTracker_Co
  *
  * @returns {Cli_Menu_Interactive_Worker_OptionalPromptResultPromise}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function askPrompts(questions: Cli_Menu_Interactive_AskPrompts_Questions): Cli_Menu_Interactive_AskPrompts_Returns {
   const cancelState: Cli_Menu_Interactive_AskPrompts_CancelState = { cancelled: false };
@@ -363,7 +363,7 @@ async function askPrompts(questions: Cli_Menu_Interactive_AskPrompts_Questions):
  *
  * @returns {Cli_Menu_Interactive_GetWorkerConfigChoices_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getWorkerConfigChoices(configDirs: Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath): Cli_Menu_Interactive_GetWorkerConfigChoices_Returns {
   return [
@@ -400,7 +400,7 @@ function getWorkerConfigChoices(configDirs: Cli_Menu_Interactive_GetWorkerConfig
  *
  * @returns {Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath): Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns {
   const pick: Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick = await askPrompts({
@@ -473,7 +473,7 @@ async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_PickOrC
  *
  * @returns {Cli_Menu_Interactive_ManageWorkerFolders_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath): Cli_Menu_Interactive_ManageWorkerFolders_Returns {
   const legacyPresent: Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent = hasLegacyRootConfig();

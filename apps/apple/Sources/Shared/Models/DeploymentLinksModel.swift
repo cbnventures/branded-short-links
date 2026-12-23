@@ -125,7 +125,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Where the Worker keeps its links, "config" or "database", sent by
     /// Workers that answer the v2 app API. Nil for older Workers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var mode: String? = nil;
 
@@ -135,7 +135,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
     /// Whether the Worker answers the v2 app API. Only then does the app ask
     /// for the session, so an older Worker never sees a v2 path.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var apiV2: Bool? = nil;
 
@@ -184,7 +184,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// Reads where the Worker keeps its links from the "mode" key, sent
         /// only by Workers that answer the v2 app API.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case mode = "mode";
 
@@ -194,7 +194,7 @@ internal struct DeploymentSummary: Decodable, Hashable, Sendable {
         /// Reads whether the Worker answers the v2 app API from the "api_v2"
         /// key of the deployment object.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case apiV2 = "api_v2";
     }
@@ -275,7 +275,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Random ID a Database-mode Worker gives the link, which stays the same
     /// when its shortcode changes. Nil for links read from Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var databaseID: String? = nil;
 
@@ -285,7 +285,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Version of the link the Worker last sent, returned in If-Match so a
     /// save never overwrites a change made on another device.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var etag: String? = nil;
 
@@ -295,7 +295,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Clicks over the last seven UTC days, sent with each link by a
     /// Database-mode Worker. Nil in Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var clicksSevenDays: Int? = nil;
 
@@ -354,7 +354,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the link's random ID from the "id" key, sent only by the v2
         /// app API.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case databaseID = "id";
 
@@ -364,7 +364,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the link's version from the "etag" key, sent only by the v2
         /// app API.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case etag = "etag";
 
@@ -374,7 +374,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
         /// Reads the seven-day click count from the "clicks_7d" key of a v2
         /// link list.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case clicksSevenDays = "clicks_7d";
     }
@@ -398,7 +398,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// Whether the link came from a Database-mode list with its ID and ETag,
     /// which every change and delete needs.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isEditable: Bool {
         return self.databaseID != nil && self.etag != nil;
@@ -557,7 +557,7 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// - Returns: The summary sentence.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func redirectStatusSummary(httpResponse: Int) -> String {
         switch httpResponse {

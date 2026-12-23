@@ -57,7 +57,7 @@ import type {
  *
  * @returns {Cli_Commands_EnvFile_GetEnvFilePath_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getEnvFilePath(configDir: Cli_Commands_EnvFile_GetEnvFilePath_ConfigDir): Cli_Commands_EnvFile_GetEnvFilePath_Returns {
   return resolve(configDir, '.env');
@@ -75,7 +75,7 @@ function getEnvFilePath(configDir: Cli_Commands_EnvFile_GetEnvFilePath_ConfigDir
  *
  * @returns {Cli_Commands_EnvFile_ReadEnvFileValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readEnvFileValue(
   envFilePath: Cli_Commands_EnvFile_ReadEnvFileValue_EnvFilePath,
@@ -106,7 +106,7 @@ function readEnvFileValue(
  * Keys already reported by warnAboutSharedRootKey in this process, so a command
  * that reads the same key several times warns once.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const warnedSharedRootKeys: Cli_Commands_EnvFile_WarnedSharedRootKeys = new Set();
 
@@ -121,7 +121,7 @@ const warnedSharedRootKeys: Cli_Commands_EnvFile_WarnedSharedRootKeys = new Set(
  *
  * @returns {Cli_Commands_EnvFile_WarnAboutSharedRootKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function warnAboutSharedRootKey(
   envFilePath: Cli_Commands_EnvFile_WarnAboutSharedRootKey_EnvFilePath,
@@ -164,7 +164,7 @@ function warnAboutSharedRootKey(
  *
  * @returns {Cli_Commands_EnvFile_ReadEnvValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readEnvValue(
   key: Cli_Commands_EnvFile_ReadEnvValue_Key,
@@ -197,7 +197,7 @@ function readEnvValue(
  *
  * @returns {Cli_Commands_EnvFile_WriteEnvValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeEnvValue(
   key: Cli_Commands_EnvFile_WriteEnvValue_Key,

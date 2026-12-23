@@ -3,7 +3,7 @@ import type { Shared_CliAccessToken, Shared_WorkerApiRequest, Shared_WorkerApiRe
 /**
  * Lib - Worker API - Runner - Send.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_WorkerApi_Runner_Send_Host = string;
 

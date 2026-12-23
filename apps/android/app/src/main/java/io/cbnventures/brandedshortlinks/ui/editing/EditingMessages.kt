@@ -25,7 +25,7 @@ import java.util.Date
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun editingIssueMessage(issue: EditingIssue): String {
@@ -127,7 +127,7 @@ public fun editingIssueMessage(issue: EditingIssue): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun editingUnreachableMessage(issue: EditingIssue): String {
@@ -141,7 +141,7 @@ public fun editingUnreachableMessage(issue: EditingIssue): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun purchaseIssueMessage(issue: PurchaseIssue): String {
@@ -171,7 +171,7 @@ public fun purchaseIssueMessage(issue: PurchaseIssue): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun linkFieldIssueMessage(issue: LinkFieldIssue): String {
@@ -205,7 +205,7 @@ public fun linkFieldIssueMessage(issue: LinkFieldIssue): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun trackerFieldIssueMessage(issue: TrackerFieldIssue): String {
@@ -231,7 +231,7 @@ public fun trackerFieldIssueMessage(issue: TrackerFieldIssue): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun roleTitle(role: DeploymentRole): String {
@@ -257,7 +257,7 @@ public fun roleTitle(role: DeploymentRole): String {
  *
  * @return String
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun roleDescription(role: DeploymentRole): String {

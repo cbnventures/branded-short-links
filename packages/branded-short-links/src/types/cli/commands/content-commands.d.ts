@@ -12,28 +12,28 @@ import type {
 /**
  * CLI - Commands - Content Commands - HTTP Responses.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_HttpResponses = Shared_ContentHttpResponse[];
 
 /**
  * CLI - Commands - Content Commands - Tracker Field Rules.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_TrackerFieldRules = Record<Shared_ContentTrackerType, Shared_ContentTrackerFieldRule[]>;
 
 /**
  * CLI - Commands - Content Commands - Tracker Types.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_TrackerTypes = Shared_ContentTrackerType[];
 
 /**
  * CLI - Commands - Content Commands - Back Up Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_BackUpConfig_ConfigPath = string;
 
@@ -42,7 +42,7 @@ export type Cli_Commands_ContentCommands_BackUpConfig_Returns = void;
 /**
  * CLI - Commands - Content Commands - Check Field.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_CheckField_Value = string;
 
@@ -55,7 +55,7 @@ export type Cli_Commands_ContentCommands_CheckField_Returns = string | undefined
 /**
  * CLI - Commands - Content Commands - Check Redirect URL.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_CheckRedirectUrl_Value = string | undefined;
 
@@ -64,7 +64,7 @@ export type Cli_Commands_ContentCommands_CheckRedirectUrl_Returns = string;
 /**
  * CLI - Commands - Content Commands - Check Shortcode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_CheckShortcode_Value = string;
 
@@ -73,7 +73,7 @@ export type Cli_Commands_ContentCommands_CheckShortcode_Returns = string;
 /**
  * CLI - Commands - Content Commands - Find Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_FindLink_ConfigPath = string;
 
@@ -86,7 +86,7 @@ export type Cli_Commands_ContentCommands_FindLink_Found = Shared_MenuLink | unde
 /**
  * CLI - Commands - Content Commands - Find Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_FindTracker_ConfigPath = string;
 
@@ -99,7 +99,7 @@ export type Cli_Commands_ContentCommands_FindTracker_Found = Shared_MenuTracker 
 /**
  * CLI - Commands - Content Commands - Is URL.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_IsUrl_Value = string;
 
@@ -108,7 +108,7 @@ export type Cli_Commands_ContentCommands_IsUrl_Returns = boolean;
 /**
  * CLI - Commands - Content Commands - Parse HTTP Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_ParseHttpResponse_Value = string;
 
@@ -119,7 +119,7 @@ export type Cli_Commands_ContentCommands_ParseHttpResponse_Code = Shared_Content
 /**
  * CLI - Commands - Content Commands - Read Tracker Fields.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_ReadTrackerFields_Type = Shared_ContentTrackerType;
 
@@ -146,7 +146,7 @@ export type Cli_Commands_ContentCommands_ReadTrackerFields_Checked = string | un
 /**
  * CLI - Commands - Content Commands - Report Saved.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_ReportSaved_ConfigPath = string;
 
@@ -159,7 +159,7 @@ export type Cli_Commands_ContentCommands_ReportSaved_Returns = void;
 /**
  * CLI - Commands - Content Commands - Require Tracker Type.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RequireTrackerType_Value = string | undefined;
 
@@ -170,7 +170,7 @@ export type Cli_Commands_ContentCommands_RequireTrackerType_Type = Shared_Conten
 /**
  * CLI - Commands - Content Commands - Run Links Add.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunLinksAdd_ConfigPath = string;
 
@@ -189,7 +189,7 @@ export type Cli_Commands_ContentCommands_RunLinksAdd_HttpResponse = Shared_Conte
 /**
  * CLI - Commands - Content Commands - Run Links Edit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunLinksEdit_ConfigPath = string;
 
@@ -208,7 +208,7 @@ export type Cli_Commands_ContentCommands_RunLinksEdit_Saved = boolean;
 /**
  * CLI - Commands - Content Commands - Run Links Remove.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunLinksRemove_ConfigPath = string;
 
@@ -223,7 +223,7 @@ export type Cli_Commands_ContentCommands_RunLinksRemove_Saved = boolean;
 /**
  * CLI - Commands - Content Commands - Run Trackers Add.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunTrackersAdd_ConfigPath = string;
 
@@ -240,7 +240,7 @@ export type Cli_Commands_ContentCommands_RunTrackersAdd_Fields = Record<string, 
 /**
  * CLI - Commands - Content Commands - Run Trackers Edit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunTrackersEdit_ConfigPath = string;
 
@@ -263,7 +263,7 @@ export type Cli_Commands_ContentCommands_RunTrackersEdit_Updates = Record<string
 /**
  * CLI - Commands - Content Commands - Run Trackers Remove.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ContentCommands_RunTrackersRemove_ConfigPath = string;
 

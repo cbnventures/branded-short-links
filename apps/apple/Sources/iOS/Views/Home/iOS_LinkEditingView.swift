@@ -6,7 +6,7 @@ import SwiftUI;
 /// Edit Link and Delete Link for a row's context menu on iPhone and iPad,
 /// shown only to Editors and Admins on a reachable Database-mode Worker.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_LinkEditingMenuItems: View {
     ///
@@ -14,7 +14,7 @@ internal struct iOS_LinkEditingMenuItems: View {
     ///
     /// Link the items act on.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let link: DeploymentLink;
 
@@ -23,7 +23,7 @@ internal struct iOS_LinkEditingMenuItems: View {
     ///
     /// Shared store that says whether links can be edited.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -32,7 +32,7 @@ internal struct iOS_LinkEditingMenuItems: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -41,7 +41,7 @@ internal struct iOS_LinkEditingMenuItems: View {
     ///
     /// The window's router.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 
@@ -50,7 +50,7 @@ internal struct iOS_LinkEditingMenuItems: View {
     ///
     /// A divider, then Edit Link and Delete Link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if let router = self.router, self.deploymentStore.canEditLinks, self.link.isEditable {
@@ -80,7 +80,7 @@ internal struct iOS_LinkEditingMenuItems: View {
 /// sheet, the link editor, the delete confirmation, the re-scan flow, and
 /// alerts for list actions that failed.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
@@ -88,7 +88,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// The window's router.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ObservedObject fileprivate var router: LinkEditingRouter;
 
@@ -97,7 +97,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// Shared store that deletes links and holds list action issues.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -106,7 +106,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// Shared store passed into the sheets.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -115,7 +115,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// Presents the delete confirmation while a link is pending.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var deletionBinding: Binding<Bool> {
         return Binding(
@@ -135,7 +135,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// Presents the alert while a list action issue is waiting.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var editingIssueBinding: Binding<Bool> {
         return Binding(
@@ -155,7 +155,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// "Delete /github?"
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var deletionTitle: String {
         guard let linkPendingDeletion = self.router.linkPendingDeletion else {
@@ -172,7 +172,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     /// another Worker opens, the demo ends, editing locks, or the role
     /// changes, which closes the confirmation.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isDeletionAllowed: Bool {
         guard let linkPendingDeletion = self.router.linkPendingDeletion else {
@@ -191,7 +191,7 @@ private struct iOS_LinkEditingPresentations: ViewModifier {
     ///
     /// - Returns: The content with the presentations attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -241,7 +241,7 @@ extension View {
     ///
     /// - Returns: The view with the presentations attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func iOS_linkEditingPresentations(router: LinkEditingRouter) -> some View {
         return self.modifier(iOS_LinkEditingPresentations(router: router));
@@ -255,7 +255,7 @@ extension View {
 /// URL, and HTTP response code, with Cancel and Save. Swipe-to-dismiss is
 /// off while it holds changes.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_LinkEditorView: View {
     ///
@@ -263,7 +263,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// New link, or the link being edited.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let target: LinkEditorTarget;
 
@@ -272,7 +272,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Session the editor was opened for. Save sends nothing to any other.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let sessionID: DeploymentSessionID;
 
@@ -281,7 +281,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Shared store that saves the link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -290,7 +290,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Shared store checked again when Save is pressed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -299,7 +299,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Closes the sheet after Save or Cancel.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -309,7 +309,7 @@ internal struct iOS_LinkEditorView: View {
     /// The link as last loaded, replaced by the latest version after a
     /// conflict.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var original: DeploymentLink? = nil;
 
@@ -318,7 +318,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Fields as typed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var draft: LinkDraft = LinkDraft();
 
@@ -327,7 +327,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Fields when the form opened, to tell whether anything changed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var startingDraft: LinkDraft = LinkDraft();
 
@@ -336,7 +336,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Whether the draft was filled from the target.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var hasLoaded: Bool = false;
 
@@ -345,7 +345,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Whether Save is in progress.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isSaving: Bool = false;
 
@@ -354,7 +354,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Whether field problems show, after the first Save.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var showsFieldIssues: Bool = false;
 
@@ -363,7 +363,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// The Worker's answer to the last Save, such as a conflict.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var formIssue: String? = nil;
 
@@ -372,7 +372,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Whether the link was deleted elsewhere, which stops Save.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isRemoved: Bool = false;
 
@@ -381,7 +381,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// "New Link" or "Edit Link".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var title: LocalizedStringKey {
         switch self.target {
@@ -400,7 +400,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Whether the fields differ from when the form opened.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var hasChanges: Bool {
         return self.draft != self.startingDraft;
@@ -411,7 +411,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Worker host shown before the shortcode field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var host: String {
         return self.deploymentStore.deploymentDisplayHost ?? "";
@@ -422,7 +422,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// The form in a navigation stack with Cancel and Save.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         NavigationStack {
@@ -522,7 +522,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// Fills the form from the target once.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() {
         guard !self.hasLoaded else {
@@ -545,7 +545,7 @@ internal struct iOS_LinkEditorView: View {
     /// Checks the fields, then sends them. A conflict loads the latest
     /// version into the form, with the message on top.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func save() {
         self.showsFieldIssues = true;
@@ -584,7 +584,7 @@ internal struct iOS_LinkEditorView: View {
     ///
     /// - Parameter editingError: Editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func reloadAfter(_ editingError: DeploymentEditingError) {
         guard let original = self.original else {

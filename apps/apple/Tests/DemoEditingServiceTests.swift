@@ -9,7 +9,7 @@ import Testing;
 /// Covers editing in the demo: it must behave like a Database-mode Worker,
 /// including conflicts and taken names, while staying on the device.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DemoEditingServiceTests {
     ///
@@ -18,7 +18,7 @@ internal struct DemoEditingServiceTests {
     /// Adding, editing, and deleting a link changes only the demo copy, and
     /// each edit gets a new ETag.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func linkRoundTrip() async throws {
@@ -62,7 +62,7 @@ internal struct DemoEditingServiceTests {
     ///
     /// Shortcodes compare without case, and /__bsl/ is never accepted.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rejectsTakenShortcodes() async throws {
@@ -90,7 +90,7 @@ internal struct DemoEditingServiceTests {
     /// Renaming a tracker keeps the saved secret, and another tracker can't
     /// take the same name.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func trackerKeepsSecret() async throws {
@@ -122,7 +122,7 @@ internal struct DemoEditingServiceTests {
     /// A new token shows its key once, names can't repeat, and the last
     /// Admin token can't be revoked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func accessTokens() async throws {
@@ -157,7 +157,7 @@ internal struct DemoEditingServiceTests {
     ///
     /// Settings changes stick for the demo session.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func settingsChange() async throws {
@@ -174,7 +174,7 @@ internal struct DemoEditingServiceTests {
     /// The same link and day always give the same chart, with one bucket
     /// per day, and a link without clicks stays at zero.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func sampleClicksAreStable() throws {

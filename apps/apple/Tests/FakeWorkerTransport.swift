@@ -7,7 +7,7 @@ import Foundation;
 ///
 /// One canned answer from the fake Worker.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct FakeWorkerAnswer: Sendable {
     ///
@@ -15,7 +15,7 @@ internal struct FakeWorkerAnswer: Sendable {
     ///
     /// HTTP status.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let statusCode: Int;
 
@@ -24,7 +24,7 @@ internal struct FakeWorkerAnswer: Sendable {
     ///
     /// Response body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let body: String;
 
@@ -33,7 +33,7 @@ internal struct FakeWorkerAnswer: Sendable {
     ///
     /// Response headers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var headers: [String: String] = ["Content-Type": "application/json"];
 }
@@ -45,7 +45,7 @@ internal struct FakeWorkerAnswer: Sendable {
 /// request, so tests can check what the app sent. Nothing touches the
 /// network.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal actor FakeWorkerTransport {
     ///
@@ -53,7 +53,7 @@ internal actor FakeWorkerTransport {
     ///
     /// Canned answers by "METHOD /path".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private let answers: [String: FakeWorkerAnswer];
 
@@ -62,7 +62,7 @@ internal actor FakeWorkerTransport {
     ///
     /// Every request received, in order.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal private(set) var requests: [URLRequest] = [];
 
@@ -73,7 +73,7 @@ internal actor FakeWorkerTransport {
     ///
     /// - Parameter answers: Answers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(answers: [String: FakeWorkerAnswer]) {
         self.answers = answers;
@@ -89,7 +89,7 @@ internal actor FakeWorkerTransport {
     ///
     /// - Returns: The body and response.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func handle(_ request: URLRequest) -> (Data, HTTPURLResponse) {
         self.requests.append(request);
@@ -108,7 +108,7 @@ internal actor FakeWorkerTransport {
     ///
     /// The closure the app's client calls.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal nonisolated var transport: DeploymentHTTPTransport {
         return { request in
@@ -121,7 +121,7 @@ internal actor FakeWorkerTransport {
     ///
     /// A transport that always fails as if the device had no connection.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static var offlineTransport: DeploymentHTTPTransport {
         return { _ in
@@ -134,7 +134,7 @@ internal actor FakeWorkerTransport {
     ///
     /// Sample credentials on example.com.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static var credentials: DeploymentCredentials {
         let deploymentURL = URL(string: "https://example.com") ?? URL(fileURLWithPath: "/");
@@ -152,7 +152,7 @@ internal actor FakeWorkerTransport {
     ///
     /// - Returns: The body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func v1Body(mode: String?, apiV2: Bool?) -> String {
         var deploymentFields: [String] = [
@@ -190,7 +190,7 @@ internal actor FakeWorkerTransport {
     ///
     /// - Returns: The body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func sessionBody(mode: String, role: String) -> String {
         return "{\"api_version\": 2, \"mode\": \"\(mode)\", \"role\": \"\(role)\", \"token_name\": \"jane-phone\"}";
@@ -201,7 +201,7 @@ internal actor FakeWorkerTransport {
     ///
     /// A v2 links body with two links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let v2LinksBody: String = """
     {

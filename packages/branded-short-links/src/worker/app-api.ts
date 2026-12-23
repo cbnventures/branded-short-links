@@ -66,7 +66,7 @@ import type {
  * How long a key a side effect replaced still answers key_changed, the same 90 days
  * the CLI keeps its hash in config.json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const replacedKeyMilliseconds: Worker_AppApi_ReplacedKeyMilliseconds = 90 * 24 * 60 * 60 * 1000;
 
@@ -118,7 +118,7 @@ async function unauthorizedResponse(request: Worker_AppApi_UnauthorizedResponse_
  *
  * @returns {Worker_AppApi_MatchesReplacedKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function matchesReplacedKey(request: Worker_AppApi_MatchesReplacedKey_Request, users: Worker_AppApi_MatchesReplacedKey_Users, tokenPepper: Worker_AppApi_MatchesReplacedKey_TokenPepper, now: Worker_AppApi_MatchesReplacedKey_Now): Worker_AppApi_MatchesReplacedKey_Returns {
   const credentials: Worker_AppApi_MatchesReplacedKey_Credentials = parseBasicCredentials(request);
@@ -165,7 +165,7 @@ async function matchesReplacedKey(request: Worker_AppApi_MatchesReplacedKey_Requ
  *
  * @returns {Worker_AppApi_Sha256Hex_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function sha256Hex(value: Worker_AppApi_Sha256Hex_Value): Worker_AppApi_Sha256Hex_Returns {
   const digest: Worker_AppApi_Sha256Hex_Digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -184,7 +184,7 @@ async function sha256Hex(value: Worker_AppApi_Sha256Hex_Value): Worker_AppApi_Sh
  *
  * @returns {Worker_AppApi_FindAppAccessUser_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findAppAccessUser(request: Worker_AppApi_FindAppAccessUser_Request, users: Worker_AppApi_FindAppAccessUser_Users): Worker_AppApi_FindAppAccessUser_Returns {
   const authorization: Worker_AppApi_FindAppAccessUser_Authorization = request['headers'].get('Authorization');

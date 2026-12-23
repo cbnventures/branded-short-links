@@ -35,7 +35,7 @@ public object ProductLinks {
      * Deployment docs page that explains how to turn on Database mode,
      * linked from the "Editing Needs Database Mode" note.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public const val DATABASE_MODE_GUIDE_URL: String = "https://bsl.cbnventures.io/docs/deployment/database-mode/"
 

@@ -88,7 +88,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -97,7 +97,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// The window's link editing router, behind + and the row actions.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 
@@ -106,7 +106,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// Whether the "Edit in the App" card was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
 
@@ -115,7 +115,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// Whether the "Editing Needs Database Mode" card was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @AppStorage(DatabaseModeNotice.configModeDismissedKey) private var isConfigModeDismissed: Bool = false;
 
@@ -124,7 +124,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// Whether editing opens straight away, or the unlock sheet first.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isEditingUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -135,7 +135,7 @@ internal struct iOS_LinksColumnView: View {
     ///
     /// The Database-mode card at the top of the list, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var databaseModeNotice: DatabaseModeNotice? {
         return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed, isConfigModeDismissed: self.isConfigModeDismissed);

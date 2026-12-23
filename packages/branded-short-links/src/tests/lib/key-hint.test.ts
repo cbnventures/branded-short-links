@@ -14,7 +14,7 @@ import type {
 /**
  * Tests - Lib - Key Hint - Get Key Hint.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('getKeyHint', () => {
   it('returns the last 4 characters of a bsl_ key', () => {
@@ -45,7 +45,7 @@ describe('getKeyHint', () => {
 /**
  * Tests - Lib - Key Hint - Format Key Hint.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('formatKeyHint', () => {
   it('masks everything but the stored ending', () => {

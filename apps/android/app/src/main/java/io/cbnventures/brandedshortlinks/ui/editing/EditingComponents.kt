@@ -63,7 +63,7 @@ import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessUiState
  * @param onRestore - On restore.
  * @param onDismiss - On dismiss.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,7 +129,7 @@ public fun UnlockEditingSheet(
  * @param onDismiss - On dismiss.
  * @param modifier - Modifier.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
@@ -164,7 +164,7 @@ public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: 
  * @param isConfigModeDismissed - Is the "Editing Needs Database Mode" card dismissed.
  * @param onDismissConfigMode - On dismiss of the "Editing Needs Database Mode" card.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun DatabaseNotices(
@@ -274,7 +274,7 @@ public fun DatabaseNotices(
  * @param issue - Issue.
  * @param onDismiss - On dismiss.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun EditingIssueDialog(issue: EditingIssue, onDismiss: () -> Unit) {
@@ -302,7 +302,7 @@ public fun EditingIssueDialog(issue: EditingIssue, onDismiss: () -> Unit) {
  * @param onConfirm - On confirm.
  * @param onDismiss - On dismiss.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun DestructiveConfirmDialog(
@@ -347,7 +347,7 @@ public fun DestructiveConfirmDialog(
  * @param message - Message.
  * @param modifier - Modifier.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun FormIssueText(message: String, modifier: Modifier = Modifier) {
@@ -381,7 +381,7 @@ public fun FormIssueText(message: String, modifier: Modifier = Modifier) {
  *
  * @param onClick - On click.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun CloseIconButton(onClick: () -> Unit) {
@@ -404,7 +404,7 @@ public fun CloseIconButton(onClick: () -> Unit) {
  * @param onDismiss - On dismiss; shows a close button when set.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun EditingNoticeCard(

@@ -6,7 +6,7 @@ import Foundation;
 /// Works out whether the open Worker is known to be in Config mode, where
 /// editing in the app can't work even after the purchase.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum WorkerModeDetection {
     ///
@@ -27,7 +27,7 @@ internal enum WorkerModeDetection {
     ///
     /// - Returns: Whether the open Worker is in Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func isConfigMode(accessMode: DeploymentMode?, reportedMode: String?, reportsV2: Bool, hasLoadedDeployment: Bool, isDemo: Bool) -> Bool {
         guard !isDemo, hasLoadedDeployment else {
@@ -51,7 +51,7 @@ internal enum WorkerModeDetection {
 ///
 /// The "Editing Needs Database Mode" note for a Config-mode Worker.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DatabaseModeHint: Equatable {
     ///
@@ -60,7 +60,7 @@ internal enum DatabaseModeHint: Equatable {
     /// Shown near Buy, so nobody buys editing for a Worker that can't use it
     /// yet without knowing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case beforePurchase;
 
@@ -69,7 +69,7 @@ internal enum DatabaseModeHint: Equatable {
     ///
     /// Shown where editing would appear, once editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case afterPurchase;
 
@@ -83,7 +83,7 @@ internal enum DatabaseModeHint: Equatable {
     ///
     /// - Returns: The note, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func current(isConfigMode: Bool, isUnlocked: Bool) -> DatabaseModeHint? {
         guard isConfigMode else {
@@ -98,7 +98,7 @@ internal enum DatabaseModeHint: Equatable {
     ///
     /// The note's body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var message: String {
         switch self {
@@ -118,7 +118,7 @@ internal enum DatabaseModeHint: Equatable {
 ///
 /// The note's approved wording.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DatabaseModeHintCopy {
     ///
@@ -126,14 +126,14 @@ internal enum DatabaseModeHintCopy {
     ///
     /// Translator comment shared by the approved strings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let approved: StaticString = "Note for a Worker in Config mode, on the Full App Access screen and above the links.";
 
     ///
     /// Database Mode Hint Copy - Title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let title: String = String(localized: "database_mode_hint.title", defaultValue: "Editing Needs Database Mode", comment: DatabaseModeHintCopy.approved);
 
@@ -142,28 +142,28 @@ internal enum DatabaseModeHintCopy {
     ///
     /// The short line above Buy that scrolls to the note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let purchaseReminder: String = String(localized: "database_mode_hint.purchase_reminder", defaultValue: "Database Mode Required, Redeploy before Purchase", comment: DatabaseModeHintCopy.approved);
 
     ///
     /// Database Mode Hint Copy - Before purchase message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let beforePurchaseMessage: String = String(localized: "database_mode_hint.before_purchase", defaultValue: "This Worker uses Config mode, so it can't be edited in the app. Turn on Database mode from your terminal:", comment: DatabaseModeHintCopy.approved);
 
     ///
     /// Database Mode Hint Copy - After purchase message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let afterPurchaseMessage: String = String(localized: "database_mode_hint.after_purchase", defaultValue: "Editing is unlocked, but this Worker uses Config mode. Turn on Database mode from your terminal to edit it here:", comment: DatabaseModeHintCopy.approved);
 
     ///
     /// Database Mode Hint Copy - Docs link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let docsLink: String = String(localized: "database_mode_hint.docs_link", defaultValue: "Learn About Database Mode", comment: DatabaseModeHintCopy.approved);
 
@@ -172,7 +172,7 @@ internal enum DatabaseModeHintCopy {
     ///
     /// Screen reader label of the command's copy button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let copyCommandLabel: String = String(localized: "database_mode_hint.copy_command", defaultValue: "Copy Command", comment: DatabaseModeHintCopy.approved);
 
@@ -181,7 +181,7 @@ internal enum DatabaseModeHintCopy {
     ///
     /// The CLI command that turns on Database mode, shown and copied as is.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let command: String = "npx branded-short-links database enable";
 }
@@ -192,7 +192,7 @@ extension DeploymentStore {
     ///
     /// Whether the open Worker is known to be in Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isConfigMode: Bool {
         return WorkerModeDetection.isConfigMode(

@@ -25,7 +25,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     /// The Worker answered 401 with the reason "key_changed": the key still
     /// matches one a deploy replaced, so the person needs the new QR code.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case keyChanged;
 
@@ -159,7 +159,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     ///
     /// - Returns: Whether the code means the device is offline.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func isOfflineCode(_ errorCode: URLError.Code) -> Bool {
         switch errorCode {
@@ -178,7 +178,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
     ///
     /// Whether this error means the device has no connection.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isOffline: Bool {
         guard case .connectionFailed(let errorCode) = self else {
@@ -195,7 +195,7 @@ internal enum DeploymentLinksServiceError: LocalizedError, Equatable {
 /// Sends one request and hands back the body and HTTP response, so the v1
 /// and v2 clients share one session and tests can answer without a network.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal typealias DeploymentHTTPTransport = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse);
 
@@ -269,7 +269,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Throws: A links service error describing what went wrong.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func fetchLinks(credentials: DeploymentCredentials, transport: DeploymentHTTPTransport) async throws -> DeploymentLinksResponse {
         let request = DeploymentLinksService.makeRequest(credentials: credentials);
@@ -290,7 +290,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Throws: A links service error when no HTTP answer arrived.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Sendable
     internal static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
@@ -402,7 +402,7 @@ internal enum DeploymentLinksService {
     ///
     /// - Returns: The reason, or nil when the body has none.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func unauthorizedReason(data: Data) -> String? {
         guard let reasonEnvelope = try? JSONDecoder().decode(DeploymentReasonEnvelope.self, from: data) else {
@@ -483,7 +483,7 @@ private struct DeploymentAPIVersionEnvelope: Decodable {
 ///
 /// Reads only the "reason" field of an error body, ignoring everything else.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentReasonEnvelope: Decodable {
     ///
@@ -491,7 +491,7 @@ private struct DeploymentReasonEnvelope: Decodable {
     ///
     /// Why the Worker refused the request, or nil when it did not say.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let reason: String?;
 }

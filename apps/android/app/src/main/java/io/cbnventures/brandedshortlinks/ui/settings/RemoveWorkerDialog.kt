@@ -20,7 +20,7 @@ import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
  * @param onConfirm - On confirm.
  * @param onDismiss - On dismiss.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun RemoveWorkerDialog(

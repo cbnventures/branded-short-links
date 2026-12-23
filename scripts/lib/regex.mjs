@@ -14,7 +14,7 @@ export const PATTERN_GLOBAL_PROPS_INTERFACE = /\tinterface GlobalProps \{[^}]*\}
  * Splits a trimmed KEY=VALUE line from a .env file into the key and the raw value,
  * with the same key rule as Nova's Bootstrap.loadEnv, so "export KEY=" lines never match.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export const PATTERN_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
 
@@ -24,7 +24,7 @@ export const PATTERN_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
  * Matches an LF or CRLF line break so a .env file splits into the same lines
  * that Nova's Bootstrap.loadEnv reads, whichever line endings it was saved with.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export const PATTERN_LINE_BREAK = /\r?\n/;
 
@@ -44,7 +44,7 @@ export const PATTERN_PLAIN_COMMAND_ARGUMENT = /^[\w./:=@-]+$/;
  * Matches the 12 hex characters writePrivateFile puts in its temporary file
  * names, so the stale temp sweep only ever removes its own leftovers.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export const PATTERN_TEMP_FILE_RANDOM_PART = /^[0-9a-f]{12}$/;
 
@@ -54,6 +54,6 @@ export const PATTERN_TEMP_FILE_RANDOM_PART = /^[0-9a-f]{12}$/;
  * Matches a Cloudflare account ID: 32 hex characters, checked before CLOUDFLARE_ACCOUNT_ID
  * is compared with the accounts the token reaches.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export const PATTERN_CLOUDFLARE_ACCOUNT_ID = /^[0-9a-fA-F]{32}$/;

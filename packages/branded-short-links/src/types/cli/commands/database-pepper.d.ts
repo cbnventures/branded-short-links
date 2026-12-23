@@ -10,14 +10,14 @@ import type {
 /**
  * CLI - Commands - Database Pepper - Backoff Waits.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabasePepper_BackoffWaits = number[];
 
 /**
  * CLI - Commands - Database Pepper - Check New Admin.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabasePepper_CheckNewAdmin_Host = string;
 
@@ -34,7 +34,7 @@ export type Cli_Commands_DatabasePepper_CheckNewAdmin_Wait = number | undefined;
 /**
  * CLI - Commands - Database Pepper - Rotate Database Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabasePepper_RotateDatabasePepper_ConfigPath = string;
 

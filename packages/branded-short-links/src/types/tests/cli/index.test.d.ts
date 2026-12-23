@@ -4,7 +4,7 @@ import type { MockInstance } from 'vitest';
 /**
  * Tests - CLI - Index.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_TempRoot = string;
 
@@ -21,21 +21,21 @@ export type Tests_Cli_Index_WorkDir = string;
 /**
  * Tests - CLI - Index - Cli Commands Database Access Js.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliCommandsDatabaseAccessJs_Actual = Record<string, unknown>;
 
 /**
  * Tests - CLI - Index - Adds The Worker Flag To Deploy Hints.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_AddsTheWorkerFlagToDeployHints_InfoSpy = MockInstance;
 
 /**
  * Tests - CLI - Index - Creates Validates And Generates.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_CreatesValidatesAndGenerates_WorkerConfigPath = string;
 
@@ -44,7 +44,7 @@ export type Tests_Cli_Index_CliIndex_CreatesValidatesAndGenerates_GeneratedTomlP
 /**
  * Tests - CLI - Index - Describes Worker Options In Plain Words.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_DescribesWorkerOptionsInPlainWords_Program = Command;
 
@@ -57,7 +57,7 @@ export type Tests_Cli_Index_CliIndex_DescribesWorkerOptionsInPlainWords_Command 
 /**
  * Tests - CLI - Index - CLI Index - Leaves Every Old File At The Root When The Target Has A Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_RootXdgDir = string;
 
@@ -68,7 +68,7 @@ export type Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHas
 /**
  * Tests - CLI - Index - Lists Access Tokens From The Auth Database In Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_ConfigPath = string;
 
@@ -77,7 +77,7 @@ export type Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatab
 /**
  * Tests - CLI - Index - Lists Worker Folders With Names And The Current One.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_ListsWorkerFoldersWithNamesAndTheCurrentOne_AlphaConfigPath = string;
 
@@ -88,7 +88,7 @@ export type Tests_Cli_Index_CliIndex_ListsWorkerFoldersWithNamesAndTheCurrentOne
 /**
  * Tests - CLI - Index - Migrates Renames And Deletes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_MigratesRenamesAndDeletes_RootXdgDir = string;
 
@@ -99,7 +99,7 @@ export type Tests_Cli_Index_CliIndex_MigratesRenamesAndDeletes_OriginalIsTTY = b
 /**
  * Tests - CLI - Index - Notes Which Worker Folder Is Used When Several Exist.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_NotesWhichWorkerFolderIsUsedWhenSeveralExist_AlphaConfigPath = string;
 
@@ -108,14 +108,14 @@ export type Tests_Cli_Index_CliIndex_NotesWhichWorkerFolderIsUsedWhenSeveralExis
 /**
  * Tests - CLI - Index - Opens Menu On No Args.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_OpensMenuOnNoArgs_DefaultConfigPath = string;
 
 /**
  * Tests - CLI - Index - Reads Only The Env Beside The Config Passed With Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_ReadsOnlyTheEnvBesideTheConfigPassedWithConfig_CustomDir = string;
 
@@ -128,7 +128,7 @@ export type Tests_Cli_Index_CliIndex_ReadsOnlyTheEnvBesideTheConfigPassedWithCon
 /**
  * Tests - CLI - Index - Registers Commands.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_RegistersCommands_Program = Command;
 
@@ -137,6 +137,6 @@ export type Tests_Cli_Index_CliIndex_RegistersCommands_CommandNames = string[];
 /**
  * Tests - CLI - Index - Rejects A Mistyped Worker Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Index_CliIndex_RejectsAMistypedWorkerFolder_ErrorSpy = MockInstance;

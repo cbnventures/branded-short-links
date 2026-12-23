@@ -45,7 +45,7 @@ import type {
  * Matches /__bsl and every path below it in any letter case, as the Worker does, so
  * a shortcode that the app API would shadow is caught before deploying.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const reservedAppPathRegex: Cli_Commands_Validate_ReservedAppPathRegex = new RegExp(reservedAppPathPattern, 'i');
 
@@ -59,7 +59,7 @@ const reservedAppPathRegex: Cli_Commands_Validate_ReservedAppPathRegex = new Reg
  *
  * @returns {Cli_Commands_Validate_GetShortKeyWarnings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getShortKeyWarnings(configPath: Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath): Cli_Commands_Validate_GetShortKeyWarnings_Returns {
   const parseResult: Cli_Commands_Validate_GetShortKeyWarnings_ParseResult = configSchema.safeParse(loadConfig(configPath));

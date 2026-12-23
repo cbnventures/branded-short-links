@@ -485,7 +485,7 @@ const configSchema = z.object({
  * Validates the Admin access token this computer uses to change links and trackers
  * in Database mode. Only the CLI writes it, and the Worker bundle never carries it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cliAccessSchema = z.object({
   name: z.string().regex(appAccessUsernamePattern),
@@ -498,7 +498,7 @@ const cliAccessSchema = z.object({
  * Validates a Database-mode config, which keeps only settings and notifiers because
  * links, trackers, and app access live in the D1 databases instead.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const databaseConfigSchema = z.object({
   notifiers: notifiersSchema,
@@ -563,7 +563,7 @@ const cloudflareWorkerDomainsSchema = z.array(z.object({
  * Validates the D1 databases Cloudflare lists or creates, of which the CLI reads
  * only the ID and the name, so it can find a Worker's two databases by name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareD1DatabasesSchema = z.array(z.object({
   uuid: z.string(),
@@ -576,7 +576,7 @@ const cloudflareD1DatabasesSchema = z.array(z.object({
  * Validates the answer to a D1 query batch: one result per statement, with its
  * rows and how many rows it changed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareD1QueryResultsSchema = z.array(z.object({
   results: z.array(z.record(z.string(), z.unknown())).nullish(),
@@ -591,7 +591,7 @@ const cloudflareD1QueryResultsSchema = z.array(z.object({
  * Validates a deployed Worker's settings, of which the CLI reads the bindings to
  * see which D1 databases the live Worker uses.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareWorkerSettingsSchema = z.object({
   bindings: z.array(z.object({
@@ -606,7 +606,7 @@ const cloudflareWorkerSettingsSchema = z.object({
  * Validates a Worker's deployments, newest first, so the CLI can tell whether a
  * deploy that reported an error still published.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareWorkerDeploymentsSchema = z.object({
   deployments: z.array(z.object({
@@ -620,7 +620,7 @@ const cloudflareWorkerDeploymentsSchema = z.object({
  * Validates the accounts an API token can reach, so deploy can pick the account
  * for a Worker that has no custom domain and so no zone to read it from.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareAccountsSchema = z.array(z.object({
   id: z.string(),
@@ -633,7 +633,7 @@ const cloudflareAccountsSchema = z.array(z.object({
  * Validates the status that /user/tokens/verify and /accounts/{account_id}/tokens/verify
  * report, so a disabled or expired token doesn't pass the check.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareTokenVerifySchema = z.object({
   status: z.string(),
@@ -645,7 +645,7 @@ const cloudflareTokenVerifySchema = z.object({
  * Validates the account's workers.dev subdomain, which names the address a Worker
  * without a custom domain answers on.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareWorkersSubdomainSchema = z.object({
   subdomain: z.string().nullish(),
@@ -657,7 +657,7 @@ const cloudflareWorkersSubdomainSchema = z.object({
  * Validates the secrets a Worker has, of which Cloudflare shows only the names,
  * so the CLI can tell whether the token pepper is already uploaded.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareWorkerSecretsSchema = z.array(z.object({
   name: z.string(),

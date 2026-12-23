@@ -58,7 +58,7 @@ const NOTIFICATION_RATE_LIMIT_MILLISECONDS = 60_000;
  * One database-error alert per isolate every 10 minutes, so a D1 outage that fails
  * every redirect cannot flood a notifier. Suppressed alerts are counted.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const databaseErrorRateLimitMilliseconds: Worker_Notify_DatabaseErrorRateLimitMilliseconds = 600_000;
 

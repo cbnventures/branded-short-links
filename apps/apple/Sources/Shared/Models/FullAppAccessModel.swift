@@ -5,7 +5,7 @@ import Foundation;
 ///
 /// Where the Full App Access purchase stands.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessStatus: Equatable {
     ///
@@ -13,7 +13,7 @@ internal enum FullAppAccessStatus: Equatable {
     ///
     /// Not bought yet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case locked;
 
@@ -22,7 +22,7 @@ internal enum FullAppAccessStatus: Equatable {
     ///
     /// Waits for approval, such as Ask to Buy; unlocks nothing yet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case pending;
 
@@ -31,7 +31,7 @@ internal enum FullAppAccessStatus: Equatable {
     ///
     /// Bought or restored.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unlocked;
 }
@@ -41,7 +41,7 @@ internal enum FullAppAccessStatus: Equatable {
 ///
 /// The one note shown above the feature list.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessNotice: Equatable {
     ///
@@ -49,7 +49,7 @@ internal enum FullAppAccessNotice: Equatable {
     ///
     /// The amber "Purchase pending" note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case pending;
 
@@ -58,7 +58,7 @@ internal enum FullAppAccessNotice: Equatable {
     ///
     /// The red message from the last purchase or restore.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case error(String);
 }
@@ -68,7 +68,7 @@ internal enum FullAppAccessNotice: Equatable {
 ///
 /// What the Settings row shows on its right.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessSettingsBadge: Equatable {
     ///
@@ -76,7 +76,7 @@ internal enum FullAppAccessSettingsBadge: Equatable {
     ///
     /// The App Store's localized price.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case price(String);
 
@@ -85,7 +85,7 @@ internal enum FullAppAccessSettingsBadge: Equatable {
     ///
     /// The "Unlocked" pill.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unlocked;
 
@@ -94,7 +94,7 @@ internal enum FullAppAccessSettingsBadge: Equatable {
     ///
     /// Nothing, while the price loads.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case none;
 }
@@ -105,13 +105,13 @@ internal enum FullAppAccessSettingsBadge: Equatable {
 /// What the Full App Access screen, quick sheet, and Settings row show for
 /// the current purchase state.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct FullAppAccessState: Equatable {
     ///
     /// Full App Access State - Status.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let status: FullAppAccessStatus;
 
@@ -120,7 +120,7 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// At most one note at a time; an error wins over pending.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let notice: FullAppAccessNotice?;
 
@@ -129,7 +129,7 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// Buy and Restore Purchase show until editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let showsPurchaseButtons: Bool;
 
@@ -138,7 +138,7 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// Off while a purchase runs or waits for approval.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isBuyEnabled: Bool;
 
@@ -147,7 +147,7 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// Off only while a purchase or restore runs.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isRestoreEnabled: Bool;
 
@@ -156,14 +156,14 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// A purchase or restore runs.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isBusy: Bool;
 
     ///
     /// Full App Access State - Settings badge.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let settingsBadge: FullAppAccessSettingsBadge;
 
@@ -180,7 +180,7 @@ internal struct FullAppAccessState: Equatable {
     ///
     /// - Returns: The state.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func make(isUnlocked: Bool, isPending: Bool, isPurchasing: Bool, purchaseIssue: String?, displayPrice: String?) -> FullAppAccessState {
         let status: FullAppAccessStatus;
@@ -233,7 +233,7 @@ extension PurchaseStore {
     ///
     /// The current purchase state as the Full App Access screens show it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var fullAppAccessState: FullAppAccessState {
         return FullAppAccessState.make(
@@ -251,41 +251,41 @@ extension PurchaseStore {
 ///
 /// What Full App Access unlocks, in the order shown.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessFeature: CaseIterable, Identifiable {
     ///
     /// Full App Access Feature - Links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case links;
 
     ///
     /// Full App Access Feature - Trackers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case trackers;
 
     ///
     /// Full App Access Feature - Access tokens.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case accessTokens;
 
     ///
     /// Full App Access Feature - Worker settings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case workerSettings;
 
     ///
     /// Full App Access Feature - ID.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: Self {
         return self;
@@ -296,7 +296,7 @@ internal enum FullAppAccessFeature: CaseIterable, Identifiable {
     ///
     /// The feature's existing screen name.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
@@ -321,7 +321,7 @@ internal enum FullAppAccessFeature: CaseIterable, Identifiable {
     ///
     /// Full App Access Feature - Detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var detail: String {
         switch self {
@@ -346,7 +346,7 @@ internal enum FullAppAccessFeature: CaseIterable, Identifiable {
     ///
     /// Full App Access Feature - System image.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var systemImage: String {
         switch self {
@@ -374,34 +374,34 @@ internal enum FullAppAccessFeature: CaseIterable, Identifiable {
 ///
 /// What stays free without the purchase.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessFreeItem: CaseIterable, Identifiable {
     ///
     /// Full App Access Free Item - Viewing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case viewing;
 
     ///
     /// Full App Access Free Item - CLI.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case cli;
 
     ///
     /// Full App Access Free Item - Demo.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case demo;
 
     ///
     /// Full App Access Free Item - ID.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: Self {
         return self;
@@ -410,7 +410,7 @@ internal enum FullAppAccessFreeItem: CaseIterable, Identifiable {
     ///
     /// Full App Access Free Item - Title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
@@ -431,7 +431,7 @@ internal enum FullAppAccessFreeItem: CaseIterable, Identifiable {
     ///
     /// Full App Access Free Item - System image.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var systemImage: String {
         switch self {
@@ -455,7 +455,7 @@ internal enum FullAppAccessFreeItem: CaseIterable, Identifiable {
 ///
 /// The approved Full App Access wording.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum FullAppAccessCopy {
     ///
@@ -463,7 +463,7 @@ internal enum FullAppAccessCopy {
     ///
     /// Shown to translators next to approved keys.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let approved: StaticString = "Full App Access screen and Settings row.";
 
@@ -472,105 +472,105 @@ internal enum FullAppAccessCopy {
     ///
     /// The product name; matches the App Store product.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let title: String = String(localized: "Full App Access");
 
     ///
     /// Full App Access Copy - Settings summary.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let settingsSummary: String = String(localized: "full_app_access.settings_summary", defaultValue: "Edit links, trackers and access tokens from the app.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Settings summary unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let settingsSummaryUnlocked: String = String(localized: "full_app_access.settings_summary_unlocked", defaultValue: "Editing is on for all your Workers.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Settings footer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let settingsFooter: String = String(localized: "full_app_access.settings_footer", defaultValue: "One-time purchase for all your Workers.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Pill.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let pill: String = String(localized: "full_app_access.pill", defaultValue: "One-time purchase · All your Workers", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Description.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let description: String = String(localized: "full_app_access.description", defaultValue: "Create, edit and manage your links, trackers and access tokens in the app.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Links detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let linksDetail: String = String(localized: "full_app_access.feature_links", defaultValue: "Create, edit and delete short links", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Trackers detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let trackersDetail: String = String(localized: "full_app_access.feature_trackers", defaultValue: "Add and change click trackers", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Access tokens detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let accessTokensDetail: String = String(localized: "full_app_access.feature_access_tokens", defaultValue: "Create and revoke access tokens", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Worker settings detail.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let workerSettingsDetail: String = String(localized: "full_app_access.feature_worker_settings", defaultValue: "Change settings like the fallback URL", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Includes header.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let includesHeader: String = String(localized: "full_app_access.includes", defaultValue: "Includes", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Always free header.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let alwaysFreeHeader: String = String(localized: "full_app_access.always_free", defaultValue: "Always free", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Free viewing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let freeViewing: String = String(localized: "full_app_access.free_viewing", defaultValue: "Viewing links and clicks", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Free CLI.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let freeCLI: String = String(localized: "full_app_access.free_cli", defaultValue: "The CLI", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Free demo.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let freeDemo: String = String(localized: "full_app_access.free_demo", defaultValue: "The demo", comment: FullAppAccessCopy.approved);
 
@@ -579,21 +579,21 @@ internal enum FullAppAccessCopy {
     ///
     /// Shown under "Purchase pending".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let pendingMessage: String = String(localized: "full_app_access.pending_message", defaultValue: "Editing unlocks once the purchase is approved.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Unlocked message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let unlockedMessage: String = String(localized: "full_app_access.unlocked_message", defaultValue: "Thanks for your support. Editing is on for all your Workers.", comment: FullAppAccessCopy.approved);
 
     ///
     /// Full App Access Copy - Unlocked pill.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let unlockedPill: String = String(localized: "full_app_access.unlocked", defaultValue: "Unlocked", comment: FullAppAccessCopy.approved);
 }

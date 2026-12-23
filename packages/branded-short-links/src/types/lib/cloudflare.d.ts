@@ -28,7 +28,7 @@ import type {
 /**
  * Lib - Cloudflare - Runner - Create D1 Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_CreateD1Database_Token = string;
 
@@ -56,7 +56,7 @@ export type Lib_Cloudflare_Runner_CreateD1Database_Database = { [Key in keyof Li
 /**
  * Lib - Cloudflare - Runner - Delete D1 Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_DeleteD1Database_Token = string;
 
@@ -80,7 +80,7 @@ export type Lib_Cloudflare_Runner_DeleteD1Database_Sent = {
 /**
  * Lib - Cloudflare - Runner - Describe Errors.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_DescribeErrors_Envelope = { [Key in keyof Lib_Schema_CloudflareEnvelope]: Lib_Schema_CloudflareEnvelope[Key] };
 
@@ -89,7 +89,7 @@ export type Lib_Cloudflare_Runner_DescribeErrors_Returns = string;
 /**
  * Lib - Cloudflare - Runner - Find D1 Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_FindD1Database_Token = string;
 
@@ -157,7 +157,7 @@ export type Lib_Cloudflare_Runner_FindZone_FirstZone = Lib_Schema_CloudflareZone
 /**
  * Lib - Cloudflare - Runner - Get Latest Deployment Id.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_GetLatestDeploymentId_Token = string;
 
@@ -185,7 +185,7 @@ export type Lib_Cloudflare_Runner_GetLatestDeploymentId_Latest = Lib_Schema_Clou
 /**
  * Lib - Cloudflare - Runner - Get Worker Database Ids.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_GetWorkerDatabaseIds_Token = string;
 
@@ -213,7 +213,7 @@ export type Lib_Cloudflare_Runner_GetWorkerDatabaseIds_DatabaseIds = string[];
 /**
  * Lib - Cloudflare - Runner - Get Workers Subdomain.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_GetWorkersSubdomain_Token = string;
 
@@ -252,7 +252,7 @@ export type Lib_Cloudflare_Runner_HasPermission_Envelope = { [Key in keyof Lib_S
 /**
  * Lib - Cloudflare - Runner - Is Active Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_IsActiveToken_Token = string;
 
@@ -267,7 +267,7 @@ export type Lib_Cloudflare_Runner_IsActiveToken_Verified = { [Key in keyof Lib_S
 /**
  * Lib - Cloudflare - Runner - List Accounts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_ListAccounts_Token = string;
 
@@ -297,7 +297,7 @@ export type Lib_Cloudflare_Runner_ListWorkerDomains_Domains = { [Key in keyof Li
 /**
  * Lib - Cloudflare - Runner - List Worker Secret Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_ListWorkerSecretNames_Token = string;
 
@@ -323,7 +323,7 @@ export type Lib_Cloudflare_Runner_ListWorkerSecretNames_Secrets = { [Key in keyo
 /**
  * Lib - Cloudflare - Runner - Put Worker Secret.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_PutWorkerSecret_Token = string;
 
@@ -366,7 +366,7 @@ export type Lib_Cloudflare_Runner_Read_ResponseData = unknown;
 /**
  * Lib - Cloudflare - Runner - Read Account Pages.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_ReadAccountPages_Token = string;
 
@@ -389,7 +389,7 @@ export type Lib_Cloudflare_Runner_ReadAccountPages_HasMore = boolean;
 /**
  * Lib - Cloudflare - Restore D1 Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_RestoreD1Database_Token = string;
 
@@ -417,7 +417,7 @@ export type Lib_Cloudflare_Runner_RestoreD1Database_ErrorDetails = string;
 /**
  * Lib - Cloudflare - Runner - Run D1 Batch.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_RunD1Batch_Token = string;
 
@@ -445,7 +445,7 @@ export type Lib_Cloudflare_Runner_RunD1Batch_QueryResults = { [Key in keyof Lib_
 /**
  * Lib - Cloudflare - Runner - Send.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Cloudflare_Runner_Send_Token = string;
 

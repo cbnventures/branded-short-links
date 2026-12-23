@@ -6,7 +6,7 @@ package io.cbnventures.brandedshortlinks.data
  * What a change was about, which picks the wording of a conflict or a taken
  * name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class EditedItem {
     /**
@@ -14,7 +14,7 @@ public enum class EditedItem {
      *
      * A short link.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Link,
 
@@ -23,7 +23,7 @@ public enum class EditedItem {
      *
      * A tracker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Tracker,
 
@@ -32,7 +32,7 @@ public enum class EditedItem {
      *
      * An access token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     AccessToken,
 
@@ -41,7 +41,7 @@ public enum class EditedItem {
      *
      * The Worker settings, or the session.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Settings,
 }
@@ -52,7 +52,7 @@ public enum class EditedItem {
  * Every reason a change, or a Database-mode read, can fail, matching the
  * Apple app's editing errors so both apps say the same thing.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface EditingIssue {
     /**
@@ -61,7 +61,7 @@ public sealed interface EditingIssue {
      * HTTP 412: the item changed since it was opened (another device saved,
      * or a restore ran).
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Conflict(
         /**
@@ -69,7 +69,7 @@ public sealed interface EditingIssue {
          *
          * What changed.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val item: EditedItem,
     ) : EditingIssue
@@ -79,7 +79,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 404 "not_found": the item is gone.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Removed(
         /**
@@ -87,7 +87,7 @@ public sealed interface EditingIssue {
          *
          * What is gone.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val item: EditedItem,
     ) : EditingIssue
@@ -98,7 +98,7 @@ public sealed interface EditingIssue {
      * HTTP 409 "content_writes_paused": a restore or a switch to Config mode
      * is running.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class WritesPaused(
         /**
@@ -106,7 +106,7 @@ public sealed interface EditingIssue {
          *
          * "restore" or "disable".
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val reason: String,
     ) : EditingIssue
@@ -117,7 +117,7 @@ public sealed interface EditingIssue {
      * HTTP 503 "daily_limit": Cloudflare's free daily database limit was
      * reached.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class DailyLimit(
         /**
@@ -125,7 +125,7 @@ public sealed interface EditingIssue {
          *
          * When changes can be saved again, shown in the device's time zone.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val resetsAtMillis: Long,
     ) : EditingIssue
@@ -136,7 +136,7 @@ public sealed interface EditingIssue {
      * HTTP 403 "forbidden_role", or a role check in the app: the token can
      * view the Worker but not make this change.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object ForbiddenRole : EditingIssue
 
@@ -145,7 +145,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 409 "locked": the CLI is changing the Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object Locked : EditingIssue
 
@@ -154,7 +154,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 409 "last_admin": the last Admin token can't be revoked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object LastAdmin : EditingIssue
 
@@ -163,7 +163,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 409 "shortcode_taken".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object ShortcodeTaken : EditingIssue
 
@@ -172,7 +172,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 409 "name_taken" for a tracker or an access token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class NameTaken(
         /**
@@ -180,7 +180,7 @@ public sealed interface EditingIssue {
          *
          * A tracker or an access token.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val item: EditedItem,
 
@@ -189,7 +189,7 @@ public sealed interface EditingIssue {
          *
          * The name that is taken.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val name: String,
     ) : EditingIssue
@@ -199,7 +199,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 400 "reserved_shortcode".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object ReservedShortcode : EditingIssue
 
@@ -208,7 +208,7 @@ public sealed interface EditingIssue {
      *
      * Any other HTTP 400.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object InvalidRequest : EditingIssue
 
@@ -218,7 +218,7 @@ public sealed interface EditingIssue {
      * HTTP 409 "config_mode", or a change attempted where only Config mode
      * is known.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object ConfigMode : EditingIssue
 
@@ -227,7 +227,7 @@ public sealed interface EditingIssue {
      *
      * The Worker is too old for editing, or answered 503 "schema_outdated".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object OutdatedWorker : EditingIssue
 
@@ -236,7 +236,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 401: the username or access key is wrong or was revoked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object InvalidCredentials : EditingIssue
 
@@ -245,7 +245,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 401 "key_changed": a deploy replaced this access key.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object KeyChanged : EditingIssue
 
@@ -254,7 +254,7 @@ public sealed interface EditingIssue {
      *
      * HTTP 403 from a Cloudflare block or challenge page, not the Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object BlockedBySecurityRules : EditingIssue
 
@@ -263,7 +263,7 @@ public sealed interface EditingIssue {
      *
      * No HTTP answer arrived.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class ConnectionFailed(
         /**
@@ -271,7 +271,7 @@ public sealed interface EditingIssue {
          *
          * The kind of network failure.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val failure: ConnectionFailure,
 
@@ -280,7 +280,7 @@ public sealed interface EditingIssue {
          *
          * The exception name, for the catch-all message.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val detail: String,
     ) : EditingIssue
@@ -290,7 +290,7 @@ public sealed interface EditingIssue {
      *
      * Any status the v2 API doesn't define.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class UnexpectedStatus(
         /**
@@ -298,7 +298,7 @@ public sealed interface EditingIssue {
          *
          * The status the Worker answered with.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val statusCode: Int,
     ) : EditingIssue
@@ -308,7 +308,7 @@ public sealed interface EditingIssue {
      *
      * A successful answer that isn't the JSON the v2 API promises.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object UnreadableResponse : EditingIssue
 
@@ -318,7 +318,7 @@ public sealed interface EditingIssue {
      * The form was opened for another Worker or the demo, so nothing was
      * sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object SessionChanged : EditingIssue
 
@@ -327,7 +327,7 @@ public sealed interface EditingIssue {
      *
      * Full App Access isn't active (any more), so nothing was sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object EditingLocked : EditingIssue
 
@@ -337,7 +337,7 @@ public sealed interface EditingIssue {
      * Reports whether the change failed because the device has no
      * connection.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isOffline: Boolean
         get() = this is ConnectionFailed && this.failure == ConnectionFailure.Offline
@@ -349,7 +349,7 @@ public sealed interface EditingIssue {
      * conflict, a removed item, or a changed role or key), so the app reloads
      * it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val needsRefresh: Boolean
         get() {
@@ -389,7 +389,7 @@ public sealed interface EditingIssue {
      *
      * Carries v1 and transport issues over into editing issues.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -401,7 +401,7 @@ public sealed interface EditingIssue {
          *
          * @return EditingIssue
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromDeploymentIssue(issue: DeploymentIssue): EditingIssue {
             return when (issue) {
@@ -446,7 +446,7 @@ public sealed interface EditingIssue {
  *
  * Carries an editing issue through code that throws.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class EditingException(
     /**
@@ -454,7 +454,7 @@ public class EditingException(
      *
      * Why the change or read failed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val issue: EditingIssue,
 ) : Exception(issue.toString())

@@ -4,7 +4,7 @@ import type { Shared_DatabaseIds, Shared_DatabaseNames } from '../../shared.d.ts
 /**
  * CLI - Commands - Generate - Sign In Rate Limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Generate_SignInRateLimit_Limit = number;
 
@@ -84,7 +84,7 @@ export type Cli_Commands_Generate_GetCustomDomainHostnames_Returns = string[];
 /**
  * CLI - Commands - Generate - Get Database Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Generate_GetDatabaseNames_WorkerName = string;
 
@@ -93,7 +93,7 @@ export type Cli_Commands_Generate_GetDatabaseNames_Returns = Shared_DatabaseName
 /**
  * CLI - Commands - Generate - Get Rate Limit Namespace ID.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Generate_GetRateLimitNamespaceId_WorkerName = string;
 
@@ -113,7 +113,7 @@ export type Cli_Commands_Generate_GetWranglerTomlPath_Returns = string;
 /**
  * CLI - Commands - Generate - Is Database Mode Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Generate_IsDatabaseModeConfig_Raw = unknown;
 

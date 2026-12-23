@@ -25,7 +25,7 @@ internal struct iOS_LinkDetailView: View {
     ///
     /// Shared store holding the latest version of the link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -34,7 +34,7 @@ internal struct iOS_LinkDetailView: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -43,7 +43,7 @@ internal struct iOS_LinkDetailView: View {
     ///
     /// The window's link editing router, behind Edit.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 
@@ -52,7 +52,7 @@ internal struct iOS_LinkDetailView: View {
     ///
     /// Goes back to the list once the link is deleted.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -62,7 +62,7 @@ internal struct iOS_LinkDetailView: View {
     /// Whether the detail sits in the iPad split view, where the selection
     /// handles a deleted link instead of going back.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.usesRegularLayout) private var usesRegularLayout;
 
@@ -71,7 +71,7 @@ internal struct iOS_LinkDetailView: View {
     ///
     /// The latest version of the link after an edit, or the one passed in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var currentLink: DeploymentLink {
         return self.deploymentStore.link(withID: self.link.id) ?? self.link;

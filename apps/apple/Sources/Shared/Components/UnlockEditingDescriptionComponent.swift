@@ -8,7 +8,7 @@ import SwiftUI;
 /// explanation, the three unlocked features, and any pending or failure
 /// notice.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct UnlockEditingDescription: View {
     ///
@@ -17,7 +17,7 @@ internal struct UnlockEditingDescription: View {
     /// Shared store holding the product metadata, pending flag, and any
     /// purchase error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -26,7 +26,7 @@ internal struct UnlockEditingDescription: View {
     ///
     /// Stacks the headline, summary, feature list, and status notices.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -78,7 +78,7 @@ internal struct UnlockEditingDescription: View {
 ///
 /// A feature line with its SF Symbol in the brand color.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct UnlockFeatureLabelStyle: LabelStyle {
     ///
@@ -90,7 +90,7 @@ private struct UnlockFeatureLabelStyle: LabelStyle {
     ///
     /// - Returns: The styled label.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 12) {

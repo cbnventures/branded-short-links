@@ -24,7 +24,7 @@ const APP_LINKS_API_PATH = '/__bsl/links';
  * Standard configuration filename stored in the working directory, XDG root
  * config folder, or named per-worker XDG subfolders.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const CONFIG_FILE_NAME = 'config.json';
 
@@ -34,7 +34,7 @@ const CONFIG_FILE_NAME = 'config.json';
  * Default named XDG worker subdirectory used when seeding first-run configs
  * or migrating legacy un-namespaced root files.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const DEFAULT_WORKER_FOLDER = 'default';
 
@@ -44,7 +44,7 @@ const DEFAULT_WORKER_FOLDER = 'default';
  * Root-level files and directories moved into a named worker subdirectory
  * when migrating legacy un-namespaced XDG configurations.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const legacyRootConfigEntries = [
   CONFIG_FILE_NAME,
@@ -59,7 +59,7 @@ const legacyRootConfigEntries = [
  * Plain-language rule shown when a worker folder name is rejected, matching
  * the 64-character limit and Windows reserved names that Nova Bootstrap enforces.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const workerFolderNameRule = 'Use 1 to 64 lowercase letters, digits, hyphens, or underscores, starting with a letter or digit. Windows reserved names such as "con" or "nul" aren\'t allowed.';
 

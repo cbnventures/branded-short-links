@@ -280,7 +280,7 @@ function saveConfig(configPath: Cli_Commands_ConfigIo_SaveConfig_ConfigPath, con
  *
  * @returns {Cli_Commands_ConfigIo_RestoreConfigBackup_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function restoreConfigBackup(configPath: Cli_Commands_ConfigIo_RestoreConfigBackup_ConfigPath, backupPath: Cli_Commands_ConfigIo_RestoreConfigBackup_BackupPath): Cli_Commands_ConfigIo_RestoreConfigBackup_Returns {
   writeConfigFile(configPath, readFileSync(backupPath, 'utf-8'));
@@ -299,7 +299,7 @@ function restoreConfigBackup(configPath: Cli_Commands_ConfigIo_RestoreConfigBack
  *
  * @returns {Cli_Commands_ConfigIo_SaveDatabaseConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function saveDatabaseConfig(configPath: Cli_Commands_ConfigIo_SaveDatabaseConfig_ConfigPath, config: Cli_Commands_ConfigIo_SaveDatabaseConfig_Config): Cli_Commands_ConfigIo_SaveDatabaseConfig_Returns {
   const notifiers: Cli_Commands_ConfigIo_SaveDatabaseConfig_Notifiers = [...config['notifiers']]
@@ -332,7 +332,7 @@ function saveDatabaseConfig(configPath: Cli_Commands_ConfigIo_SaveDatabaseConfig
  * How old, in milliseconds, a temp file from a config.json or .env write must be before
  * it counts as left over from an interrupted write rather than one still running.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const staleTempFileAge: Cli_Commands_ConfigIo_StaleTempFileAge = 60 * 1000;
 
@@ -346,7 +346,7 @@ const staleTempFileAge: Cli_Commands_ConfigIo_StaleTempFileAge = 60 * 1000;
  *
  * @returns {Cli_Commands_ConfigIo_SweepStaleTempFiles_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function sweepStaleTempFiles(folderPath: Cli_Commands_ConfigIo_SweepStaleTempFiles_FolderPath): Cli_Commands_ConfigIo_SweepStaleTempFiles_Returns {
   if (existsSync(folderPath) === false) {
@@ -389,7 +389,7 @@ function sweepStaleTempFiles(folderPath: Cli_Commands_ConfigIo_SweepStaleTempFil
  *
  * @returns {Cli_Commands_ConfigIo_MakeNewFolderPrivate_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function makeNewFolderPrivate(
   folderPath: Cli_Commands_ConfigIo_MakeNewFolderPrivate_FolderPath,
@@ -420,7 +420,7 @@ function makeNewFolderPrivate(
  *
  * @returns {Cli_Commands_ConfigIo_WriteConfigFile_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeConfigFile(configPath: Cli_Commands_ConfigIo_WriteConfigFile_ConfigPath, content: Cli_Commands_ConfigIo_WriteConfigFile_Content): Cli_Commands_ConfigIo_WriteConfigFile_Returns {
   const temporaryPath: Cli_Commands_ConfigIo_WriteConfigFile_TemporaryPath = join(dirname(configPath), `.config.json.${randomBytes(6).toString('hex')}.tmp`);
@@ -457,7 +457,7 @@ function writeConfigFile(configPath: Cli_Commands_ConfigIo_WriteConfigFile_Confi
  *
  * @returns {Cli_Commands_ConfigIo_WriteConfigBackup_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeConfigBackup(configPath: Cli_Commands_ConfigIo_WriteConfigBackup_ConfigPath): Cli_Commands_ConfigIo_WriteConfigBackup_Returns {
   const timestamp: Cli_Commands_ConfigIo_WriteConfigBackup_Timestamp = `${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}Z`;
@@ -492,7 +492,7 @@ function writeConfigBackup(configPath: Cli_Commands_ConfigIo_WriteConfigBackup_C
  *
  * @returns {Cli_Commands_ConfigIo_DiscoverConfigDirs_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function discoverConfigDirs(): Cli_Commands_ConfigIo_DiscoverConfigDirs_Returns {
   return Bootstrap.resolveFileDirs(APP_NAME, CONFIG_FILE_NAME, [
@@ -511,7 +511,7 @@ function discoverConfigDirs(): Cli_Commands_ConfigIo_DiscoverConfigDirs_Returns 
  *
  * @returns {Cli_Commands_ConfigIo_ListWorkerFolders_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function listWorkerFolders(): Cli_Commands_ConfigIo_ListWorkerFolders_Returns {
   return Bootstrap.listConfigSubdirs(APP_NAME, CONFIG_FILE_NAME);
@@ -527,7 +527,7 @@ function listWorkerFolders(): Cli_Commands_ConfigIo_ListWorkerFolders_Returns {
  *
  * @returns {Cli_Commands_ConfigIo_CreateWorkerFolder_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createWorkerFolder(folderName: Cli_Commands_ConfigIo_CreateWorkerFolder_FolderName): Cli_Commands_ConfigIo_CreateWorkerFolder_Returns {
   if (Bootstrap.isValidConfigSubdirName(folderName) === false) {
@@ -569,7 +569,7 @@ function createWorkerFolder(folderName: Cli_Commands_ConfigIo_CreateWorkerFolder
  *
  * @returns {Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function hasLegacyRootConfig(): Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns {
   let configDir: Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir = '';
@@ -593,7 +593,7 @@ function hasLegacyRootConfig(): Cli_Commands_ConfigIo_HasLegacyRootConfig_Return
  * config.json and the .env holding its secrets, which always move together, so a
  * migration never leaves a config without its .env or the other way round.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const pairedConfigEntries: Cli_Commands_ConfigIo_PairedConfigEntries = [
   CONFIG_FILE_NAME,
@@ -610,7 +610,7 @@ const pairedConfigEntries: Cli_Commands_ConfigIo_PairedConfigEntries = [
  *
  * @returns {Cli_Commands_ConfigIo_IsEntryTaken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isEntryTaken(entryPath: Cli_Commands_ConfigIo_IsEntryTaken_EntryPath): Cli_Commands_ConfigIo_IsEntryTaken_Returns {
   try {
@@ -633,7 +633,7 @@ function isEntryTaken(entryPath: Cli_Commands_ConfigIo_IsEntryTaken_EntryPath): 
  *
  * @returns {Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function migrateLegacyRootConfig(targetFolder: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder = DEFAULT_WORKER_FOLDER): Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns {
   const targetPath: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetPath = Bootstrap.getConfigSubdirPath(APP_NAME, targetFolder);
@@ -672,7 +672,7 @@ function migrateLegacyRootConfig(targetFolder: Cli_Commands_ConfigIo_MigrateLega
  *
  * @returns {Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getMigrateSkippedMessage(result: Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result): Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns {
   if (result['takenEntries'].length === 0) {
@@ -695,7 +695,7 @@ function getMigrateSkippedMessage(result: Cli_Commands_ConfigIo_GetMigrateSkippe
  *
  * @returns {Cli_Commands_ConfigIo_RenameWorkerFolder_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function renameWorkerFolder(
   oldName: Cli_Commands_ConfigIo_RenameWorkerFolder_OldName,
@@ -714,7 +714,7 @@ function renameWorkerFolder(
  *
  * @returns {Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function deleteWorkerFolder(folderName: Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName): Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns {
   Bootstrap.deleteConfigSubdir(APP_NAME, folderName);
@@ -729,7 +729,7 @@ function deleteWorkerFolder(folderName: Cli_Commands_ConfigIo_DeleteWorkerFolder
  * files during this process so switching workers restores the prior shell
  * environment without leaking secrets between workers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackedWorkerEnvValues: Cli_Commands_ConfigIo_TrackedWorkerEnvValues = new Map();
 
@@ -742,7 +742,7 @@ const trackedWorkerEnvValues: Cli_Commands_ConfigIo_TrackedWorkerEnvValues = new
  *
  * @returns {Cli_Commands_ConfigIo_ResetTrackedWorkerEnv_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resetTrackedWorkerEnv(): Cli_Commands_ConfigIo_ResetTrackedWorkerEnv_Returns {
   for (const trackedEntry of trackedWorkerEnvValues.entries()) {
@@ -774,7 +774,7 @@ function resetTrackedWorkerEnv(): Cli_Commands_ConfigIo_ResetTrackedWorkerEnv_Re
  *
  * @returns {Cli_Commands_ConfigIo_SetTrackedEnvValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function setTrackedEnvValue(
   key: Cli_Commands_ConfigIo_SetTrackedEnvValue_Key,
@@ -803,7 +803,7 @@ function setTrackedEnvValue(
  *
  * @returns {Cli_Commands_ConfigIo_GetLoadedEnvFilePath_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getLoadedEnvFilePath(configDir: Cli_Commands_ConfigIo_GetLoadedEnvFilePath_ConfigDir): Cli_Commands_ConfigIo_GetLoadedEnvFilePath_Returns {
   if (Bootstrap.resolveEnvConfig(configDir)['profilesEnabled'] === true) {
@@ -823,7 +823,7 @@ function getLoadedEnvFilePath(configDir: Cli_Commands_ConfigIo_GetLoadedEnvFileP
  *
  * @returns {Cli_Commands_ConfigIo_FindNodeEnvKeys_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function findNodeEnvKeys(envFilePath: Cli_Commands_ConfigIo_FindNodeEnvKeys_EnvFilePath): Cli_Commands_ConfigIo_FindNodeEnvKeys_Returns {
   if (existsSync(envFilePath) === false) {
@@ -858,7 +858,7 @@ function findNodeEnvKeys(envFilePath: Cli_Commands_ConfigIo_FindNodeEnvKeys_EnvF
  *
  * @returns {Cli_Commands_ConfigIo_LoadEnvForConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function loadEnvForConfig(configDir: Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir): Cli_Commands_ConfigIo_LoadEnvForConfig_Returns {
   resetTrackedWorkerEnv();
@@ -920,7 +920,7 @@ function loadEnvForConfig(configDir: Cli_Commands_ConfigIo_LoadEnvForConfig_Conf
  *
  * @returns {Cli_Commands_ConfigIo_FindActiveConfigDir_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function findActiveConfigDir(): Cli_Commands_ConfigIo_FindActiveConfigDir_Returns {
   return Bootstrap.resolveFileDir(APP_NAME, CONFIG_FILE_NAME, [
@@ -941,7 +941,7 @@ function findActiveConfigDir(): Cli_Commands_ConfigIo_FindActiveConfigDir_Return
  *
  * @returns {Cli_Commands_ConfigIo_GetWorkerFolderName_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getWorkerFolderName(configPath: Cli_Commands_ConfigIo_GetWorkerFolderName_ConfigPath): Cli_Commands_ConfigIo_GetWorkerFolderName_Returns {
   let configRoot: Cli_Commands_ConfigIo_GetWorkerFolderName_ConfigRoot = '';
@@ -973,7 +973,7 @@ function getWorkerFolderName(configPath: Cli_Commands_ConfigIo_GetWorkerFolderNa
  *
  * @returns {Cli_Commands_ConfigIo_GetCommandHint_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getCommandHint(configPath: Cli_Commands_ConfigIo_GetCommandHint_ConfigPath, command: Cli_Commands_ConfigIo_GetCommandHint_Command): Cli_Commands_ConfigIo_GetCommandHint_Returns {
   const folderName: Cli_Commands_ConfigIo_GetCommandHint_FolderName = (configPath === undefined) ? undefined : getWorkerFolderName(configPath);
@@ -995,7 +995,7 @@ function getCommandHint(configPath: Cli_Commands_ConfigIo_GetCommandHint_ConfigP
  *
  * @returns {Cli_Commands_ConfigIo_GetDeployHint_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getDeployHint(configPath: Cli_Commands_ConfigIo_GetDeployHint_ConfigPath): Cli_Commands_ConfigIo_GetDeployHint_Returns {
   return `Run "${getCommandHint(configPath, 'deploy')}" to apply.`;
@@ -1012,7 +1012,7 @@ function getDeployHint(configPath: Cli_Commands_ConfigIo_GetDeployHint_ConfigPat
  *
  * @returns {Cli_Commands_ConfigIo_GetCreatedWorkerFolderMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getCreatedWorkerFolderMessage(
   folderName: Cli_Commands_ConfigIo_GetCreatedWorkerFolderMessage_FolderName,
@@ -1032,7 +1032,7 @@ function getCreatedWorkerFolderMessage(
  *
  * @returns {Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getDeleteWorkerFolderPrompt(
   folderName: Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName,
@@ -1060,7 +1060,7 @@ function getDeleteWorkerFolderPrompt(
  *
  * @returns {Cli_Commands_ConfigIo_ResolveActiveConfigPath_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resolveActiveConfigPath(
   explicitPath?: Cli_Commands_ConfigIo_ResolveActiveConfigPath_ExplicitPath,

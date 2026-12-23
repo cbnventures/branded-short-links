@@ -18,14 +18,14 @@ import kotlinx.coroutines.launch
  * acknowledged, including ones found on a later query. There is no server:
  * the purchase is checked at launch and every time the app comes back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class PurchaseStore(
     /**
      * Purchase Store - Gateway.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val gateway: PlayBillingGateway,
 
@@ -35,7 +35,7 @@ public class PurchaseStore(
      * Runs work started by Google Play's listener.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val scope: CoroutineScope,
 ) {
@@ -43,14 +43,14 @@ public class PurchaseStore(
      * Purchase Store - Mutable State.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val mutableState: MutableStateFlow<PurchaseState> = MutableStateFlow(PurchaseState())
 
     /**
      * Purchase Store - State.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val state: StateFlow<PurchaseState> = this.mutableState.asStateFlow()
 
@@ -59,7 +59,7 @@ public class PurchaseStore(
      *
      * What Google Play last reported, before the debug override.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var isPlayUnlocked: Boolean = false
 
@@ -72,7 +72,7 @@ public class PurchaseStore(
      *
      * @param override - Override.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun debugSetOverride(override: DebugFullAppAccessOverride) {
         if (!DebugTools.IS_AVAILABLE) {
@@ -91,7 +91,7 @@ public class PurchaseStore(
      * Purchase Store - Has Started.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var hasStarted: Boolean = false
 
@@ -101,7 +101,7 @@ public class PurchaseStore(
      * Guards the check and set of the pending connect.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val connectLock: Any = Any()
 
@@ -112,7 +112,7 @@ public class PurchaseStore(
      * while Google Play is still connecting; null once it settles.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var pendingConnect: CompletableDeferred<StoreResponse>? = null
 
@@ -122,7 +122,7 @@ public class PurchaseStore(
      * Listens for purchase changes, then checks the purchase and loads the
      * price. Safe to call more than once.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun start() {
         if (this.hasStarted) {
@@ -154,7 +154,7 @@ public class PurchaseStore(
      * @return StoreResponse
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun connect(): StoreResponse {
         var isOwner = false
@@ -200,7 +200,7 @@ public class PurchaseStore(
      *
      * @return Boolean - Whether Google Play answered.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun refresh(): Boolean {
         val connectResponse = this.connect()
@@ -227,7 +227,7 @@ public class PurchaseStore(
      * doesn't know (for example before it's published) is marked not found,
      * and the sheet says it can't be bought yet.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun loadProduct() {
         val connectResponse = this.connect()
@@ -277,7 +277,7 @@ public class PurchaseStore(
      *
      * @param host - Host.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun purchase(host: PurchaseHost) {
         this.mutableState.update { latestState ->
@@ -340,7 +340,7 @@ public class PurchaseStore(
      * Re-queries Google Play; purchases sync on their own, so this only
      * checks again and says what it found.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun restore() {
         val wasUnlocked = this.mutableState.value.isUnlocked
@@ -381,7 +381,7 @@ public class PurchaseStore(
     /**
      * Purchase Store - Dismiss Issue.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissIssue() {
         this.mutableState.update { currentState -> currentState.copy(issue = null) }
@@ -390,7 +390,7 @@ public class PurchaseStore(
     /**
      * Purchase Store - Dismiss Unlocked Notice.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun dismissUnlockedNotice() {
         this.mutableState.update { currentState -> currentState.copy(unlockedNotice = false) }
@@ -399,7 +399,7 @@ public class PurchaseStore(
     /**
      * Purchase Store - Companion.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -407,7 +407,7 @@ public class PurchaseStore(
          *
          * The Play product for editing; the same ID as the App Store product.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public const val PRODUCT_ID: String = "io.cbnventures.brandedshortlinks.full_app_access"
 
@@ -420,7 +420,7 @@ public class PurchaseStore(
          *
          * @return PurchaseIssue
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun issueFor(response: StoreResponse): PurchaseIssue {
             return when (response) {
@@ -449,7 +449,7 @@ public class PurchaseStore(
      * @param purchases - Purchases.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun handlePurchasesUpdated(response: StoreResponse, purchases: List<StorePurchase>) {
         val wasUnlocked = this.mutableState.value.isUnlocked
@@ -491,7 +491,7 @@ public class PurchaseStore(
      * @param wasUnlocked - Was unlocked.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun finishPurchasing(wasUnlocked: Boolean) {
         this.mutableState.update { currentState ->
@@ -511,7 +511,7 @@ public class PurchaseStore(
      * @param purchases - Purchases.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private suspend fun applyPurchases(purchases: List<StorePurchase>) {
         val productPurchases = purchases.filter { purchase -> purchase.productIds.contains(PRODUCT_ID) }
@@ -539,7 +539,7 @@ public class PurchaseStore(
 /**
  * Purchase State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class PurchaseState(
     /**
@@ -547,14 +547,14 @@ public data class PurchaseState(
      *
      * The debug build's developer override; Real outside the debug build.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val debugOverride: DebugFullAppAccessOverride = DebugFullAppAccessOverride.Real,
 
     /**
      * Purchase State - Is Unlocked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isUnlocked: Boolean = false,
 
@@ -563,7 +563,7 @@ public data class PurchaseState(
      *
      * A purchase waits for payment; it unlocks nothing yet.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isPending: Boolean = false,
 
@@ -572,28 +572,28 @@ public data class PurchaseState(
      *
      * The purchase sheet or a restore is running.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isPurchasing: Boolean = false,
 
     /**
      * Purchase State - Product.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val product: StoreProduct? = null,
 
     /**
      * Purchase State - Product Status.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val productStatus: ProductStatus = ProductStatus.Loading,
 
     /**
      * Purchase State - Issue.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val issue: PurchaseIssue? = null,
 
@@ -603,7 +603,7 @@ public data class PurchaseState(
      * Shows "Editing Unlocked" once after a purchase or restore unlocks
      * editing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val unlockedNotice: Boolean = false,
 )
@@ -611,20 +611,20 @@ public data class PurchaseState(
 /**
  * Product Status.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class ProductStatus {
     /**
      * Product Status - Loading.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Loading,
 
     /**
      * Product Status - Available.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Available,
 
@@ -633,7 +633,7 @@ public enum class ProductStatus {
      *
      * Google Play answered but doesn't sell this product here.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     NotFound,
 
@@ -642,7 +642,7 @@ public enum class ProductStatus {
      *
      * Google Play didn't answer.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Unavailable,
 }
@@ -650,34 +650,34 @@ public enum class ProductStatus {
 /**
  * Purchase Issue.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class PurchaseIssue {
     /**
      * Purchase Issue - Purchase Failed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     PurchaseFailed,
 
     /**
      * Purchase Issue - Store Unavailable.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     StoreUnavailable,
 
     /**
      * Purchase Issue - Product Unavailable.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ProductUnavailable,
 
     /**
      * Purchase Issue - Nothing To Restore.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     NothingToRestore,
 }
@@ -688,7 +688,7 @@ public enum class PurchaseIssue {
  * Debug-only developer override, in picker order. Only the debug build's
  * Debug section changes it; release always stays Real.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class DebugFullAppAccessOverride(
     /**
@@ -696,7 +696,7 @@ public enum class DebugFullAppAccessOverride(
      *
      * Name shown in the Debug section's picker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val label: String,
 ) {
@@ -705,7 +705,7 @@ public enum class DebugFullAppAccessOverride(
      *
      * Shows what Google Play reports.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Real("Real"),
 
@@ -714,7 +714,7 @@ public enum class DebugFullAppAccessOverride(
      *
      * Shows Full App Access as locked, even with a purchase.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Locked("Locked"),
 
@@ -723,7 +723,7 @@ public enum class DebugFullAppAccessOverride(
      *
      * Shows Full App Access as unlocked, even without a purchase.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Unlocked("Unlocked");
 
@@ -734,7 +734,7 @@ public enum class DebugFullAppAccessOverride(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun apply(isPlayUnlocked: Boolean): Boolean {
         return when (this) {

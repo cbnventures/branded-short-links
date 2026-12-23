@@ -49,7 +49,7 @@ internal struct DemoModeBanner: View {
 /// Card at the top of a Database-mode Worker's links until editing is
 /// unlocked or the card is dismissed. Tapping it opens the unlock sheet.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct EditInAppCard: View {
     ///
@@ -57,7 +57,7 @@ internal struct EditInAppCard: View {
     ///
     /// Opens the unlock sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let onOpen: () -> Void;
 
@@ -66,7 +66,7 @@ internal struct EditInAppCard: View {
     ///
     /// Hides the card for good.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let onDismiss: () -> Void;
 
@@ -76,7 +76,7 @@ internal struct EditInAppCard: View {
     /// The whole card is a button, with a separate dismiss button on the
     /// trailing side.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -131,7 +131,7 @@ internal struct EditInAppCard: View {
 /// Warning card for why editing is off right now, such as a Viewer token,
 /// an older Worker, or no connection. Short links keep working.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct EditingWarningBanner: View {
     ///
@@ -139,7 +139,7 @@ internal struct EditingWarningBanner: View {
     ///
     /// The reason, word for word.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let message: String;
 
@@ -148,7 +148,7 @@ internal struct EditingWarningBanner: View {
     ///
     /// SF Symbol that fits the reason.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var systemImage: String = "exclamationmark.triangle.fill";
 
@@ -157,7 +157,7 @@ internal struct EditingWarningBanner: View {
     ///
     /// The message on an amber notice card, without a button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         NoticeCard(
@@ -178,7 +178,7 @@ internal struct EditingWarningBanner: View {
 /// Card shown when the Worker's access key changed, with Scan QR Code on
 /// iPhone and iPad, or Paste Link on the Mac.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct KeyChangedBanner: View {
     ///
@@ -186,7 +186,7 @@ internal struct KeyChangedBanner: View {
     ///
     /// Title on the re-scan button, or nil when unavailable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let actionTitle: LocalizedStringKey?;
 
@@ -195,7 +195,7 @@ internal struct KeyChangedBanner: View {
     ///
     /// Starts the scan or paste.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let onRescan: (() -> Void)?;
 
@@ -204,7 +204,7 @@ internal struct KeyChangedBanner: View {
     ///
     /// The message with a key symbol and the platform's button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         NoticeCard(
@@ -276,7 +276,7 @@ internal struct RefreshIssueBanner: View {
 /// editing can't work, the CLI command that turns on Database mode with a
 /// copy button, and a link to the Database mode docs.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DatabaseModeHintCard: View {
     ///
@@ -284,7 +284,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Which message to show, before or after the purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let hint: DatabaseModeHint;
 
@@ -293,7 +293,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Hides the card for good, or nil when it can't be dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var onDismiss: (() -> Void)? = nil;
 
@@ -302,7 +302,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Whether the command was just copied.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isCopied: Bool = false;
 
@@ -311,7 +311,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Counts copies, so each one plays the haptic and restarts the reset.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var copyCount: Int = 0;
 
@@ -320,7 +320,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Puts the Copy button under the command at accessibility sizes.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize: DynamicTypeSize;
 
@@ -329,7 +329,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// The title and message, the command row, and the docs link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -414,7 +414,7 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// The CLI command, selectable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var commandText: some View {
         return Text(verbatim: DatabaseModeHintCopy.command)
@@ -434,7 +434,7 @@ internal struct DatabaseModeHintCard: View {
     /// checkmark never moves the command or the link below, and the block
     /// hugs its text.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var copyButton: some View {
         return Button {
@@ -462,7 +462,7 @@ internal struct DatabaseModeHintCard: View {
     /// Puts the command on the pasteboard, announces it, and resets the
     /// button after a short delay.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func copyCommand() {
         PlatformClipboard.copy(DatabaseModeHintCopy.command);
@@ -493,7 +493,7 @@ internal struct DatabaseModeHintCard: View {
 ///
 /// Tinted symbol tile at the leading edge of a notice card.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct NoticeTile: View {
     ///
@@ -501,7 +501,7 @@ private struct NoticeTile: View {
     ///
     /// SF Symbol in the tile.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let systemImage: String;
 
@@ -510,7 +510,7 @@ private struct NoticeTile: View {
     ///
     /// Color of the symbol.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let tint: Color;
 
@@ -519,7 +519,7 @@ private struct NoticeTile: View {
     ///
     /// Fill behind the symbol.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let tintFill: Color;
 
@@ -528,7 +528,7 @@ private struct NoticeTile: View {
     ///
     /// The symbol on a rounded square.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         Image(systemName: self.systemImage)
@@ -603,7 +603,7 @@ private struct NoticeCard: View {
     ///
     /// Optional second line under the message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var secondaryMessage: String? = nil;
 

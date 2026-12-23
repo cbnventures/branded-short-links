@@ -13,14 +13,14 @@ import org.junit.Test
  * Covers the v2 requests, the answer mapping, and mode detection against a
  * fake transport.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Transport.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val transport: RouteTransport = RouteTransport()
 
@@ -28,14 +28,14 @@ public class DeploymentApiClientTest {
      * Deployment API Client Test - Client.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val client: DeploymentApiClient = DeploymentApiClient(sampleCredentials(), DeploymentLinksClient(this.transport))
 
     /**
      * Deployment API Client Test - Update Sends If-Match.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun updateSendsQuotedIfMatchAndBody() = runTest {
@@ -57,7 +57,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Path IDs Are Encoded.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun pathIdsAreEncoded() {
@@ -69,7 +69,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Maps Answers.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun mapsAnswersToIssues() {
@@ -111,7 +111,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Daily Limit Carries Reset Time.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun dailyLimitCarriesResetTime() {
@@ -124,7 +124,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Revoke Treats Removed As Success.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun revokeTreatsRemovedAsSuccess() = runTest {
@@ -138,7 +138,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Session Needs Version 2.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun sessionNeedsVersionTwo() = runTest {
@@ -156,7 +156,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Old Worker Never Sees V2.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun oldWorkerNeverSeesV2() = runTest {
@@ -172,7 +172,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Database Without V2 Is Outdated.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun databaseWithoutV2IsOutdated() = runTest {
@@ -187,7 +187,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Database Worker Loads V2 Links.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun databaseWorkerLoadsV2Links() = runTest {
@@ -203,7 +203,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Verified Session Survives Links Failure.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun verifiedSessionSurvivesLinksFailure() = runTest {
@@ -221,7 +221,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Unanswered Session Leaves Access Unknown.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unansweredSessionLeavesAccessUnknown() = runTest {
@@ -241,7 +241,7 @@ public class DeploymentApiClientTest {
      * The v1 links already loaded, so a dropped connection on the v2 session
      * keeps them and marks editing unreachable instead of failing the load.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun sessionConnectionFailureKeepsV1Links() = runTest {
@@ -261,7 +261,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Verified Config Mode Stays Verified.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun verifiedConfigModeStaysVerified() = runTest {
@@ -277,7 +277,7 @@ public class DeploymentApiClientTest {
     /**
      * Deployment API Client Test - Key Changed On V2 Fails The Load.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun keyChangedOnV2FailsTheLoad() = runTest {

@@ -67,7 +67,7 @@ internal struct DeploymentLinkTests {
     /// Search must match a pasted short link with its scheme, ignoring case,
     /// while a short link on another path must not match.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func matchesFullShortLink() {
@@ -89,7 +89,7 @@ internal struct DeploymentLinkTests {
     /// Search must match the short link without its scheme, the way rows and
     /// the copy toast show it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func matchesShortLinkHostAndPath() {

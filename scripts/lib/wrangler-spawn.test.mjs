@@ -16,7 +16,7 @@ import {
  * as the package's pinned Wrangler through Node, never through npx, which could
  * download a different version.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Wrangler spawn', () => {
   const configPath = join('/tmp', 'bsl-worker', 'wrangler.toml');

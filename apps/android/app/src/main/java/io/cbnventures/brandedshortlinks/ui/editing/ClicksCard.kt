@@ -56,7 +56,7 @@ import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
  * @param refreshMillis - Last refresh time, so a refresh reloads the card.
  * @param modifier - Modifier.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun ClicksCard(
@@ -155,7 +155,7 @@ public fun ClicksCard(
  * @param clicks - Clicks.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun ClickBars(modifier: Modifier, clicks: LinkClicks) {
@@ -201,6 +201,6 @@ private fun ClickBars(modifier: Modifier, clicks: LinkClicks) {
  * Clicks Card - Chart Height.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private val CHART_HEIGHT: Dp = 120.dp

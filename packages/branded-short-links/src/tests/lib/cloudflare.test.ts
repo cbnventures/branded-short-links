@@ -94,7 +94,7 @@ function cloudflareResponse(result: Tests_Lib_Cloudflare_CloudflareResponse_Resu
  *
  * @returns {Tests_Lib_Cloudflare_CloudflareError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function cloudflareError(status: Tests_Lib_Cloudflare_CloudflareError_Status, code: Tests_Lib_Cloudflare_CloudflareError_Code, message: Tests_Lib_Cloudflare_CloudflareError_Message): Tests_Lib_Cloudflare_CloudflareError_Returns {
   return new Response(JSON.stringify({
@@ -278,7 +278,7 @@ describe('client', () => {
 /**
  * Tests - Lib - Cloudflare - Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('database mode', () => {
   it('finds a d1 database by its exact name', async () => {
@@ -509,7 +509,7 @@ describe('database mode', () => {
 /**
  * Tests - Lib - Cloudflare - Dev.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('workers.dev', () => {
   it('lists the accounts the token can reach', async () => {

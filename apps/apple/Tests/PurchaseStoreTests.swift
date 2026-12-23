@@ -12,7 +12,7 @@ import Testing;
 /// full purchase against the local StoreKit configuration file, so no
 /// App Store account or network is needed.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 @Suite(.serialized)
@@ -24,7 +24,7 @@ internal struct PurchaseStoreTests {
     /// The Debug-only override forces Full App Access locked or unlocked, is
     /// remembered across launches, and Real goes back to StoreKit's answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func debugOverrideForcesState() async {
@@ -57,7 +57,7 @@ internal struct PurchaseStoreTests {
     ///
     /// Only an unrevoked Full App Access entitlement unlocks editing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func entitlementsUnlock() {
@@ -73,7 +73,7 @@ internal struct PurchaseStoreTests {
     /// The price comes from the App Store, and the button still reads
     /// "Buy" before it loads.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func buyButtonTitle() {
@@ -88,7 +88,7 @@ internal struct PurchaseStoreTests {
     /// Restore says nothing was found only when there's no purchase and no
     /// pending one; a pending purchase keeps its own note.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func restoreIssue() {
@@ -102,7 +102,7 @@ internal struct PurchaseStoreTests {
     ///
     /// Leaving or reopening Full App Access clears an old error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func dismissIssue() {
@@ -119,7 +119,7 @@ internal struct PurchaseStoreTests {
     ///
     /// Editing in the demo never needs the purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func demoIsAlwaysUnlocked() {
@@ -136,7 +136,7 @@ internal struct PurchaseStoreTests {
     /// again. The test session makes the purchase, never Product.purchase(),
     /// so no App Store sheet appears and nothing waits for a click.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test(.timeLimit(.minutes(1)))
     internal func localPurchase() async throws {
@@ -246,7 +246,7 @@ internal struct PurchaseStoreTests {
     /// StoreKit testing only runs in a signed test host, so unsigned runs
     /// (CODE_SIGNING_ALLOWED=NO) skip the purchase test with this reason.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let unsignedHostComment: Comment = "StoreKit testing needs a signed test host. Run the tests with code signing to cover the purchase.";
 
@@ -259,7 +259,7 @@ internal struct PurchaseStoreTests {
     ///
     /// - Returns: The report.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func entitlementReport() async -> String {
         var lines: [String] = [];
@@ -302,6 +302,6 @@ internal struct PurchaseStoreTests {
 /// A class in the test bundle, used to find the StoreKit configuration
 /// file copied into the test bundle's resources.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal final class PurchaseStoreTestsBundleMarker {}

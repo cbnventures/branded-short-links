@@ -7,13 +7,13 @@ import SwiftUI;
 /// the back button and has no Done or Close button; swiping down still
 /// closes Settings.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_FullAppAccessView: View {
     ///
     /// iOS Full App Access View - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         iOS_FullAppAccessPanel()
@@ -34,13 +34,13 @@ internal struct iOS_FullAppAccessView: View {
 /// The top Settings section: the app icon, title, summary, and the price or
 /// "Unlocked" pill, opening the Full App Access screen.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_FullAppAccessSettingsSection: View {
     ///
     /// iOS Full App Access Settings Section - Purchase store.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -50,14 +50,14 @@ internal struct iOS_FullAppAccessSettingsSection: View {
     /// At accessibility text sizes the badge moves under the text so the
     /// title and summary keep their width.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize: DynamicTypeSize;
 
     ///
     /// iOS Full App Access Settings Section - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         let state = self.purchaseStore.fullAppAccessState;
@@ -121,7 +121,7 @@ internal struct iOS_FullAppAccessSettingsSection: View {
     ///
     /// - Returns: The badge.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private func badge(_ settingsBadge: FullAppAccessSettingsBadge) -> some View {

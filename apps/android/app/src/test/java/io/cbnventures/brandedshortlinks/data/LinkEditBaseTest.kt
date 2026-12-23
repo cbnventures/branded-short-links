@@ -11,7 +11,7 @@ import org.junit.Test
  * Covers which version a link form saves against: the one it opened
  * with, moved forward once per conflict that has been shown.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class LinkEditBaseTest {
     /**
@@ -21,7 +21,7 @@ public class LinkEditBaseTest {
      * holds it: a second remote change while the conflict text still shows
      * must answer another 412, not be overwritten.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun adoptsTheLatestOncePerConflict() {
@@ -50,7 +50,7 @@ public class LinkEditBaseTest {
      * A conflict whose refresh no longer has the link keeps the base and
      * keeps waiting, and saving reports the link as deleted.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun waitsWhileTheLinkIsMissing() {
@@ -70,7 +70,7 @@ public class LinkEditBaseTest {
      * @return String?
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun baseEtag(editBase: LinkEditBase): String? {
         val link = editBase.link
@@ -86,7 +86,7 @@ public class LinkEditBaseTest {
      * @return DeploymentLink
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun sampleLink(etag: String): DeploymentLink {
         return DeploymentLink(

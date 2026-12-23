@@ -6,7 +6,7 @@ import Foundation;
 /// What a change was about, which picks the words of a conflict or a
 /// removed-item message.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum EditedItem: Equatable, Sendable {
     ///
@@ -14,7 +14,7 @@ internal enum EditedItem: Equatable, Sendable {
     ///
     /// A short link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case link;
 
@@ -23,7 +23,7 @@ internal enum EditedItem: Equatable, Sendable {
     ///
     /// A tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case tracker;
 
@@ -32,7 +32,7 @@ internal enum EditedItem: Equatable, Sendable {
     ///
     /// An access token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case accessToken;
 
@@ -41,7 +41,7 @@ internal enum EditedItem: Equatable, Sendable {
     ///
     /// The Worker settings, or anything read without a change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case settings;
 }
@@ -52,7 +52,7 @@ internal enum EditedItem: Equatable, Sendable {
 /// Why a v2 read or change failed, in the words the app shows. The Worker's
 /// own messages are for logs, so the app picks its words from the code.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
@@ -61,7 +61,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// 412: the item changed since it was loaded, on another device or by a
     /// restore.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case conflict(EditedItem);
 
@@ -70,7 +70,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 404 not_found: the item was deleted since it was loaded.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case removed(EditedItem);
 
@@ -79,7 +79,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 409 content_writes_paused, with the reason: "restore" or "disable".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case writesPaused(String);
 
@@ -89,7 +89,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// 503 daily_limit: the Free plan's daily D1 limit was reached, until the
     /// given reset time.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case dailyLimit(Date);
 
@@ -98,7 +98,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 403 forbidden_role: the access token's role can't make this change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case forbiddenRole;
 
@@ -107,7 +107,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 409 locked: a CLI command is changing the Worker right now.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case locked;
 
@@ -116,7 +116,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 409 last_admin: the last Admin token can't be revoked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case lastAdmin;
 
@@ -125,7 +125,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 409 shortcode_taken: another link uses the shortcode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case shortcodeTaken;
 
@@ -134,7 +134,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 409 name_taken: another tracker or access token uses the name.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case nameTaken(EditedItem, String);
 
@@ -143,7 +143,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 400 reserved_shortcode: the shortcode is under /__bsl.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case reservedShortcode;
 
@@ -152,7 +152,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 400: the Worker refused the fields.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case invalidRequest;
 
@@ -162,7 +162,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// 409 config_mode: the Worker is switching to Config mode or already
     /// uses it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case configMode;
 
@@ -172,7 +172,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// The Worker or its database is older than this app needs: a missing v2
     /// route, a newer session version, or 503 schema_outdated.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case outdatedWorker;
 
@@ -181,7 +181,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 401 invalid_credentials.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case invalidCredentials;
 
@@ -190,7 +190,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 401 key_changed: a deploy replaced the access key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case keyChanged;
 
@@ -199,7 +199,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// 403 from a Cloudflare security page, before the Worker saw it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case blockedBySecurityRules;
 
@@ -208,7 +208,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// The request never got an HTTP answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case connectionFailed(URLError.Code);
 
@@ -217,7 +217,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// Any other HTTP status.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unexpectedStatus(Int);
 
@@ -226,7 +226,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// The body didn't have the expected shape.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unreadableResponse;
 
@@ -236,7 +236,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// The form was opened for another Worker, or for the demo, than the one
     /// open now, so nothing was sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case sessionChanged;
 
@@ -246,7 +246,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// Full App Access isn't active on this device anymore, such as after a
     /// refund, so nothing was sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case editingLocked;
 
@@ -255,7 +255,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// The sentence shown in the form, the warning card, or an alert.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var errorDescription: String? {
         switch self {
@@ -368,7 +368,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// Whether the change failed because the device has no connection.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isOffline: Bool {
         guard case .connectionFailed(let errorCode) = self else {
@@ -384,7 +384,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     /// Whether the list on screen is out of date after this error, so the
     /// app reloads it: a conflict, a removed item, or a changed role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var needsRefresh: Bool {
         switch self {
@@ -408,7 +408,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
     ///
     /// - Returns: The matching editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func from(_ error: Error) -> DeploymentEditingError {
         if let editingError = error as? DeploymentEditingError {
@@ -453,7 +453,7 @@ internal enum DeploymentEditingError: LocalizedError, Equatable {
 /// What one refresh of a Worker found: its links, its mode and the role of
 /// the token in use, and, when editing is off, why.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentWorkerLoad: Sendable {
     ///
@@ -462,7 +462,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// The links to show. In Database mode they come from v2, with IDs,
     /// ETags, and seven-day clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let response: DeploymentLinksResponse;
 
@@ -472,7 +472,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// Mode and role from the v2 session, or nil when the Worker doesn't
     /// answer v2.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let access: DeploymentAccess?;
 
@@ -482,7 +482,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// Why a Database-mode Worker can't be edited from the app, such as an
     /// older Worker, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let editingNotice: String?;
 
@@ -495,7 +495,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// only blocks changes until the Worker answers again. Nil when the
     /// access above is a verified answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var unavailableReason: DeploymentEditingError? = nil;
 
@@ -507,7 +507,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// ones, without IDs or versions, so changes are blocked until the
     /// links load again. Nil when the links loaded.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var linksUnavailableReason: DeploymentEditingError? = nil;
 
@@ -517,7 +517,7 @@ internal struct DeploymentWorkerLoad: Sendable {
     /// Whether the access above is the Worker's own answer (including a
     /// verified Config mode or no v2 at all), rather than unknown.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isAccessVerified: Bool {
         return self.unavailableReason == nil;
@@ -530,7 +530,7 @@ internal struct DeploymentWorkerLoad: Sendable {
 /// Everything the editing screens read and change on a Database-mode
 /// Worker. The Worker's v2 API and the on-device demo both provide it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal protocol DeploymentEditing: Sendable {
     ///
@@ -542,7 +542,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func links() async throws -> [DeploymentLink];
 
@@ -557,7 +557,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func createLink(_ draft: LinkDraft) async throws -> DeploymentLink;
 
@@ -574,7 +574,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func updateLink(id: String, etag: String, draft: LinkDraft) async throws -> DeploymentLink;
 
@@ -588,7 +588,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func deleteLink(id: String, etag: String) async throws;
 
@@ -604,7 +604,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func clicks(linkID: String, range: ClickRange) async throws -> LinkClicks;
 
@@ -617,7 +617,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func trackers() async throws -> [DeploymentTracker];
 
@@ -632,7 +632,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func createTracker(_ draft: TrackerDraft) async throws -> DeploymentTracker;
 
@@ -649,7 +649,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func updateTracker(id: String, etag: String, draft: TrackerDraft) async throws -> DeploymentTracker;
 
@@ -663,7 +663,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func deleteTracker(id: String, etag: String) async throws;
 
@@ -676,7 +676,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func accessTokens() async throws -> [DeploymentAccessToken];
 
@@ -691,7 +691,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func createAccessToken(_ draft: AccessTokenDraft) async throws -> CreatedAccessToken;
 
@@ -704,7 +704,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func revokeAccessToken(id: String) async throws;
 
@@ -717,7 +717,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func settings() async throws -> WorkerSettings;
 
@@ -732,7 +732,7 @@ internal protocol DeploymentEditing: Sendable {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     func updateSettings(_ change: WorkerSettingsChange) async throws -> WorkerSettings;
 }
@@ -743,7 +743,7 @@ internal protocol DeploymentEditing: Sendable {
 /// Talks to a Worker's v2 app API with the same Basic credentials, session,
 /// and redirect rules as the v1 links request.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentAPIClient: DeploymentEditing {
     ///
@@ -751,7 +751,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// Session api_version this build understands.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let supportedAPIVersion: Int = 2;
 
@@ -760,7 +760,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// Seconds to wait for the Worker, as the v1 request does.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let requestTimeout: TimeInterval = 20;
 
@@ -769,7 +769,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// Worker URL, token name, and key sent with every request.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let credentials: DeploymentCredentials;
 
@@ -778,7 +778,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// Sends each request. The shared ephemeral session outside tests.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let transport: DeploymentHTTPTransport;
 
@@ -790,7 +790,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     /// - Parameter credentials: Credentials.
     /// - Parameter transport: Transport.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(credentials: DeploymentCredentials, transport: @escaping DeploymentHTTPTransport = DeploymentLinksService.send) {
         self.credentials = credentials;
@@ -806,7 +806,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func session() async throws -> DeploymentSessionResponse {
         let request = self.makeRequest(method: "GET", path: ["session"]);
@@ -837,7 +837,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     /// - Throws: A links service error when the v1 request fails, or when
     ///   v2 says the key changed or is wrong.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func loadWorker() async throws -> DeploymentWorkerLoad {
         let response = try await DeploymentLinksService.fetchLinks(credentials: self.credentials, transport: self.transport);
@@ -903,7 +903,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: The matching links service error for a key problem.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func rethrowCredentialError(_ editingError: DeploymentEditingError) throws {
         if editingError == .keyChanged {
@@ -924,7 +924,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func links() async throws -> [DeploymentLink] {
         let request = self.makeRequest(method: "GET", path: ["links"]);
@@ -944,7 +944,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createLink(_ draft: LinkDraft) async throws -> DeploymentLink {
         let request = self.makeRequest(method: "POST", path: ["links"], body: draft.requestBody);
@@ -966,7 +966,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateLink(id: String, etag: String, draft: LinkDraft) async throws -> DeploymentLink {
         let request = self.makeRequest(method: "PATCH", path: ["links", id], etag: etag, body: draft.requestBody);
@@ -985,7 +985,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func deleteLink(id: String, etag: String) async throws {
         let request = self.makeRequest(method: "DELETE", path: ["links", id], etag: etag);
@@ -1005,7 +1005,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func clicks(linkID: String, range: ClickRange) async throws -> LinkClicks {
         let daysQueryItem = URLQueryItem(name: "days", value: String(range.rawValue));
@@ -1024,7 +1024,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func trackers() async throws -> [DeploymentTracker] {
         let request = self.makeRequest(method: "GET", path: ["trackers"]);
@@ -1044,7 +1044,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createTracker(_ draft: TrackerDraft) async throws -> DeploymentTracker {
         let request = self.makeRequest(method: "POST", path: ["trackers"], body: draft.requestBody);
@@ -1066,7 +1066,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateTracker(id: String, etag: String, draft: TrackerDraft) async throws -> DeploymentTracker {
         let request = self.makeRequest(method: "PATCH", path: ["trackers", id], etag: etag, body: draft.requestBody);
@@ -1085,7 +1085,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func deleteTracker(id: String, etag: String) async throws {
         let request = self.makeRequest(method: "DELETE", path: ["trackers", id], etag: etag);
@@ -1102,7 +1102,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func accessTokens() async throws -> [DeploymentAccessToken] {
         let request = self.makeRequest(method: "GET", path: ["tokens"]);
@@ -1122,7 +1122,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createAccessToken(_ draft: AccessTokenDraft) async throws -> CreatedAccessToken {
         let body: [String: Any] = [
@@ -1145,7 +1145,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func revokeAccessToken(id: String) async throws {
         let request = self.makeRequest(method: "DELETE", path: ["tokens", id]);
@@ -1166,7 +1166,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func settings() async throws -> WorkerSettings {
         let request = self.makeRequest(method: "GET", path: ["settings"]);
@@ -1186,7 +1186,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateSettings(_ change: WorkerSettingsChange) async throws -> WorkerSettings {
         let request = self.makeRequest(method: "PATCH", path: ["settings"], body: change.requestBody);
@@ -1209,7 +1209,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Returns: The request to send.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func makeRequest(method: String, path: [String], queryItems: [URLQueryItem] = [], etag: String? = nil, body: [String: Any]? = nil) -> URLRequest {
         var endpointURL = self.credentials.deploymentURL.appending(path: "__bsl/v2");
@@ -1258,7 +1258,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: A deployment editing error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func perform(_ request: URLRequest, item: EditedItem, takenName: String = "") async throws -> Data {
         let responseData: Data;
@@ -1299,7 +1299,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Returns: The matching error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func error(statusCode: Int, data: Data, contentType: String?, isMitigated: Bool, item: EditedItem, takenName: String = "") -> DeploymentEditingError {
         let errorEnvelope = (try? JSONDecoder().decode(DeploymentErrorEnvelope.self, from: data)) ?? DeploymentErrorEnvelope(error: nil, reason: nil, resetsAt: nil);
@@ -1376,7 +1376,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Returns: The matching error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func conflictError(code: String, reason: String, item: EditedItem, takenName: String) -> DeploymentEditingError {
         switch code {
@@ -1422,7 +1422,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
     ///
     /// - Throws: An unreadable response error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
         do {
@@ -1438,7 +1438,7 @@ internal struct DeploymentAPIClient: DeploymentEditing {
 ///
 /// The fields of a v2 error body the app reads.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentErrorEnvelope: Decodable {
     ///
@@ -1446,7 +1446,7 @@ private struct DeploymentErrorEnvelope: Decodable {
     ///
     /// Machine-readable code, such as precondition_failed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let error: String?;
 
@@ -1455,7 +1455,7 @@ private struct DeploymentErrorEnvelope: Decodable {
     ///
     /// Why writes are paused, or why a sign-in failed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let reason: String?;
 
@@ -1464,7 +1464,7 @@ private struct DeploymentErrorEnvelope: Decodable {
     ///
     /// When the daily limit resets, as ISO 8601 UTC.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let resetsAt: String?;
 
@@ -1473,7 +1473,7 @@ private struct DeploymentErrorEnvelope: Decodable {
     ///
     /// Maps the properties to the error body's keys.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -1481,7 +1481,7 @@ private struct DeploymentErrorEnvelope: Decodable {
         ///
         /// Reads the "error" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case error = "error";
 
@@ -1490,7 +1490,7 @@ private struct DeploymentErrorEnvelope: Decodable {
         ///
         /// Reads the "reason" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case reason = "reason";
 
@@ -1499,7 +1499,7 @@ private struct DeploymentErrorEnvelope: Decodable {
         ///
         /// Reads the "resets_at" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case resetsAt = "resets_at";
     }
@@ -1511,7 +1511,7 @@ private struct DeploymentErrorEnvelope: Decodable {
 /// Reads only the session's api_version, so a newer shape is reported as an
 /// outdated app or Worker rather than an unreadable body.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentSessionVersionEnvelope: Decodable {
     ///
@@ -1519,7 +1519,7 @@ private struct DeploymentSessionVersionEnvelope: Decodable {
     ///
     /// Version of the app API that shaped the body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let apiVersion: Int;
 
@@ -1528,7 +1528,7 @@ private struct DeploymentSessionVersionEnvelope: Decodable {
     ///
     /// Maps the version to the "api_version" key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -1536,7 +1536,7 @@ private struct DeploymentSessionVersionEnvelope: Decodable {
         ///
         /// Reads the "api_version" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case apiVersion = "api_version";
     }
@@ -1547,7 +1547,7 @@ private struct DeploymentSessionVersionEnvelope: Decodable {
 ///
 /// Body of GET /__bsl/v2/links.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentLinkListEnvelope: Decodable {
     ///
@@ -1555,7 +1555,7 @@ private struct DeploymentLinkListEnvelope: Decodable {
     ///
     /// Every link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let links: [DeploymentLink];
 }
@@ -1565,7 +1565,7 @@ private struct DeploymentLinkListEnvelope: Decodable {
 ///
 /// Body of a link create or change.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentLinkEnvelope: Decodable {
     ///
@@ -1573,7 +1573,7 @@ private struct DeploymentLinkEnvelope: Decodable {
     ///
     /// The link as saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let link: DeploymentLink;
 }
@@ -1583,7 +1583,7 @@ private struct DeploymentLinkEnvelope: Decodable {
 ///
 /// Body of GET /__bsl/v2/trackers.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentTrackerListEnvelope: Decodable {
     ///
@@ -1591,7 +1591,7 @@ private struct DeploymentTrackerListEnvelope: Decodable {
     ///
     /// Every tracker, in firing order.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let trackers: [DeploymentTracker];
 }
@@ -1601,7 +1601,7 @@ private struct DeploymentTrackerListEnvelope: Decodable {
 ///
 /// Body of a tracker create or change.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentTrackerEnvelope: Decodable {
     ///
@@ -1609,7 +1609,7 @@ private struct DeploymentTrackerEnvelope: Decodable {
     ///
     /// The tracker as saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let tracker: DeploymentTracker;
 }
@@ -1619,7 +1619,7 @@ private struct DeploymentTrackerEnvelope: Decodable {
 ///
 /// Body of GET /__bsl/v2/tokens.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct DeploymentAccessTokenListEnvelope: Decodable {
     ///
@@ -1627,7 +1627,7 @@ private struct DeploymentAccessTokenListEnvelope: Decodable {
     ///
     /// Every active access token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let tokens: [DeploymentAccessToken];
 }
@@ -1637,7 +1637,7 @@ private struct DeploymentAccessTokenListEnvelope: Decodable {
 ///
 /// Body of a settings read or change.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct WorkerSettingsEnvelope: Decodable {
     ///
@@ -1645,7 +1645,7 @@ private struct WorkerSettingsEnvelope: Decodable {
     ///
     /// The fallback URL and root page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let settings: WorkerSettings;
 }

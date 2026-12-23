@@ -51,7 +51,7 @@ vi.mock('node:child_process', async (importOriginal) => {
  *
  * A D1 database to migrate, with made-up names and ids.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const database: Tests_Lib_Wrangler_Database = {
   binding: 'BSL_DB',
@@ -67,7 +67,7 @@ const database: Tests_Lib_Wrangler_Database = {
  *
  * @returns {Tests_Lib_Wrangler_SpawnEnv_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function spawnEnv(): Tests_Lib_Wrangler_SpawnEnv_Returns {
   const lastCall: Tests_Lib_Wrangler_SpawnEnv_LastCall = vi.mocked(spawnSync)['mock']['lastCall'];
@@ -92,7 +92,7 @@ function spawnEnv(): Tests_Lib_Wrangler_SpawnEnv_Returns {
  *
  * @returns {Tests_Lib_Wrangler_SpawnOptions_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function spawnOptions(): Tests_Lib_Wrangler_SpawnOptions_Returns {
   const lastCall: Tests_Lib_Wrangler_SpawnOptions_LastCall = vi.mocked(spawnSync)['mock']['lastCall'];
@@ -110,7 +110,7 @@ function spawnOptions(): Tests_Lib_Wrangler_SpawnOptions_Returns {
  * Wrangler gets the chosen folder's token in its own env only: the CLI's
  * process.env stays untouched and the token pepper never reaches Wrangler.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('Runner', () => {
   let originalToken: Tests_Lib_Wrangler_Runner_OriginalToken = undefined;

@@ -5,7 +5,7 @@ import type { getWorkerConfigChoices } from '../../../../cli/menu/interactive.js
 /**
  * Tests - CLI - Menu - Worker Folders Menu.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_TempRoot = string;
 
@@ -28,7 +28,7 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkDir = string;
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Adds The Worker Flag To Menu Deploy Hints.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_AddsTheWorkerFlagToMenuDeployHints_InfoSpy = MockInstance;
 
@@ -37,14 +37,14 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_AddsTheWorkerFlag
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Goes Back From The Worker Picker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_GoesBackFromTheWorkerPicker_AlphaConfig = string;
 
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Isolates Env Secrets Across Worker Switch.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_IsolatesEnvSecretsAcrossWorkerSwitch_AlphaConfig = string;
 
@@ -57,7 +57,7 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_IsolatesEnvSecret
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Worker Folders Menu - Leaves Every Old File At The Root When The Target Has A Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_RootXdgDir = string;
 
@@ -68,7 +68,7 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_LeavesEveryOldFil
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Lists Worker Choices With Names And The Current One.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_ListsWorkerChoicesWithNamesAndTheCurrentOne_AlphaConfig = string;
 
@@ -81,7 +81,7 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_ListsWorkerChoice
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Migrates Renames And Deletes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_MigratesRenamesAndDeletes_InfoSpy = MockInstance;
 
@@ -98,7 +98,7 @@ export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_MigratesRenamesAn
 /**
  * Tests - CLI - Menu - Worker Folders Menu - Switches And Creates.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Menu_WorkerFoldersMenu_WorkerFoldersMenu_SwitchesAndCreates_InfoSpy = MockInstance;
 

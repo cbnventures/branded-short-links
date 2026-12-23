@@ -31,7 +31,7 @@ import type {
  * Project-owned adapter around the Wrangler CLI. Deploys and D1 migrations go through
  * here, so the rest of the CLI never spawns Wrangler itself and tests replace one class.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export class Runner {
   /**
@@ -47,7 +47,7 @@ export class Runner {
    *
    * @returns {Lib_Wrangler_Runner_ApplyMigrations_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static applyMigrations(
     accountId: Lib_Wrangler_Runner_ApplyMigrations_AccountId,
@@ -115,7 +115,7 @@ export class Runner {
    *
    * @returns {Lib_Wrangler_Runner_Deploy_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static deploy(
     tomlPath: Lib_Wrangler_Runner_Deploy_TomlPath,
@@ -152,7 +152,7 @@ export class Runner {
    *
    * @returns {Lib_Wrangler_Runner_SpawnEnv_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   private static spawnEnv(token: Lib_Wrangler_Runner_SpawnEnv_Token, accountId?: Lib_Wrangler_Runner_SpawnEnv_AccountId): Lib_Wrangler_Runner_SpawnEnv_Returns {
     const env: Lib_Wrangler_Runner_SpawnEnv_Env = { ...process.env };

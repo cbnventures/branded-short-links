@@ -152,7 +152,7 @@ import type {
  * Each isolate saves a shortcode's last answer in the Cache API at most once an
  * hour, on its first redirect, so cache writes stay rare.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cachePutIntervalMs: Worker_DatabaseHandlers_CachePutIntervalMs = 3600000;
 
@@ -162,7 +162,7 @@ const cachePutIntervalMs: Worker_DatabaseHandlers_CachePutIntervalMs = 3600000;
  * Buffered clicks are written at most once per 20 seconds per isolate. A deferred
  * flush waits at most this long, inside Workers' 30-second waitUntil limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const clickFlushIntervalMs: Worker_DatabaseHandlers_ClickFlushIntervalMs = 20000;
 
@@ -172,7 +172,7 @@ const clickFlushIntervalMs: Worker_DatabaseHandlers_ClickFlushIntervalMs = 20000
  * Case-insensitive match for D1's daily-limit errors. After one, click counting
  * stops until 00:00 UTC so the remaining writes are left for edits.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const d1DailyLimitErrorRegex: Worker_DatabaseHandlers_D1DailyLimitErrorRegex = new RegExp(d1DailyLimitErrorPattern, 'i');
 
@@ -182,7 +182,7 @@ const d1DailyLimitErrorRegex: Worker_DatabaseHandlers_D1DailyLimitErrorRegex = n
  * Trackers and settings stay in isolate memory for up to a minute, so a tracker or
  * settings edit can take that long to apply. Links are never cached.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const snapshotTtlMs: Worker_DatabaseHandlers_SnapshotTtlMs = 60000;
 
@@ -196,7 +196,7 @@ const snapshotTtlMs: Worker_DatabaseHandlers_SnapshotTtlMs = 60000;
  *
  * @returns {Worker_DatabaseHandlers_NextUtcMidnight_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function nextUtcMidnight(now: Worker_DatabaseHandlers_NextUtcMidnight_Now): Worker_DatabaseHandlers_NextUtcMidnight_Returns {
   const date: Worker_DatabaseHandlers_NextUtcMidnight_Date = new Date(now);
@@ -214,7 +214,7 @@ function nextUtcMidnight(now: Worker_DatabaseHandlers_NextUtcMidnight_Now): Work
  *
  * @returns {Worker_DatabaseHandlers_IsDailyLimitError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDailyLimitError(message: Worker_DatabaseHandlers_IsDailyLimitError_Message): Worker_DatabaseHandlers_IsDailyLimitError_Returns {
   return d1DailyLimitErrorRegex.test(message);
@@ -233,7 +233,7 @@ function isDailyLimitError(message: Worker_DatabaseHandlers_IsDailyLimitError_Me
  *
  * @returns {Worker_DatabaseHandlers_NoteDatabaseError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function noteDatabaseError(state: Worker_DatabaseHandlers_NoteDatabaseError_State, event: Worker_DatabaseHandlers_NoteDatabaseError_Event, error: Worker_DatabaseHandlers_NoteDatabaseError_Error, now: Worker_DatabaseHandlers_NoteDatabaseError_Now): Worker_DatabaseHandlers_NoteDatabaseError_Returns {
   const message: Worker_DatabaseHandlers_NoteDatabaseError_Message = String(error);
@@ -264,7 +264,7 @@ function noteDatabaseError(state: Worker_DatabaseHandlers_NoteDatabaseError_Stat
  *
  * @returns {Worker_DatabaseHandlers_FlushClickBuffer_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function flushClickBuffer(state: Worker_DatabaseHandlers_FlushClickBuffer_State, contentDb: Worker_DatabaseHandlers_FlushClickBuffer_ContentDb, now: Worker_DatabaseHandlers_FlushClickBuffer_Now): Worker_DatabaseHandlers_FlushClickBuffer_Returns {
   const entries: Worker_DatabaseHandlers_FlushClickBuffer_Entries = Array.from(state['clickBuffer'].values());
@@ -296,7 +296,7 @@ async function flushClickBuffer(state: Worker_DatabaseHandlers_FlushClickBuffer_
  *
  * @returns {Worker_DatabaseHandlers_RecordClick_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function recordClick(state: Worker_DatabaseHandlers_RecordClick_State, contentDb: Worker_DatabaseHandlers_RecordClick_ContentDb, linkId: Worker_DatabaseHandlers_RecordClick_LinkId, now: Worker_DatabaseHandlers_RecordClick_Now, ctx: Worker_DatabaseHandlers_RecordClick_Ctx): Worker_DatabaseHandlers_RecordClick_Returns {
   if (now < state['clicksPausedUntil']) {
@@ -362,7 +362,7 @@ function recordClick(state: Worker_DatabaseHandlers_RecordClick_State, contentDb
  *
  * @returns {Worker_DatabaseHandlers_RememberRedirect_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function rememberRedirect(state: Worker_DatabaseHandlers_RememberRedirect_State, cache: Worker_DatabaseHandlers_RememberRedirect_Cache, baseDomain: Worker_DatabaseHandlers_RememberRedirect_BaseDomain, item: Worker_DatabaseHandlers_RememberRedirect_Item, now: Worker_DatabaseHandlers_RememberRedirect_Now, ctx: Worker_DatabaseHandlers_RememberRedirect_Ctx): Worker_DatabaseHandlers_RememberRedirect_Returns {
   if (cache === undefined) {
@@ -396,7 +396,7 @@ function rememberRedirect(state: Worker_DatabaseHandlers_RememberRedirect_State,
  *
  * @returns {Worker_DatabaseHandlers_ForgetRedirect_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function forgetRedirect(state: Worker_DatabaseHandlers_ForgetRedirect_State, cache: Worker_DatabaseHandlers_ForgetRedirect_Cache, baseDomain: Worker_DatabaseHandlers_ForgetRedirect_BaseDomain, shortcode: Worker_DatabaseHandlers_ForgetRedirect_Shortcode, ctx: Worker_DatabaseHandlers_ForgetRedirect_Ctx): Worker_DatabaseHandlers_ForgetRedirect_Returns {
   if (cache === undefined) {
@@ -423,7 +423,7 @@ function forgetRedirect(state: Worker_DatabaseHandlers_ForgetRedirect_State, cac
  *
  * @returns {Worker_DatabaseHandlers_LoadSnapshot_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function loadSnapshot(state: Worker_DatabaseHandlers_LoadSnapshot_State, contentDb: Worker_DatabaseHandlers_LoadSnapshot_ContentDb, workerName: Worker_DatabaseHandlers_LoadSnapshot_WorkerName, now: Worker_DatabaseHandlers_LoadSnapshot_Now): Worker_DatabaseHandlers_LoadSnapshot_Returns {
   if (state['snapshot'] !== undefined && now - state['snapshotLoadedAt'] < snapshotTtlMs) {
@@ -461,7 +461,7 @@ async function loadSnapshot(state: Worker_DatabaseHandlers_LoadSnapshot_State, c
  *
  * @returns {Worker_DatabaseHandlers_SyntheticConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function syntheticConfig(config: Worker_DatabaseHandlers_SyntheticConfig_Config, snapshot: Worker_DatabaseHandlers_SyntheticConfig_Snapshot, item: Worker_DatabaseHandlers_SyntheticConfig_Item, notifiers: Worker_DatabaseHandlers_SyntheticConfig_Notifiers): Worker_DatabaseHandlers_SyntheticConfig_Returns {
   return {
@@ -491,7 +491,7 @@ function syntheticConfig(config: Worker_DatabaseHandlers_SyntheticConfig_Config,
  *
  * @returns {Worker_DatabaseHandlers_HandleDatabaseRequest_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleDatabaseRequest(request: Worker_DatabaseHandlers_HandleDatabaseRequest_Request, config: Worker_DatabaseHandlers_HandleDatabaseRequest_Config, env: Worker_DatabaseHandlers_HandleDatabaseRequest_Env, state: Worker_DatabaseHandlers_HandleDatabaseRequest_State, ctx: Worker_DatabaseHandlers_HandleDatabaseRequest_Ctx, emailBinding?: Worker_DatabaseHandlers_HandleDatabaseRequest_EmailBinding): Worker_DatabaseHandlers_HandleDatabaseRequest_Returns {
   const now: Worker_DatabaseHandlers_HandleDatabaseRequest_Now = Date.now();
@@ -655,7 +655,7 @@ async function handleDatabaseRequest(request: Worker_DatabaseHandlers_HandleData
  *
  * @returns {Worker_DatabaseHandlers_InvalidConfigurationResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function invalidConfigurationResponse(request: Worker_DatabaseHandlers_InvalidConfigurationResponse_Request, notifiers: Worker_DatabaseHandlers_InvalidConfigurationResponse_Notifiers, error: Worker_DatabaseHandlers_InvalidConfigurationResponse_Error, ctx: Worker_DatabaseHandlers_InvalidConfigurationResponse_Ctx, emailBinding?: Worker_DatabaseHandlers_InvalidConfigurationResponse_EmailBinding): Worker_DatabaseHandlers_InvalidConfigurationResponse_Returns {
   const requestUrl: Worker_DatabaseHandlers_InvalidConfigurationResponse_RequestUrl = new URL(request['url']);
@@ -685,7 +685,7 @@ function invalidConfigurationResponse(request: Worker_DatabaseHandlers_InvalidCo
  *
  * @returns {Worker_DatabaseHandlers_ResolveAppBindings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resolveAppBindings(env: Worker_DatabaseHandlers_ResolveAppBindings_Env): Worker_DatabaseHandlers_ResolveAppBindings_Returns {
   if (
@@ -714,7 +714,7 @@ function resolveAppBindings(env: Worker_DatabaseHandlers_ResolveAppBindings_Env)
  *
  * @returns {Worker_DatabaseHandlers_ResolveSessionBindings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resolveSessionBindings(env: Worker_DatabaseHandlers_ResolveSessionBindings_Env): Worker_DatabaseHandlers_ResolveSessionBindings_Returns {
   if (
@@ -743,7 +743,7 @@ function resolveSessionBindings(env: Worker_DatabaseHandlers_ResolveSessionBindi
  *
  * @returns {Worker_DatabaseHandlers_ReportPrune_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function reportPrune(role: Worker_DatabaseHandlers_ReportPrune_Role, prunePromise: Worker_DatabaseHandlers_ReportPrune_PrunePromise): Worker_DatabaseHandlers_ReportPrune_Returns {
   try {
@@ -777,7 +777,7 @@ async function reportPrune(role: Worker_DatabaseHandlers_ReportPrune_Role, prune
  *
  * @returns {Worker_DatabaseHandlers_CreateDatabaseWorker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createDatabaseWorker(rawConfig: Worker_DatabaseHandlers_CreateDatabaseWorker_RawConfig, configErrorNotifiers: Worker_DatabaseHandlers_CreateDatabaseWorker_ConfigErrorNotifiers): Worker_DatabaseHandlers_CreateDatabaseWorker_Returns {
   const result: Worker_DatabaseHandlers_CreateDatabaseWorker_Result = databaseConfigSchema.safeParse(rawConfig);

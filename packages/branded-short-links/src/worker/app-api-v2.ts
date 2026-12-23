@@ -45,7 +45,7 @@ import type {
  *
  * @returns {Worker_AppApiV2_HandleConfigAppApiV2_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleConfigAppApiV2(request: Worker_AppApiV2_HandleConfigAppApiV2_Request, config: Worker_AppApiV2_HandleConfigAppApiV2_Config, route: Worker_AppApiV2_HandleConfigAppApiV2_Route, ctx: Worker_AppApiV2_HandleConfigAppApiV2_Ctx, emailBinding?: Worker_AppApiV2_HandleConfigAppApiV2_EmailBinding, signInRateLimit?: Worker_AppApiV2_HandleConfigAppApiV2_SignInRateLimit, tokenPepper?: Worker_AppApiV2_HandleConfigAppApiV2_TokenPepper): Worker_AppApiV2_HandleConfigAppApiV2_Returns {
   const now: Worker_AppApiV2_HandleConfigAppApiV2_Now = Date.now();

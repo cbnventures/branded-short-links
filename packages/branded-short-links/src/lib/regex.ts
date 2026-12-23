@@ -14,7 +14,7 @@ const envLinePattern = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
  * Splits a .env file into lines on LF or CRLF, as Nova's Bootstrap.loadEnv does,
  * so both read the same lines.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const envFileLineBreakPattern = /\r?\n/;
 
@@ -24,7 +24,7 @@ const envFileLineBreakPattern = /\r?\n/;
  * Matches Node.js settings such as NODE_OPTIONS, which a worker .env is not
  * allowed to set.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const nodeEnvKeyPattern = /^NODE_/;
 
@@ -35,7 +35,7 @@ const nodeEnvKeyPattern = /^NODE_/;
  * ".config.json.<12 hex>.tmp", ".env.<12 hex>.tmp", and the older ".config.<12 hex>.tmp".
  * Only these are removed when cleaning up after an interrupted write.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const atomicWriteTempFilePattern = /^\.(?:config\.json|config|env)\.[0-9a-f]{12}\.tmp$/;
 
@@ -86,7 +86,7 @@ const trailingSlashPattern = /\/$/;
  * Matches /__bsl and every path below it, so the whole prefix stays reserved for the
  * app API. Callers add the case-insensitive flag, since matching ignores case.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const reservedAppPathPattern = /^\/__bsl(?:\/|$)/;
 
@@ -96,7 +96,7 @@ const reservedAppPathPattern = /^\/__bsl(?:\/|$)/;
  * Matches both documented wordings of D1's daily row read or write limit error, and
  * nothing broader. Callers add the case-insensitive flag before matching.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const d1DailyLimitErrorPattern = /daily d1 free tier row (?:read|write) limit|d1['’]s free tier daily row (?:read|write) limit/;
 
@@ -107,7 +107,7 @@ const d1DailyLimitErrorPattern = /daily d1 free tier row (?:read|write) limit|d1
  * key_hint), read or written, so the CLI can say the database needs bsl deploy. Callers
  * lowercase the message before matching.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const authUpdateErrorPattern = /no such column: (?:kind|key_hint)\b|has no column named (?:kind|key_hint)\b/;
 
@@ -117,7 +117,7 @@ const authUpdateErrorPattern = /no such column: (?:kind|key_hint)\b|has no colum
  * Matches Cloudflare's refusal to create a D1 database because the account has
  * reached its database limit. Callers match it against lowercased text.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const d1DatabaseLimitErrorPattern = /maximum number of (?:d1 )?databases|database limit/;
 
@@ -127,7 +127,7 @@ const d1DatabaseLimitErrorPattern = /maximum number of (?:d1 )?databases|databas
  * Matches how a replaced access key's hash is kept in config.json: sha256: for a
  * short key replaced on deploy, hmac: for a key that came from D1.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const replacedKeyHashPattern = /^(?:sha256|hmac):[0-9a-f]{64}$/;
 
@@ -137,7 +137,7 @@ const replacedKeyHashPattern = /^(?:sha256|hmac):[0-9a-f]{64}$/;
  * Matches a calendar date written as YYYY-MM-DD, the form used for UTC days in
  * config.json and the databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const utcDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -147,7 +147,7 @@ const utcDatePattern = /^\d{4}-\d{2}-\d{2}$/;
  * Matches every character a token name can't use, so a computer's host name can
  * become the default name for a new Admin token. Callers add the global flag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const hostNameInvalidCharacterPattern = /[^a-z0-9._-]/;
 
@@ -157,7 +157,7 @@ const hostNameInvalidCharacterPattern = /[^a-z0-9._-]/;
  * Matches the periods, underscores, and hyphens at the start of a name, which a
  * token name can't begin with.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const leadingNamePunctuationPattern = /^[._-]+/;
 
@@ -168,7 +168,7 @@ const leadingNamePunctuationPattern = /^[._-]+/;
  * a Mac, which a token named after the computer leaves out. Callers add the
  * case-insensitive flag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const localNetworkSuffixPattern = /\.(?:localdomain|local|lan|home)$/;
 
@@ -178,7 +178,7 @@ const localNetworkSuffixPattern = /\.(?:localdomain|local|lan|home)$/;
  * Matches one character a terminal draws two columns wide (East Asian wide and
  * full-width characters, and emoji). A source string, because it needs the unicode flag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const wideCharacterPattern = '^(?:[\\u{1100}-\\u{115F}\\u{2E80}-\\u{303E}\\u{3041}-\\u{33FF}\\u{3400}-\\u{4DBF}\\u{4E00}-\\u{9FFF}\\u{A000}-\\u{A4CF}\\u{AC00}-\\u{D7A3}\\u{F900}-\\u{FAFF}\\u{FE30}-\\u{FE4F}\\u{FF00}-\\u{FF60}\\u{FFE0}-\\u{FFE6}\\u{20000}-\\u{3FFFD}]|\\p{Emoji_Presentation})$';
 
@@ -188,7 +188,7 @@ const wideCharacterPattern = '^(?:[\\u{1100}-\\u{115F}\\u{2E80}-\\u{303E}\\u{304
  * Matches one character a terminal draws with no width of its own (combining marks,
  * joiners, and variation selectors). A source string, because it needs the unicode flag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const zeroWidthCharacterPattern = '^[\\p{Mn}\\p{Me}\\p{Cf}]$';
 
@@ -208,7 +208,7 @@ const workerNamePattern = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
  * A Cloudflare account ID: 32 hex characters. CLOUDFLARE_ACCOUNT_ID is checked against
  * it before the CLI compares it with the accounts the token reaches.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const cloudflareAccountIdPattern = /^[0-9a-fA-F]{32}$/;
 
@@ -218,7 +218,7 @@ const cloudflareAccountIdPattern = /^[0-9a-fA-F]{32}$/;
  * Matches one control character, removed from outside text such as Cloudflare account
  * names and token names before the terminal shows it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const controlCharacterPattern = /[\u0000-\u001f\u007f-\u009f]/;
 
@@ -228,7 +228,7 @@ const controlCharacterPattern = /[\u0000-\u001f\u007f-\u009f]/;
  * Matches one DNS label, the shape a workers.dev subdomain must have before it goes
  * into a URL or a message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const dnsLabelPattern = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
 
@@ -288,7 +288,7 @@ const randomAccessKeyPattern = /^bsl_[A-Za-z0-9_-]{43}$/;
  * Matches the stored last 4 characters of a bsl_ key, so a value that isn't one is
  * never printed from the auth database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const keyHintPattern = /^[A-Za-z0-9_-]{4}$/;
 
@@ -358,7 +358,7 @@ const htmlSingleQuotePattern = /'/;
  * Matches the characters a link, tracker, or token ID can hold in a v2 app API
  * path. Anything else in an ID position is an unknown route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const apiRouteIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -368,7 +368,7 @@ const apiRouteIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
  * Matches a row ID or ETag the Worker issues: 26 lowercase base32 characters,
  * which is 130 random bits.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const randomIdPattern = /^[a-z2-7]{26}$/;
 
@@ -378,7 +378,7 @@ const randomIdPattern = /^[a-z2-7]{26}$/;
  * Matches the W/ prefix of a weak ETag in an If-Match header, which the Worker
  * ignores because its ETags are opaque random values.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const weakEtagPrefixPattern = /^W\//;
 
@@ -388,7 +388,7 @@ const weakEtagPrefixPattern = /^W\//;
  * Matches a value wrapped in double quotes, capturing what is inside, as an ETag
  * in an If-Match header is sent.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const quotedValuePattern = /^"(.*)"$/;
 

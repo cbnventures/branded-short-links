@@ -169,7 +169,7 @@ const configPath: Tests_Cli_Menu_Database_ConfigPath = join(tmpdir(), `branded-s
  *
  * @returns {Tests_Cli_Menu_Database_WriteConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeConfig(mode: Tests_Cli_Menu_Database_WriteConfig_Mode): Tests_Cli_Menu_Database_WriteConfig_Returns {
   const settings: Tests_Cli_Menu_Database_WriteConfig_Settings = {
@@ -211,7 +211,7 @@ function writeConfig(mode: Tests_Cli_Menu_Database_WriteConfig_Mode): Tests_Cli_
  *
  * @returns {Tests_Cli_Menu_Database_PromptTitles_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function promptTitles(index: Tests_Cli_Menu_Database_PromptTitles_Index): Tests_Cli_Menu_Database_PromptTitles_Returns {
   const question: Tests_Cli_Menu_Database_PromptTitles_Question = Object(Reflect.get(vi.mocked(prompts).mock.calls[index] ?? [], 0));

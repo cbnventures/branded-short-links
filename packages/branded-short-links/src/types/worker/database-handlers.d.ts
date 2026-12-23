@@ -21,7 +21,7 @@ import type { Worker_ApiV2_MatchV2Route_Returns_Value } from './api-v2.d.ts';
 /**
  * Worker - Database Handlers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_CachePutIntervalMs = number;
 
@@ -34,7 +34,7 @@ export type Worker_DatabaseHandlers_SnapshotTtlMs = number;
 /**
  * Worker - Database Handlers - Create Database Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_CreateDatabaseWorker_RawConfig = unknown;
 
@@ -72,7 +72,7 @@ export type Worker_DatabaseHandlers_CreateDatabaseWorker_State = Shared_D1Isolat
 /**
  * Worker - Database Handlers - Create Database Worker - Fetch.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_CreateDatabaseWorker_Fetch_Request = Request;
 
@@ -85,7 +85,7 @@ export type Worker_DatabaseHandlers_CreateDatabaseWorker_Fetch_Returns = Promise
 /**
  * Worker - Database Handlers - Create Database Worker - Scheduled.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_CreateDatabaseWorker_Scheduled_Controller = ScheduledController;
 
@@ -100,7 +100,7 @@ export type Worker_DatabaseHandlers_CreateDatabaseWorker_Scheduled_WorkerName = 
 /**
  * Worker - Database Handlers - Flush Click Buffer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_FlushClickBuffer_State = Shared_D1IsolateState;
 
@@ -115,7 +115,7 @@ export type Worker_DatabaseHandlers_FlushClickBuffer_Entries = Shared_D1ClickEnt
 /**
  * Worker - Database Handlers - Forget Redirect.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_ForgetRedirect_State = Shared_D1IsolateState;
 
@@ -132,7 +132,7 @@ export type Worker_DatabaseHandlers_ForgetRedirect_Returns = void;
 /**
  * Worker - Database Handlers - Handle Database Request.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_HandleDatabaseRequest_Request = Request;
 
@@ -187,7 +187,7 @@ export type Worker_DatabaseHandlers_HandleDatabaseRequest_Response = Response;
 /**
  * Worker - Database Handlers - Invalid Configuration Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_InvalidConfigurationResponse_Request = Request;
 
@@ -208,7 +208,7 @@ export type Worker_DatabaseHandlers_InvalidConfigurationResponse_NotificationPro
 /**
  * Worker - Database Handlers - Is Daily Limit Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_IsDailyLimitError_Message = string;
 
@@ -217,7 +217,7 @@ export type Worker_DatabaseHandlers_IsDailyLimitError_Returns = boolean;
 /**
  * Worker - Database Handlers - Load Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_LoadSnapshot_State = Shared_D1IsolateState;
 
@@ -236,7 +236,7 @@ export type Worker_DatabaseHandlers_LoadSnapshot_Snapshot = Shared_D1RedirectSet
 /**
  * Worker - Database Handlers - Next Utc Midnight.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_NextUtcMidnight_Now = number;
 
@@ -247,7 +247,7 @@ export type Worker_DatabaseHandlers_NextUtcMidnight_Date = Date;
 /**
  * Worker - Database Handlers - Note Database Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_NoteDatabaseError_State = Shared_D1IsolateState;
 
@@ -264,7 +264,7 @@ export type Worker_DatabaseHandlers_NoteDatabaseError_Message = string;
 /**
  * Worker - Database Handlers - Record Click.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_RecordClick_State = Shared_D1IsolateState;
 
@@ -293,7 +293,7 @@ export type Worker_DatabaseHandlers_RecordClick_DeferredFlushPromise = Promise<v
 /**
  * Worker - Database Handlers - Remember Redirect.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_RememberRedirect_State = Shared_D1IsolateState;
 
@@ -314,7 +314,7 @@ export type Worker_DatabaseHandlers_RememberRedirect_LastPutAt = number | undefi
 /**
  * Worker - Database Handlers - Report Prune.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_ReportPrune_Role = 'auth' | 'content';
 
@@ -327,7 +327,7 @@ export type Worker_DatabaseHandlers_ReportPrune_Owned = boolean;
 /**
  * Worker - Database Handlers - Resolve App Bindings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_ResolveAppBindings_Env = Shared_D1WorkerEnv<D1Database, SendEmail>;
 
@@ -336,7 +336,7 @@ export type Worker_DatabaseHandlers_ResolveAppBindings_Returns = Shared_D1Bindin
 /**
  * Worker - Database Handlers - Resolve Session Bindings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_ResolveSessionBindings_Env = Shared_D1WorkerEnv<D1Database, SendEmail>;
 
@@ -345,7 +345,7 @@ export type Worker_DatabaseHandlers_ResolveSessionBindings_Returns = Shared_D1Se
 /**
  * Worker - Database Handlers - Synthetic Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseHandlers_SyntheticConfig_Config = Lib_Schema_DatabaseConfig;
 

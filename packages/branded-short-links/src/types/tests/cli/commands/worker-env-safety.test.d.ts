@@ -8,7 +8,7 @@ import type { Shared_WorkerFolderMigration } from '../../../shared.d.ts';
 /**
  * Tests - CLI - Commands - Worker Env Safety.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_FixedRandomHex = string;
 
@@ -25,7 +25,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_XdgDir = string;
 /**
  * Tests - CLI - Commands - Worker Env Safety - Entry Exists.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Path = string;
 
@@ -34,7 +34,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Returns = boolean;
 /**
  * Tests - CLI - Commands - Worker Env Safety - Folder Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Path = string;
 
@@ -45,7 +45,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Stats = Stats;
 /**
  * Tests - CLI - Commands - Worker Env Safety - Make Old.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_MakeOld_Path = string;
 
@@ -56,21 +56,21 @@ export type Tests_Cli_Commands_WorkerEnvSafety_MakeOld_OldTime = Date;
 /**
  * Tests - CLI - Commands - Worker Env Safety - Node Crypto.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_NodeCrypto_Actual = typeof NodeCryptoModule;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Pin Random Bytes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_PinRandomBytes_Returns = void;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Counts A Dangling Symlink As A Taken Migrate Target Entry.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_CountsADanglingSymlinkAsATakenMigrateTargetEntry_RootDir = string;
 
@@ -81,28 +81,28 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_CountsADanglingSy
 /**
  * Tests - CLI - Commands - Worker Env Safety - Creates New Worker Folders Private.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_CreatesNewWorkerFoldersPrivate_ConfigPath = string;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Creates The First Run Default Folder Private.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_CreatesTheFirstRunDefaultFolderPrivate_ConfigPath = string;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Creates The Migrate Target Private.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_CreatesTheMigrateTargetPrivate_RootDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Keeps Old Look Alike Temp Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_KeepsOldLookAlikeTempNames_ConfigPath = string;
 
@@ -113,21 +113,21 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_KeepsOldLookAlike
 /**
  * Tests - CLI - Commands - Worker Env Safety - Leaves An Existing Config Root Mode Alone On A Cwd Config Search.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_LeavesAnExistingConfigRootModeAloneOnACwdConfigSearch_RootDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Makes A Config Root Created By A Cwd Config Search Private.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_MakesAConfigRootCreatedByACwdConfigSearchPrivate_RootDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Env Safety - Never Follows Or Removes A Symlink Named Like A Temp File.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_NeverFollowsOrRemovesASymlinkNamedLikeATempFile_Dir = string;
 
@@ -138,7 +138,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_NeverFollowsOrRem
 /**
  * Tests - CLI - Commands - Worker Env Safety - Never Writes An Env Temp File Through A Planted Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_NeverWritesAnEnvTempFileThroughAPlantedLink_Dir = string;
 
@@ -147,7 +147,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_NeverWritesAnEnvT
 /**
  * Tests - CLI - Commands - Worker Env Safety - Reads A Value The Way Bootstrap Load Env Does.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_ReadsAValueTheWayBootstrapLoadEnvDoes_Dir = string;
 
@@ -158,7 +158,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_ReadsAValueTheWay
 /**
  * Tests - CLI - Commands - Worker Env Safety - Reports A Node Key Whose Value Matches The Shell.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_ReportsANodeKeyWhoseValueMatchesTheShell_Dir = string;
 
@@ -169,7 +169,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_ReportsANodeKeyWh
 /**
  * Tests - CLI - Commands - Worker Env Safety - Skips Node Keys In A Profile Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SkipsNodeKeysInAProfileEnv_Dir = string;
 
@@ -182,7 +182,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SkipsNodeKeysInAP
 /**
  * Tests - CLI - Commands - Worker Env Safety - Skips Node Keys In A Worker Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SkipsNodeKeysInAWorkerEnv_Dir = string;
 
@@ -195,7 +195,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SkipsNodeKeysInAW
 /**
  * Tests - CLI - Commands - Worker Env Safety - Sweeps Stale Temp Files.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SweepsStaleTempFiles_ConfigPath = string;
 
@@ -208,7 +208,7 @@ export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_SweepsStaleTempFi
 /**
  * Tests - CLI - Commands - Worker Env Safety - Writes Config Json Temp Files Under The Canonical Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerEnvSafety_WorkerEnvSafety_WritesConfigJsonTempFilesUnderTheCanonicalName_ConfigPath = string;
 

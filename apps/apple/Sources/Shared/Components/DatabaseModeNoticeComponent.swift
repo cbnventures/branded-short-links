@@ -6,7 +6,7 @@ import SwiftUI;
 /// Draws a Database-mode card, or the Config-mode card once editing is
 /// unlocked, and runs its buttons through the window's link editing router.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DatabaseModeNoticeView: View {
     ///
@@ -14,7 +14,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// Card to draw.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let notice: DatabaseModeNotice;
 
@@ -24,7 +24,7 @@ internal struct DatabaseModeNoticeView: View {
     /// Title for the key-changed action button, such as "Scan QR Code" on
     /// iPhone and iPad or "Paste Link" on macOS.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let rescanButtonTitle: LocalizedStringKey?;
 
@@ -33,7 +33,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// Whether the current device can run the re-scan flow.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isRescanAvailable: Bool;
 
@@ -44,7 +44,7 @@ internal struct DatabaseModeNoticeView: View {
     /// where the card is the only place that shows the command once
     /// editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isConfigModeDismissible: Bool = true;
 
@@ -53,7 +53,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// The window's router, which opens the unlock sheet or the re-scan.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 
@@ -62,7 +62,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// Remembers that "Edit in the App" was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
 
@@ -71,7 +71,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// Remembers that "Editing Needs Database Mode" was dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @AppStorage(DatabaseModeNotice.configModeDismissedKey) private var isConfigModeDismissed: Bool = false;
 
@@ -80,7 +80,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// The card for the notice.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         switch self.notice {
@@ -123,7 +123,7 @@ internal struct DatabaseModeNoticeView: View {
     /// Hides "Editing Needs Database Mode" for good, or nil when it can't be
     /// dismissed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var configModeDismissAction: (() -> Void)? {
         guard self.isConfigModeDismissible else {
@@ -142,7 +142,7 @@ internal struct DatabaseModeNoticeView: View {
     ///
     /// Starts the re-scan, or nil when the device can't.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var rescanAction: (() -> Void)? {
         guard let router = self.router, self.isRescanAvailable else {

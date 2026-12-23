@@ -466,7 +466,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      * Memory App Settings Storage - Is Edit In App Dismissed.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var isEditInAppDismissed: Boolean = false
 
@@ -474,7 +474,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      * Memory App Settings Storage - Is Config Mode Dismissed.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var isConfigModeDismissed: Boolean = false
 
@@ -535,7 +535,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadEditInAppDismissed(): Boolean {
         return this.isEditInAppDismissed
@@ -546,7 +546,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         this.isEditInAppDismissed = isDismissed
@@ -557,7 +557,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadConfigModeDismissed(): Boolean {
         return this.isConfigModeDismissed
@@ -568,7 +568,7 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveConfigModeDismissed(isDismissed: Boolean) {
         this.isConfigModeDismissed = isDismissed

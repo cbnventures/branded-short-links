@@ -47,7 +47,7 @@ import java.util.Date
  * @param onOpenWorkerDetails - On open worker details.
  * @param onRemoveWorker - On remove worker, called after the person confirms.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,7 +164,7 @@ public fun WorkerScreen(
  * @returns The summary.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun linkSummary(linkCount: Int, lastRefreshMillis: Long?): String {

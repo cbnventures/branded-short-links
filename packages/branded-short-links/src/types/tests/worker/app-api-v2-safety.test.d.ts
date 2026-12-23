@@ -7,7 +7,7 @@ import type { Tests_Worker_LocalD1_CreateDatabaseHarness_Notifiers, Tests_Worker
 /**
  * Tests - Worker - App API V2 Safety.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_ViewerKey = string;
 
@@ -18,7 +18,7 @@ export type Tests_Worker_AppApiV2Safety_AdminKey = string;
 /**
  * Tests - Worker - App API V2 Safety - Config Request.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_ConfigRequest_Worker = Worker_Index_CreateWorker_Returns & {};
 
@@ -35,14 +35,14 @@ export type Tests_Worker_AppApiV2Safety_ConfigRequest_Returns = Promise<Response
 /**
  * Tests - Worker - App API V2 Safety - Never Settles.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_NeverSettles_Returns = Promise<unknown>;
 
 /**
  * Tests - Worker - App API V2 Safety - Request From.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_RequestFrom_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -59,7 +59,7 @@ export type Tests_Worker_AppApiV2Safety_RequestFrom_Returns = Promise<Response>;
 /**
  * Tests - Worker - App API V2 Safety - Seed Harness.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_SeedHarness_Notifiers = Tests_Worker_LocalD1_CreateDatabaseHarness_Notifiers & {};
 
@@ -70,7 +70,7 @@ export type Tests_Worker_AppApiV2Safety_SeedHarness_Harness = Tests_Worker_Local
 /**
  * Tests - Worker - App API V2 Safety - Signed In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_SignedIn_Name = string;
 
@@ -91,7 +91,7 @@ export type Tests_Worker_AppApiV2Safety_SignedIn_Init = RequestInit;
 /**
  * Tests - Worker - App API V2 Safety - V2 Etags Across Restores - Answers412 To An Etag From Before A Restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_Answers412ToAnEtagFromBeforeARestore_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -112,7 +112,7 @@ export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_Answers412ToAnEtag
 /**
  * Tests - Worker - App API V2 Safety - V2 Etags Across Restores - Answers412 To A Weak Etag.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_Answers412ToAWeakEtag_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -121,7 +121,7 @@ export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_Answers412ToAWeakE
 /**
  * Tests - Worker - App API V2 Safety - V2 Etags Across Restores - Requires If Match To Delete A Link Or Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_RequiresIfMatchToDeleteALinkOrTracker_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -136,7 +136,7 @@ export type Tests_Worker_AppApiV2Safety_V2EtagsAcrossRestores_RequiresIfMatchToD
 /**
  * Tests - Worker - App API V2 Safety - V2 Restore Barrier - Pauses Content Writes Before Reading The Content Schema.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2RestoreBarrier_PausesContentWritesBeforeReadingTheContentSchema_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -149,7 +149,7 @@ export type Tests_Worker_AppApiV2Safety_V2RestoreBarrier_PausesContentWritesBefo
 /**
  * Tests - Worker - App API V2 Safety - V2 Session Probe - Answers The Fallback Url From The Settings Already In Memory.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheFallbackUrlFromTheSettingsAlreadyInMemory_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -168,7 +168,7 @@ export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheFallbackUrlFrom
 /**
  * Tests - Worker - App API V2 Safety - V2 Session Probe - Answers The Session Without The Content Database Binding.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheSessionWithoutTheContentDatabaseBinding_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -195,7 +195,7 @@ export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheSessionWithoutT
 /**
  * Tests - Worker - App API V2 Safety - V2 Session Probe - Answers The Session Without Waiting For A Slow Content Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheSessionWithoutWaitingForASlowContentDatabase_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -206,7 +206,7 @@ export type Tests_Worker_AppApiV2Safety_V2SessionProbe_AnswersTheSessionWithoutW
 /**
  * Tests - Worker - App API V2 Safety - V2 Sign In Bookkeeping - Answers The Session Without The Content Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SignInBookkeeping_AnswersTheSessionWithoutTheContentDatabase_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -217,7 +217,7 @@ export type Tests_Worker_AppApiV2Safety_V2SignInBookkeeping_AnswersTheSessionWit
 /**
  * Tests - Worker - App API V2 Safety - V2 Sign In Bookkeeping - Marks A Token Used Only After Its Role Is Allowed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SignInBookkeeping_MarksATokenUsedOnlyAfterItsRoleIsAllowed_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -232,7 +232,7 @@ export type Tests_Worker_AppApiV2Safety_V2SignInBookkeeping_MarksATokenUsedOnlyA
 /**
  * Tests - Worker - App API V2 Safety - V2 Sign In Rate Limit - Keeps The Isolate Block List Bounded.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_KeepsTheIsolateBlockListBounded_SignInRateLimit = Shared_D1SignInRateLimit;
 
@@ -241,7 +241,7 @@ export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_KeepsTheIsolateBlockLi
 /**
  * Tests - Worker - App API V2 Safety - V2 Sign In Rate Limit - Lets A Correct Key In From A Blocked Address.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_LetsACorrectKeyInFromABlockedAddress_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -262,7 +262,7 @@ export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_LetsACorrectKeyInFromA
 /**
  * Tests - Worker - App API V2 Safety - V2 Sign In Rate Limit - Lets A Correct Key In From A Blocked Address In Config Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_LetsACorrectKeyInFromABlockedAddressInConfigMode_Limit = Mock<Tests_Worker_AppApiV2Safety_V2SignInRateLimit_LetsACorrectKeyInFromABlockedAddressInConfigMode_LimitProcedure>;
 
@@ -275,7 +275,7 @@ export type Tests_Worker_AppApiV2Safety_V2SignInRateLimit_LetsACorrectKeyInFromA
 /**
  * Tests - Worker - App API V2 Safety - V2 Token Changes - Refuses Token Changes Made With An Old Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2TokenChanges_RefusesTokenChangesMadeWithAnOldPepper_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -290,7 +290,7 @@ export type Tests_Worker_AppApiV2Safety_V2TokenChanges_RefusesTokenChangesMadeWi
 /**
  * Tests - Worker - App API V2 Safety - V2 Token Changes - Refuses Token Changes While A Cli Command Holds The Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2TokenChanges_RefusesTokenChangesWhileACliCommandHoldsTheLock_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -309,7 +309,7 @@ export type Tests_Worker_AppApiV2Safety_V2TokenChanges_RefusesTokenChangesWhileA
 /**
  * Tests - Worker - App API V2 Safety - V2 Token Changes - Sends Token Created With The Name And Role But Never The Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2TokenChanges_SendsTokenCreatedWithTheNameAndRoleButNeverTheKey_MockFetchFn = ReturnType<typeof vi.fn>;
 
@@ -324,7 +324,7 @@ export type Tests_Worker_AppApiV2Safety_V2TokenChanges_SendsTokenCreatedWithTheN
 /**
  * Tests - Worker - App API V2 Safety - V2 Tracker Answers - Answers Only The Known Fields Of Every Tracker Type.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2TrackerAnswers_AnswersOnlyTheKnownFieldsOfEveryTrackerType_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -337,7 +337,7 @@ export type Tests_Worker_AppApiV2Safety_V2TrackerAnswers_AnswersOnlyTheKnownFiel
 /**
  * Tests - Worker - App API V2 Safety - V2 Tracker Answers - Never Answers A Url Path That Holds A Credential.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Safety_V2TrackerAnswers_NeverAnswersAUrlPathThatHoldsACredential_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 

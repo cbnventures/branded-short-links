@@ -76,7 +76,7 @@ import type {
  * Data centers pick up a new Worker secret gradually, so the new Admin token is checked
  * again after each of these waits, about one minute in total.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const backoffWaits: Cli_Commands_DatabasePepper_BackoffWaits = [
   2000,
@@ -97,7 +97,7 @@ const backoffWaits: Cli_Commands_DatabasePepper_BackoffWaits = [
  *
  * @returns {Cli_Commands_DatabasePepper_RotateDatabasePepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function rotateDatabasePepper(configPath: Cli_Commands_DatabasePepper_RotateDatabasePepper_ConfigPath): Cli_Commands_DatabasePepper_RotateDatabasePepper_Returns {
   if (isInteractiveTerminal() === false) {
@@ -309,7 +309,7 @@ async function rotateDatabasePepper(configPath: Cli_Commands_DatabasePepper_Rota
  *
  * @returns {Cli_Commands_DatabasePepper_CheckNewAdmin_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function checkNewAdmin(host: Cli_Commands_DatabasePepper_CheckNewAdmin_Host, name: Cli_Commands_DatabasePepper_CheckNewAdmin_Name, key: Cli_Commands_DatabasePepper_CheckNewAdmin_Key, attempt: Cli_Commands_DatabasePepper_CheckNewAdmin_Attempt): Cli_Commands_DatabasePepper_CheckNewAdmin_Returns {
   if (await WorkerSessionClient.checkAdminSession(host, name, key) === true) {

@@ -51,7 +51,7 @@ public class DeploymentLinkTest {
      * Search matches a pasted short link with its scheme, ignoring case,
      * but not a short link on another path.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun matchesFullShortLink() {
@@ -73,7 +73,7 @@ public class DeploymentLinkTest {
      * Search matches the short link without its scheme, the way rows show
      * it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun matchesShortLinkHostAndPath() {

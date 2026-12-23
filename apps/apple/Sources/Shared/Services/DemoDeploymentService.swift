@@ -51,7 +51,7 @@ internal enum DemoDeploymentService {
     ///
     /// - Returns: The response.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func response(links: [DeploymentLink]) -> DeploymentLinksResponse {
         let deployment = DeploymentSummary(

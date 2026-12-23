@@ -6,7 +6,7 @@ import Foundation;
 /// How the Worker answers a tracker field: in full, or only as set or not
 /// set because it can hold a secret.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum TrackerFieldKind: Equatable, Sendable {
     ///
@@ -14,7 +14,7 @@ internal enum TrackerFieldKind: Equatable, Sendable {
     ///
     /// Sent back in full, such as a measurement ID.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case plain;
 
@@ -24,7 +24,7 @@ internal enum TrackerFieldKind: Equatable, Sendable {
     /// Sent back only as set or not set, because a webhook URL can be a
     /// secret anywhere in it. Must start with https://.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case url;
 
@@ -34,7 +34,7 @@ internal enum TrackerFieldKind: Equatable, Sendable {
     /// Sent back only as set or not set, with the last four characters of a
     /// long enough value.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case secret;
 }
@@ -44,7 +44,7 @@ internal enum TrackerFieldKind: Equatable, Sendable {
 ///
 /// One field of a tracker type, labeled as the CLI prompts for it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
@@ -52,7 +52,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// JSON key the Worker stores the field under, such as api_secret.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let key: String;
 
@@ -61,7 +61,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// Field label from the CLI prompt, such as "API Secret".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let label: String;
 
@@ -70,7 +70,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// Whether the Worker sends the field back in full.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let kind: TrackerFieldKind;
 
@@ -79,7 +79,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// Whether the tracker type needs the field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isRequired: Bool;
 
@@ -88,7 +88,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// Text the value must start with, such as tk_ for an ntfy token, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var requiredPrefix: String? = nil;
 
@@ -97,7 +97,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// The JSON key, unique within a tracker type.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.key;
@@ -108,7 +108,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// Whether the Worker sends the field back only as set or not set.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isMasked: Bool {
         return self.kind != .plain;
@@ -124,7 +124,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
     ///
     /// - Returns: The problem, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func issue(for value: String) -> String? {
         let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines);
@@ -153,7 +153,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
 /// The tracker services a Worker can send clicks to, named as the CLI names
 /// them.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
@@ -161,7 +161,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// Google Analytics 4 Measurement Protocol.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case ga4 = "ga4";
 
@@ -170,7 +170,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// Facebook Pixel.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case facebook = "facebook";
 
@@ -179,7 +179,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// An ntfy topic.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case ntfy = "ntfy";
 
@@ -188,7 +188,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// Reverse Proxy for ntfy.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case ntfyReverseProxy = "ntfy-reverse-proxy";
 
@@ -197,7 +197,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// A plain-text webhook.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case plainText = "plain-text";
 
@@ -206,7 +206,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// PostHog capture.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case posthog = "posthog";
 
@@ -215,7 +215,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// The raw value, so the type can drive a picker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.rawValue;
@@ -226,7 +226,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// Type name from the CLI's Tracker type menu.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
@@ -261,7 +261,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// The type's fields in the CLI's prompt order.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var fields: [TrackerField] {
         switch self {
@@ -319,7 +319,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// - Returns: The type name.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func title(forRawType rawType: String) -> String {
         guard let trackerType = TrackerType(rawValue: rawType) else {
@@ -336,7 +336,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
 /// How the Worker answers a URL or secret field: whether a value is stored,
 /// and the last four characters of a long secret.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
     ///
@@ -344,7 +344,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
     ///
     /// Whether a value is stored.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isSet: Bool;
 
@@ -354,7 +354,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
     /// The last four characters with a leading ellipsis, such as "…1a2b",
     /// sent only for secrets of 12 or more characters.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var hint: String? = nil;
 
@@ -363,7 +363,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
     ///
     /// Maps the properties to the masked value's keys.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -371,7 +371,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
         ///
         /// Reads the "set" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case isSet = "set";
 
@@ -380,7 +380,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
         ///
         /// Reads the optional "hint" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case hint = "hint";
     }
@@ -390,7 +390,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
     ///
     /// "Saved · …1a2b", or "Saved" without a hint.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var savedLabel: String {
         guard let hint = self.hint else {
@@ -407,7 +407,7 @@ internal struct TrackerStoredValue: Decodable, Hashable, Sendable {
 /// One tracker from GET /__bsl/v2/trackers. Plain fields come back in full;
 /// URL and secret fields only as set or not set.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
@@ -415,7 +415,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Random ID used to change or delete the tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let id: String;
 
@@ -424,7 +424,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Version of the tracker, sent back in If-Match.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let etag: String;
 
@@ -433,7 +433,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Tracker name, unique per Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let name: String;
 
@@ -442,7 +442,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Tracker type as stored, such as ga4.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let rawType: String;
 
@@ -451,7 +451,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Plain fields by JSON key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let plainValues: [String: String];
 
@@ -460,7 +460,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// URL and secret fields by JSON key, as set or not set.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let storedValues: [String: TrackerStoredValue];
 
@@ -476,7 +476,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     /// - Parameter plainValues: Plain values.
     /// - Parameter storedValues: Stored values.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(id: String, etag: String, name: String, rawType: String, plainValues: [String: String], storedValues: [String: TrackerStoredValue]) {
         self.id = id;
@@ -497,7 +497,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// - Throws: A decoding error when a fixed field is missing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: TrackerCodingKey.self);
@@ -537,7 +537,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// The tracker's type, or nil when this build doesn't know it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var type: TrackerType? {
         return TrackerType(rawValue: self.rawType);
@@ -548,7 +548,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Type name for the tracker's row.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var typeTitle: String {
         return TrackerType.title(forRawType: self.rawType);
@@ -561,7 +561,7 @@ internal struct DeploymentTracker: Decodable, Hashable, Identifiable, Sendable {
 /// Coding key built from any string, for reading a tracker's type-specific
 /// fields.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct TrackerCodingKey: CodingKey {
     ///
@@ -569,7 +569,7 @@ internal struct TrackerCodingKey: CodingKey {
     ///
     /// The JSON key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let stringValue: String;
 
@@ -578,7 +578,7 @@ internal struct TrackerCodingKey: CodingKey {
     ///
     /// Always nil; tracker bodies are objects.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let intValue: Int? = nil;
 
@@ -589,7 +589,7 @@ internal struct TrackerCodingKey: CodingKey {
     ///
     /// - Parameter stringValue: String value.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(stringValue: String) {
         self.stringValue = stringValue;
@@ -602,7 +602,7 @@ internal struct TrackerCodingKey: CodingKey {
     ///
     /// - Parameter intValue: Int value.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init?(intValue: Int) {
         return nil;
@@ -615,7 +615,7 @@ internal struct TrackerCodingKey: CodingKey {
 /// Fields of the tracker editor. A stored URL or secret is kept unless the
 /// person chooses Replace, so the app never needs to know it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct TrackerDraft: Equatable, Sendable {
     ///
@@ -623,7 +623,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// Tracker type picked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var type: TrackerType = .ga4;
 
@@ -632,7 +632,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// Tracker name as typed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var name: String = "";
 
@@ -641,7 +641,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// Typed values by JSON key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var values: [String: String] = [:];
 
@@ -650,7 +650,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// Keys of stored URL and secret fields the person chose to replace.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var replacing: Set<String> = [];
 
@@ -659,7 +659,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// The tracker being edited, or nil for a new tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let original: DeploymentTracker?;
 
@@ -668,7 +668,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// Starts an empty draft for a new tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init() {
         self.original = nil;
@@ -681,7 +681,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// - Parameter tracker: Tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(tracker: DeploymentTracker) {
         self.original = tracker;
@@ -700,7 +700,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// - Returns: Whether the stored value is kept.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func keepsStoredValue(_ field: TrackerField) -> Bool {
         guard field.isMasked, let original = self.original, original.rawType == self.type.rawValue else {
@@ -723,7 +723,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// - Returns: The stored value, or nil when the field isn't kept.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func storedValue(_ field: TrackerField) -> TrackerStoredValue? {
         guard self.keepsStoredValue(field), let original = self.original else {
@@ -738,7 +738,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     ///
     /// First problem in reading order, or nil when the draft can be sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var issue: String? {
         if self.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -764,7 +764,7 @@ internal struct TrackerDraft: Equatable, Sendable {
     /// JSON fields a create or change sends. Kept URLs and secrets are left
     /// out, so the Worker keeps them; empty optional fields are left out.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var requestBody: [String: Any] {
         var body: [String: Any] = [

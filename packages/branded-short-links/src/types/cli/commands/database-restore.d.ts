@@ -11,14 +11,14 @@ import type {
 /**
  * CLI - Commands - Database Restore - Uncertain Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_UncertainMessage = string;
 
 /**
  * CLI - Commands - Database Restore - Cancel Restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_CancelRestore_Context = Shared_DatabaseOperation & {};
 
@@ -31,7 +31,7 @@ export type Cli_Commands_DatabaseRestore_CancelRestore_Attempts = Shared_LostRew
 /**
  * CLI - Commands - Database Restore - Clear Fences.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ClearFences_Context = Shared_DatabaseOperation & {};
 
@@ -40,7 +40,7 @@ export type Cli_Commands_DatabaseRestore_ClearFences_Returns = Promise<void>;
 /**
  * CLI - Commands - Database Restore - Confirm Lost Rewinds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ConfirmLostRewinds_Attempts = Shared_LostRewind[];
 
@@ -51,7 +51,7 @@ export type Cli_Commands_DatabaseRestore_ConfirmLostRewinds_Returns = Promise<bo
 /**
  * CLI - Commands - Database Restore - Describe Lost Rewind.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_DescribeLostRewind_Lost = Shared_LostRewind & {};
 
@@ -64,7 +64,7 @@ export type Cli_Commands_DatabaseRestore_DescribeLostRewind_SentAt = string;
 /**
  * CLI - Commands - Database Restore - Finish Restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_FinishRestore_Context = Shared_DatabaseOperation & {};
 
@@ -77,7 +77,7 @@ export type Cli_Commands_DatabaseRestore_FinishRestore_Attempts = Shared_LostRew
 /**
  * CLI - Commands - Database Restore - Get Still Pending Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_GetStillPendingMessage_ConfigPath = string | undefined;
 
@@ -86,7 +86,7 @@ export type Cli_Commands_DatabaseRestore_GetStillPendingMessage_Returns = string
 /**
  * CLI - Commands - Database Restore - Is Settled.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_IsSettled_Attempts = Shared_LostRewind[];
 
@@ -95,7 +95,7 @@ export type Cli_Commands_DatabaseRestore_IsSettled_Returns = boolean;
 /**
  * CLI - Commands - Database Restore - Mark Rewound.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_MarkRewound_Context = Shared_DatabaseOperation & {};
 
@@ -106,7 +106,7 @@ export type Cli_Commands_DatabaseRestore_MarkRewound_Returns = Promise<boolean>;
 /**
  * CLI - Commands - Database Restore - Parse Pending.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ParsePending_Value = string | undefined;
 
@@ -117,7 +117,7 @@ export type Cli_Commands_DatabaseRestore_ParsePending_Parsed = unknown;
 /**
  * CLI - Commands - Database Restore - Parse Restore Time.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ParseRestoreTime_Value = string;
 
@@ -128,7 +128,7 @@ export type Cli_Commands_DatabaseRestore_ParseRestoreTime_Date = Date;
 /**
  * CLI - Commands - Database Restore - Read Lost Rewinds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ReadLostRewinds_Context = Shared_DatabaseOperation & {};
 
@@ -149,7 +149,7 @@ export type Cli_Commands_DatabaseRestore_ReadLostRewinds_Probe = string;
 /**
  * CLI - Commands - Database Restore - Re Apply Migrations.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ReApplyMigrations_Context = Shared_DatabaseOperation & {};
 
@@ -158,7 +158,7 @@ export type Cli_Commands_DatabaseRestore_ReApplyMigrations_Returns = Promise<voi
 /**
  * CLI - Commands - Database Restore - Restore Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_RestoreDatabase_ConfigPath = string;
 
@@ -190,7 +190,7 @@ export type Cli_Commands_DatabaseRestore_RestoreDatabase_Restore = Shared_Databa
 /**
  * CLI - Commands - Database Restore - Resume Restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_ResumeRestore_Context = Shared_DatabaseOperation & {};
 
@@ -207,7 +207,7 @@ export type Cli_Commands_DatabaseRestore_ResumeRestore_At = string;
 /**
  * CLI - Commands - Database Restore - Rewind And Finish.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_RewindAndFinish_Context = Shared_DatabaseOperation & {};
 
@@ -228,7 +228,7 @@ export type Cli_Commands_DatabaseRestore_RewindAndFinish_Earlier = Shared_LostRe
 /**
  * CLI - Commands - Database Restore - Write Lost Rewinds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRestore_WriteLostRewinds_Context = Shared_DatabaseOperation & {};
 

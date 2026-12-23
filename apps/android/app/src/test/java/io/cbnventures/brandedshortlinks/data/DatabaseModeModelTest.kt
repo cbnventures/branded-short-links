@@ -13,13 +13,13 @@ import org.junit.Test
  *
  * Covers drafts, roles and tracker parsing.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Link Draft Validation.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun linkDraftValidation() {
@@ -35,7 +35,7 @@ public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Roles.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun roles() {
@@ -51,7 +51,7 @@ public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Unknown Session Role Has No Access.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unknownSessionRoleHasNoAccess() {
@@ -64,7 +64,7 @@ public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Access Token Draft.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun accessTokenDraft() {
@@ -76,7 +76,7 @@ public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Clearing The Fallback Sends Null.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun clearingTheFallbackSendsNull() {
@@ -89,7 +89,7 @@ public class DatabaseModeModelTest {
     /**
      * Database Mode Model Test - Tracker Parsing Masks Secrets.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun trackerParsingMasksSecrets() {

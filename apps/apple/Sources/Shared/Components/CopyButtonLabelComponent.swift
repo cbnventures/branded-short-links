@@ -7,7 +7,7 @@ import SwiftUI;
 /// copy. Both versions are laid out and the wider one sets the size, so
 /// tapping Copy never resizes the button or rewraps the text beside it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct CopyButtonLabel: View {
     ///
@@ -15,7 +15,7 @@ internal struct CopyButtonLabel: View {
     ///
     /// Whether the label shows "Copied" with a checkmark.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let isCopied: Bool;
 
@@ -25,7 +25,7 @@ internal struct CopyButtonLabel: View {
     /// Stacks both versions, hiding all but the current one, and crossfades
     /// between them.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         ZStack {

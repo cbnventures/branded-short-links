@@ -6,7 +6,7 @@ import type { Tests_Worker_LocalD1_CreateDatabaseHarness_Returns } from './local
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Answers Key Changed For A Legacy Config Mode Key But Never Signs One In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_AnswersKeyChangedForALegacyConfigModeKeyButNeverSignsOneIn_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -21,7 +21,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_AnswersKey
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Answers Key Changed For A Replacement Record Within 90 Days.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_AnswersKeyChangedForAReplacementRecordWithin90Days_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -36,7 +36,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_AnswersKey
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Keeps Answering While A Restore Is Pending.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_KeepsAnsweringWhileARestoreIsPending_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -47,7 +47,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_KeepsAnswe
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Reads Sign In From The Auth Database And Links From The Content Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ReadsSignInFromTheAuthDatabaseAndLinksFromTheContentDatabase_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -56,7 +56,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ReadsSignI
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Records The Last Used Day At Most Once A Day.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_RecordsTheLastUsedDayAtMostOnceADay_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -67,7 +67,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_RecordsThe
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Rejects A Wrong Key With 401 And Invalid Credentials.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_RejectsAWrongKeyWith401AndInvalidCredentials_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -78,7 +78,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_RejectsAWr
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 404 When There Are No Active Tokens.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns404WhenThereAreNoActiveTokens_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -89,7 +89,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns404
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 405 With Allow For Write Methods And An Empty Body For Head.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns405WithAllowForWriteMethodsAndAnEmptyBodyForHead_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -102,7 +102,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns405
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 500 When The Auth Database Belongs To Another Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500WhenTheAuthDatabaseBelongsToAnotherWorker_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -113,7 +113,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 500 When The Auth Database Schema Is Older Than The App Api Needs.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500WhenTheAuthDatabaseSchemaIsOlderThanTheAppApiNeeds_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -124,7 +124,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 500 Without A Cached Fallback When The Auth Database Fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500WithoutACachedFallbackWhenTheAuthDatabaseFails_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -137,7 +137,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Returns 500 Without The Cached Body When The Content Database Fails Its Ownership Or Schema Check.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500WithoutTheCachedBodyWhenTheContentDatabaseFailsItsOwnershipOrSchemaCheck_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -148,7 +148,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns500
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Sends A Database Error Notification Naming The Auth Database When It Fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SendsADatabaseErrorNotificationNamingTheAuthDatabaseWhenItFails_MockFetchFn = ReturnType<typeof vi.fn>;
 
@@ -165,7 +165,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SendsAData
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Sends A Database Error Notification Naming The Content Database When It Fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SendsADatabaseErrorNotificationNamingTheContentDatabaseWhenItFails_MockFetchFn = ReturnType<typeof vi.fn>;
 
@@ -182,7 +182,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SendsAData
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Serves Api Version 1 Links With Numeric Http Responses And No Trackers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ServesApiVersion1LinksWithNumericHttpResponsesAndNoTrackers_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -195,7 +195,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ServesApiV
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Serves The Cached Body For That Key When The Content Database Fails After Sign In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ServesTheCachedBodyForThatKeyWhenTheContentDatabaseFailsAfterSignIn_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -212,7 +212,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_ServesTheC
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Shares The Database Error Rate Limit With Redirects.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SharesTheDatabaseErrorRateLimitWithRedirects_MockFetchFn = ReturnType<typeof vi.fn>;
 
@@ -229,7 +229,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SharesTheD
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Signs In With A Trimmed And Lowercased Username.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SignsInWithATrimmedAndLowercasedUsername_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -240,7 +240,7 @@ export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SignsInWit
 /**
  * Tests - Worker - Database App API - Handle Database App Links Request - Treats Old Replacement Records And Deliberate Revokes As Invalid Credentials.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_TreatsOldReplacementRecordsAndDeliberateRevokesAsInvalidCredentials_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 

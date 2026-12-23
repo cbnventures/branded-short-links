@@ -43,7 +43,7 @@ import type {
  * Case-insensitive match for /__bsl and every path below it, which belong to the
  * app API in both modes and never reach a shortcode lookup.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const reservedAppPathRegex: Worker_Handlers_ReservedAppPathRegex = new RegExp(reservedAppPathPattern, 'i');
 
@@ -57,7 +57,7 @@ const reservedAppPathRegex: Worker_Handlers_ReservedAppPathRegex = new RegExp(re
  *
  * @returns {Worker_Handlers_ReservedPathNotFoundResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function reservedPathNotFoundResponse(request: Worker_Handlers_ReservedPathNotFoundResponse_Request): Worker_Handlers_ReservedPathNotFoundResponse_Returns {
   return new Response((request['method'] === 'HEAD') ? null : JSON.stringify({

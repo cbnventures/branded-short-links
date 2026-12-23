@@ -9,7 +9,7 @@ import SwiftUI;
 /// Workers or a refund, it runs its handler so the form closes before it
 /// can send anything.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct EditingSessionGuard: ViewModifier {
     ///
@@ -17,7 +17,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// Session the form was opened for.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let sessionID: DeploymentSessionID;
 
@@ -26,7 +26,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// What the form's change needs from the role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let permission: EditingPermission;
 
@@ -36,7 +36,7 @@ private struct EditingSessionGuard: ViewModifier {
     /// Whether the guard watches. Off once nothing is left to send, such as
     /// a new token's key showing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let isActive: Bool;
 
@@ -45,7 +45,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// Runs when the form can no longer send its change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let onLost: () -> Void;
 
@@ -54,7 +54,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// Shared store that holds the open session and role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -63,7 +63,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -72,7 +72,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// Whether the form could still send its change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isAllowed: Bool {
         return self.deploymentStore.allowsEditing(for: self.sessionID, isPurchased: self.purchaseStore.isUnlocked, permission: self.permission);
@@ -87,7 +87,7 @@ private struct EditingSessionGuard: ViewModifier {
     ///
     /// - Returns: The content, watched.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -112,7 +112,7 @@ private struct EditingSessionGuard: ViewModifier {
 /// and Save stays off; Try Again reloads the Worker, which turns Save back
 /// on once it answers.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct EditingUnreachableSection: View {
     ///
@@ -120,7 +120,7 @@ internal struct EditingUnreachableSection: View {
     ///
     /// Shared store that says why the Worker can't be reached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -130,7 +130,7 @@ internal struct EditingUnreachableSection: View {
     /// The reason, and Try Again unless the key changed (which needs a new
     /// QR code instead).
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if let message = self.deploymentStore.editingUnreachableMessage {
@@ -164,7 +164,7 @@ extension View {
     ///
     /// - Returns: The view, watched.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func editingSessionGuard(_ sessionID: DeploymentSessionID, permission: EditingPermission, isActive: Bool = true, onLost: @escaping () -> Void) -> some View {
         return self.modifier(EditingSessionGuard(sessionID: sessionID, permission: permission, isActive: isActive, onLost: onLost));

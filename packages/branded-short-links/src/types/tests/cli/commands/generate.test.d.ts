@@ -31,7 +31,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_FileEndsWithNewline
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Keeps Workers Dev Off When A Base Domain Is Set.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_KeepsWorkersDevOffWhenABaseDomainIsSet_Output = string;
 
@@ -98,7 +98,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_RoutesIncludeWwwBas
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml - Turns On Workers Dev And Writes No Routes Without A Base Domain.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerToml_TurnsOnWorkersDevAndWritesNoRoutesWithoutABaseDomain_WorkersDevConfig = Lib_Schema_Config & {};
 
@@ -148,7 +148,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerToml_WritesTheConfigAndA
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_TempDir = string | undefined;
 
@@ -159,7 +159,7 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_Datab
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Adds The Failed Sign In Rate Limit With A Namespace For This Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsTheFailedSignInRateLimitWithANamespaceForThisWorker_Output = string;
 
@@ -168,21 +168,21 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_AddsT
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Binds Both Databases With Their Migrations And Adds A Daily Cron.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BindsBothDatabasesWithTheirMigrationsAndAddsADailyCron_Output = string;
 
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Bundles Only The Settings And Notifiers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_BundlesOnlyTheSettingsAndNotifiers_BundledConfig = Record<string, unknown>;
 
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Never Bundles The Terminal Access Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_NeverBundlesTheTerminalAccessKey_ConfigWithCliAccess = Record<string, unknown>;
 
@@ -193,6 +193,6 @@ export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_Never
 /**
  * Tests - CLI - Commands - Generate - Generate Wrangler Toml In Database Mode - Refuses Database Mode Without The Database Ids.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateWranglerTomlInDatabaseMode_RefusesDatabaseModeWithoutTheDatabaseIds_TomlPath = string;

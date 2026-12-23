@@ -136,7 +136,7 @@ import type {
  * Starts the error for an auth database that a later migration hasn't reached yet, so
  * callers that catch a failed batch can still pass the "run deploy" advice on.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const databaseUpdateMessage: Cli_Commands_DatabaseRemote_DatabaseUpdateMessage = 'This Worker\'s database needs an update.';
 
@@ -146,7 +146,7 @@ const databaseUpdateMessage: Cli_Commands_DatabaseRemote_DatabaseUpdateMessage =
  * The auth schema version from which tokens keep the last 4 characters of their key
  * (auth migration 3). An older database has nothing to list there.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const keyHintSchemaVersion: Cli_Commands_DatabaseRemote_KeyHintSchemaVersion = 3;
 
@@ -156,7 +156,7 @@ const keyHintSchemaVersion: Cli_Commands_DatabaseRemote_KeyHintSchemaVersion = 3
  * How long the Worker lock lasts without renewal. A run that stops holding it lets
  * the next run take over after this long.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const lockSeconds: Cli_Commands_DatabaseRemote_LockSeconds = 900;
 
@@ -166,7 +166,7 @@ const lockSeconds: Cli_Commands_DatabaseRemote_LockSeconds = 900;
  * Hashed with the pepper into pepper_check, the same label the Worker hashes, so both
  * sides can tell whether they hold the same pepper without storing it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const pepperCheckLabel: Cli_Commands_DatabaseRemote_PepperCheckLabel = 'bsl-pepper-check';
 
@@ -176,7 +176,7 @@ const pepperCheckLabel: Cli_Commands_DatabaseRemote_PepperCheckLabel = 'bsl-pepp
  * Shown when this run lost the Worker lock to another run, so it stops before
  * writing anything else.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const takenOverMessage: Cli_Commands_DatabaseRemote_TakenOverMessage = 'Another change took over. Run the command again.';
 
@@ -191,7 +191,7 @@ const takenOverMessage: Cli_Commands_DatabaseRemote_TakenOverMessage = 'Another 
  *
  * @returns {Cli_Commands_DatabaseRemote_BuildAuthImport_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function buildAuthImport(values: Cli_Commands_DatabaseRemote_BuildAuthImport_Values): Cli_Commands_DatabaseRemote_BuildAuthImport_Returns {
   const operationId: Cli_Commands_DatabaseRemote_BuildAuthImport_OperationId = values['operationId'];
@@ -280,7 +280,7 @@ function buildAuthImport(values: Cli_Commands_DatabaseRemote_BuildAuthImport_Val
  *
  * @returns {Cli_Commands_DatabaseRemote_BuildContentImport_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function buildContentImport(values: Cli_Commands_DatabaseRemote_BuildContentImport_Values): Cli_Commands_DatabaseRemote_BuildContentImport_Returns {
   const now: Cli_Commands_DatabaseRemote_BuildContentImport_Now = values['now'];
@@ -365,7 +365,7 @@ function buildContentImport(values: Cli_Commands_DatabaseRemote_BuildContentImpo
  *
  * @returns {Cli_Commands_DatabaseRemote_CreatePepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createPepper(): Cli_Commands_DatabaseRemote_CreatePepper_Returns {
   return randomBytes(32).toString('base64url');
@@ -379,7 +379,7 @@ function createPepper(): Cli_Commands_DatabaseRemote_CreatePepper_Returns {
  *
  * @returns {Cli_Commands_DatabaseRemote_CreateRandomId_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createRandomId(): Cli_Commands_DatabaseRemote_CreateRandomId_Returns {
   const alphabet: Cli_Commands_DatabaseRemote_CreateRandomId_Alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -401,7 +401,7 @@ function createRandomId(): Cli_Commands_DatabaseRemote_CreateRandomId_Returns {
  *
  * @returns {Cli_Commands_DatabaseRemote_FenceLostWrite_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function fenceLostWrite(remote: Cli_Commands_DatabaseRemote_FenceLostWrite_Remote, authId: Cli_Commands_DatabaseRemote_FenceLostWrite_AuthId, operationId: Cli_Commands_DatabaseRemote_FenceLostWrite_OperationId, reads: Cli_Commands_DatabaseRemote_FenceLostWrite_Reads): Cli_Commands_DatabaseRemote_FenceLostWrite_Returns {
   const nextOperationId: Cli_Commands_DatabaseRemote_FenceLostWrite_NextOperationId = createRandomId();
@@ -434,7 +434,7 @@ async function fenceLostWrite(remote: Cli_Commands_DatabaseRemote_FenceLostWrite
  *
  * @returns {Cli_Commands_DatabaseRemote_FormatLocalTime_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatLocalTime(date: Cli_Commands_DatabaseRemote_FormatLocalTime_Date): Cli_Commands_DatabaseRemote_FormatLocalTime_Returns {
   return date.toLocaleString(undefined, {
@@ -454,7 +454,7 @@ function formatLocalTime(date: Cli_Commands_DatabaseRemote_FormatLocalTime_Date)
  *
  * @returns {Cli_Commands_DatabaseRemote_GetChanges_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getChanges(results: Cli_Commands_DatabaseRemote_GetChanges_Results, index: Cli_Commands_DatabaseRemote_GetChanges_Index): Cli_Commands_DatabaseRemote_GetChanges_Returns {
   const result: Cli_Commands_DatabaseRemote_GetChanges_Result = results[index];
@@ -473,7 +473,7 @@ function getChanges(results: Cli_Commands_DatabaseRemote_GetChanges_Results, ind
  *
  * @returns {Cli_Commands_DatabaseRemote_GetRows_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getRows(results: Cli_Commands_DatabaseRemote_GetRows_Results, index: Cli_Commands_DatabaseRemote_GetRows_Index): Cli_Commands_DatabaseRemote_GetRows_Returns {
   const result: Cli_Commands_DatabaseRemote_GetRows_Result = results[index];
@@ -492,7 +492,7 @@ function getRows(results: Cli_Commands_DatabaseRemote_GetRows_Results, index: Cl
  *
  * @returns {Cli_Commands_DatabaseRemote_HashWithPepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function hashWithPepper(pepper: Cli_Commands_DatabaseRemote_HashWithPepper_Pepper, value: Cli_Commands_DatabaseRemote_HashWithPepper_Value): Cli_Commands_DatabaseRemote_HashWithPepper_Returns {
   return createHmac('sha256', pepper).update(value).digest('hex');
@@ -508,7 +508,7 @@ function hashWithPepper(pepper: Cli_Commands_DatabaseRemote_HashWithPepper_Peppe
  *
  * @returns {Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDatabaseUpdateError(error: Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error): Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns {
   return error instanceof Error && error['message'].startsWith(databaseUpdateMessage) === true;
@@ -526,7 +526,7 @@ function isDatabaseUpdateError(error: Cli_Commands_DatabaseRemote_IsDatabaseUpda
  *
  * @returns {Cli_Commands_DatabaseRemote_IsOwnedDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isOwnedDatabase(meta: Cli_Commands_DatabaseRemote_IsOwnedDatabase_Meta, role: Cli_Commands_DatabaseRemote_IsOwnedDatabase_Role, workerName: Cli_Commands_DatabaseRemote_IsOwnedDatabase_WorkerName): Cli_Commands_DatabaseRemote_IsOwnedDatabase_Returns {
   return meta['bsl_role'] === role && meta['bsl_worker'] === workerName;
@@ -542,7 +542,7 @@ function isOwnedDatabase(meta: Cli_Commands_DatabaseRemote_IsOwnedDatabase_Meta,
  *
  * @returns {Cli_Commands_DatabaseRemote_LockFence_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function lockFence(parameter: Cli_Commands_DatabaseRemote_LockFence_Parameter): Cli_Commands_DatabaseRemote_LockFence_Returns {
   return `EXISTS (SELECT 1 FROM locks WHERE name = 'worker' AND operation_id = ?${String(parameter)} AND expires_at > unixepoch())`;
@@ -559,7 +559,7 @@ function lockFence(parameter: Cli_Commands_DatabaseRemote_LockFence_Parameter): 
  *
  * @returns {Cli_Commands_DatabaseRemote_ReadActiveTokens_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readActiveTokens(remote: Cli_Commands_DatabaseRemote_ReadActiveTokens_Remote, authId: Cli_Commands_DatabaseRemote_ReadActiveTokens_AuthId): Cli_Commands_DatabaseRemote_ReadActiveTokens_Returns {
   const results: Cli_Commands_DatabaseRemote_ReadActiveTokens_Results = await runStatements(remote, authId, [{
@@ -588,7 +588,7 @@ async function readActiveTokens(remote: Cli_Commands_DatabaseRemote_ReadActiveTo
  *
  * @returns {Cli_Commands_DatabaseRemote_ReadTokenList_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readTokenList(remote: Cli_Commands_DatabaseRemote_ReadTokenList_Remote, authId: Cli_Commands_DatabaseRemote_ReadTokenList_AuthId): Cli_Commands_DatabaseRemote_ReadTokenList_Returns {
   const metaResults: Cli_Commands_DatabaseRemote_ReadTokenList_MetaResults = await runStatements(remote, authId, [{
@@ -625,7 +625,7 @@ async function readTokenList(remote: Cli_Commands_DatabaseRemote_ReadTokenList_R
  *
  * @returns {Cli_Commands_DatabaseRemote_ReadContentSnapshot_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readContentSnapshot(remote: Cli_Commands_DatabaseRemote_ReadContentSnapshot_Remote, contentId: Cli_Commands_DatabaseRemote_ReadContentSnapshot_ContentId): Cli_Commands_DatabaseRemote_ReadContentSnapshot_Returns {
   const results: Cli_Commands_DatabaseRemote_ReadContentSnapshot_Results = await runStatements(remote, contentId, [
@@ -685,7 +685,7 @@ async function readContentSnapshot(remote: Cli_Commands_DatabaseRemote_ReadConte
  *
  * @returns {Cli_Commands_DatabaseRemote_ReadDatabaseClock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readDatabaseClock(remote: Cli_Commands_DatabaseRemote_ReadDatabaseClock_Remote, databaseId: Cli_Commands_DatabaseRemote_ReadDatabaseClock_DatabaseId): Cli_Commands_DatabaseRemote_ReadDatabaseClock_Returns {
   const results: Cli_Commands_DatabaseRemote_ReadDatabaseClock_Results = await runStatements(remote, databaseId, [{
@@ -708,7 +708,7 @@ async function readDatabaseClock(remote: Cli_Commands_DatabaseRemote_ReadDatabas
  *
  * @returns {Cli_Commands_DatabaseRemote_ReadDatabaseState_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readDatabaseState(remote: Cli_Commands_DatabaseRemote_ReadDatabaseState_Remote, databaseId: Cli_Commands_DatabaseRemote_ReadDatabaseState_DatabaseId): Cli_Commands_DatabaseRemote_ReadDatabaseState_Returns {
   const tableResults: Cli_Commands_DatabaseRemote_ReadDatabaseState_TableResults = await runStatements(remote, databaseId, [{
@@ -752,7 +752,7 @@ async function readDatabaseState(remote: Cli_Commands_DatabaseRemote_ReadDatabas
  *
  * @returns {Cli_Commands_DatabaseRemote_ReleaseLock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function releaseLock(remote: Cli_Commands_DatabaseRemote_ReleaseLock_Remote, authId: Cli_Commands_DatabaseRemote_ReleaseLock_AuthId, operationId: Cli_Commands_DatabaseRemote_ReleaseLock_OperationId): Cli_Commands_DatabaseRemote_ReleaseLock_Returns {
   try {
@@ -779,7 +779,7 @@ async function releaseLock(remote: Cli_Commands_DatabaseRemote_ReleaseLock_Remot
  *
  * @returns {Cli_Commands_DatabaseRemote_RenewLock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function renewLock(remote: Cli_Commands_DatabaseRemote_RenewLock_Remote, authId: Cli_Commands_DatabaseRemote_RenewLock_AuthId, operationId: Cli_Commands_DatabaseRemote_RenewLock_OperationId): Cli_Commands_DatabaseRemote_RenewLock_Returns {
   const results: Cli_Commands_DatabaseRemote_RenewLock_Results = await runStatements(remote, authId, [{
@@ -806,7 +806,7 @@ async function renewLock(remote: Cli_Commands_DatabaseRemote_RenewLock_Remote, a
  *
  * @returns {Cli_Commands_DatabaseRemote_RunStatements_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runStatements(remote: Cli_Commands_DatabaseRemote_RunStatements_Remote, databaseId: Cli_Commands_DatabaseRemote_RunStatements_DatabaseId, statements: Cli_Commands_DatabaseRemote_RunStatements_Statements): Cli_Commands_DatabaseRemote_RunStatements_Returns {
   try {
@@ -840,7 +840,7 @@ async function runStatements(remote: Cli_Commands_DatabaseRemote_RunStatements_R
  *
  * @returns {Cli_Commands_DatabaseRemote_Sha256Hex_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function sha256Hex(value: Cli_Commands_DatabaseRemote_Sha256Hex_Value): Cli_Commands_DatabaseRemote_Sha256Hex_Returns {
   return createHash('sha256').update(value).digest('hex');
@@ -858,7 +858,7 @@ function sha256Hex(value: Cli_Commands_DatabaseRemote_Sha256Hex_Value): Cli_Comm
  *
  * @returns {Cli_Commands_DatabaseRemote_TakeLock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function takeLock(remote: Cli_Commands_DatabaseRemote_TakeLock_Remote, authId: Cli_Commands_DatabaseRemote_TakeLock_AuthId, operationId: Cli_Commands_DatabaseRemote_TakeLock_OperationId): Cli_Commands_DatabaseRemote_TakeLock_Returns {
   const results: Cli_Commands_DatabaseRemote_TakeLock_Results = await runStatements(remote, authId, [
@@ -903,7 +903,7 @@ async function takeLock(remote: Cli_Commands_DatabaseRemote_TakeLock_Remote, aut
  *
  * @returns {Cli_Commands_DatabaseRemote_WriteFencedMeta_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function writeFencedMeta(remote: Cli_Commands_DatabaseRemote_WriteFencedMeta_Remote, authId: Cli_Commands_DatabaseRemote_WriteFencedMeta_AuthId, operationId: Cli_Commands_DatabaseRemote_WriteFencedMeta_OperationId, key: Cli_Commands_DatabaseRemote_WriteFencedMeta_Key, value: Cli_Commands_DatabaseRemote_WriteFencedMeta_Value): Cli_Commands_DatabaseRemote_WriteFencedMeta_Returns {
   const statement: Cli_Commands_DatabaseRemote_WriteFencedMeta_Statement = (value === undefined) ? {
@@ -953,7 +953,7 @@ async function writeFencedMeta(remote: Cli_Commands_DatabaseRemote_WriteFencedMe
  *
  * @returns {Cli_Commands_DatabaseRemote_WriteMarkers_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function writeMarkers(remote: Cli_Commands_DatabaseRemote_WriteMarkers_Remote, databaseId: Cli_Commands_DatabaseRemote_WriteMarkers_DatabaseId, role: Cli_Commands_DatabaseRemote_WriteMarkers_Role, workerName: Cli_Commands_DatabaseRemote_WriteMarkers_WorkerName): Cli_Commands_DatabaseRemote_WriteMarkers_Returns {
   await runStatements(remote, databaseId, [{

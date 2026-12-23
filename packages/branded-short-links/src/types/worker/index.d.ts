@@ -72,6 +72,6 @@ export type Worker_Index_CreateWorker_Fetch_NotificationPromise = Promise<void>;
 /**
  * Worker - Index - Create Worker - Scheduled.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_Index_CreateWorker_Scheduled_Returns = Promise<void>;

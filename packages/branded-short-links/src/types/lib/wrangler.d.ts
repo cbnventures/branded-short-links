@@ -3,7 +3,7 @@ import type { Shared_D1MigrationTarget } from '../shared.d.ts';
 /**
  * Lib - Wrangler - Runner - Apply Migrations.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Wrangler_Runner_ApplyMigrations_AccountId = string;
 
@@ -28,7 +28,7 @@ export type Lib_Wrangler_Runner_ApplyMigrations_Result = {
 /**
  * Lib - Wrangler - Runner - Deploy.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Wrangler_Runner_Deploy_TomlPath = string;
 
@@ -47,7 +47,7 @@ export type Lib_Wrangler_Runner_Deploy_Result = {
 /**
  * Lib - Wrangler - Runner - Spawn Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_Wrangler_Runner_SpawnEnv_Token = string | undefined;
 

@@ -95,7 +95,7 @@ import kotlinx.coroutines.launch
  * @param onRestore - On restore.
  * @param onBack - On back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,7 +181,7 @@ public fun FullAppAccessScreen(
  * @param purchaseState - Purchase state.
  * @param onClick - On click.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -> Unit) {
@@ -249,7 +249,7 @@ public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -
  * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
  * @param databaseModeHintRequester - Scrolls the note into view, or null.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun FullAppAccessContent(
@@ -375,7 +375,7 @@ public fun FullAppAccessContent(
  * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
  * @param databaseModeHintRequester - Scrolls the note into view, or null.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -496,7 +496,7 @@ public fun FullAppAccessActions(
  * @param isUnlocked - Is unlocked.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun RoundAppIcon(size: Dp, isUnlocked: Boolean) {
@@ -544,7 +544,7 @@ private fun RoundAppIcon(size: Dp, isUnlocked: Boolean) {
  * The lime "Unlocked" chip with a check.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun UnlockedChip() {
@@ -579,7 +579,7 @@ private fun UnlockedChip() {
  * @param notice - Notice.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun NoticeCard(notice: FullAppAccessNotice) {
@@ -640,7 +640,7 @@ private fun NoticeCard(notice: FullAppAccessNotice) {
  * @param isUnlocked - Is unlocked.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun FeatureRow(feature: FullAppAccessFeature, isUnlocked: Boolean) {
@@ -695,7 +695,7 @@ private fun FeatureRow(feature: FullAppAccessFeature, isUnlocked: Boolean) {
  * @param titleResource - Title resource.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun AlwaysFreeRow(@DrawableRes iconResource: Int, @StringRes titleResource: Int) {
@@ -735,6 +735,6 @@ private fun AlwaysFreeRow(@DrawableRes iconResource: Int, @StringRes titleResour
  * the launcher icon.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private const val ICON_ARTWORK_SCALE: Float = 1.5f

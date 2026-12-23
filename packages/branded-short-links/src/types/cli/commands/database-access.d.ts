@@ -17,14 +17,14 @@ import type { Cli_Commands_DatabaseRemote_ReadTokenList_Returns } from './databa
 /**
  * CLI - Commands - Database Access - Token Roles.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_TokenRoles = string[];
 
 /**
  * CLI - Commands - Database Access - Add Database Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_AddDatabaseToken_ConfigPath = string;
 
@@ -47,7 +47,7 @@ export type Cli_Commands_DatabaseAccess_AddDatabaseToken_Results = Shared_Cloudf
 /**
  * CLI - Commands - Database Access - Find Active Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_FindActiveToken_Lock = Shared_DatabaseTokenLock & {};
 
@@ -60,7 +60,7 @@ export type Cli_Commands_DatabaseAccess_FindActiveToken_Tokens = Shared_Database
 /**
  * CLI - Commands - Database Access - Is Own CLI Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_IsOwnCliToken_ConfigPath = string;
 
@@ -71,7 +71,7 @@ export type Cli_Commands_DatabaseAccess_IsOwnCliToken_Returns = boolean;
 /**
  * CLI - Commands - Database Access - Issue CLI Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_IssueCliToken_ConfigPath = string;
 
@@ -96,7 +96,7 @@ export type Cli_Commands_DatabaseAccess_IssueCliToken_Changes = number | undefin
 /**
  * CLI - Commands - Database Access - List Database Tokens.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath = string;
 
@@ -117,7 +117,7 @@ export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_KeyHint = string | un
 /**
  * CLI - Commands - Database Access - Lock Tokens.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_LockTokens_ConfigPath = string;
 
@@ -134,7 +134,7 @@ export type Cli_Commands_DatabaseAccess_LockTokens_AuthState = Shared_DatabaseSt
 /**
  * CLI - Commands - Database Access - Normalize Role.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_NormalizeRole_Value = string | undefined;
 
@@ -145,7 +145,7 @@ export type Cli_Commands_DatabaseAccess_NormalizeRole_Role = string;
 /**
  * CLI - Commands - Database Access - Not Found.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_NotFound_Lock = Shared_DatabaseTokenLock & {};
 
@@ -156,7 +156,7 @@ export type Cli_Commands_DatabaseAccess_NotFound_Returns = Promise<Error>;
 /**
  * CLI - Commands - Database Access - Remove Database Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_RemoveDatabaseToken_ConfigPath = string;
 
@@ -175,7 +175,7 @@ export type Cli_Commands_DatabaseAccess_RemoveDatabaseToken_Results = Shared_Clo
 /**
  * CLI - Commands - Database Access - Replace CLI Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_ReplaceCliKey_ConfigPath = string;
 
@@ -196,7 +196,7 @@ export type Cli_Commands_DatabaseAccess_ReplaceCliKey_Changes = number | undefin
 /**
  * CLI - Commands - Database Access - Replace Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_ReplaceKey_Lock = Shared_DatabaseTokenLock & {};
 
@@ -215,7 +215,7 @@ export type Cli_Commands_DatabaseAccess_ReplaceKey_Changes = number | undefined;
 /**
  * CLI - Commands - Database Access - Rotate Database Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_RotateDatabaseToken_ConfigPath = string;
 
@@ -232,7 +232,7 @@ export type Cli_Commands_DatabaseAccess_RotateDatabaseToken_Token = Shared_Datab
 /**
  * CLI - Commands - Database Access - Run Key Change.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_RunKeyChange_Lock = Shared_DatabaseTokenLock & {};
 
@@ -253,7 +253,7 @@ export type Cli_Commands_DatabaseAccess_RunKeyChange_Rows = Shared_CloudflareD1R
 /**
  * CLI - Commands - Database Access - Show Database Token QR.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseAccess_ShowDatabaseTokenQr_ConfigPath = string;
 

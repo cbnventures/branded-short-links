@@ -28,7 +28,7 @@ import type {
  *
  * @returns {Lib_EnvLine_IsValueTail_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isValueTail(tail: Lib_EnvLine_IsValueTail_Tail): Lib_EnvLine_IsValueTail_Returns {
   const trimmedTail: Lib_EnvLine_IsValueTail_TrimmedTail = tail.trim();
@@ -47,7 +47,7 @@ function isValueTail(tail: Lib_EnvLine_IsValueTail_Tail): Lib_EnvLine_IsValueTai
  *
  * @returns {Lib_EnvLine_ParseEnvValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseEnvValue(rawValue: Lib_EnvLine_ParseEnvValue_RawValue): Lib_EnvLine_ParseEnvValue_Returns {
   const trimmedValue: Lib_EnvLine_ParseEnvValue_TrimmedValue = rawValue.trim();
@@ -108,7 +108,7 @@ function parseEnvValue(rawValue: Lib_EnvLine_ParseEnvValue_RawValue): Lib_EnvLin
  *
  * @returns {Lib_EnvLine_ParseEnvLine_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseEnvLine(line: Lib_EnvLine_ParseEnvLine_Line): Lib_EnvLine_ParseEnvLine_Returns {
   const trimmedLine: Lib_EnvLine_ParseEnvLine_TrimmedLine = line.trim();

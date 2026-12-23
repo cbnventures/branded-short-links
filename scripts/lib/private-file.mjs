@@ -17,7 +17,7 @@ import { PATTERN_TEMP_FILE_RANDOM_PART } from './regex.mjs';
  * How old a leftover temporary file must be before a later write removes it. A younger
  * one may belong to a write still running in another process, so it is left alone.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const staleTempFileAgeMs = 60 * 1000;
 
@@ -31,7 +31,7 @@ const staleTempFileAgeMs = 60 * 1000;
  *
  * @returns {void}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function sweepStaleTempFiles(filePath) {
   const dirPath = dirname(filePath);
@@ -82,7 +82,7 @@ function sweepStaleTempFiles(filePath) {
  *
  * @returns {void}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function writePrivateFile(filePath, content) {
   sweepStaleTempFiles(filePath);

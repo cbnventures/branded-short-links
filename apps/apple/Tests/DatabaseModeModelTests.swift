@@ -9,7 +9,7 @@ import Testing;
 /// Covers decoding the v2 answers, the link, tracker, and access token
 /// drafts, roles, and the settings bodies sent to the Worker.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DatabaseModeModelTests {
     ///
@@ -18,7 +18,7 @@ internal struct DatabaseModeModelTests {
     /// The shortcode gains its leading slash and the redirect URL is
     /// trimmed before it is sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func linkDraftNormalizes() {
@@ -39,7 +39,7 @@ internal struct DatabaseModeModelTests {
     ///
     /// Empty, reserved, and malformed fields each report their message.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func linkDraftIssues() {
@@ -74,7 +74,7 @@ internal struct DatabaseModeModelTests {
     /// Viewers can only look, Editors change links, Admins manage the
     /// Worker too.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rolesGateActions() {
@@ -91,7 +91,7 @@ internal struct DatabaseModeModelTests {
     ///
     /// The clicks answer decodes into its buckets and total.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func decodesClicks() throws {
@@ -110,7 +110,7 @@ internal struct DatabaseModeModelTests {
     /// Plain values stay readable, and masked values only carry whether
     /// they are set and their hint.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func decodesTrackers() throws {
@@ -130,7 +130,7 @@ internal struct DatabaseModeModelTests {
     /// Editing a tracker leaves saved secrets out of the body until the
     /// person chooses Replace, or picks another type.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func trackerDraftKeepsSecrets() throws {
@@ -169,7 +169,7 @@ internal struct DatabaseModeModelTests {
     ///
     /// Names are lowercased and trimmed, and must match the Worker's rule.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func accessTokenNames() throws {
@@ -198,7 +198,7 @@ internal struct DatabaseModeModelTests {
     /// Clearing the fallback URL sends null, and each change only touches
     /// its own field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func settingsBodies() throws {

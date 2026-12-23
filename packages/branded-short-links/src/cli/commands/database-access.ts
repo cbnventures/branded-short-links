@@ -134,7 +134,7 @@ import type {
  * The roles an access token can have in Database mode, the same list the Worker
  * accepts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const tokenRoles: Cli_Commands_DatabaseAccess_TokenRoles = [
   'admin',
@@ -154,7 +154,7 @@ const tokenRoles: Cli_Commands_DatabaseAccess_TokenRoles = [
  *
  * @returns {Cli_Commands_DatabaseAccess_AddDatabaseToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function addDatabaseToken(configPath: Cli_Commands_DatabaseAccess_AddDatabaseToken_ConfigPath, name: Cli_Commands_DatabaseAccess_AddDatabaseToken_Name, role: Cli_Commands_DatabaseAccess_AddDatabaseToken_Role): Cli_Commands_DatabaseAccess_AddDatabaseToken_Returns {
   const normalizedName: Cli_Commands_DatabaseAccess_AddDatabaseToken_NormalizedName = normalizeAccessUsername(name);
@@ -207,7 +207,7 @@ async function addDatabaseToken(configPath: Cli_Commands_DatabaseAccess_AddDatab
  *
  * @returns {Cli_Commands_DatabaseAccess_IssueCliToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function issueCliToken(configPath: Cli_Commands_DatabaseAccess_IssueCliToken_ConfigPath, interactive: Cli_Commands_DatabaseAccess_IssueCliToken_Interactive): Cli_Commands_DatabaseAccess_IssueCliToken_Returns {
   const lock: Cli_Commands_DatabaseAccess_IssueCliToken_Lock = await lockTokens(configPath, interactive);
@@ -273,7 +273,7 @@ async function issueCliToken(configPath: Cli_Commands_DatabaseAccess_IssueCliTok
  *
  * @returns {Cli_Commands_DatabaseAccess_FindActiveToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findActiveToken(lock: Cli_Commands_DatabaseAccess_FindActiveToken_Lock, name: Cli_Commands_DatabaseAccess_FindActiveToken_Name): Cli_Commands_DatabaseAccess_FindActiveToken_Returns {
   const tokens: Cli_Commands_DatabaseAccess_FindActiveToken_Tokens = await readActiveTokens(lock['opened']['connection']['remote'], lock['opened']['auth']['id']);
@@ -292,7 +292,7 @@ async function findActiveToken(lock: Cli_Commands_DatabaseAccess_FindActiveToken
  *
  * @returns {Cli_Commands_DatabaseAccess_IsOwnCliToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isOwnCliToken(configPath: Cli_Commands_DatabaseAccess_IsOwnCliToken_ConfigPath, token: Cli_Commands_DatabaseAccess_IsOwnCliToken_Token): Cli_Commands_DatabaseAccess_IsOwnCliToken_Returns {
   return (
@@ -313,7 +313,7 @@ function isOwnCliToken(configPath: Cli_Commands_DatabaseAccess_IsOwnCliToken_Con
  *
  * @returns {Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function listDatabaseTokens(configPath: Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath): Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns {
   const opened: Cli_Commands_DatabaseAccess_ListDatabaseTokens_Opened = await openDatabaseMode(configPath, isInteractiveTerminal(), false);
@@ -369,7 +369,7 @@ async function listDatabaseTokens(configPath: Cli_Commands_DatabaseAccess_ListDa
  *
  * @returns {Cli_Commands_DatabaseAccess_LockTokens_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function lockTokens(configPath: Cli_Commands_DatabaseAccess_LockTokens_ConfigPath, interactive: Cli_Commands_DatabaseAccess_LockTokens_Interactive): Cli_Commands_DatabaseAccess_LockTokens_Returns {
   const opened: Cli_Commands_DatabaseAccess_LockTokens_Opened = await openDatabaseMode(configPath, interactive);
@@ -402,7 +402,7 @@ async function lockTokens(configPath: Cli_Commands_DatabaseAccess_LockTokens_Con
  *
  * @returns {Cli_Commands_DatabaseAccess_NormalizeRole_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function normalizeRole(value: Cli_Commands_DatabaseAccess_NormalizeRole_Value): Cli_Commands_DatabaseAccess_NormalizeRole_Returns {
   const role: Cli_Commands_DatabaseAccess_NormalizeRole_Role = (value ?? 'viewer').trim().toLowerCase();
@@ -426,7 +426,7 @@ function normalizeRole(value: Cli_Commands_DatabaseAccess_NormalizeRole_Value): 
  *
  * @returns {Cli_Commands_DatabaseAccess_NotFound_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function notFound(lock: Cli_Commands_DatabaseAccess_NotFound_Lock, name: Cli_Commands_DatabaseAccess_NotFound_Name): Cli_Commands_DatabaseAccess_NotFound_Returns {
   await renewLock(lock['opened']['connection']['remote'], lock['opened']['auth']['id'], lock['operationId']);
@@ -445,7 +445,7 @@ async function notFound(lock: Cli_Commands_DatabaseAccess_NotFound_Lock, name: C
  *
  * @returns {Cli_Commands_DatabaseAccess_RemoveDatabaseToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function removeDatabaseToken(configPath: Cli_Commands_DatabaseAccess_RemoveDatabaseToken_ConfigPath, name: Cli_Commands_DatabaseAccess_RemoveDatabaseToken_Name): Cli_Commands_DatabaseAccess_RemoveDatabaseToken_Returns {
   const normalizedName: Cli_Commands_DatabaseAccess_RemoveDatabaseToken_NormalizedName = normalizeAccessUsername(name);
@@ -491,7 +491,7 @@ async function removeDatabaseToken(configPath: Cli_Commands_DatabaseAccess_Remov
  *
  * @returns {Cli_Commands_DatabaseAccess_ReplaceCliKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function replaceCliKey(configPath: Cli_Commands_DatabaseAccess_ReplaceCliKey_ConfigPath, lock: Cli_Commands_DatabaseAccess_ReplaceCliKey_Lock, name: Cli_Commands_DatabaseAccess_ReplaceCliKey_Name): Cli_Commands_DatabaseAccess_ReplaceCliKey_Returns {
   const key: Cli_Commands_DatabaseAccess_ReplaceCliKey_Key = generateAccessKey();
@@ -546,7 +546,7 @@ async function replaceCliKey(configPath: Cli_Commands_DatabaseAccess_ReplaceCliK
  *
  * @returns {Cli_Commands_DatabaseAccess_ReplaceKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function replaceKey(lock: Cli_Commands_DatabaseAccess_ReplaceKey_Lock, name: Cli_Commands_DatabaseAccess_ReplaceKey_Name): Cli_Commands_DatabaseAccess_ReplaceKey_Returns {
   const key: Cli_Commands_DatabaseAccess_ReplaceKey_Key = generateAccessKey();
@@ -597,7 +597,7 @@ async function replaceKey(lock: Cli_Commands_DatabaseAccess_ReplaceKey_Lock, nam
  *
  * @returns {Cli_Commands_DatabaseAccess_RotateDatabaseToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function rotateDatabaseToken(configPath: Cli_Commands_DatabaseAccess_RotateDatabaseToken_ConfigPath, name: Cli_Commands_DatabaseAccess_RotateDatabaseToken_Name): Cli_Commands_DatabaseAccess_RotateDatabaseToken_Returns {
   const normalizedName: Cli_Commands_DatabaseAccess_RotateDatabaseToken_NormalizedName = normalizeAccessUsername(name);
@@ -635,7 +635,7 @@ async function rotateDatabaseToken(configPath: Cli_Commands_DatabaseAccess_Rotat
  *
  * @returns {Cli_Commands_DatabaseAccess_RunKeyChange_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runKeyChange(lock: Cli_Commands_DatabaseAccess_RunKeyChange_Lock, name: Cli_Commands_DatabaseAccess_RunKeyChange_Name, keyHash: Cli_Commands_DatabaseAccess_RunKeyChange_KeyHash, statement: Cli_Commands_DatabaseAccess_RunKeyChange_Statement): Cli_Commands_DatabaseAccess_RunKeyChange_Returns {
   const remote: Cli_Commands_DatabaseAccess_RunKeyChange_Remote = lock['opened']['connection']['remote'];
@@ -680,7 +680,7 @@ async function runKeyChange(lock: Cli_Commands_DatabaseAccess_RunKeyChange_Lock,
  *
  * @returns {Cli_Commands_DatabaseAccess_ShowDatabaseTokenQr_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function showDatabaseTokenQr(configPath: Cli_Commands_DatabaseAccess_ShowDatabaseTokenQr_ConfigPath, name: Cli_Commands_DatabaseAccess_ShowDatabaseTokenQr_Name): Cli_Commands_DatabaseAccess_ShowDatabaseTokenQr_Returns {
   if (isInteractiveTerminal() === false) {

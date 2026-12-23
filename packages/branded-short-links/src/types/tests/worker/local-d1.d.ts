@@ -4,7 +4,7 @@ import type { Worker_Index_CreateWorker_Returns } from '../../worker/index.d.ts'
 /**
  * Tests - Worker - Local D1 - Create Config Harness.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateConfigHarness_RawConfig = unknown;
 
@@ -34,7 +34,7 @@ export type Tests_Worker_LocalD1_CreateConfigHarness_Worker = Worker_Index_Creat
 /**
  * Tests - Worker - Local D1 - Create Database Harness.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateDatabaseHarness_Notifiers = Lib_Schema_NotifierConfig[];
 
@@ -187,7 +187,7 @@ export type Tests_Worker_LocalD1_CreateDatabaseHarness_Worker = Worker_Index_Cre
 /**
  * Tests - Worker - Local D1 - Create Local D1.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateLocalD1_Role = 'auth' | 'content';
 
@@ -240,7 +240,7 @@ export type Tests_Worker_LocalD1_CreateLocalD1_Directory = string;
 /**
  * Tests - Worker - Local D1 - Create Memory Cache.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateMemoryCache_Returns_Entries = Map<string, string>;
 
@@ -275,7 +275,7 @@ export type Tests_Worker_LocalD1_CreateMemoryCache_Opaque = unknown;
 /**
  * Tests - Worker - Local D1 - Create Recording Ctx.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateRecordingCtx_Returns_Promises = Promise<unknown>[];
 
@@ -308,7 +308,7 @@ export type Tests_Worker_LocalD1_CreateRecordingCtx_Opaque = unknown;
 /**
  * Tests - Worker - Local D1 - Create Sqlite.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateSqlite_Returns_Exec = (sql: string) => void;
 
@@ -339,7 +339,7 @@ export type Tests_Worker_LocalD1_CreateSqlite_Opaque = unknown;
 /**
  * Tests - Worker - Local D1 - Create Statement.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_CreateStatement_Context_Sqlite_Exec = (sql: string) => void;
 
@@ -435,7 +435,7 @@ export type Tests_Worker_LocalD1_CreateStatement_Returns = {
 /**
  * Tests - Worker - Local D1 - Execute Sql.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_ExecuteSql_Context_Sqlite_Exec = (sql: string) => void;
 
@@ -500,7 +500,7 @@ export type Tests_Worker_LocalD1_ExecuteSql_RunResult = Tests_Worker_LocalD1_Exe
 /**
  * Tests - Worker - Local D1 - Insert Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_InsertLink_Sqlite_Prepare_Statement_Run = (...params: Array<null | number | string>) => unknown;
 
@@ -533,7 +533,7 @@ export type Tests_Worker_LocalD1_InsertLink_Id = string;
 /**
  * Tests - Worker - Local D1 - Insert Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_InsertToken_Sqlite_Prepare_Statement_Run = (...params: Array<null | number | string>) => unknown;
 
@@ -576,7 +576,7 @@ export type Tests_Worker_LocalD1_InsertToken_Returns = void;
 /**
  * Tests - Worker - Local D1 - Interleave.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_Interleave_Database_Binding = D1Database;
 
@@ -605,7 +605,7 @@ export type Tests_Worker_LocalD1_Interleave_WrappedBatch = (statements: Tests_Wo
 /**
  * Tests - Worker - Local D1 - Run Batch.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_RunBatch_Context_Sqlite_Exec = (sql: string) => void;
 
@@ -691,7 +691,7 @@ export type Tests_Worker_LocalD1_RunBatch_Results = Tests_Worker_LocalD1_RunBatc
 /**
  * Tests - Worker - Local D1 - Stamp Markers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_StampMarkers_Sqlite_Prepare_Statement_Run = (...params: Array<null | number | string>) => unknown;
 
@@ -714,7 +714,7 @@ export type Tests_Worker_LocalD1_StampMarkers_Returns = void;
 /**
  * Tests - Worker - Local D1 - Wrap Sqlite.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_LocalD1_WrapSqlite_Sqlite = Tests_Worker_LocalD1_WrapSqlite_Returns_Sqlite & {};
 

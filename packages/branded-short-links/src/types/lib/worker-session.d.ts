@@ -1,7 +1,7 @@
 /**
  * Lib - Worker Session - Runner - Check Admin Session.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_WorkerSession_Runner_CheckAdminSession_Host = string;
 
@@ -20,7 +20,7 @@ export type Lib_WorkerSession_Runner_CheckAdminSession_Body = unknown;
 /**
  * Lib - Worker Session - Runner - Wait.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Lib_WorkerSession_Runner_Wait_Milliseconds = number;
 

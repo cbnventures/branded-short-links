@@ -7,7 +7,7 @@ import SwiftUI;
 /// raw values share the sidebar's selection with link IDs, so they use a
 /// prefix no link ID has.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
@@ -15,7 +15,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// The Worker's trackers, for Admins.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case trackers = "bsl-sidebar:trackers";
 
@@ -24,7 +24,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// Fallback URL and root page, for everyone in Database mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case workerSettings = "bsl-sidebar:worker-settings";
 
@@ -33,7 +33,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// The Worker's access tokens, for Admins.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case accessTokens = "bsl-sidebar:access-tokens";
 
@@ -42,7 +42,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// The raw value.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.rawValue;
@@ -53,7 +53,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// Row title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: LocalizedStringKey {
         switch self {
@@ -76,7 +76,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     ///
     /// Row SF Symbol.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var systemImage: String {
         switch self {
@@ -100,7 +100,7 @@ internal enum MacOS_SidebarItem: String, CaseIterable, Identifiable {
     /// Whether the item opens the unlock sheet before editing is unlocked.
     /// Worker Settings stays viewable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var needsUnlock: Bool {
         return self != .workerSettings;

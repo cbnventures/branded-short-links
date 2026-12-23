@@ -3,49 +3,49 @@ import type { Shared_AccessTokenList } from '../../shared.d.ts';
 /**
  * CLI - Commands - Key Output - Box Width.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_BoxWidth = number;
 
 /**
  * CLI - Commands - Key Output - Host Name Invalid Character Regex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_HostNameInvalidCharacterRegex = RegExp;
 
 /**
  * CLI - Commands - Key Output - Local Network Suffix Regex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_LocalNetworkSuffixRegex = RegExp;
 
 /**
  * CLI - Commands - Key Output - Wide Character Regex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_WideCharacterRegex = RegExp;
 
 /**
  * CLI - Commands - Key Output - Zero Width Character Regex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_ZeroWidthCharacterRegex = RegExp;
 
 /**
  * CLI - Commands - Key Output - Purchase Note Lines.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PurchaseNoteLines = string[];
 
 /**
  * CLI - Commands - Key Output - Format Access Token Count.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_FormatAccessTokenCount_Count = number;
 
@@ -54,7 +54,7 @@ export type Cli_Commands_KeyOutput_FormatAccessTokenCount_Returns = string;
 /**
  * CLI - Commands - Key Output - Get Display Width.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_GetDisplayWidth_Text = string;
 
@@ -65,7 +65,7 @@ export type Cli_Commands_KeyOutput_GetDisplayWidth_Width = number;
 /**
  * CLI - Commands - Key Output - Get Host Token Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_GetHostTokenName_HostName = string;
 
@@ -78,7 +78,7 @@ export type Cli_Commands_KeyOutput_GetHostTokenName_Name = string;
 /**
  * CLI - Commands - Key Output - Get Key Change Warning Lines.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Names = string[];
 
@@ -87,14 +87,14 @@ export type Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Returns = string[];
 /**
  * CLI - Commands - Key Output - Is Interactive Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_IsInteractiveTerminal_Returns = boolean;
 
 /**
  * CLI - Commands - Key Output - Print Access Token List.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath = string;
 
@@ -123,7 +123,7 @@ export type Cli_Commands_KeyOutput_PrintAccessTokenList_Notes = string[];
 /**
  * CLI - Commands - Key Output - Print Action Needed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PrintActionNeeded_Entry_Name = string;
 
@@ -145,7 +145,7 @@ export type Cli_Commands_KeyOutput_PrintActionNeeded_Box = string;
 /**
  * CLI - Commands - Key Output - Print Fresh Start Block.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PrintFreshStartBlock_Name = string;
 
@@ -162,14 +162,14 @@ export type Cli_Commands_KeyOutput_PrintFreshStartBlock_Box = string;
 /**
  * CLI - Commands - Key Output - Print Purchase Note.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PrintPurchaseNote_Returns = void;
 
 /**
  * CLI - Commands - Key Output - Print Scan Block.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_PrintScanBlock_Name = string;
 
@@ -180,7 +180,7 @@ export type Cli_Commands_KeyOutput_PrintScanBlock_Returns = void;
 /**
  * CLI - Commands - Key Output - Remove Control Characters.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_RemoveControlCharacters_Text = string;
 
@@ -189,7 +189,7 @@ export type Cli_Commands_KeyOutput_RemoveControlCharacters_Returns = string;
 /**
  * CLI - Commands - Key Output - Render Box.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_RenderBox_Title = string;
 
@@ -212,7 +212,7 @@ export type Cli_Commands_KeyOutput_RenderBox_Bottom = string;
 /**
  * CLI - Commands - Key Output - Wrap Text.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_KeyOutput_WrapText_Text = string;
 

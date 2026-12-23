@@ -162,7 +162,7 @@ import type {
  *
  * @returns {Cli_Index_ResolveCommandConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function resolveCommandConfig(options: Cli_Index_ResolveCommandConfig_Options): Cli_Index_ResolveCommandConfig_Returns {
   const explicitConfig: Cli_Index_ResolveCommandConfig_ExplicitConfig = (typeof options['config'] === 'string') ? options['config'] : undefined;
@@ -206,7 +206,7 @@ function resolveCommandConfig(options: Cli_Index_ResolveCommandConfig_Options): 
  *
  * @returns {Cli_Index_IsDatabaseMode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDatabaseMode(configPath: Cli_Index_IsDatabaseMode_ConfigPath): Cli_Index_IsDatabaseMode_Returns {
   try {
@@ -226,7 +226,7 @@ function isDatabaseMode(configPath: Cli_Index_IsDatabaseMode_ConfigPath): Cli_In
  *
  * @returns {Cli_Index_RunAction_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runAction(action: Cli_Index_RunAction_Action): Cli_Index_RunAction_Returns {
   try {
@@ -248,7 +248,7 @@ async function runAction(action: Cli_Index_RunAction_Action): Cli_Index_RunActio
  *
  * @returns {Cli_Index_CreateProgram_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createProgram(): Cli_Index_CreateProgram_Returns {
   const cliProgram: Cli_Index_CreateProgram_CliProgram = new Command();
@@ -876,7 +876,7 @@ async function main(argv: Cli_Index_Main_Argv = process.argv): Cli_Index_Main_Re
  *
  * @returns {Cli_Index_IsDirectExecution_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isDirectExecution(): Cli_Index_IsDirectExecution_Returns {
   if (process.argv[1] === undefined) {

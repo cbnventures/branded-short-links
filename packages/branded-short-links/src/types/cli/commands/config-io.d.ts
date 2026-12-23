@@ -10,7 +10,7 @@ import type { Shared_WorkerFolderMigration } from '../../shared.d.ts';
 /**
  * CLI - Commands - Config IO.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_StaleTempFileAge = number;
 
@@ -30,7 +30,7 @@ export type Cli_Commands_ConfigIo_TrackedWorkerEnvValues = Map<string, Cli_Comma
 /**
  * CLI - Commands - Config IO - Create Worker Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_CreateWorkerFolder_FolderName = string;
 
@@ -53,7 +53,7 @@ export type Cli_Commands_ConfigIo_CreateWorkerFolder_SampleConfig = Lib_Schema_C
 /**
  * CLI - Commands - Config IO - Delete Worker Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName = string;
 
@@ -62,21 +62,21 @@ export type Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns = void;
 /**
  * CLI - Commands - Config IO - Discover Config Dirs.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_DiscoverConfigDirs_Returns = string[];
 
 /**
  * CLI - Commands - Config IO - Find Active Config Dir.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_FindActiveConfigDir_Returns = string | undefined;
 
 /**
  * CLI - Commands - Config IO - Find Node Env Keys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_FindNodeEnvKeys_EnvFilePath = string;
 
@@ -96,7 +96,7 @@ export type Cli_Commands_ConfigIo_FindNodeEnvKeys_Entry = {
 /**
  * CLI - Commands - Config IO - Get Command Hint.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetCommandHint_ConfigPath = string | undefined;
 
@@ -109,7 +109,7 @@ export type Cli_Commands_ConfigIo_GetCommandHint_FolderName = string | undefined
 /**
  * CLI - Commands - Config IO - Get Created Worker Folder Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetCreatedWorkerFolderMessage_FolderName = string;
 
@@ -120,7 +120,7 @@ export type Cli_Commands_ConfigIo_GetCreatedWorkerFolderMessage_Returns = string
 /**
  * CLI - Commands - Config IO - Get Delete Worker Folder Prompt.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName = string;
 
@@ -133,7 +133,7 @@ export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUseNote = string
 /**
  * CLI - Commands - Config IO - Get Deploy Hint.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetDeployHint_ConfigPath = string;
 
@@ -142,7 +142,7 @@ export type Cli_Commands_ConfigIo_GetDeployHint_Returns = string;
 /**
  * CLI - Commands - Config IO - Get Loaded Env File Path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetLoadedEnvFilePath_ConfigDir = string;
 
@@ -151,7 +151,7 @@ export type Cli_Commands_ConfigIo_GetLoadedEnvFilePath_Returns = string;
 /**
  * CLI - Commands - Config IO - Get Migrate Skipped Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result = Shared_WorkerFolderMigration & {};
 
@@ -162,7 +162,7 @@ export type Cli_Commands_ConfigIo_GetMigrateSkippedMessage_LeftNames = string;
 /**
  * CLI - Commands - Config IO - Get Worker Folder Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_GetWorkerFolderName_ConfigPath = string;
 
@@ -177,7 +177,7 @@ export type Cli_Commands_ConfigIo_GetWorkerFolderName_FolderName = string;
 /**
  * CLI - Commands - Config IO - Has Legacy Root Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns = boolean;
 
@@ -186,7 +186,7 @@ export type Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir = string;
 /**
  * CLI - Commands - Config IO - Is Entry Taken.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_IsEntryTaken_EntryPath = string;
 
@@ -195,7 +195,7 @@ export type Cli_Commands_ConfigIo_IsEntryTaken_Returns = boolean;
 /**
  * CLI - Commands - Config IO - List Worker Folders.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_ListWorkerFolders_Returns = string[];
 
@@ -213,7 +213,7 @@ export type Cli_Commands_ConfigIo_LoadConfig_RawContent = string;
 /**
  * CLI - Commands - Config IO - Load Env For Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir = string;
 
@@ -234,7 +234,7 @@ export type Cli_Commands_ConfigIo_LoadEnvForConfig_PreviousValue = string | unde
 /**
  * CLI - Commands - Config IO - Make New Folder Private.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_MakeNewFolderPrivate_FolderPath = string;
 
@@ -245,7 +245,7 @@ export type Cli_Commands_ConfigIo_MakeNewFolderPrivate_Returns = void;
 /**
  * CLI - Commands - Config IO - Migrate Legacy Root Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder = string;
 
@@ -295,7 +295,7 @@ export type Cli_Commands_ConfigIo_NormalizeConfig_NormalizedAppAccess = Lib_Sche
 /**
  * CLI - Commands - Config IO - Rename Worker Folder.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_RenameWorkerFolder_OldName = string;
 
@@ -306,7 +306,7 @@ export type Cli_Commands_ConfigIo_RenameWorkerFolder_Returns = string;
 /**
  * CLI - Commands - Config IO - Reset Tracked Worker Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_ResetTrackedWorkerEnv_Returns = void;
 
@@ -324,7 +324,7 @@ export type Cli_Commands_ConfigIo_ResetTrackedWorkerEnv_Entry = {
 /**
  * CLI - Commands - Config IO - Resolve Active Config Path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_ResolveActiveConfigPath_ExplicitPath = string | undefined;
 
@@ -353,7 +353,7 @@ export type Cli_Commands_ConfigIo_ResolveActiveConfigPath_SamplePath = string;
 /**
  * CLI - Commands - Config IO - Restore Config Backup.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_RestoreConfigBackup_ConfigPath = string;
 
@@ -393,7 +393,7 @@ export type Cli_Commands_ConfigIo_SaveConfig_NormalizedConfig = {
 /**
  * CLI - Commands - Config IO - Save Database Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_SaveDatabaseConfig_ConfigPath = string;
 
@@ -406,7 +406,7 @@ export type Cli_Commands_ConfigIo_SaveDatabaseConfig_Notifiers = Lib_Schema_Data
 /**
  * CLI - Commands - Config IO - Set Tracked Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_SetTrackedEnvValue_Key = string;
 
@@ -428,7 +428,7 @@ export type Cli_Commands_ConfigIo_SetTrackedEnvValue_OriginalValue = string | un
 /**
  * CLI - Commands - Config IO - Sweep Stale Temp Files.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_SweepStaleTempFiles_FolderPath = string;
 
@@ -443,7 +443,7 @@ export type Cli_Commands_ConfigIo_SweepStaleTempFiles_Stats = Stats;
 /**
  * CLI - Commands - Config IO - Write Config Backup.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_WriteConfigBackup_ConfigPath = string;
 
@@ -462,7 +462,7 @@ export type Cli_Commands_ConfigIo_WriteConfigBackup_BackupPath = string;
 /**
  * CLI - Commands - Config IO - Write Config File.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_ConfigIo_WriteConfigFile_ConfigPath = string;
 

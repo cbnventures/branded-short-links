@@ -7,7 +7,7 @@ import SwiftUI;
 /// The Clicks card on a Database-mode link: the total for the range, one bar
 /// per UTC day, and a 7, 30, or 90 day picker. Viewing it is free.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct LinkClicksCard: View {
     ///
@@ -15,7 +15,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Link whose clicks show.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let link: DeploymentLink;
 
@@ -24,7 +24,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Shared store whose editor reads the clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -33,7 +33,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Days shown.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var range: ClickRange = .sevenDays;
 
@@ -42,7 +42,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Clicks for the range, or nil while loading.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var clicks: LinkClicks? = nil;
 
@@ -51,7 +51,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Why the clicks couldn't load.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -60,7 +60,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Reloads when the link, its version, or the range changes.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var loadKey: String {
         return "\(self.link.id)|\(self.link.etag ?? "")|\(self.range.rawValue)|\(self.deploymentStore.lastRefreshDate?.timeIntervalSince1970 ?? 0)";
@@ -71,7 +71,7 @@ internal struct LinkClicksCard: View {
     ///
     /// The header, the range picker, and the chart or its empty state.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -117,7 +117,7 @@ internal struct LinkClicksCard: View {
     ///
     /// A spinner, the problem, "No clicks yet", or the bars.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private var content: some View {
@@ -147,7 +147,7 @@ internal struct LinkClicksCard: View {
     ///
     /// Reads the clicks for the range.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() async {
         guard let editor = self.deploymentStore.editor, let linkID = self.link.databaseID else {
@@ -184,7 +184,7 @@ internal struct LinkClicksCard: View {
 ///
 /// One bar per UTC day, labeled with the first and last day.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct ClicksChart: View {
     ///
@@ -192,7 +192,7 @@ private struct ClicksChart: View {
     ///
     /// The days to draw.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let clicks: LinkClicks;
 
@@ -201,7 +201,7 @@ private struct ClicksChart: View {
     ///
     /// The first and last day, the only x-axis labels.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var edgeDays: [String] {
         guard let firstBucket = self.clicks.buckets.first, let lastBucket = self.clicks.buckets.last else {
@@ -216,7 +216,7 @@ private struct ClicksChart: View {
     ///
     /// The bars in the brand color, with spoken labels per day.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         Chart(self.clicks.buckets) { bucket in
@@ -252,7 +252,7 @@ private struct ClicksChart: View {
     ///
     /// - Returns: The label.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func dayLabel(_ day: String) -> String {
         guard let date = DatabaseModeFormat.utcDay(day) else {

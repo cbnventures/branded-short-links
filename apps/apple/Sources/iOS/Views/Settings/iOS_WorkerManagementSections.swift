@@ -7,7 +7,7 @@ import SwiftUI;
 /// settings for everyone, then Trackers and Access Tokens for Admins. Before
 /// editing is unlocked, the two rows open the unlock sheet.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_WorkerManagementSections: View {
     ///
@@ -15,7 +15,7 @@ internal struct iOS_WorkerManagementSections: View {
     ///
     /// Shared store holding the mode and role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -24,7 +24,7 @@ internal struct iOS_WorkerManagementSections: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -33,7 +33,7 @@ internal struct iOS_WorkerManagementSections: View {
     ///
     /// Whether the unlock sheet shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isShowingUnlock: Bool = false;
 
@@ -42,7 +42,7 @@ internal struct iOS_WorkerManagementSections: View {
     ///
     /// Whether the rows open their screens straight away.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -55,7 +55,7 @@ internal struct iOS_WorkerManagementSections: View {
     /// mode and role, so pushed screens (and any form open on them) stay
     /// while the Worker is offline or briefly unavailable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         if self.deploymentStore.isDatabaseMode {
@@ -88,7 +88,7 @@ internal struct iOS_WorkerManagementSections: View {
     ///
     /// - Returns: The row.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private func row<Destination: View>(title: LocalizedStringKey, systemImage: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {

@@ -52,7 +52,7 @@ import type {
  *
  * @returns {Worker_AccessKeys_TimingSafeBytesEqual_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function timingSafeBytesEqual(left: Worker_AccessKeys_TimingSafeBytesEqual_Left, right: Worker_AccessKeys_TimingSafeBytesEqual_Right): Worker_AccessKeys_TimingSafeBytesEqual_Returns {
   // Callers pass fixed-size digests, so a size difference reveals nothing secret.
@@ -86,7 +86,7 @@ function timingSafeBytesEqual(left: Worker_AccessKeys_TimingSafeBytesEqual_Left,
  *
  * @returns {Worker_AccessKeys_ConstantTimeEqual_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function constantTimeEqual(left: Worker_AccessKeys_ConstantTimeEqual_Left, right: Worker_AccessKeys_ConstantTimeEqual_Right): Worker_AccessKeys_ConstantTimeEqual_Returns {
   const encoder: Worker_AccessKeys_ConstantTimeEqual_Encoder = new TextEncoder();
@@ -104,7 +104,7 @@ async function constantTimeEqual(left: Worker_AccessKeys_ConstantTimeEqual_Left,
  *
  * @returns {Worker_AccessKeys_CreateAccessKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createAccessKey(): Worker_AccessKeys_CreateAccessKey_Returns {
   const bytes: Worker_AccessKeys_CreateAccessKey_Bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -121,7 +121,7 @@ function createAccessKey(): Worker_AccessKeys_CreateAccessKey_Returns {
  *
  * @returns {Worker_AccessKeys_CreateRandomId_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createRandomId(): Worker_AccessKeys_CreateRandomId_Returns {
   const alphabet: Worker_AccessKeys_CreateRandomId_Alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -142,7 +142,7 @@ function createRandomId(): Worker_AccessKeys_CreateRandomId_Returns {
  *
  * @returns {Worker_AccessKeys_HashAccessKey_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function hashAccessKey(pepper: Worker_AccessKeys_HashAccessKey_Pepper, accessKey: Worker_AccessKeys_HashAccessKey_AccessKey): Worker_AccessKeys_HashAccessKey_Returns {
   const encoder: Worker_AccessKeys_HashAccessKey_Encoder = new TextEncoder();
@@ -165,7 +165,7 @@ async function hashAccessKey(pepper: Worker_AccessKeys_HashAccessKey_Pepper, acc
  *
  * @returns {Worker_AccessKeys_IsAccessKeyFormat_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isAccessKeyFormat(accessKey: Worker_AccessKeys_IsAccessKeyFormat_AccessKey): Worker_AccessKeys_IsAccessKeyFormat_Returns {
   return randomAccessKeyPattern.test(accessKey);
@@ -181,7 +181,7 @@ function isAccessKeyFormat(accessKey: Worker_AccessKeys_IsAccessKeyFormat_Access
  *
  * @returns {Worker_AccessKeys_IsLegacyAccessKeyFormat_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isLegacyAccessKeyFormat(accessKey: Worker_AccessKeys_IsLegacyAccessKeyFormat_AccessKey): Worker_AccessKeys_IsLegacyAccessKeyFormat_Returns {
   return memorableAccessKeyPattern.test(accessKey) === true || compactAccessKeyPattern.test(accessKey) === true;
@@ -197,7 +197,7 @@ function isLegacyAccessKeyFormat(accessKey: Worker_AccessKeys_IsLegacyAccessKeyF
  *
  * @returns {Worker_AccessKeys_ParseBasicCredentials_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseBasicCredentials(request: Worker_AccessKeys_ParseBasicCredentials_Request): Worker_AccessKeys_ParseBasicCredentials_Returns {
   const authorization: Worker_AccessKeys_ParseBasicCredentials_Authorization = request['headers'].get('Authorization');

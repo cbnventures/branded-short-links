@@ -98,7 +98,7 @@ public data class DeploymentSummary(
      * Set to true by Workers that also answer the v2 app API; older Workers
      * leave it out, so the app never sends them a v2 request.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("api_v2")
     public val apiV2: Boolean? = null,
@@ -109,7 +109,7 @@ public data class DeploymentSummary(
      * Says where the Worker keeps its links, "config" or "database", or null
      * when an older Worker leaves it out.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("mode")
     public val mode: String? = null,
@@ -194,7 +194,7 @@ public data class DeploymentLink(
      * Holds the random ID a Database-mode Worker gives the link, which stays
      * the same when its shortcode changes; null for links read from v1.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("id")
     public val databaseId: String? = null,
@@ -205,7 +205,7 @@ public data class DeploymentLink(
      * Holds the link's version from the v2 list, sent back in If-Match so a
      * change never overwrites a newer one; null for links read from v1.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("etag")
     public val etag: String? = null,
@@ -216,7 +216,7 @@ public data class DeploymentLink(
      * Holds the link's clicks over the last seven days from the v2 list, or
      * null in Config mode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("clicks_7d")
     public val clicks7d: Int? = null,
@@ -227,7 +227,7 @@ public data class DeploymentLink(
      * Identifies the link in lists and navigation: its database ID when it
      * has one, so an edited shortcode keeps the same row, else its shortcode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val listKey: String
         get() = this.databaseId ?: this.shortcode
@@ -238,7 +238,7 @@ public data class DeploymentLink(
      * Reports whether the link came from a Database-mode list with its ID and
      * ETag, which a change or delete needs.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isEditable: Boolean
         get() = this.databaseId != null && this.etag != null

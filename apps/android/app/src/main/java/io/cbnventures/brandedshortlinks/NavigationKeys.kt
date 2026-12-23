@@ -83,7 +83,7 @@ public data object LicensesKey : NavKey
  * Names a Worker's page under Settings, found again by the Worker's ID so
  * only a short string is saved with the back stack.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class WorkerKey(
@@ -92,7 +92,7 @@ public data class WorkerKey(
      *
      * Identifies which added Worker the page shows.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val workerId: String,
 ) : NavKey
@@ -103,7 +103,7 @@ public data class WorkerKey(
  * Names the Database-mode settings of the open Worker, reached from its
  * page under Settings, or from Settings in the demo.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data object WorkerDetailsKey : NavKey
@@ -113,7 +113,7 @@ public data object WorkerDetailsKey : NavKey
  *
  * Names the Trackers screen under Settings › Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data object TrackersKey : NavKey
@@ -123,7 +123,7 @@ public data object TrackersKey : NavKey
  *
  * Names the Access Tokens screen under Settings › Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data object AccessTokensKey : NavKey
@@ -133,7 +133,7 @@ public data object AccessTokensKey : NavKey
  *
  * Names the Full App Access screen opened from the Settings card.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data object FullAppAccessKey : NavKey

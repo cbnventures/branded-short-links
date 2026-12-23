@@ -7,7 +7,7 @@ import SwiftUI;
 /// Link. The new key replaces the old one on the same Worker entry, keeping
 /// its place.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum MacOS_AccessKeyRescan {
     ///
@@ -15,7 +15,7 @@ internal enum MacOS_AccessKeyRescan {
     ///
     /// The existing "Paste Link" title.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static var buttonTitle: LocalizedStringKey {
         return "Paste Link";
@@ -26,7 +26,7 @@ internal enum MacOS_AccessKeyRescan {
     ///
     /// Whether the Mac can paste a setup link from the clipboard.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @MainActor
     internal static var isAvailable: Bool {
@@ -40,7 +40,7 @@ internal enum MacOS_AccessKeyRescan {
 /// Reads a bsl link from the clipboard when asked and shows an alert if the
 /// new key cannot be saved.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
@@ -48,7 +48,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Set by the Paste Link button.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Binding fileprivate var isRequested: Bool;
 
@@ -57,7 +57,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Shared store that checks and saves the new key.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -66,7 +66,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Why the new key wasn't saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -75,7 +75,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Presents the alert while there is an issue.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var issueBinding: Binding<Bool> {
         return Binding(
@@ -99,7 +99,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// - Returns: The content with the re-scan attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate func body(content: Content) -> some View {
         content
@@ -123,7 +123,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// Reads a bsl link from the clipboard.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func pasteLink() {
         guard let clipboardText = PlatformClipboard.string(), let appLink = AppLink.parse(text: clipboardText) else {
@@ -142,7 +142,7 @@ private struct MacOS_AccessKeyRescanModifier: ViewModifier {
     ///
     /// - Parameter appLink: App link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func handle(_ appLink: AppLink) {
         guard case .addWorker(let addWorkerLink) = appLink else {
@@ -172,7 +172,7 @@ extension View {
     ///
     /// - Returns: The view with the re-scan attached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func accessKeyRescan(isRequested: Binding<Bool>) -> some View {
         return self.modifier(MacOS_AccessKeyRescanModifier(isRequested: isRequested));

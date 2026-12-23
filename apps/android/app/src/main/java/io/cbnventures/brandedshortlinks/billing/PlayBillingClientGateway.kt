@@ -20,13 +20,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  *
  * Opens Google Play's purchase sheet over an Activity.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class ActivityPurchaseHost(
     /**
      * Activity Purchase Host - Activity.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val activity: Activity,
 ) : PurchaseHost
@@ -37,14 +37,14 @@ public class ActivityPurchaseHost(
  * The real gateway: wraps Google Play Billing Library 8's BillingClient
  * with pending one-time purchases and automatic reconnection turned on.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
     /**
      * Play Billing Client Gateway - Purchases Listener.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var purchasesListener: (StoreResponse, List<StorePurchase>) -> Unit = { _, _ -> }
 
@@ -54,7 +54,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      * Keeps the details read by queryProduct, which the purchase sheet needs.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val productDetails: MutableMap<String, ProductDetails> = mutableMapOf()
 
@@ -62,7 +62,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      * Play Billing Client Gateway - Billing Client.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener { billingResult, purchases ->
@@ -79,7 +79,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun connect(): StoreResponse {
         if (this.billingClient.isReady) {
@@ -110,7 +110,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @return ProductQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryProduct(productId: String): ProductQueryResult {
         val queryProduct = QueryProductDetailsParams.Product.newBuilder()
@@ -147,7 +147,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @return PurchasesQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryPurchases(): PurchasesQueryResult {
         val queryParams = QueryPurchasesParams.newBuilder()
@@ -172,7 +172,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun acknowledge(purchaseToken: String): StoreResponse {
         val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
@@ -196,7 +196,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun launchPurchase(host: PurchaseHost, productId: String): StoreResponse {
         val details = this.productDetails[productId]
@@ -229,7 +229,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
      *
      * @param listener - Listener.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun setPurchasesListener(listener: (StoreResponse, List<StorePurchase>) -> Unit) {
         this.purchasesListener = listener
@@ -238,7 +238,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
     /**
      * Play Billing Client Gateway - Companion.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -249,7 +249,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
          * @return StoreResponse
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun storeResponse(billingResult: BillingResult): StoreResponse {
             return when (billingResult.responseCode) {
@@ -301,7 +301,7 @@ public class PlayBillingClientGateway(context: Context) : PlayBillingGateway {
          * @return StorePurchase
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun storePurchase(purchase: Purchase): StorePurchase {
             val purchaseState = when (purchase.purchaseState) {

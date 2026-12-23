@@ -109,7 +109,7 @@ import type {
  * The redirect codes a link can use, in the order the menu lists them. A new link uses the
  * first one, 301, when --http-response is left out, as the menu preselects it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const httpResponses: Cli_Commands_ContentCommands_HttpResponses = [
   301,
@@ -125,7 +125,7 @@ const httpResponses: Cli_Commands_ContentCommands_HttpResponses = [
  * The fields each tracker type takes, with the check and message the menu uses for each.
  * A field's option is its name in kebab case, for example --measurement-id.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackerFieldRules: Cli_Commands_ContentCommands_TrackerFieldRules = {
   'ga4': [
@@ -230,7 +230,7 @@ const trackerFieldRules: Cli_Commands_ContentCommands_TrackerFieldRules = {
  * Every tracker type, in the order the menu lists them. --type takes one of these, and
  * its error lists them all.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackerTypes: Cli_Commands_ContentCommands_TrackerTypes = [
   'ga4',
@@ -251,7 +251,7 @@ const trackerTypes: Cli_Commands_ContentCommands_TrackerTypes = [
  *
  * @returns {Cli_Commands_ContentCommands_BackUpConfig_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function backUpConfig(configPath: Cli_Commands_ContentCommands_BackUpConfig_ConfigPath): Cli_Commands_ContentCommands_BackUpConfig_Returns {
   if (readLinkStorage(configPath) !== 'database') {
@@ -273,7 +273,7 @@ function backUpConfig(configPath: Cli_Commands_ContentCommands_BackUpConfig_Conf
  *
  * @returns {Cli_Commands_ContentCommands_CheckField_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function checkField(value: Cli_Commands_ContentCommands_CheckField_Value, rule: Cli_Commands_ContentCommands_CheckField_Rule, flag: Cli_Commands_ContentCommands_CheckField_Flag): Cli_Commands_ContentCommands_CheckField_Returns {
   if (rule['rule'] === 'optional') {
@@ -311,7 +311,7 @@ function checkField(value: Cli_Commands_ContentCommands_CheckField_Value, rule: 
  *
  * @returns {Cli_Commands_ContentCommands_CheckRedirectUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function checkRedirectUrl(value: Cli_Commands_ContentCommands_CheckRedirectUrl_Value): Cli_Commands_ContentCommands_CheckRedirectUrl_Returns {
   if (value === undefined || value.trim() === '') {
@@ -335,7 +335,7 @@ function checkRedirectUrl(value: Cli_Commands_ContentCommands_CheckRedirectUrl_V
  *
  * @returns {Cli_Commands_ContentCommands_CheckShortcode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function checkShortcode(value: Cli_Commands_ContentCommands_CheckShortcode_Value): Cli_Commands_ContentCommands_CheckShortcode_Returns {
   if (value.trim() === '') {
@@ -360,7 +360,7 @@ function checkShortcode(value: Cli_Commands_ContentCommands_CheckShortcode_Value
  *
  * @returns {Cli_Commands_ContentCommands_FindLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findLink(configPath: Cli_Commands_ContentCommands_FindLink_ConfigPath, shortcode: Cli_Commands_ContentCommands_FindLink_Shortcode): Cli_Commands_ContentCommands_FindLink_Returns {
   const found: Cli_Commands_ContentCommands_FindLink_Found = (await listMenuLinks(configPath)).find((link) => link['shortcode'] === shortcode);
@@ -383,7 +383,7 @@ async function findLink(configPath: Cli_Commands_ContentCommands_FindLink_Config
  *
  * @returns {Cli_Commands_ContentCommands_FindTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findTracker(configPath: Cli_Commands_ContentCommands_FindTracker_ConfigPath, name: Cli_Commands_ContentCommands_FindTracker_Name): Cli_Commands_ContentCommands_FindTracker_Returns {
   const found: Cli_Commands_ContentCommands_FindTracker_Found = (await listMenuTrackers(configPath)).find((tracker) => tracker['name'] === name);
@@ -405,7 +405,7 @@ async function findTracker(configPath: Cli_Commands_ContentCommands_FindTracker_
  *
  * @returns {Cli_Commands_ContentCommands_IsUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isUrl(value: Cli_Commands_ContentCommands_IsUrl_Value): Cli_Commands_ContentCommands_IsUrl_Returns {
   return URL.canParse(value);
@@ -421,7 +421,7 @@ function isUrl(value: Cli_Commands_ContentCommands_IsUrl_Value): Cli_Commands_Co
  *
  * @returns {Cli_Commands_ContentCommands_ParseHttpResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseHttpResponse(value: Cli_Commands_ContentCommands_ParseHttpResponse_Value): Cli_Commands_ContentCommands_ParseHttpResponse_Returns {
   const code: Cli_Commands_ContentCommands_ParseHttpResponse_Code = httpResponses.find((candidate) => String(candidate) === value.trim());
@@ -446,7 +446,7 @@ function parseHttpResponse(value: Cli_Commands_ContentCommands_ParseHttpResponse
  *
  * @returns {Cli_Commands_ContentCommands_ReadTrackerFields_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readTrackerFields(type: Cli_Commands_ContentCommands_ReadTrackerFields_Type, options: Cli_Commands_ContentCommands_ReadTrackerFields_Options, required: Cli_Commands_ContentCommands_ReadTrackerFields_Required): Cli_Commands_ContentCommands_ReadTrackerFields_Returns {
   const rules: Cli_Commands_ContentCommands_ReadTrackerFields_Rules = trackerFieldRules[type];
@@ -503,7 +503,7 @@ function readTrackerFields(type: Cli_Commands_ContentCommands_ReadTrackerFields_
  *
  * @returns {Cli_Commands_ContentCommands_ReportSaved_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function reportSaved(configPath: Cli_Commands_ContentCommands_ReportSaved_ConfigPath, saved: Cli_Commands_ContentCommands_ReportSaved_Saved, message: Cli_Commands_ContentCommands_ReportSaved_Message): Cli_Commands_ContentCommands_ReportSaved_Returns {
   if (saved === false) {
@@ -527,7 +527,7 @@ function reportSaved(configPath: Cli_Commands_ContentCommands_ReportSaved_Config
  *
  * @returns {Cli_Commands_ContentCommands_RequireTrackerType_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function requireTrackerType(value: Cli_Commands_ContentCommands_RequireTrackerType_Value): Cli_Commands_ContentCommands_RequireTrackerType_Returns {
   const type: Cli_Commands_ContentCommands_RequireTrackerType_Type = trackerTypes.find((candidate) => candidate === value);
@@ -551,7 +551,7 @@ function requireTrackerType(value: Cli_Commands_ContentCommands_RequireTrackerTy
  *
  * @returns {Cli_Commands_ContentCommands_RunLinksAdd_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runLinksAdd(configPath: Cli_Commands_ContentCommands_RunLinksAdd_ConfigPath, shortcode: Cli_Commands_ContentCommands_RunLinksAdd_Shortcode, options: Cli_Commands_ContentCommands_RunLinksAdd_Options): Cli_Commands_ContentCommands_RunLinksAdd_Returns {
   startWorkerCommand();
@@ -585,7 +585,7 @@ async function runLinksAdd(configPath: Cli_Commands_ContentCommands_RunLinksAdd_
  *
  * @returns {Cli_Commands_ContentCommands_RunLinksEdit_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runLinksEdit(configPath: Cli_Commands_ContentCommands_RunLinksEdit_ConfigPath, shortcode: Cli_Commands_ContentCommands_RunLinksEdit_Shortcode, options: Cli_Commands_ContentCommands_RunLinksEdit_Options): Cli_Commands_ContentCommands_RunLinksEdit_Returns {
   startWorkerCommand();
@@ -620,7 +620,7 @@ async function runLinksEdit(configPath: Cli_Commands_ContentCommands_RunLinksEdi
  *
  * @returns {Cli_Commands_ContentCommands_RunLinksRemove_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runLinksRemove(configPath: Cli_Commands_ContentCommands_RunLinksRemove_ConfigPath, shortcode: Cli_Commands_ContentCommands_RunLinksRemove_Shortcode): Cli_Commands_ContentCommands_RunLinksRemove_Returns {
   startWorkerCommand();
@@ -648,7 +648,7 @@ async function runLinksRemove(configPath: Cli_Commands_ContentCommands_RunLinksR
  *
  * @returns {Cli_Commands_ContentCommands_RunTrackersAdd_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runTrackersAdd(configPath: Cli_Commands_ContentCommands_RunTrackersAdd_ConfigPath, name: Cli_Commands_ContentCommands_RunTrackersAdd_Name, options: Cli_Commands_ContentCommands_RunTrackersAdd_Options): Cli_Commands_ContentCommands_RunTrackersAdd_Returns {
   startWorkerCommand();
@@ -685,7 +685,7 @@ async function runTrackersAdd(configPath: Cli_Commands_ContentCommands_RunTracke
  *
  * @returns {Cli_Commands_ContentCommands_RunTrackersEdit_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runTrackersEdit(configPath: Cli_Commands_ContentCommands_RunTrackersEdit_ConfigPath, name: Cli_Commands_ContentCommands_RunTrackersEdit_Name, options: Cli_Commands_ContentCommands_RunTrackersEdit_Options): Cli_Commands_ContentCommands_RunTrackersEdit_Returns {
   startWorkerCommand();
@@ -740,7 +740,7 @@ async function runTrackersEdit(configPath: Cli_Commands_ContentCommands_RunTrack
  *
  * @returns {Cli_Commands_ContentCommands_RunTrackersRemove_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function runTrackersRemove(configPath: Cli_Commands_ContentCommands_RunTrackersRemove_ConfigPath, name: Cli_Commands_ContentCommands_RunTrackersRemove_Name): Cli_Commands_ContentCommands_RunTrackersRemove_Returns {
   startWorkerCommand();

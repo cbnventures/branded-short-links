@@ -13,7 +13,7 @@ import { PATTERN_ENV_LINE, PATTERN_LINE_BREAK } from './regex.mjs';
  *
  * @returns {boolean}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function isValueTail(tail) {
   const trimmedTail = tail.trim();
@@ -32,7 +32,7 @@ function isValueTail(tail) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function parseEnvValue(rawValue) {
   const trimmedValue = rawValue.trim();
@@ -94,7 +94,7 @@ function parseEnvValue(rawValue) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function readEnvFileValue(envPath, key) {
   if (existsSync(envPath) === false) {
@@ -137,7 +137,7 @@ function readEnvFileValue(envPath, key) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function readTokenBesideConfig(configPath, env) {
   const fileToken = readEnvFileValue(join(dirname(configPath), '.env'), 'CLOUDFLARE_API_TOKEN');
@@ -162,7 +162,7 @@ export function readTokenBesideConfig(configPath, env) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function readAccountIdBesideConfig(configPath, env) {
   const fileAccountId = readEnvFileValue(join(dirname(configPath), '.env'), 'CLOUDFLARE_ACCOUNT_ID');
@@ -189,7 +189,7 @@ export function readAccountIdBesideConfig(configPath, env) {
  *
  * @returns {Record<string, string | undefined>}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function buildWranglerEnv(baseEnv, token, accountId) {
   return {
@@ -211,7 +211,7 @@ export function buildWranglerEnv(baseEnv, token, accountId) {
  *
  * @returns {Record<string, string | undefined>}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function buildWranglerDevEnv(baseEnv, token) {
   return {

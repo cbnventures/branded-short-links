@@ -49,7 +49,7 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForInvalidFallbackUR
 /**
  * Tests - CLI - Commands - Validate - Validate Config - Fails For Links In A Database Mode Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForLinksInADatabaseModeConfig_DatabaseConfig = Record<string, unknown>;
 
@@ -80,7 +80,7 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForMissingSettingsFi
 /**
  * Tests - CLI - Commands - Validate - Validate Config - Fails For Shortcodes Under The Reserved App Prefix.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTheReservedAppPrefix_ReservedConfig = Record<string, unknown>;
 
@@ -89,7 +89,7 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_FailsForShortcodesUnderTh
 /**
  * Tests - CLI - Commands - Validate - Validate Config - Passes For A Database Mode Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Validate_ValidateConfig_PassesForADatabaseModeConfig_DatabaseConfig = Record<string, unknown>;
 
@@ -131,7 +131,7 @@ export type Tests_Cli_Commands_Validate_ValidateConfig_ReturnsValidTrueWithNoDup
 /**
  * Tests - CLI - Commands - Validate - Validate Config - Warns Once Per Access Token With An Old Short Key And Still Passes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Validate_ValidateConfig_WarnsOncePerAccessTokenWithAnOldShortKeyAndStillPasses_ShortKeyConfig = Record<string, unknown>;
 

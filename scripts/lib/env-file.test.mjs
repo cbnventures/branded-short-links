@@ -28,7 +28,7 @@ import {
  * The token for a chosen config.json comes only from the .env beside it, then
  * the shell, never from the working directory or another folder's .env.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 describe('Env file', () => {
   let tempRoot = '';

@@ -55,7 +55,7 @@ import type {
  * Shared fixtures: the commands imported after XDG_CONFIG_HOME points at a temp
  * directory, the fake Cloudflare account, and the captured output.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_ContentName = string;
 
@@ -164,7 +164,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_StdoutTty = boolean | undefined;
 /**
  * Tests - CLI - Commands - Database Terminal - Access List - Lists Every Active Token With Its Role Owner And Key Ending Without The Lock Or The Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Second = Shared_CliAccessToken & {};
 
@@ -175,14 +175,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveToken
 /**
  * Tests - CLI - Commands - Database Terminal - Access List - Shows Only This Computer S Key Ending While The Database Saves None Yet.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ShowsOnlyThisComputerSKeyEndingWhileTheDatabaseSavesNoneYet_List = Shared_AccessTokenList & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Add Second Computer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Returns = Promise<Shared_CliAccessToken>;
 
@@ -195,14 +195,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Config = Recor
 /**
  * Tests - CLI - Commands - Database Terminal - Base Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_BaseConfig_Returns = Lib_Schema_Config & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Change Before Write.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_Sql = string;
 
@@ -217,14 +217,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_ChangeBeforeWrite_IsWrite = bool
 /**
  * Tests - CLI - Commands - Database Terminal - Get Fake.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_GetFake_Returns = Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Returns & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Get Module.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseLink = typeof addDatabaseLink;
 
@@ -313,91 +313,91 @@ export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns = {
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Adds Edits And Removes A Link In Config Json With A Backup Readable Only By Its Owner.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_AddsEditsAndRemovesALinkInConfigJsonWithABackupReadableOnlyByItsOwner_Backups = string[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Adds Edits And Removes Links And Trackers Through The Worker And Keeps Tracker Secrets.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_AddsEditsAndRemovesLinksAndTrackersThroughTheWorkerAndKeepsTrackerSecrets_Before = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Changes Only The Tracker Fields Given And Keeps The Rest In Config Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_ChangesOnlyTheTrackerFieldsGivenAndKeepsTheRestInConfigJson_Edited = Lib_Schema_Config['trackers'];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Exits 1 And Saves Nothing When The Link Or Tracker Changed Elsewhere.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_Exits1AndSavesNothingWhenTheLinkOrTrackerChangedElsewhere_Kept = Record<string, unknown>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Runs Bsl Links Add And Bsl Trackers Edit From Flags Without A Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_RunsBslLinksAddAndBslTrackersEditFromFlagsWithoutATerminal_Results = SpawnSyncReturns<string>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Link And Tracker Subcommands - Stops With The Menu Wording And The Option To Fix Before Anything Is Saved.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinkAndTrackerSubcommands_StopsWithTheMenuWordingAndTheOptionToFixBeforeAnythingIsSaved_Before = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Adds The Worker Flag To Worker Error Hints.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_AddsTheWorkerFlagToWorkerErrorHints_WorkerConfigPath = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Asks For A New Token Only Once In One Command.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_AsksForANewTokenOnlyOnceInOneCommand_Issued = Record<string, unknown>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Asks For A New Token When The Stored One Was Removed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_AsksForANewTokenWhenTheStoredOneWasRemoved_Links = Shared_DatabaseLink[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Counts The Read After A Conflict In The Same One New Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_CountsTheReadAfterAConflictInTheSameOneNewToken_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Explains Paused Writes With The App Wording.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_ExplainsPausedWritesWithTheAppWording_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Keeps The Worker Message For A 403 From The Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_KeepsTheWorkerMessageForA403FromTheWorker_RoleRefused = Shared_WorkerApiResult;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Keeps Tracker Secrets That The Edit Leaves As They Are.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_KeepsTrackerSecretsThatTheEditLeavesAsTheyAre_Listed = Shared_DatabaseTracker[];
 
@@ -408,7 +408,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Lists Adds Edits And Removes Links Through The Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_ListsAddsEditsAndRemovesLinksThroughTheWorker_Links = Shared_DatabaseLink[];
 
@@ -423,35 +423,35 @@ export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Makes At Most One New Token Across Every Request Of A Command.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_MakesAtMostOneNewTokenAcrossEveryRequestOfACommand_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Names The Worker Errors In Plain Words.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_NamesTheWorkerErrorsInPlainWords_Messages = string[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Removes A Link And A Tracker By Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_RemovesALinkAndATrackerByName_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Runs Bsl Links Remove And Bsl Trackers Remove Through The Worker In Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_RunsBslLinksRemoveAndBslTrackersRemoveThroughTheWorkerInDatabaseMode_Results = SpawnSyncReturns<string>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Says So And Stops Without A Terminal When The Token No Longer Works.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_SaysSoAndStopsWithoutATerminalWhenTheTokenNoLongerWorks_Stored = Shared_CliAccessToken & {};
 
@@ -460,14 +460,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Says When Cloudflare Security Rules Block A Request Before The Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_SaysWhenCloudflareSecurityRulesBlockARequestBeforeTheWorker_SecurityPage = Shared_WorkerApiResult & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Links And Trackers From The Terminal - Shows The Current Values And Saves Nothing When The Link Changed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_ShowsTheCurrentValuesAndSavesNothingWhenTheLinkChanged_Docs = Shared_DatabaseLink | undefined;
 
@@ -476,14 +476,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_LinksAndTrackersFromTheTerminal_
 /**
  * Tests - CLI - Commands - Database Terminal - Node OS.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_NodeOs_Original = Record<string, unknown>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Query.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_Query_Name = string;
 
@@ -496,14 +496,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_Query_Database = Tests_Cli_Comma
 /**
  * Tests - CLI - Commands - Database Terminal - Read CLI Access.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_ReadCliAccess_Returns = Shared_CliAccessToken & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Read Printed Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_ReadPrintedNames_Returns = string[];
 
@@ -512,7 +512,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_ReadPrintedNames_Names = string[
 /**
  * Tests - CLI - Commands - Database Terminal - Refuse Call.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Index = number;
 
@@ -525,14 +525,14 @@ export type Tests_Cli_Commands_DatabaseTerminal_RefuseCall_Calls = number;
 /**
  * Tests - CLI - Commands - Database Terminal - Run Enable.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_RunEnable_Returns = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Sign In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_SignIn_Name = string;
 
@@ -552,7 +552,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_SignIn_Response = Response;
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Asks For The Admin Token Name With No Suggested Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_AsksForTheAdminTokenNameWithNoSuggestedName_Question = ReturnType<typeof buildAdminNameQuestion>;
 
@@ -561,7 +561,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_AsksForTheAd
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Disable Leaves The Terminal Token Out Of Config Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DisableLeavesTheTerminalTokenOutOfConfigJson_Config = Lib_Schema_Config & {
   cli_access?: unknown;
@@ -570,7 +570,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DisableLeave
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Disable Leaves The Terminal Tokens Of Every Computer Out Of Config Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DisableLeavesTheTerminalTokensOfEveryComputerOutOfConfigJson_Second = Shared_CliAccessToken & {};
 
@@ -583,21 +583,21 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DisableLeave
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Does Not Create The Terminal Token When Its Lost Insert Lands After The Read Back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DoesNotCreateTheTerminalTokenWhenItsLostInsertLandsAfterTheReadBack_Run = Promise<Shared_CliAccessToken>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Drops One Local Network Suffix From The Computer Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DropsOneLocalNetworkSuffixFromTheComputerName_MacName = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Enable Creates The Terminal Token And Never Prints Its Qr Code.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_EnableCreatesTheTerminalTokenAndNeverPrintsItsQRCode_CliAccess = Shared_CliAccessToken & {};
 
@@ -606,7 +606,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_EnableCreate
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Keeps An Older Terminal Token Name With A Network Suffix On Reissue And Rotate.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsAnOlderTerminalTokenNameWithANetworkSuffixOnReissueAndRotate_Config = Record<string, unknown>;
 
@@ -617,7 +617,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsAnOlder
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Keeps The New Terminal Key And Says So When The Rotate Outcome Is Unknown.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheNewTerminalKeyAndSaysSoWhenTheRotateOutcomeIsUnknown_Before = Shared_CliAccessToken & {};
 
@@ -626,7 +626,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheNewT
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Keeps The New Terminal Key When The Rotate Was Saved But Its Answer Was Lost.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheNewTerminalKeyWhenTheRotateWasSavedButItsAnswerWasLost_Before = Shared_CliAccessToken & {};
 
@@ -635,56 +635,56 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheNewT
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Keeps The Old App Key When The Lost Rotate Lands After The Read Back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheOldAppKeyWhenTheLostRotateLandsAfterTheReadBack_Before = Record<string, unknown>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Keeps The Old Terminal Key When The Lost Rotate Lands After The Read Back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_KeepsTheOldTerminalKeyWhenTheLostRotateLandsAfterTheReadBack_Before = Shared_CliAccessToken;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Names The Terminal Token After The Computer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_NamesTheTerminalTokenAfterTheComputer_LongName = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Prints The New App Key Marked Unconfirmed When The Rotate Outcome Is Unknown.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_PrintsTheNewAppKeyMarkedUnconfirmedWhenTheRotateOutcomeIsUnknown_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Refuses To Rotate The Terminal Token Of Another Computer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RefusesToRotateTheTerminalTokenOfAnotherComputer_Second = Shared_CliAccessToken & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Refuses To Show A QR Code For The Terminal Token Of Another Computer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RefusesToShowAQRCodeForTheTerminalTokenOfAnotherComputer_Second = Shared_CliAccessToken & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Removing The Terminal Token Clears It From Config Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RemovingTheTerminalTokenClearsItFromConfigJson_Config = Lib_Schema_DatabaseConfig & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Rotate Pepper Gives The Terminal Token A New Key Under The Same Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RotatePepperGivesTheTerminalTokenANewKeyUnderTheSameName_Before = Shared_CliAccessToken & {};
 
@@ -695,7 +695,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RotatePepper
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Rotating The Terminal Token Saves Its New Key Without A Qr Code.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RotatingTheTerminalTokenSavesItsNewKeyWithoutAQRCode_Before = Shared_CliAccessToken & {};
 
@@ -704,41 +704,41 @@ export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_RotatingTheT
 /**
  * Tests - CLI - Commands - Database Terminal - Terminal Access Token - Shows The New App Key When The Rotate Was Saved But Its Answer Was Lost.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_ShowsTheNewAppKeyWhenTheRotateWasSavedButItsAnswerWasLost_Before = Record<string, unknown>[];
 
 /**
  * Tests - CLI - Commands - Database Terminal - Worker Folder Hints - Adds Worker To The Hints About Another Computer S Terminal Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_WorkerFolderHints_AddsWorkerToTheHintsAboutAnotherComputerSTerminalToken_Second = Shared_CliAccessToken & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Worker Folder Hints - Adds Worker To The Missed QR Code Line After Rotate Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_WorkerFolderHints_AddsWorkerToTheMissedQRCodeLineAfterRotatePepper_Output = string;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Worker Folder Hints - Adds Worker When An App Rotate Is Unconfirmed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_WorkerFolderHints_AddsWorkerWhenAnAppRotateIsUnconfirmed_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Worker Folder Hints - Adds Worker When A Terminal Rotate Is Unconfirmed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_WorkerFolderHints_AddsWorkerWhenATerminalRotateIsUnconfirmed_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database Terminal - Worker Folder Hints - Adds Worker When This Computer S Token Has No QR Code.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_DatabaseTerminal_WorkerFolderHints_AddsWorkerWhenThisComputerSTokenHasNoQRCode_Run = Promise<unknown>;

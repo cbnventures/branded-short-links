@@ -10,7 +10,7 @@ import type {
 /**
  * CLI - Commands - Database Content - Recovery Budget.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RecoveryBudget_Used = boolean;
 
@@ -21,7 +21,7 @@ export type Cli_Commands_DatabaseContent_RecoveryBudget = {
 /**
  * CLI - Commands - Database Content - Add Database Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_AddDatabaseLink_ConfigPath = string;
 
@@ -34,7 +34,7 @@ export type Cli_Commands_DatabaseContent_AddDatabaseLink_Result = Shared_WorkerA
 /**
  * CLI - Commands - Database Content - Add Database Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_AddDatabaseTracker_ConfigPath = string;
 
@@ -47,7 +47,7 @@ export type Cli_Commands_DatabaseContent_AddDatabaseTracker_Result = Shared_Work
 /**
  * CLI - Commands - Database Content - Call Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_CallWorker_ConfigPath = string;
 
@@ -70,7 +70,7 @@ export type Cli_Commands_DatabaseContent_CallWorker_Retried = Shared_CliAccessTo
 /**
  * CLI - Commands - Database Content - Describe Worker Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_DescribeWorkerError_Status = number;
 
@@ -95,7 +95,7 @@ export type Cli_Commands_DatabaseContent_DescribeWorkerError_ResetTime = Date;
 /**
  * CLI - Commands - Database Content - Edit Database Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_EditDatabaseLink_ConfigPath = string;
 
@@ -112,7 +112,7 @@ export type Cli_Commands_DatabaseContent_EditDatabaseLink_Current = Shared_Datab
 /**
  * CLI - Commands - Database Content - Edit Database Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_EditDatabaseTracker_ConfigPath = string;
 
@@ -131,7 +131,7 @@ export type Cli_Commands_DatabaseContent_EditDatabaseTracker_Current = Shared_Da
 /**
  * CLI - Commands - Database Content - Format Kept Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_FormatKeptValue_Hint = string | undefined;
 
@@ -140,7 +140,7 @@ export type Cli_Commands_DatabaseContent_FormatKeptValue_Returns = string;
 /**
  * CLI - Commands - Database Content - Get Database Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_GetDatabaseSettings_ConfigPath = string;
 
@@ -164,7 +164,7 @@ export type Cli_Commands_DatabaseContent_GetDatabaseSettings_FallbackUrl = strin
 /**
  * CLI - Commands - Database Content - Is Kept Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_IsKeptValue_Value = string;
 
@@ -173,7 +173,7 @@ export type Cli_Commands_DatabaseContent_IsKeptValue_Returns = boolean;
 /**
  * CLI - Commands - Database Content - List Database Links.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ListDatabaseLinks_ConfigPath = string;
 
@@ -188,7 +188,7 @@ export type Cli_Commands_DatabaseContent_ListDatabaseLinks_Rows = unknown;
 /**
  * CLI - Commands - Database Content - List Database Trackers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ListDatabaseTrackers_ConfigPath = string;
 
@@ -203,7 +203,7 @@ export type Cli_Commands_DatabaseContent_ListDatabaseTrackers_Rows = unknown;
 /**
  * CLI - Commands - Database Content - Read Field.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ReadField_Body = unknown;
 
@@ -216,7 +216,7 @@ export type Cli_Commands_DatabaseContent_ReadField_Value = unknown;
 /**
  * CLI - Commands - Database Content - Recover CLI Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RecoverCliToken_ConfigPath = string;
 
@@ -233,7 +233,7 @@ export type Cli_Commands_DatabaseContent_RecoverCliToken_Answer = {
 /**
  * CLI - Commands - Database Content - Remove Database Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RemoveDatabaseLink_ConfigPath = string;
 
@@ -248,7 +248,7 @@ export type Cli_Commands_DatabaseContent_RemoveDatabaseLink_Current = Shared_Dat
 /**
  * CLI - Commands - Database Content - Remove Database Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RemoveDatabaseTracker_ConfigPath = string;
 
@@ -263,7 +263,7 @@ export type Cli_Commands_DatabaseContent_RemoveDatabaseTracker_Current = Shared_
 /**
  * CLI - Commands - Database Content - Require Success.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RequireSuccess_Result = Shared_WorkerApiResult & {};
 
@@ -278,7 +278,7 @@ export type Cli_Commands_DatabaseContent_RequireSuccess_Returns = void;
 /**
  * CLI - Commands - Database Content - Require Worker Reached.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_RequireWorkerReached_Result = Shared_WorkerApiResult & {};
 
@@ -287,7 +287,7 @@ export type Cli_Commands_DatabaseContent_RequireWorkerReached_Returns = Shared_W
 /**
  * CLI - Commands - Database Content - Set Database Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_SetDatabaseSettings_ConfigPath = string;
 
@@ -307,7 +307,7 @@ export type Cli_Commands_DatabaseContent_SetDatabaseSettings_Result = Shared_Wor
 /**
  * CLI - Commands - Database Content - Show Current Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ShowCurrentLink_Link = Shared_DatabaseLink | undefined;
 
@@ -316,7 +316,7 @@ export type Cli_Commands_DatabaseContent_ShowCurrentLink_Returns = void;
 /**
  * CLI - Commands - Database Content - Show Current Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ShowCurrentTracker_Tracker = Shared_DatabaseTracker | undefined;
 
@@ -325,7 +325,7 @@ export type Cli_Commands_DatabaseContent_ShowCurrentTracker_Returns = void;
 /**
  * CLI - Commands - Database Content - Spend Recovery.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_SpendRecovery_ConfigPath = string;
 
@@ -338,14 +338,14 @@ export type Cli_Commands_DatabaseContent_SpendRecovery_Token = Shared_CliAccessT
 /**
  * CLI - Commands - Database Content - Start Worker Command.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_StartWorkerCommand_Returns = void;
 
 /**
  * CLI - Commands - Database Content - To Database Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ToDatabaseLink_Row = unknown;
 
@@ -354,7 +354,7 @@ export type Cli_Commands_DatabaseContent_ToDatabaseLink_Returns = Shared_Databas
 /**
  * CLI - Commands - Database Content - To Database Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseContent_ToDatabaseTracker_Row = unknown;
 

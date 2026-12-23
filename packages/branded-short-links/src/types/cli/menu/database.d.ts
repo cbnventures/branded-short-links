@@ -3,7 +3,7 @@ import type prompts from 'prompts';
 /**
  * CLI - Menu - Database - Access Menu.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_AccessMenu_ConfigPath = string;
 
@@ -46,7 +46,7 @@ export type Cli_Menu_Database_AccessMenu_RotatedUser = {
 /**
  * CLI - Menu - Database - Choose Link Storage.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_ChooseLinkStorage_Current = 'config' | 'database';
 
@@ -57,7 +57,7 @@ export type Cli_Menu_Database_ChooseLinkStorage_Response = prompts.Answers<strin
 /**
  * CLI - Menu - Database - Database Menu.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_DatabaseMenu_ConfigPath = string;
 
@@ -89,7 +89,7 @@ export type Cli_Menu_Database_DatabaseMenu_At = string | undefined;
 /**
  * CLI - Menu - Database - Read Link Storage.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_ReadLinkStorage_ConfigPath = string;
 
@@ -98,7 +98,7 @@ export type Cli_Menu_Database_ReadLinkStorage_Returns = 'config' | 'database';
 /**
  * CLI - Menu - Database - Run Menu Action.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_RunMenuAction_Action = () => Promise<void>;
 
@@ -109,7 +109,7 @@ export type Cli_Menu_Database_RunMenuAction_ErrorMessage = string;
 /**
  * CLI - Menu - Database - Switch Link Storage.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Database_SwitchLinkStorage_ConfigPath = string;
 

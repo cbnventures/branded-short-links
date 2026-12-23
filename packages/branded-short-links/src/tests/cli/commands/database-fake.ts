@@ -84,7 +84,7 @@ import type {
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function createCloudflareFake(): Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Returns {
   const databases: Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Databases = new Map();
@@ -379,7 +379,7 @@ function createCloudflareFake(): Tests_Cli_Commands_DatabaseFake_CreateCloudflar
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_ReadTables_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readTables(sqlite: Tests_Cli_Commands_DatabaseFake_ReadTables_Sqlite): Tests_Cli_Commands_DatabaseFake_ReadTables_Returns {
   const tables: Tests_Cli_Commands_DatabaseFake_ReadTables_Tables = new Map();
@@ -405,7 +405,7 @@ function readTables(sqlite: Tests_Cli_Commands_DatabaseFake_ReadTables_Sqlite): 
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function runFakeBatch(fake: Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Fake, databaseId: Tests_Cli_Commands_DatabaseFake_RunFakeBatch_DatabaseId, statements: Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Statements): Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Returns {
   const database: Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Database = fake['databases'].get(databaseId);
@@ -512,7 +512,7 @@ function runFakeBatch(fake: Tests_Cli_Commands_DatabaseFake_RunFakeBatch_Fake, d
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_SilenceOutput_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function silenceOutput(): Tests_Cli_Commands_DatabaseFake_SilenceOutput_Returns {
   const lines: Tests_Cli_Commands_DatabaseFake_SilenceOutput_Lines = [];
@@ -548,7 +548,7 @@ function silenceOutput(): Tests_Cli_Commands_DatabaseFake_SilenceOutput_Returns 
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_WriteJson_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeJson(path: Tests_Cli_Commands_DatabaseFake_WriteJson_Path, value: Tests_Cli_Commands_DatabaseFake_WriteJson_Value): Tests_Cli_Commands_DatabaseFake_WriteJson_Returns {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
@@ -567,7 +567,7 @@ function writeJson(path: Tests_Cli_Commands_DatabaseFake_WriteJson_Path, value: 
  *
  * @returns {Tests_Cli_Commands_DatabaseFake_WriteTables_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeTables(sqlite: Tests_Cli_Commands_DatabaseFake_WriteTables_Sqlite, tables: Tests_Cli_Commands_DatabaseFake_WriteTables_Tables): Tests_Cli_Commands_DatabaseFake_WriteTables_Returns {
   sqlite.exec('PRAGMA foreign_keys = OFF');

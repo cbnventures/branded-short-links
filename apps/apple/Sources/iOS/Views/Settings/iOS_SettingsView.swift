@@ -49,7 +49,7 @@ internal struct iOS_SettingsView: View {
     /// Worker a row's Remove Worker long-press action asks about. Nothing is
     /// removed until the person confirms.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var workerPendingRemoval: DeploymentCredentials? = nil;
 
@@ -59,7 +59,7 @@ internal struct iOS_SettingsView: View {
     /// Presents the removal confirmation while a Worker is pending and clears
     /// it when the confirmation closes.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var removalConfirmationBinding: Binding<Bool> {
         return Binding(
@@ -79,7 +79,7 @@ internal struct iOS_SettingsView: View {
     ///
     /// "Remove links.example.com?"
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var removalConfirmationTitle: String {
         guard let workerPendingRemoval = self.workerPendingRemoval else {

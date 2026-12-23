@@ -13,7 +13,7 @@ import Testing;
 /// and revoking this device's own token. A fake transport stands in for
 /// every Worker; nothing touches the network or the Keychain.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct EditingSessionTests {
@@ -22,7 +22,7 @@ internal struct EditingSessionTests {
     ///
     /// A second Worker, on another host.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var otherCredentials: DeploymentCredentials {
         let deploymentURL = URL(string: "https://links.example.org") ?? URL(fileURLWithPath: "/");
@@ -41,7 +41,7 @@ internal struct EditingSessionTests {
     ///
     /// - Returns: The answers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func databaseAnswers(role: String, extra: [String: FakeWorkerAnswer] = [:]) -> [String: FakeWorkerAnswer] {
         var answers: [String: FakeWorkerAnswer] = [
@@ -69,7 +69,7 @@ internal struct EditingSessionTests {
     ///
     /// - Returns: The store.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func openWorker(_ credentials: DeploymentCredentials, workers: [DeploymentCredentials], transport: @escaping DeploymentHTTPTransport) async -> DeploymentStore {
         let deploymentStore = DeploymentStore();
@@ -88,7 +88,7 @@ internal struct EditingSessionTests {
     ///
     /// A valid new link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var sampleDraft: LinkDraft {
         var draft = LinkDraft();
@@ -108,7 +108,7 @@ internal struct EditingSessionTests {
     ///
     /// - Returns: The POST, PATCH, and DELETE requests.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func writeRequests(_ fakeWorker: FakeWorkerTransport) async -> [URLRequest] {
         return await fakeWorker.requests.filter { request in request.httpMethod != "GET" };
@@ -120,7 +120,7 @@ internal struct EditingSessionTests {
     /// Leaving the demo and starting it again is a new session, even though
     /// it is the demo both times.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func sessionIDChangesOnEverySwitch() {
@@ -146,7 +146,7 @@ internal struct EditingSessionTests {
     /// A New Link form opened in the demo, saved after the demo ended and a
     /// Worker opened, sends nothing to the Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func demoFormNeverSavesToWorker() async throws {
@@ -178,7 +178,7 @@ internal struct EditingSessionTests {
     /// Forms opened on one Worker send nothing after another Worker opens
     /// (from any window), even when the new one would accept the change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func formNeverFollowsWorkerSwitch() async throws {
@@ -223,7 +223,7 @@ internal struct EditingSessionTests {
     /// After a refund, an open form's Save sends nothing; with the purchase
     /// active it goes through. The demo never needs the purchase.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func purchaseIsCheckedAtSubmit() async throws {
@@ -262,7 +262,7 @@ internal struct EditingSessionTests {
     /// A Viewer can't change links, and an Editor can't manage the Worker,
     /// even from a form that is already open.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func roleIsCheckedAtSubmit() async throws {
@@ -290,7 +290,7 @@ internal struct EditingSessionTests {
     /// gets the new version, the retry succeeds, and a tracker that is gone
     /// reads as gone.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func trackerDeleteReloadsAfterConflict() async throws {
@@ -331,7 +331,7 @@ internal struct EditingSessionTests {
     /// A Worker's 412 on DELETE is a conflict, and the reload returns the
     /// tracker's new version for the retry.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func trackerPreconditionFailedFromWorker() async throws {
@@ -368,7 +368,7 @@ internal struct EditingSessionTests {
     /// checked, the key is still saved for its Worker, and the demo stays
     /// open.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rescanKeepsLaterSwitch() async throws {
@@ -403,7 +403,7 @@ internal struct EditingSessionTests {
     /// When the same Worker is still open, it switches to the new key and
     /// the key changed state clears.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rescanUpdatesOpenWorker() async throws {
@@ -429,7 +429,7 @@ internal struct EditingSessionTests {
     ///
     /// A Worker removed while its new key was being checked stays removed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rescanDoesNotRestoreRemovedWorker() async throws {
@@ -458,7 +458,7 @@ internal struct EditingSessionTests {
     /// newer credentials while this key is being checked, the newer ones
     /// stay.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func rescanKeepsNewerCredentials() async throws {
@@ -493,7 +493,7 @@ internal struct EditingSessionTests {
     /// token is being revoked, the dead entry is still removed and the
     /// other Worker stays open.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func selfRevokeDuringWorkerSwitch() async throws {
@@ -528,7 +528,7 @@ internal struct EditingSessionTests {
     /// When the Worker's saved key was replaced while the old token was
     /// being revoked, the newer entry stays.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func selfRevokeKeepsReplacedCredentials() async throws {
@@ -564,7 +564,7 @@ internal struct EditingSessionTests {
     /// Save sends nothing, but an open form stays open with a reason. A good
     /// refresh turns saving back on.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func offlineAndKeyChangedBlockSaving() async throws {
@@ -622,7 +622,7 @@ internal struct EditingSessionTests {
     /// with Save off and a reason, and nothing is sent. When the Worker
     /// answers again, saving comes back in the same session.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func unavailableWorkerKeepsForm() async throws {
@@ -669,7 +669,7 @@ internal struct EditingSessionTests {
     /// A successful answer that says Config mode (from v1 or from the v2
     /// session), or a lower role, still closes an open form.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedChangesStillCloseForms() async {
@@ -707,7 +707,7 @@ internal struct EditingSessionTests {
     /// applies: forms close, Admin screens go, New Link is off, and the
     /// links read is marked unavailable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedDowngradeWithFailedLinks() async {
@@ -744,7 +744,7 @@ internal struct EditingSessionTests {
     /// appear and Admin forms may stay open), but changes are blocked until
     /// the links load again.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedUpgradeWithFailedLinks() async {
@@ -783,7 +783,7 @@ internal struct EditingSessionTests {
     /// When v1 says Config mode and the v2 session then fails, the verified
     /// Config answer stands: forms close and the access is cleared.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func verifiedConfigFromV1WithFailedV2() async {
@@ -813,7 +813,7 @@ internal struct EditingSessionTests {
     /// with the purchase; off for Config mode, without the purchase, and
     /// for a Viewer. It matches what Save would allow.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func newLinkMenuState() async {
@@ -853,7 +853,7 @@ internal struct EditingSessionTests {
     /// Revoking another token keeps the Worker; revoking the token this
     /// device uses takes the Worker off this device.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func revokingOwnTokenSignsOut() async throws {

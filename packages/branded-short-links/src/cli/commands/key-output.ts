@@ -82,7 +82,7 @@ import type {
  * Widest a boxed block may be, so it fits an 80-column terminal without the
  * terminal wrapping it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const boxWidth: Cli_Commands_KeyOutput_BoxWidth = 80;
 
@@ -92,7 +92,7 @@ const boxWidth: Cli_Commands_KeyOutput_BoxWidth = 80;
  * Finds every character of a host name that a token name can't use, so each can be
  * replaced with a hyphen.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const hostNameInvalidCharacterRegex: Cli_Commands_KeyOutput_HostNameInvalidCharacterRegex = new RegExp(hostNameInvalidCharacterPattern, 'g');
 
@@ -102,7 +102,7 @@ const hostNameInvalidCharacterRegex: Cli_Commands_KeyOutput_HostNameInvalidChara
  * Finds one local network suffix at the end of a host name in any letter case, such as
  * ".local" or ".LAN", so the token name can leave it out.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const localNetworkSuffixRegex: Cli_Commands_KeyOutput_LocalNetworkSuffixRegex = new RegExp(localNetworkSuffixPattern, 'i');
 
@@ -112,7 +112,7 @@ const localNetworkSuffixRegex: Cli_Commands_KeyOutput_LocalNetworkSuffixRegex = 
  * Matches one character a terminal draws two columns wide. It needs the unicode flag
  * for its code point ranges and emoji property.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const wideCharacterRegex: Cli_Commands_KeyOutput_WideCharacterRegex = new RegExp(wideCharacterPattern, 'u');
 
@@ -122,7 +122,7 @@ const wideCharacterRegex: Cli_Commands_KeyOutput_WideCharacterRegex = new RegExp
  * Matches one character a terminal draws with no width. It needs the unicode flag for
  * its character properties.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const zeroWidthCharacterRegex: Cli_Commands_KeyOutput_ZeroWidthCharacterRegex = new RegExp(zeroWidthCharacterPattern, 'u');
 
@@ -132,7 +132,7 @@ const zeroWidthCharacterRegex: Cli_Commands_KeyOutput_ZeroWidthCharacterRegex = 
  * The note shown before anyone confirms Database mode, so nobody switches without
  * knowing that editing in the apps is a one-time purchase. It names no price.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const purchaseNoteLines: Cli_Commands_KeyOutput_PurchaseNoteLines = [
   'Note: Creating and editing links, trackers and access tokens in the',
@@ -153,7 +153,7 @@ const purchaseNoteLines: Cli_Commands_KeyOutput_PurchaseNoteLines = [
  *
  * @returns {Cli_Commands_KeyOutput_FormatAccessTokenCount_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatAccessTokenCount(count: Cli_Commands_KeyOutput_FormatAccessTokenCount_Count): Cli_Commands_KeyOutput_FormatAccessTokenCount_Returns {
   return (count === 1) ? '1 access token' : `${String(count)} access tokens`;
@@ -169,7 +169,7 @@ function formatAccessTokenCount(count: Cli_Commands_KeyOutput_FormatAccessTokenC
  *
  * @returns {Cli_Commands_KeyOutput_GetDisplayWidth_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getDisplayWidth(text: Cli_Commands_KeyOutput_GetDisplayWidth_Text): Cli_Commands_KeyOutput_GetDisplayWidth_Returns {
   let width: Cli_Commands_KeyOutput_GetDisplayWidth_Width = 0;
@@ -195,7 +195,7 @@ function getDisplayWidth(text: Cli_Commands_KeyOutput_GetDisplayWidth_Text): Cli
  *
  * @returns {Cli_Commands_KeyOutput_GetHostTokenName_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getHostTokenName(hostName: Cli_Commands_KeyOutput_GetHostTokenName_HostName): Cli_Commands_KeyOutput_GetHostTokenName_Returns {
   const shortName: Cli_Commands_KeyOutput_GetHostTokenName_ShortName = hostName.replace(localNetworkSuffixRegex, '');
@@ -218,7 +218,7 @@ function getHostTokenName(hostName: Cli_Commands_KeyOutput_GetHostTokenName_Host
  *
  * @returns {Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getKeyChangeWarningLines(names: Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Names): Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Returns {
   return [
@@ -236,7 +236,7 @@ function getKeyChangeWarningLines(names: Cli_Commands_KeyOutput_GetKeyChangeWarn
  *
  * @returns {Cli_Commands_KeyOutput_IsInteractiveTerminal_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isInteractiveTerminal(): Cli_Commands_KeyOutput_IsInteractiveTerminal_Returns {
   return process.stdin['isTTY'] === true && process.stdout['isTTY'] === true;
@@ -254,7 +254,7 @@ function isInteractiveTerminal(): Cli_Commands_KeyOutput_IsInteractiveTerminal_R
  *
  * @returns {Cli_Commands_KeyOutput_PrintAccessTokenList_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function printAccessTokenList(configPath: Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath, list: Cli_Commands_KeyOutput_PrintAccessTokenList_List): Cli_Commands_KeyOutput_PrintAccessTokenList_Returns {
   const withRoles: Cli_Commands_KeyOutput_PrintAccessTokenList_WithRoles = list['mode'] === 'database';
@@ -344,7 +344,7 @@ function printAccessTokenList(configPath: Cli_Commands_KeyOutput_PrintAccessToke
  *
  * @returns {Cli_Commands_KeyOutput_PrintActionNeeded_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function printActionNeeded(entries: Cli_Commands_KeyOutput_PrintActionNeeded_Entries, configPath: Cli_Commands_KeyOutput_PrintActionNeeded_ConfigPath): Cli_Commands_KeyOutput_PrintActionNeeded_Returns {
   const box: Cli_Commands_KeyOutput_PrintActionNeeded_Box = renderBox('ACTION NEEDED: SCAN THESE QR CODES NOW', `Access keys changed for ${formatAccessTokenCount(entries['length'])}. Apps using them can't reach this Worker until they scan the new QR code.`);
@@ -375,7 +375,7 @@ function printActionNeeded(entries: Cli_Commands_KeyOutput_PrintActionNeeded_Ent
  *
  * @returns {Cli_Commands_KeyOutput_PrintFreshStartBlock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function printFreshStartBlock(name: Cli_Commands_KeyOutput_PrintFreshStartBlock_Name, addWorkerUrl: Cli_Commands_KeyOutput_PrintFreshStartBlock_AddWorkerUrl, checked: Cli_Commands_KeyOutput_PrintFreshStartBlock_Checked, configPath: Cli_Commands_KeyOutput_PrintFreshStartBlock_ConfigPath): Cli_Commands_KeyOutput_PrintFreshStartBlock_Returns {
   const box: Cli_Commands_KeyOutput_PrintFreshStartBlock_Box = renderBox('ACTION NEEDED: SCAN THIS QR CODE NOW', 'Old access keys stop working. Scan this QR code to sign in as an Admin, then re-create other access tokens in the app.');
@@ -397,7 +397,7 @@ function printFreshStartBlock(name: Cli_Commands_KeyOutput_PrintFreshStartBlock_
  *
  * @returns {Cli_Commands_KeyOutput_PrintPurchaseNote_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function printPurchaseNote(): Cli_Commands_KeyOutput_PrintPurchaseNote_Returns {
   process.stdout.write(`\n${purchaseNoteLines.join('\n')}\n\n`);
@@ -416,7 +416,7 @@ function printPurchaseNote(): Cli_Commands_KeyOutput_PrintPurchaseNote_Returns {
  *
  * @returns {Cli_Commands_KeyOutput_PrintScanBlock_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function printScanBlock(name: Cli_Commands_KeyOutput_PrintScanBlock_Name, addWorkerUrl: Cli_Commands_KeyOutput_PrintScanBlock_AddWorkerUrl): Cli_Commands_KeyOutput_PrintScanBlock_Returns {
   process.stdout.write(`Open Branded Short Links on every device that uses ${name} and scan this QR code.\n`);
@@ -436,7 +436,7 @@ function printScanBlock(name: Cli_Commands_KeyOutput_PrintScanBlock_Name, addWor
  *
  * @returns {Cli_Commands_KeyOutput_RemoveControlCharacters_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function removeControlCharacters(text: Cli_Commands_KeyOutput_RemoveControlCharacters_Text): Cli_Commands_KeyOutput_RemoveControlCharacters_Returns {
   return Array.from(text).filter((character) => controlCharacterPattern.test(character) === false).join('');
@@ -453,7 +453,7 @@ function removeControlCharacters(text: Cli_Commands_KeyOutput_RemoveControlChara
  *
  * @returns {Cli_Commands_KeyOutput_RenderBox_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function renderBox(title: Cli_Commands_KeyOutput_RenderBox_Title, text: Cli_Commands_KeyOutput_RenderBox_Text): Cli_Commands_KeyOutput_RenderBox_Returns {
   const lines: Cli_Commands_KeyOutput_RenderBox_Lines = wrapText(text, boxWidth - 4);
@@ -481,7 +481,7 @@ function renderBox(title: Cli_Commands_KeyOutput_RenderBox_Title, text: Cli_Comm
  *
  * @returns {Cli_Commands_KeyOutput_WrapText_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function wrapText(text: Cli_Commands_KeyOutput_WrapText_Text, maxWidth: Cli_Commands_KeyOutput_WrapText_MaxWidth): Cli_Commands_KeyOutput_WrapText_Returns {
   const lines: Cli_Commands_KeyOutput_WrapText_Lines = [];

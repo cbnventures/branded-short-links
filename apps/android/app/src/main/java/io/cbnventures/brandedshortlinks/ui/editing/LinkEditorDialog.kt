@@ -68,7 +68,7 @@ import io.cbnventures.brandedshortlinks.ui.detail.redirectTypeTitle
  * @param originalLink - Link being edited, or null to add one.
  * @param onDismiss - On dismiss.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

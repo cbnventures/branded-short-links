@@ -16,7 +16,7 @@ import io.cbnventures.brandedshortlinks.data.DeploymentState
  * @param lastRefreshMillis - When the open Worker's links last loaded, or null.
  * @param showsWorkerDetails - Whether the open Database-mode Worker gets the Worker Details row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class WorkerPage(
     val worker: DeploymentCredentials,
@@ -37,7 +37,7 @@ public data class WorkerPage(
          *
          * @returns The page, or null.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun from(state: DeploymentState, workerId: String): WorkerPage? {
             val worker = state.workers.firstOrNull { candidate -> candidate.id == workerId }
@@ -71,7 +71,7 @@ public data class WorkerPage(
          *
          * @returns Whether Settings lists Worker Details.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun settingsShowsWorkerDetails(state: DeploymentState): Boolean {
             return state.isDemo

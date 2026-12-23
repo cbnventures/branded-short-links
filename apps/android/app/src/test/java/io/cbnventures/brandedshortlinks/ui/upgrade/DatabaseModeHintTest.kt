@@ -22,14 +22,14 @@ import org.junit.Test
  * before the mode is known, and with the right message before and after the
  * purchase.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DatabaseModeHintTest {
     /**
      * Database Mode Hint Test - Worker Session.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val workerSession: DeploymentSession = DeploymentSession.Worker(DeploymentCredentials.create("example.com", "jane", "key"))
 
@@ -38,7 +38,7 @@ public class DatabaseModeHintTest {
      *
      * A v2 session that says Config mode counts as Config mode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun verifiedConfigMode() {
@@ -52,7 +52,7 @@ public class DatabaseModeHintTest {
      *
      * A v2 session in Database mode never shows the note.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun verifiedDatabaseMode() {
@@ -67,7 +67,7 @@ public class DatabaseModeHintTest {
      * A Worker without the v2 session reports Config mode, or no mode at all
      * when it's older than Database mode; both count as Config mode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun olderConfigWorker() {
@@ -81,7 +81,7 @@ public class DatabaseModeHintTest {
      * A Worker that answers v2 always reports its mode, so a missing one
      * means the mode is unknown, not Config mode.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun missingModeOnV2Worker() {
@@ -94,7 +94,7 @@ public class DatabaseModeHintTest {
      * A Worker that reports Database mode without the v2 session is in
      * Database mode already; its own "update this Worker" notice applies.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun outdatedDatabaseWorker() {
@@ -106,7 +106,7 @@ public class DatabaseModeHintTest {
      *
      * Before the Worker answers, the mode is unknown, so nothing shows.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unknownMode() {
@@ -118,7 +118,7 @@ public class DatabaseModeHintTest {
      *
      * The demo never shows the note.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun demo() {
@@ -136,7 +136,7 @@ public class DatabaseModeHintTest {
      * A Config-mode Worker gets the before-purchase message until editing is
      * unlocked, then the after-purchase one. Database mode gets none.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun hintBeforeAndAfterPurchase() {
@@ -152,7 +152,7 @@ public class DatabaseModeHintTest {
      * Once unlocked, a Config-mode Worker shows the card above its links
      * until it's dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun linksCardAfterPurchase() {
@@ -166,7 +166,7 @@ public class DatabaseModeHintTest {
      * Before the purchase, the note lives on the Full App Access screen, not
      * above the links. Database mode never shows the card.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun noLinksCardBeforePurchase() {
@@ -179,7 +179,7 @@ public class DatabaseModeHintTest {
      *
      * A changed access key or a reason editing is off shows instead.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun otherNoticesWin() {
@@ -192,7 +192,7 @@ public class DatabaseModeHintTest {
      *
      * The note links to the Database mode page on the docs site.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun docsLink() {
@@ -212,7 +212,7 @@ public class DatabaseModeHintTest {
      * @return DeploymentState
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun state(access: DeploymentAccess?, reportedMode: String?, apiV2: Boolean? = true): DeploymentState {
         return DeploymentState(

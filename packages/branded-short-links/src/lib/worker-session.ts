@@ -16,7 +16,7 @@ import type {
  * Project-owned adapter for the CLI's calls to a deployed Worker's session route, so
  * the rest of the CLI never calls fetch for it and tests replace one class.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export class Runner {
   /**
@@ -31,7 +31,7 @@ export class Runner {
    *
    * @returns {Lib_WorkerSession_Runner_CheckAdminSession_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async checkAdminSession(host: Lib_WorkerSession_Runner_CheckAdminSession_Host, name: Lib_WorkerSession_Runner_CheckAdminSession_Name, key: Lib_WorkerSession_Runner_CheckAdminSession_Key): Lib_WorkerSession_Runner_CheckAdminSession_Returns {
     const credentials: Lib_WorkerSession_Runner_CheckAdminSession_Credentials = Buffer.from(`${name}:${key}`).toString('base64');
@@ -71,7 +71,7 @@ export class Runner {
    *
    * @returns {Lib_WorkerSession_Runner_Wait_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   public static async wait(milliseconds: Lib_WorkerSession_Runner_Wait_Milliseconds): Lib_WorkerSession_Runner_Wait_Returns {
     await new Promise((resolvePromise) => {

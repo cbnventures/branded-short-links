@@ -25,7 +25,7 @@ internal struct MacOS_LinksPlaceholderView: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -34,7 +34,7 @@ internal struct MacOS_LinksPlaceholderView: View {
     ///
     /// The window's link editing router, behind Add Link and the re-scan.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.linkEditingRouter) private var router;
 

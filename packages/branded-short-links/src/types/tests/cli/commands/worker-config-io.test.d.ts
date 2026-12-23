@@ -9,7 +9,7 @@ import type { Shared_WorkerFolderMigration } from '../../../shared.d.ts';
 /**
  * Tests - CLI - Commands - Worker Config IO.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_TempRoot = string;
 
@@ -32,7 +32,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkDir = string;
 /**
  * Tests - CLI - Commands - Worker Config IO - Creates And Lists Folders.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_CreatesAndListsFolders_AlphaPath = string;
 
@@ -49,14 +49,14 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_CreatesAndListsFold
 /**
  * Tests - CLI - Commands - Worker Config IO - Explains The Worker Folder Name Rule.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ExplainsTheWorkerFolderNameRule_InvalidName = string;
 
 /**
  * Tests - CLI - Commands - Worker Config IO - Ignores Cwd And Project Root Env Files For A Worker Without One.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_IgnoresCwdAndProjectRootEnvFilesForAWorkerWithoutOne_BareConfigPath = string;
 
@@ -69,7 +69,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_IgnoresCwdAndProjec
 /**
  * Tests - CLI - Commands - Worker Config IO - Keeps Config And Env Together When Migrating.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_KeepsConfigAndEnvTogetherWhenMigrating_LegacyRootDir = string;
 
@@ -82,7 +82,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_KeepsConfigAndEnvTo
 /**
  * Tests - CLI - Commands - Worker Config IO - Migrates Renames And Deletes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_MigratesRenamesAndDeletes_LegacyRootDir = string;
 
@@ -93,7 +93,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_MigratesRenamesAndD
 /**
  * Tests - CLI - Commands - Worker Config IO - Names The Folder Env In API Token Messages.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_NamesTheFolderEnvInAPITokenMessages_TokenDir = string;
 
@@ -106,7 +106,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_NamesTheFolderEnvIn
 /**
  * Tests - CLI - Commands - Worker Config IO - Names The Worker Folder In Deploy Hints.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_NamesTheWorkerFolderInDeployHints_HintConfigPath = string;
 
@@ -115,14 +115,14 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_NamesTheWorkerFolde
 /**
  * Tests - CLI - Commands - Worker Config IO - Needs The Active Config Folder For Every Env Read And Write.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_NeedsTheActiveConfigFolderForEveryEnvReadAndWrite_FolderDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Config IO - Parses The Token Line Like Read Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ParsesTheTokenLineLikeReadEnvValue_ParseConfigPath = string;
 
@@ -131,7 +131,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ParsesTheTokenLineL
 /**
  * Tests - CLI - Commands - Worker Config IO - Prefers Worker Env Over Process Env For Read Env Value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_PrefersWorkerEnvOverProcessEnvForReadEnvValue_WorkerAPath = string;
 
@@ -148,21 +148,21 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_PrefersWorkerEnvOve
 /**
  * Tests - CLI - Commands - Worker Config IO - Reads The Given Folder Env Before The Shell.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ReadsTheGivenFolderEnvBeforeTheShell_FolderDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Config IO - Rejects A Missing Worker Folder Without Creating It.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_RejectsAMissingWorkerFolderWithoutCreatingIt_MissingDir = string;
 
 /**
  * Tests - CLI - Commands - Worker Config IO - Replaces The Env File Atomically When Saving The Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ReplacesTheEnvFileAtomicallyWhenSavingTheToken_AtomicConfigPath = string;
 
@@ -177,7 +177,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ReplacesTheEnvFileA
 /**
  * Tests - CLI - Commands - Worker Config IO - Resets Tracked Worker Env On Demand.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResetsTrackedWorkerEnvOnDemand_ResetAPath = string;
 
@@ -186,7 +186,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResetsTrackedWorker
 /**
  * Tests - CLI - Commands - Worker Config IO - Resets Worker Loaded Env Secrets When Switching Workers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResetsWorkerLoadedEnvSecretsWhenSwitchingWorkers_WorkerAPath = string;
 
@@ -203,7 +203,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResetsWorkerLoadedE
 /**
  * Tests - CLI - Commands - Worker Config IO - Resolves And Writes Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResolvesAndWritesEnv_WorkerConfigPath = string;
 
@@ -216,7 +216,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_ResolvesAndWritesEn
 /**
  * Tests - CLI - Commands - Worker Config IO - Seeds Default On First Run.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_SeedsDefaultOnFirstRun_StderrSpy = MockInstance;
 
@@ -229,7 +229,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_SeedsDefaultOnFirst
 /**
  * Tests - CLI - Commands - Worker Config IO - Tracks Keys Loaded Before A Load Env Failure.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_TracksKeysLoadedBeforeALoadEnvFailure_FailAPath = string;
 
@@ -246,7 +246,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_TracksKeysLoadedBef
 /**
  * Tests - CLI - Commands - Worker Config IO - Uses The Env File Beside A Legacy Root Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_UsesTheEnvFileBesideALegacyRootConfig_LegacyRootDir = string;
 
@@ -259,7 +259,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_UsesTheEnvFileBesid
 /**
  * Tests - CLI - Commands - Worker Config IO - Uses The Env File Beside An Explicit Config Path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_UsesTheEnvFileBesideAnExplicitConfigPath_CustomDir = string;
 
@@ -274,7 +274,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_UsesTheEnvFileBesid
 /**
  * Tests - CLI - Commands - Worker Config IO - Warns About Secrets In The Delete Prompt.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_WarnsAboutSecretsInTheDeletePrompt_IdlePrompt = string;
 
@@ -283,7 +283,7 @@ export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_WarnsAboutSecretsIn
 /**
  * Tests - CLI - Commands - Worker Config IO - Warns When Only The Shared Root Env Holds The Token Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_WorkerConfigIo_WorkerConfigIo_WarnsWhenOnlyTheSharedRootEnvHoldsTheTokenPepper_WarnAPath = string;
 

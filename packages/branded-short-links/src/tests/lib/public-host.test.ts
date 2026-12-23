@@ -9,7 +9,7 @@ import {
 /**
  * Tests - Lib - Public Host - Get Custom Domain.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('getCustomDomain', () => {
   it('returns the base domain when one is set', () => {
@@ -34,7 +34,7 @@ describe('getCustomDomain', () => {
 /**
  * Tests - Lib - Public Host - Get Public Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('getPublicHost', () => {
   it('uses the base domain even when the request came through another host', () => {
@@ -57,7 +57,7 @@ describe('getPublicHost', () => {
 /**
  * Tests - Lib - Public Host - Get Workers Dev Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('getWorkersDevHost', () => {
   it('joins the worker name and the account subdomain', () => {

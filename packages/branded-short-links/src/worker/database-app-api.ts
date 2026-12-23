@@ -127,7 +127,7 @@ import type {
  *
  * @returns {Worker_DatabaseAppApi_JsonResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function jsonResponse(request: Worker_DatabaseAppApi_JsonResponse_Request, status: Worker_DatabaseAppApi_JsonResponse_Status, body: Worker_DatabaseAppApi_JsonResponse_Body, extraHeaders: Worker_DatabaseAppApi_JsonResponse_ExtraHeaders = {}): Worker_DatabaseAppApi_JsonResponse_Returns {
   return new Response((request['method'] === 'HEAD') ? null : JSON.stringify(body, null, 2), {
@@ -156,7 +156,7 @@ function jsonResponse(request: Worker_DatabaseAppApi_JsonResponse_Request, statu
  *
  * @returns {Worker_DatabaseAppApi_RejectedSignInResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function rejectedSignInResponse(request: Worker_DatabaseAppApi_RejectedSignInResponse_Request, config: Worker_DatabaseAppApi_RejectedSignInResponse_Config, reason: Worker_DatabaseAppApi_RejectedSignInResponse_Reason, ctx: Worker_DatabaseAppApi_RejectedSignInResponse_Ctx, emailBinding: Worker_DatabaseAppApi_RejectedSignInResponse_EmailBinding, signInRateLimit: Worker_DatabaseAppApi_RejectedSignInResponse_SignInRateLimit, now: Worker_DatabaseAppApi_RejectedSignInResponse_Now): Worker_DatabaseAppApi_RejectedSignInResponse_Returns {
   const requestUrl: Worker_DatabaseAppApi_RejectedSignInResponse_RequestUrl = new URL(request['url']);
@@ -190,7 +190,7 @@ async function rejectedSignInResponse(request: Worker_DatabaseAppApi_RejectedSig
  *
  * @returns {Worker_DatabaseAppApi_NoteTokenUse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function noteTokenUse(authDb: Worker_DatabaseAppApi_NoteTokenUse_AuthDb, token: Worker_DatabaseAppApi_NoteTokenUse_Token, ctx: Worker_DatabaseAppApi_NoteTokenUse_Ctx, now: Worker_DatabaseAppApi_NoteTokenUse_Now): Worker_DatabaseAppApi_NoteTokenUse_Returns {
   const today: Worker_DatabaseAppApi_NoteTokenUse_Today = toUtcDay(now);
@@ -228,7 +228,7 @@ function noteTokenUse(authDb: Worker_DatabaseAppApi_NoteTokenUse_AuthDb, token: 
  *
  * @returns {Worker_DatabaseAppApi_NotifyDatabaseError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function notifyDatabaseError(request: Worker_DatabaseAppApi_NotifyDatabaseError_Request, config: Worker_DatabaseAppApi_NotifyDatabaseError_Config, role: Worker_DatabaseAppApi_NotifyDatabaseError_Role, problem: Worker_DatabaseAppApi_NotifyDatabaseError_Problem, ctx: Worker_DatabaseAppApi_NotifyDatabaseError_Ctx, emailBinding?: Worker_DatabaseAppApi_NotifyDatabaseError_EmailBinding): Worker_DatabaseAppApi_NotifyDatabaseError_Returns {
   const requestUrl: Worker_DatabaseAppApi_NotifyDatabaseError_RequestUrl = new URL(request['url']);
@@ -254,7 +254,7 @@ function notifyDatabaseError(request: Worker_DatabaseAppApi_NotifyDatabaseError_
  *
  * @returns {Worker_DatabaseAppApi_BuildLinksBody_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function buildLinksBody(config: Worker_DatabaseAppApi_BuildLinksBody_Config, linkList: Worker_DatabaseAppApi_BuildLinksBody_LinkList, publicHost: Worker_DatabaseAppApi_BuildLinksBody_PublicHost): Worker_DatabaseAppApi_BuildLinksBody_Returns {
   const baseUrl: Worker_DatabaseAppApi_BuildLinksBody_BaseUrl = `https://${publicHost}`;
@@ -302,7 +302,7 @@ function buildLinksBody(config: Worker_DatabaseAppApi_BuildLinksBody_Config, lin
  *
  * @returns {Worker_DatabaseAppApi_ReadSignInState_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readSignInState(request: Worker_DatabaseAppApi_ReadSignInState_Request, config: Worker_DatabaseAppApi_ReadSignInState_Config, bindings: Worker_DatabaseAppApi_ReadSignInState_Bindings, ctx: Worker_DatabaseAppApi_ReadSignInState_Ctx, emailBinding: Worker_DatabaseAppApi_ReadSignInState_EmailBinding, apiVersion: Worker_DatabaseAppApi_ReadSignInState_ApiVersion, now: Worker_DatabaseAppApi_ReadSignInState_Now): Worker_DatabaseAppApi_ReadSignInState_Returns {
   const credentials: Worker_DatabaseAppApi_ReadSignInState_Credentials = parseBasicCredentials(request);
@@ -402,7 +402,7 @@ async function readSignInState(request: Worker_DatabaseAppApi_ReadSignInState_Re
  *
  * @returns {Worker_DatabaseAppApi_VerifyDatabaseCredentials_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function verifyDatabaseCredentials(request: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Request, config: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Config, bindings: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Bindings, authState: Worker_DatabaseAppApi_VerifyDatabaseCredentials_AuthState, ctx: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Ctx, emailBinding: Worker_DatabaseAppApi_VerifyDatabaseCredentials_EmailBinding, signInRateLimit: Worker_DatabaseAppApi_VerifyDatabaseCredentials_SignInRateLimit, now: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Now): Worker_DatabaseAppApi_VerifyDatabaseCredentials_Returns {
   const credentials: Worker_DatabaseAppApi_VerifyDatabaseCredentials_Credentials = parseBasicCredentials(request);
@@ -489,7 +489,7 @@ async function verifyDatabaseCredentials(request: Worker_DatabaseAppApi_VerifyDa
  *
  * @returns {Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleDatabaseAppLinksRequest(request: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Request, config: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Config, bindings: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Bindings, ctx: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Ctx, emailBinding?: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_EmailBinding, signInRateLimit?: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_SignInRateLimit): Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Returns {
   const now: Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Now = Date.now();

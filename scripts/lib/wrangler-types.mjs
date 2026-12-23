@@ -19,7 +19,7 @@ import { PATTERN_GLOBAL_PROPS_INTERFACE } from './regex.mjs';
  * Default compatibility date used when the local workerd runtime date cannot
  * be resolved dynamically.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const FALLBACK_COMPATIBILITY_DATE = '2026-10-12';
 
@@ -34,7 +34,7 @@ const FALLBACK_COMPATIBILITY_DATE = '2026-10-12';
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function getCompatibilityDate(packageDir) {
   try {
@@ -63,7 +63,7 @@ export function getCompatibilityDate(packageDir) {
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function buildFallbackWranglerConfig(compatibilityDate) {
   return [
@@ -105,7 +105,7 @@ export function buildFallbackWranglerConfig(compatibilityDate) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function resolveWranglerConfigPath(localConfig, rootConfig) {
   if (existsSync(localConfig) === true) {
@@ -129,7 +129,7 @@ export function resolveWranglerConfigPath(localConfig, rootConfig) {
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function postProcessWranglerTypes(content) {
   const withoutGlobalProps = content.replace(new RegExp(PATTERN_GLOBAL_PROPS_INTERFACE, 's'), '');
@@ -148,7 +148,7 @@ export function postProcessWranglerTypes(content) {
  *
  * @returns {number}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function runGenerateWranglerTypes(options) {
   const compatibilityDate = options['compatibilityDate'];

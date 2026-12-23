@@ -16,42 +16,42 @@ import type {
 /**
  * CLI - Commands - Database Remote - Database Update Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_DatabaseUpdateMessage = string;
 
 /**
  * CLI - Commands - Database Remote - Key Hint Schema Version.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_KeyHintSchemaVersion = number;
 
 /**
  * CLI - Commands - Database Remote - Lock Seconds.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_LockSeconds = number;
 
 /**
  * CLI - Commands - Database Remote - Pepper Check Label.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_PepperCheckLabel = string;
 
 /**
  * CLI - Commands - Database Remote - Taken Over Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_TakenOverMessage = string;
 
 /**
  * CLI - Commands - Database Remote - Build Auth Import.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_OperationId = string;
 
@@ -135,7 +135,7 @@ export type Cli_Commands_DatabaseRemote_BuildAuthImport_Statements = Shared_Clou
 /**
  * CLI - Commands - Database Remote - Build Content Import.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_BuildContentImport_Values_Now = number;
 
@@ -162,14 +162,14 @@ export type Cli_Commands_DatabaseRemote_BuildContentImport_Fields = Record<strin
 /**
  * CLI - Commands - Database Remote - Create Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_CreatePepper_Returns = string;
 
 /**
  * CLI - Commands - Database Remote - Create Random ID.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_CreateRandomId_Returns = string;
 
@@ -178,7 +178,7 @@ export type Cli_Commands_DatabaseRemote_CreateRandomId_Alphabet = string;
 /**
  * CLI - Commands - Database Remote - Fence Lost Write.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_FenceLostWrite_Remote = Shared_DatabaseRemote & {};
 
@@ -197,7 +197,7 @@ export type Cli_Commands_DatabaseRemote_FenceLostWrite_Results = Shared_Cloudfla
 /**
  * CLI - Commands - Database Remote - Format Local Time.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_FormatLocalTime_Date = Date;
 
@@ -206,7 +206,7 @@ export type Cli_Commands_DatabaseRemote_FormatLocalTime_Returns = string;
 /**
  * CLI - Commands - Database Remote - Get Changes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_GetChanges_Results = Shared_CloudflareD1Result[];
 
@@ -219,7 +219,7 @@ export type Cli_Commands_DatabaseRemote_GetChanges_Result = Shared_CloudflareD1R
 /**
  * CLI - Commands - Database Remote - Get Rows.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_GetRows_Results = Shared_CloudflareD1Result[];
 
@@ -232,7 +232,7 @@ export type Cli_Commands_DatabaseRemote_GetRows_Result = Shared_CloudflareD1Resu
 /**
  * CLI - Commands - Database Remote - Hash With Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_HashWithPepper_Pepper = string;
 
@@ -243,7 +243,7 @@ export type Cli_Commands_DatabaseRemote_HashWithPepper_Returns = string;
 /**
  * CLI - Commands - Database Remote - Is Database Update Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error = unknown;
 
@@ -252,7 +252,7 @@ export type Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns = boolean;
 /**
  * CLI - Commands - Database Remote - Is Owned Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_IsOwnedDatabase_Meta = Record<string, string>;
 
@@ -265,7 +265,7 @@ export type Cli_Commands_DatabaseRemote_IsOwnedDatabase_Returns = boolean;
 /**
  * CLI - Commands - Database Remote - Lock Fence.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_LockFence_Parameter = number;
 
@@ -274,7 +274,7 @@ export type Cli_Commands_DatabaseRemote_LockFence_Returns = string;
 /**
  * CLI - Commands - Database Remote - Read Active Tokens.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReadActiveTokens_Remote = Shared_DatabaseRemote & {};
 
@@ -287,7 +287,7 @@ export type Cli_Commands_DatabaseRemote_ReadActiveTokens_Results = Shared_Cloudf
 /**
  * CLI - Commands - Database Remote - Read Content Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReadContentSnapshot_Remote = Shared_DatabaseRemote & {};
 
@@ -314,7 +314,7 @@ export type Cli_Commands_DatabaseRemote_ReadContentSnapshot_HttpResponse = Lib_S
 /**
  * CLI - Commands - Database Remote - Read Database Clock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReadDatabaseClock_Remote = Shared_DatabaseRemote & {};
 
@@ -329,7 +329,7 @@ export type Cli_Commands_DatabaseRemote_ReadDatabaseClock_Row = Record<string, u
 /**
  * CLI - Commands - Database Remote - Read Database State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReadDatabaseState_Remote = Shared_DatabaseRemote & {};
 
@@ -348,7 +348,7 @@ export type Cli_Commands_DatabaseRemote_ReadDatabaseState_MetaResults = Shared_C
 /**
  * CLI - Commands - Database Remote - Read Token List.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReadTokenList_Remote = Shared_DatabaseRemote & {};
 
@@ -391,7 +391,7 @@ export type Cli_Commands_DatabaseRemote_ReadTokenList_TokenResults = Shared_Clou
 /**
  * CLI - Commands - Database Remote - Release Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_ReleaseLock_Remote = Shared_DatabaseRemote & {};
 
@@ -404,7 +404,7 @@ export type Cli_Commands_DatabaseRemote_ReleaseLock_Returns = Promise<void>;
 /**
  * CLI - Commands - Database Remote - Renew Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_RenewLock_Remote = Shared_DatabaseRemote & {};
 
@@ -419,7 +419,7 @@ export type Cli_Commands_DatabaseRemote_RenewLock_Results = Shared_CloudflareD1R
 /**
  * CLI - Commands - Database Remote - Run Statements.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_RunStatements_Remote = Shared_DatabaseRemote & {};
 
@@ -438,7 +438,7 @@ export type Cli_Commands_DatabaseRemote_RunStatements_ResetsAt = Date;
 /**
  * CLI - Commands - Database Remote - Sha256 Hex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_Sha256Hex_Value = string;
 
@@ -447,7 +447,7 @@ export type Cli_Commands_DatabaseRemote_Sha256Hex_Returns = string;
 /**
  * CLI - Commands - Database Remote - Take Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_TakeLock_Remote = Shared_DatabaseRemote & {};
 
@@ -468,7 +468,7 @@ export type Cli_Commands_DatabaseRemote_TakeLock_ExpiresAt = Date;
 /**
  * CLI - Commands - Database Remote - Write Fenced Meta.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_WriteFencedMeta_Remote = Shared_DatabaseRemote & {};
 
@@ -491,7 +491,7 @@ export type Cli_Commands_DatabaseRemote_WriteFencedMeta_HeldRow = Record<string,
 /**
  * CLI - Commands - Database Remote - Write Markers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_DatabaseRemote_WriteMarkers_Remote = Shared_DatabaseRemote & {};
 

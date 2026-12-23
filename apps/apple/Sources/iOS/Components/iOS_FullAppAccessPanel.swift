@@ -10,7 +10,7 @@ import UIKit;
 /// links. Used by the screen pushed from Settings and by the quick sheet that
 /// locked actions open.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_FullAppAccessPanel: View {
     ///
@@ -18,7 +18,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// Shared store that holds the product and buys it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -27,7 +27,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// Shared store holding the open Worker's mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -36,7 +36,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// Restore was tapped, so its button shows the spinner instead of Buy.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isRestoring: Bool = false;
 
@@ -46,14 +46,14 @@ internal struct iOS_FullAppAccessPanel: View {
     /// List row ID of the "Editing Needs Database Mode" note, for scrolling
     /// to it from above Buy.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let databaseModeHintID: String = "databaseModeHint";
 
     ///
     /// iOS Full App Access Panel - State.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var state: FullAppAccessState {
         return self.purchaseStore.fullAppAccessState;
@@ -65,7 +65,7 @@ internal struct iOS_FullAppAccessPanel: View {
     /// The "Editing Needs Database Mode" note when the open Worker is in
     /// Config mode, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var databaseModeHint: DatabaseModeHint? {
         return DatabaseModeHint.current(isConfigMode: self.deploymentStore.isConfigMode, isUnlocked: self.state.status == .unlocked);
@@ -76,7 +76,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// An inset grouped list with the purchase buttons pinned below it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         ScrollViewReader { scrollProxy in
@@ -116,7 +116,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// The header, any notes, the feature list, and what stays free.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var list: some View {
         List {
@@ -192,7 +192,7 @@ internal struct iOS_FullAppAccessPanel: View {
     /// The app icon (with a check badge once unlocked), the title, the
     /// one-time purchase or "Unlocked" pill, and the description.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var header: some View {
         VStack(spacing: 12) {
@@ -245,7 +245,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// - Returns: The pinned area.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func bottomArea(scrollProxy: ScrollViewProxy) -> some View {
         VStack(spacing: 16) {
@@ -326,7 +326,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// At least 44 points tall so it's easy to tap.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private var termsLink: some View {
@@ -344,7 +344,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// At least 44 points tall so it's easy to tap.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private var privacyLink: some View {
@@ -360,7 +360,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// iOS Full App Access Panel - Buy.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func buy() {
         self.isRestoring = false;
@@ -375,7 +375,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// Syncs purchases from the App Store, only from this tap.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func restore() {
         self.isRestoring = true;
@@ -394,27 +394,27 @@ internal struct iOS_FullAppAccessPanel: View {
 /// A lime-tinted capsule, such as "One-time purchase · All your Workers",
 /// "Unlocked", or the price.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct iOS_FullAppAccessPill: View {
     ///
     /// iOS Full App Access Pill - Text.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let text: String;
 
     ///
     /// iOS Full App Access Pill - System image.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let systemImage: String?;
 
     ///
     /// iOS Full App Access Pill - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         HStack(spacing: 4) {
@@ -441,7 +441,7 @@ internal struct iOS_FullAppAccessPill: View {
 /// readable on the red-tinted fill where system red is too light. Declared
 /// outside any view so UIKit can resolve it from any thread.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private let iOS_fullAppAccessErrorText: Color = Color(uiColor: UIColor { (traitCollection: UITraitCollection) -> UIColor in
     if traitCollection.userInterfaceStyle == .dark {
@@ -456,27 +456,27 @@ private let iOS_fullAppAccessErrorText: Color = Color(uiColor: UIColor { (traitC
 ///
 /// The amber "Purchase pending" note or the red error message.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_FullAppAccessNoticeView: View {
     ///
     /// iOS Full App Access Notice View - Notice.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let notice: FullAppAccessNotice;
 
     ///
     /// iOS Full App Access Notice View - Error text.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let errorText: Color = iOS_fullAppAccessErrorText;
 
     ///
     /// iOS Full App Access Notice View - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         switch self.notice {
@@ -529,27 +529,27 @@ private struct iOS_FullAppAccessNoticeView: View {
 /// A feature's SF Symbol in a lime tile, its name and detail, and a check
 /// once unlocked.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct iOS_FullAppAccessFeatureRow: View {
     ///
     /// iOS Full App Access Feature Row - Feature.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let feature: FullAppAccessFeature;
 
     ///
     /// iOS Full App Access Feature Row - Is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let isUnlocked: Bool;
 
     ///
     /// iOS Full App Access Feature Row - Body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         HStack(spacing: 12) {

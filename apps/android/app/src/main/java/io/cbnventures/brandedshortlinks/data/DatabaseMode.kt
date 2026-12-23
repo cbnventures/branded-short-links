@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * Where a Worker keeps its links: in "config.json" (read-only in the app) or
  * in its databases (editable from the app).
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class DeploymentMode(
     /**
@@ -24,7 +24,7 @@ public enum class DeploymentMode(
      *
      * Holds the value the Worker sends in "mode".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val rawValue: String,
 ) {
@@ -33,7 +33,7 @@ public enum class DeploymentMode(
      *
      * Links live in "config.json" and change only through the CLI.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Config("config"),
 
@@ -42,7 +42,7 @@ public enum class DeploymentMode(
      *
      * Links, trackers, and access tokens live in the Worker's databases.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Database("database");
 
@@ -51,7 +51,7 @@ public enum class DeploymentMode(
      *
      * Reads a mode from the Worker's raw value.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -64,7 +64,7 @@ public enum class DeploymentMode(
          *
          * @return DeploymentMode?
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromRawValue(rawValue: String?): DeploymentMode? {
             return entries.find { deploymentMode -> deploymentMode.rawValue == rawValue }
@@ -77,7 +77,7 @@ public enum class DeploymentMode(
  *
  * What an access token may do on a Database-mode Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class DeploymentRole(
     /**
@@ -85,7 +85,7 @@ public enum class DeploymentRole(
      *
      * Holds the value the Worker sends and accepts in "role".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val rawValue: String,
 ) {
@@ -94,7 +94,7 @@ public enum class DeploymentRole(
      *
      * Sees links and clicks.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Viewer("viewer"),
 
@@ -103,7 +103,7 @@ public enum class DeploymentRole(
      *
      * Also adds, edits, and deletes links.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Editor("editor"),
 
@@ -112,7 +112,7 @@ public enum class DeploymentRole(
      *
      * Also manages trackers, access tokens, and the Worker settings.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Admin("admin");
 
@@ -121,7 +121,7 @@ public enum class DeploymentRole(
      *
      * Reports whether the role may add, edit, or delete links.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val canEditLinks: Boolean
         get() = this == Editor || this == Admin
@@ -132,7 +132,7 @@ public enum class DeploymentRole(
      * Reports whether the role may manage trackers, access tokens, and the
      * Worker settings.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val canManageWorker: Boolean
         get() = this == Admin
@@ -142,7 +142,7 @@ public enum class DeploymentRole(
      *
      * Reads a role from the Worker's raw value.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -155,7 +155,7 @@ public enum class DeploymentRole(
          *
          * @return DeploymentRole?
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromRawValue(rawValue: String?): DeploymentRole? {
             return entries.find { deploymentRole -> deploymentRole.rawValue == rawValue }
@@ -168,7 +168,7 @@ public enum class DeploymentRole(
  *
  * The mode and role a Worker's v2 session reported for the token in use.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class DeploymentAccess(
     /**
@@ -176,7 +176,7 @@ public data class DeploymentAccess(
      *
      * Where the Worker keeps its links.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val mode: DeploymentMode,
 
@@ -185,7 +185,7 @@ public data class DeploymentAccess(
      *
      * What the token in use may do.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val role: DeploymentRole,
 
@@ -195,7 +195,7 @@ public data class DeploymentAccess(
      * The name of the token in use, which marks "This device" in the access
      * token list.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val tokenName: String,
 )
@@ -205,7 +205,7 @@ public data class DeploymentAccess(
  *
  * The body of GET "/__bsl/v2/session".
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class DeploymentSessionResponse(
@@ -214,7 +214,7 @@ public data class DeploymentSessionResponse(
      *
      * The v2 API version, checked before the rest is trusted.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("api_version")
     public val apiVersion: Int,
@@ -224,7 +224,7 @@ public data class DeploymentSessionResponse(
      *
      * The raw mode, "config" or "database".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("mode")
     public val mode: String,
@@ -234,7 +234,7 @@ public data class DeploymentSessionResponse(
      *
      * The raw role of the token in use.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("role")
     public val role: String,
@@ -244,7 +244,7 @@ public data class DeploymentSessionResponse(
      *
      * The name of the token in use.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("token_name")
     public val tokenName: String,
@@ -255,7 +255,7 @@ public data class DeploymentSessionResponse(
      * The mode and role as typed values, or null when the Worker sent a
      * mode or role this build doesn't know.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val access: DeploymentAccess?
         get() {
@@ -275,7 +275,7 @@ public data class DeploymentSessionResponse(
  *
  * The fields of the link editor, checked like the CLI checks them.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class LinkDraft(
     /**
@@ -283,7 +283,7 @@ public data class LinkDraft(
      *
      * The path as typed, such as "podcast" or "/podcast".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val shortcode: String = "",
 
@@ -292,7 +292,7 @@ public data class LinkDraft(
      *
      * The destination as typed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val redirectUrl: String = "",
 
@@ -302,7 +302,7 @@ public data class LinkDraft(
      * The redirect status code; new links start on 302, as the approved New
      * Link mockup shows.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val httpResponse: Int = 302,
 ) {
@@ -311,7 +311,7 @@ public data class LinkDraft(
      *
      * The trimmed shortcode with a leading slash added when it was left out.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val normalizedShortcode: String
         get() {
@@ -329,7 +329,7 @@ public data class LinkDraft(
      *
      * The trimmed destination.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val normalizedRedirectUrl: String
         get() = this.redirectUrl.trim()
@@ -339,7 +339,7 @@ public data class LinkDraft(
      *
      * Names the problem with the shortcode, or null when it can be sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val shortcodeIssue: LinkFieldIssue?
         get() {
@@ -365,7 +365,7 @@ public data class LinkDraft(
      *
      * Names the problem with the destination, or null when it can be sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val redirectUrlIssue: LinkFieldIssue?
         get() {
@@ -387,7 +387,7 @@ public data class LinkDraft(
      *
      * Reports whether every field can be sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isValid: Boolean
         get() = this.shortcodeIssue == null && this.redirectUrlIssue == null && redirectCodes.contains(this.httpResponse)
@@ -397,7 +397,7 @@ public data class LinkDraft(
      *
      * The JSON fields a create or change sends.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requestBody: JsonObject
         get() {
@@ -416,7 +416,7 @@ public data class LinkDraft(
      * Holds the shortcode rule, the redirect codes, and the starting draft
      * for an existing link.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -424,7 +424,7 @@ public data class LinkDraft(
          *
          * The redirect status codes a link can answer with, in picker order.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val redirectCodes: List<Int> = listOf(
             301,
@@ -441,7 +441,7 @@ public data class LinkDraft(
          * separated by single slashes, without "." or ".." segments.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private val shortcodePattern: Regex = Regex("^(?!.*/\\.{1,2}(?:/|$))/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)*$")
 
@@ -451,7 +451,7 @@ public data class LinkDraft(
          * A URL scheme followed by a colon, which a destination needs.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private val schemePattern: Regex = Regex("^[A-Za-z][A-Za-z0-9+.-]*:\\S+$")
 
@@ -464,7 +464,7 @@ public data class LinkDraft(
          *
          * @return LinkDraft
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromLink(link: DeploymentLink): LinkDraft {
             return LinkDraft(
@@ -484,7 +484,7 @@ public data class LinkDraft(
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun isReserved(shortcode: String): Boolean {
             val lowercasedShortcode = shortcode.lowercase()
@@ -502,7 +502,7 @@ public data class LinkDraft(
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun hasScheme(value: String): Boolean {
             return schemePattern.matches(value)
@@ -516,7 +516,7 @@ public data class LinkDraft(
  * The problems the link editor names under its fields, worded like the
  * CLI's prompt checks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class LinkFieldIssue {
     /**
@@ -524,7 +524,7 @@ public enum class LinkFieldIssue {
      *
      * The shortcode is empty.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ShortcodeRequired,
 
@@ -533,7 +533,7 @@ public enum class LinkFieldIssue {
      *
      * The shortcode starts with "/__bsl/", which the app API uses.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ShortcodeReserved,
 
@@ -542,7 +542,7 @@ public enum class LinkFieldIssue {
      *
      * The shortcode isn't a URL path the Worker accepts.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ShortcodeInvalid,
 
@@ -551,7 +551,7 @@ public enum class LinkFieldIssue {
      *
      * The destination is empty.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     RedirectUrlRequired,
 
@@ -560,7 +560,7 @@ public enum class LinkFieldIssue {
      *
      * The destination isn't a URL.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     RedirectUrlInvalid,
 }
@@ -570,7 +570,7 @@ public enum class LinkFieldIssue {
  *
  * The day ranges the Clicks card can show.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class ClickRange(
     /**
@@ -578,7 +578,7 @@ public enum class ClickRange(
      *
      * The number of days, sent as "days".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val days: Int,
 ) {
@@ -587,7 +587,7 @@ public enum class ClickRange(
      *
      * The last seven days.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     SevenDays(7),
 
@@ -596,7 +596,7 @@ public enum class ClickRange(
      *
      * The last thirty days.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ThirtyDays(30),
 
@@ -605,7 +605,7 @@ public enum class ClickRange(
      *
      * The last ninety days.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     NinetyDays(90),
 }
@@ -615,7 +615,7 @@ public enum class ClickRange(
  *
  * One UTC day of clicks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class ClickBucket(
@@ -624,7 +624,7 @@ public data class ClickBucket(
      *
      * The UTC day, such as "2026-12-07".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("day")
     public val day: String,
@@ -634,7 +634,7 @@ public data class ClickBucket(
      *
      * The clicks counted that day.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("clicks")
     public val clicks: Int,
@@ -646,7 +646,7 @@ public data class ClickBucket(
  * The body of GET "/__bsl/v2/links/{id}/clicks": the total and one bucket
  * per UTC day, oldest first, ending today.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class LinkClicks(
@@ -655,7 +655,7 @@ public data class LinkClicks(
      *
      * The range the Worker answered for.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("days")
     public val days: Int,
@@ -665,7 +665,7 @@ public data class LinkClicks(
      *
      * The clicks in the whole range.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("total")
     public val total: Int,
@@ -675,7 +675,7 @@ public data class LinkClicks(
      *
      * One bucket per UTC day.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("buckets")
     public val buckets: List<ClickBucket>,
@@ -687,7 +687,7 @@ public data class LinkClicks(
  * One access token from GET "/__bsl/v2/tokens". The key is never part of
  * it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class DeploymentAccessToken(
@@ -696,7 +696,7 @@ public data class DeploymentAccessToken(
      *
      * The random ID used to revoke the token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("id")
     public val id: String,
@@ -706,7 +706,7 @@ public data class DeploymentAccessToken(
      *
      * The token's name, which is also its username.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("name")
     public val name: String,
@@ -716,7 +716,7 @@ public data class DeploymentAccessToken(
      *
      * The role as the Worker sent it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("role")
     public val rawRole: String,
@@ -726,7 +726,7 @@ public data class DeploymentAccessToken(
      *
      * The UTC day the token last signed in, or null when it never has.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("last_used_on")
     public val lastUsedOn: String? = null,
@@ -736,7 +736,7 @@ public data class DeploymentAccessToken(
      *
      * The token's role, or null when this build doesn't know it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val role: DeploymentRole?
         get() = DeploymentRole.fromRawValue(this.rawRole)
@@ -748,7 +748,7 @@ public data class DeploymentAccessToken(
  * The body of POST "/__bsl/v2/tokens": the new token and its key, which is
  * shown once.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class CreatedAccessToken(
@@ -757,7 +757,7 @@ public data class CreatedAccessToken(
      *
      * The new token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("token")
     public val token: DeploymentAccessToken,
@@ -767,7 +767,7 @@ public data class CreatedAccessToken(
      *
      * The new key in the long "bsl_" format; never stored on this device.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("key")
     public val key: String,
@@ -782,7 +782,7 @@ public data class CreatedAccessToken(
      *
      * @return String
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun addWorkerUrl(deploymentHost: String): String {
         return AppLink.addWorkerUrl(
@@ -799,7 +799,7 @@ public data class CreatedAccessToken(
      *
      * @return String
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun toString(): String {
         return "CreatedAccessToken(token=${this.token})"
@@ -811,7 +811,7 @@ public data class CreatedAccessToken(
  *
  * The fields of the New Token form.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class AccessTokenDraft(
     /**
@@ -819,7 +819,7 @@ public data class AccessTokenDraft(
      *
      * The name as typed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val name: String = "",
 
@@ -828,7 +828,7 @@ public data class AccessTokenDraft(
      *
      * The role picked; new tokens start as Viewers, the least access.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val role: DeploymentRole = DeploymentRole.Viewer,
 ) {
@@ -837,7 +837,7 @@ public data class AccessTokenDraft(
      *
      * The trimmed, lowercase name, as the Worker compares it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val normalizedName: String
         get() = this.name.trim().lowercase()
@@ -848,7 +848,7 @@ public data class AccessTokenDraft(
      * Reports whether the name follows the username rule app access has
      * always used.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isNameValid: Boolean
         get() = namePattern.matches(this.normalizedName)
@@ -858,7 +858,7 @@ public data class AccessTokenDraft(
      *
      * The JSON fields POST "/__bsl/v2/tokens" sends.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requestBody: JsonObject
         get() {
@@ -875,7 +875,7 @@ public data class AccessTokenDraft(
      *
      * Holds the name rule.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -885,7 +885,7 @@ public data class AccessTokenDraft(
          * 64 characters, starting with a letter or digit.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private val namePattern: Regex = Regex("^[a-z0-9][a-z0-9._-]{0,63}$")
     }
@@ -896,7 +896,7 @@ public data class AccessTokenDraft(
  *
  * The two Worker settings the app shows and Admins can change.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Serializable
 public data class WorkerSettings(
@@ -906,7 +906,7 @@ public data class WorkerSettings(
      * Where a short link that matches nothing redirects, or null for the
      * not-found page.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("fallback_url")
     public val fallbackUrl: String? = null,
@@ -916,7 +916,7 @@ public data class WorkerSettings(
      *
      * Whether the root path shows the service or redirect page.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @SerialName("root_page")
     public val rootPage: Boolean,
@@ -927,7 +927,7 @@ public data class WorkerSettings(
  *
  * One change to the Worker settings; only the field changed is sent.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface WorkerSettingsChange {
     /**
@@ -935,7 +935,7 @@ public sealed interface WorkerSettingsChange {
      *
      * The JSON field the change sends.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requestBody: JsonObject
 
@@ -949,7 +949,7 @@ public sealed interface WorkerSettingsChange {
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun appliedTo(settings: WorkerSettings): WorkerSettings
 
@@ -958,7 +958,7 @@ public sealed interface WorkerSettingsChange {
      *
      * A new fallback URL, or null to remove it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class FallbackUrl(
         /**
@@ -966,7 +966,7 @@ public sealed interface WorkerSettingsChange {
          *
          * The new fallback URL, or null to remove it.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val value: String?,
     ) : WorkerSettingsChange {
@@ -975,7 +975,7 @@ public sealed interface WorkerSettingsChange {
          *
          * Sends "fallback_url", as null when it is removed.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public override val requestBody: JsonObject
             get() {
@@ -995,7 +995,7 @@ public sealed interface WorkerSettingsChange {
          *
          * @return WorkerSettings
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public override fun appliedTo(settings: WorkerSettings): WorkerSettings {
             return settings.copy(fallbackUrl = this.value)
@@ -1007,7 +1007,7 @@ public sealed interface WorkerSettingsChange {
      *
      * Shows or hides the root page.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class RootPage(
         /**
@@ -1015,7 +1015,7 @@ public sealed interface WorkerSettingsChange {
          *
          * Whether the root page shows.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val value: Boolean,
     ) : WorkerSettingsChange {
@@ -1024,7 +1024,7 @@ public sealed interface WorkerSettingsChange {
          *
          * Sends "root_page".
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public override val requestBody: JsonObject
             get() {
@@ -1042,7 +1042,7 @@ public sealed interface WorkerSettingsChange {
          *
          * @return WorkerSettings
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public override fun appliedTo(settings: WorkerSettings): WorkerSettings {
             return settings.copy(rootPage = this.value)
@@ -1054,7 +1054,7 @@ public sealed interface WorkerSettingsChange {
      *
      * Checks a typed fallback URL.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -1067,7 +1067,7 @@ public sealed interface WorkerSettingsChange {
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun isFallbackUrlValid(text: String): Boolean {
             val trimmedText = text.trim()
@@ -1086,7 +1086,7 @@ public sealed interface WorkerSettingsChange {
  *
  * Reads the UTC days and times the Worker sends.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public object DatabaseModeFormat {
     /**
@@ -1099,7 +1099,7 @@ public object DatabaseModeFormat {
      *
      * @return Long?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun utcDayMillis(day: String): Long? {
         val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -1129,7 +1129,7 @@ public object DatabaseModeFormat {
      *
      * @return String
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun utcDayString(millis: Long): String {
         val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -1149,7 +1149,7 @@ public object DatabaseModeFormat {
      *
      * @return Long?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun isoMillis(text: String): Long? {
         val patterns = listOf(

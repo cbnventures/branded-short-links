@@ -5,7 +5,7 @@ import SwiftUI;
 ///
 /// What the link editor opens on: a new link or an existing one.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum LinkEditorTarget: Identifiable, Equatable {
     ///
@@ -13,7 +13,7 @@ internal enum LinkEditorTarget: Identifiable, Equatable {
     ///
     /// An empty form for a new link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case newLink;
 
@@ -22,7 +22,7 @@ internal enum LinkEditorTarget: Identifiable, Equatable {
     ///
     /// A form holding an existing link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case edit(DeploymentLink);
 
@@ -31,7 +31,7 @@ internal enum LinkEditorTarget: Identifiable, Equatable {
     ///
     /// Stable identity for the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         switch self {
@@ -52,7 +52,7 @@ internal enum LinkEditorTarget: Identifiable, Equatable {
 /// An open link editor: what it edits and the session it was opened for,
 /// so it never saves to a Worker it wasn't opened on.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct LinkEditorRequest: Identifiable, Equatable {
     ///
@@ -60,7 +60,7 @@ internal struct LinkEditorRequest: Identifiable, Equatable {
     ///
     /// New link, or the link being edited.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let target: LinkEditorTarget;
 
@@ -69,7 +69,7 @@ internal struct LinkEditorRequest: Identifiable, Equatable {
     ///
     /// Session the editor was opened for.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let sessionID: DeploymentSessionID;
 
@@ -78,7 +78,7 @@ internal struct LinkEditorRequest: Identifiable, Equatable {
     ///
     /// Stable identity for the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return "\(self.target.id)@\(self.sessionID.generation)";
@@ -91,7 +91,7 @@ internal struct LinkEditorRequest: Identifiable, Equatable {
 /// A link the delete confirmation asks about, with the session it was
 /// shown in.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct LinkDeletionRequest: Equatable {
     ///
@@ -99,7 +99,7 @@ internal struct LinkDeletionRequest: Equatable {
     ///
     /// Link to delete.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let link: DeploymentLink;
 
@@ -108,7 +108,7 @@ internal struct LinkDeletionRequest: Equatable {
     ///
     /// Session the link was shown in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let sessionID: DeploymentSessionID;
 }
@@ -119,7 +119,7 @@ internal struct LinkDeletionRequest: Equatable {
 /// One per window. Holds which link sheet or confirmation is showing, and
 /// sends people to the unlock sheet first when editing isn't unlocked.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal final class LinkEditingRouter: ObservableObject {
@@ -128,7 +128,7 @@ internal final class LinkEditingRouter: ObservableObject {
     ///
     /// Whether the unlock sheet is showing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var isShowingUnlock: Bool = false;
 
@@ -137,7 +137,7 @@ internal final class LinkEditingRouter: ObservableObject {
     ///
     /// The link editor sheet's link and session, or nil when it is closed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var editorRequest: LinkEditorRequest? = nil;
 
@@ -146,7 +146,7 @@ internal final class LinkEditingRouter: ObservableObject {
     ///
     /// The link the delete confirmation asks about, with its session.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var linkPendingDeletion: LinkDeletionRequest? = nil;
 
@@ -155,7 +155,7 @@ internal final class LinkEditingRouter: ObservableObject {
     ///
     /// Set by Scan QR Code or Paste Link on the key changed card.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Published internal var isRescanRequested: Bool = false;
 
@@ -164,7 +164,7 @@ internal final class LinkEditingRouter: ObservableObject {
     ///
     /// Starts with nothing showing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init() {}
 
@@ -176,7 +176,7 @@ internal final class LinkEditingRouter: ObservableObject {
     /// - Parameter isUnlocked: Is unlocked.
     /// - Parameter sessionID: Session the editor is for.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func newLink(isUnlocked: Bool, sessionID: DeploymentSessionID) {
         guard isUnlocked else {
@@ -197,7 +197,7 @@ internal final class LinkEditingRouter: ObservableObject {
     /// - Parameter isUnlocked: Is unlocked.
     /// - Parameter sessionID: Session the link was shown in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func edit(_ link: DeploymentLink, isUnlocked: Bool, sessionID: DeploymentSessionID) {
         guard isUnlocked else {
@@ -218,7 +218,7 @@ internal final class LinkEditingRouter: ObservableObject {
     /// - Parameter isUnlocked: Is unlocked.
     /// - Parameter sessionID: Session the link was shown in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func delete(_ link: DeploymentLink, isUnlocked: Bool, sessionID: DeploymentSessionID) {
         guard isUnlocked else {
@@ -236,7 +236,7 @@ internal final class LinkEditingRouter: ObservableObject {
 ///
 /// Environment key for the window's router, so rows and menus can reach it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct LinkEditingRouterKey: EnvironmentKey {
     ///
@@ -244,7 +244,7 @@ private struct LinkEditingRouterKey: EnvironmentKey {
     ///
     /// No router, which hides the editing items.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     static var defaultValue: LinkEditingRouter? {
         return nil;
@@ -257,7 +257,7 @@ extension EnvironmentValues {
     ///
     /// The window's link editing router, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var linkEditingRouter: LinkEditingRouter? {
         get {

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
  *
  * @typedef {{ command: string, args: string[], options: import('node:child_process').SpawnOptions }} WranglerSpawn
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 
 /**
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
  *
  * @typedef {{ command: string, args: string[], options: import('node:child_process').SpawnOptionsWithStdioTuple<'ignore', 'pipe', 'pipe'> }} WranglerTailSpawn
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 
 /**
@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
  * The Worker package declares the pinned Wrangler, so Wrangler is resolved from
  * its package.json rather than from whatever npx would pick.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const packageJsonPath = fileURLToPath(new URL('../../packages/branded-short-links/package.json', import.meta.url));
 
@@ -42,7 +42,7 @@ const packageJsonPath = fileURLToPath(new URL('../../packages/branded-short-link
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function resolveWranglerCliPath() {
   return createRequire(packageJsonPath).resolve('wrangler');
@@ -61,7 +61,7 @@ export function resolveWranglerCliPath() {
  *
  * @returns {WranglerSpawn}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function buildWranglerSpawn(args, configPath, env) {
   return {
@@ -89,7 +89,7 @@ export function buildWranglerSpawn(args, configPath, env) {
  *
  * @returns {WranglerTailSpawn}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function buildWranglerTailSpawn(tailDir, env) {
   return {

@@ -37,7 +37,7 @@ import type {
  * Shared fixtures: the database commands module, imported after XDG_CONFIG_HOME
  * points at a temp directory, the fake Cloudflare account, and the captured output.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerName = string;
 
@@ -115,7 +115,7 @@ export type Tests_Cli_Commands_Database_StdoutTty = boolean | undefined;
 /**
  * Tests - CLI - Commands - Database - Base Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_BaseConfig_Users = Lib_Schema_AppAccessUserConfig[] & {};
 
@@ -124,84 +124,84 @@ export type Tests_Cli_Commands_Database_BaseConfig_Returns = Lib_Schema_Config &
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Adds A Token With A Role And Prints Only Its Qr Code.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_AddsATokenWithARoleAndPrintsOnlyItsQRCode_TabletKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Asks Before The Qr Command Issues A New Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_AsksBeforeTheQRCommandIssuesANewKey_PhoneKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Refuses A Name That Is Already In Use.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_RefusesANameThatIsAlreadyInUse_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Removes A Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_RemovesAToken_PhoneKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Rotates A Key So The Old One Gets The Generic Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_RotatesAKeySoTheOldOneGetsTheGenericError_PhoneKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Database Access Tokens - Waits For The Worker Lock And Checks The Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DatabaseAccessTokens_WaitsForTheWorkerLockAndChecksThePepper_LockedRun = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Delete Databases - Deletes Nothing When The Typed Name Does Not Match.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeleteDatabases_DeletesNothingWhenTheTypedNameDoesNotMatch_Output = string;
 
 /**
  * Tests - CLI - Commands - Database - Delete Databases - Deletes The Content Database Then The Auth Database After The Name Is Typed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeleteDatabases_DeletesTheContentDatabaseThenTheAuthDatabaseAfterTheNameIsTyped_DeleteCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Delete Databases - Never Deletes A Database That Belongs To Something Else.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeleteDatabases_NeverDeletesADatabaseThatBelongsToSomethingElse_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Delete Databases - Refuses While The Deployed Worker Still Uses The Databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeleteDatabases_RefusesWhileTheDeployedWorkerStillUsesTheDatabases_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Deploy Database Mode - Applies Migrations Checks The Pepper And Deploys Under The Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployDatabaseMode_AppliesMigrationsChecksThePepperAndDeploysUnderTheLock_Calls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Deploy Database Mode - Deploys To Workers Dev Without A Base Domain And Points Reissued Qr Codes There.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployDatabaseMode_DeploysToWorkersDevWithoutABaseDomainAndPointsReissuedQRCodesThere_PhoneKey = string;
 
@@ -222,7 +222,7 @@ export type Tests_Cli_Commands_Database_DeployDatabaseMode_DeploysToWorkersDevWi
 /**
  * Tests - CLI - Commands - Database - Deploy Database Mode - Leaves Pending Qr Codes Alone Without A Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployDatabaseMode_LeavesPendingQRCodesAloneWithoutATerminal_PhoneKey = string;
 
@@ -233,14 +233,14 @@ export type Tests_Cli_Commands_Database_DeployDatabaseMode_LeavesPendingQRCodesA
 /**
  * Tests - CLI - Commands - Database - Deploy Database Mode - Never Deploys With A Pepper That Does Not Match The Auth Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployDatabaseMode_NeverDeploysWithAPepperThatDoesNotMatchTheAuthDatabase_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Deploy Database Mode - Reissues Keys Whose Qr Codes An Earlier Enable Never Printed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployDatabaseMode_ReissuesKeysWhoseQRCodesAnEarlierEnableNeverPrinted_PhoneKey = string;
 
@@ -253,28 +253,28 @@ export type Tests_Cli_Commands_Database_DeployDatabaseMode_ReissuesKeysWhoseQRCo
 /**
  * Tests - CLI - Commands - Database - Deploy In Config Mode - Drops Replaced Key Records Older Than 90 Days.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployInConfigMode_DropsReplacedKeyRecordsOlderThan90Days_Saved = string;
 
 /**
  * Tests - CLI - Commands - Database - Deploy In Config Mode - Never Replaces Keys Without A Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployInConfigMode_NeverReplacesKeysWithoutATerminal_Original = string;
 
 /**
  * Tests - CLI - Commands - Database - Deploy In Config Mode - Puts Config Json Back When The Deploy Fails For Certain.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployInConfigMode_PutsConfigJsonBackWhenTheDeployFailsForCertain_Original = string;
 
 /**
  * Tests - CLI - Commands - Database - Deploy In Config Mode - Replaces Short Keys After Asking Deploys And Prints The Qr Codes Last.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DeployInConfigMode_ReplacesShortKeysAfterAskingDeploysAndPrintsTheQRCodesLast_OldKey = string;
 
@@ -287,21 +287,21 @@ export type Tests_Cli_Commands_Database_DeployInConfigMode_ReplacesShortKeysAfte
 /**
  * Tests - CLI - Commands - Database - Disable Database - Puts Config Json And App Edits Back When The Deploy Fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DisableDatabase_PutsConfigJsonAndAppEditsBackWhenTheDeployFails_DatabaseModeConfig = string;
 
 /**
  * Tests - CLI - Commands - Database - Disable Database - Says So When Database Mode Is Off.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DisableDatabase_SaysSoWhenDatabaseModeIsOff_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Disable Database - Writes The Databases Back To Config Json With New Keys And Deploys In Config Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_DisableDatabase_WritesTheDatabasesBackToConfigJsonWithNewKeysAndDeploysInConfigMode_Config = Lib_Schema_Config & {};
 
@@ -312,28 +312,28 @@ export type Tests_Cli_Commands_Database_DisableDatabase_WritesTheDatabasesBackTo
 /**
  * Tests - CLI - Commands - Database - Enable Database - Adopts An Empty Unmarked Database Named For This Worker And Marks It.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_AdoptsAnEmptyUnmarkedDatabaseNamedForThisWorkerAndMarksIt_Calls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Changes Nothing When The Answer Is No.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_ChangesNothingWhenTheAnswerIsNo_Original = string;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Explains The Cloudflare Daily Database Limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_ExplainsTheCloudflareDailyDatabaseLimit_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Gives The Same Result When Run Again After A Failed Import.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_GivesTheSameResultWhenRunAgainAfterAFailedImport_Original = string;
 
@@ -342,7 +342,7 @@ export type Tests_Cli_Commands_Database_EnableDatabase_GivesTheSameResultWhenRun
 /**
  * Tests - CLI - Commands - Database - Enable Database - Issues New Keys Again After A Crash Left Unseen Keys In Config Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_IssuesNewKeysAgainAfterACrashLeftUnseenKeysInConfigJson_OldKey = string;
 
@@ -355,7 +355,7 @@ export type Tests_Cli_Commands_Database_EnableDatabase_IssuesNewKeysAgainAfterAC
 /**
  * Tests - CLI - Commands - Database - Enable Database - Leaves Config Json As It Was When The Deploy Fails And A Second Run Finishes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_LeavesConfigJsonAsItWasWhenTheDeployFailsAndASecondRunFinishes_PhoneKey = string;
 
@@ -364,7 +364,7 @@ export type Tests_Cli_Commands_Database_EnableDatabase_LeavesConfigJsonAsItWasWh
 /**
  * Tests - CLI - Commands - Database - Enable Database - Moves Links Trackers Settings And Access Into The Databases And Deploys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_MovesLinksTrackersSettingsAndAccessIntoTheDatabasesAndDeploys_PhoneKey = string;
 
@@ -375,21 +375,21 @@ export type Tests_Cli_Commands_Database_EnableDatabase_MovesLinksTrackersSetting
 /**
  * Tests - CLI - Commands - Database - Enable Database - Never Touches A Database Of The Same Name That Belongs To Something Else.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_NeverTouchesADatabaseOfTheSameNameThatBelongsToSomethingElse_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Refuses To Run Without A Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_RefusesToRunWithoutATerminal_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Replaces Short Keys Keeps A Replacement Record And Prints The Warning Box Last.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_ReplacesShortKeysKeepsAReplacementRecordAndPrintsTheWarningBoxLast_OldKey = string;
 
@@ -402,56 +402,56 @@ export type Tests_Cli_Commands_Database_EnableDatabase_ReplacesShortKeysKeepsARe
 /**
  * Tests - CLI - Commands - Database - Enable Database - Says So When Database Mode Is Already On.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_SaysSoWhenDatabaseModeIsAlreadyOn_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Stops At The Database Limit And Uses The Created Database On The Next Run.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_StopsAtTheDatabaseLimitAndUsesTheCreatedDatabaseOnTheNextRun_CreateCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Stops On A Shortcode Under The Reserved App Path.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_StopsOnAShortcodeUnderTheReservedAppPath_Config = Lib_Schema_Config & {};
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Stops When The Pepper In The Env File Does Not Match The Auth Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_StopsWhenThePepperInTheEnvFileDoesNotMatchTheAuthDatabase_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Waits For Another Command That Holds The Worker Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_WaitsForAnotherCommandThatHoldsTheWorkerLock_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Enable Database - Warns When The Deploy Cannot Be Confirmed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_EnableDatabase_WarnsWhenTheDeployCannotBeConfirmed_Output = string;
 
 /**
  * Tests - CLI - Commands - Database - Expire Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_ExpireLock_Returns = void;
 
 /**
  * Tests - CLI - Commands - Database - Export Database - Writes An Owner Only Config Mode File And Never Overwrites One.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_ExportDatabase_WritesAnOwnerOnlyConfigModeFileAndNeverOverwritesOne_ExportPath = string;
 
@@ -460,21 +460,21 @@ export type Tests_Cli_Commands_Database_ExportDatabase_WritesAnOwnerOnlyConfigMo
 /**
  * Tests - CLI - Commands - Database - Fail Meta Reads.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_FailMetaReads_Returns = void;
 
 /**
  * Tests - CLI - Commands - Database - Get Fake.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_GetFake_Returns = Tests_Cli_Commands_DatabaseFake_CreateCloudflareFake_Returns & {};
 
 /**
  * Tests - CLI - Commands - Database - Get Module.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_GetModule_Returns_AddDatabaseToken = typeof addDatabaseToken;
 
@@ -530,14 +530,14 @@ export type Tests_Cli_Commands_Database_GetModule_Returns = {
 /**
  * Tests - CLI - Commands - Database - Node OS.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_NodeOs_Original = Record<string, unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Query.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_Query_Name = string;
 
@@ -550,14 +550,14 @@ export type Tests_Cli_Commands_Database_Query_Database = Tests_Cli_Commands_Data
 /**
  * Tests - CLI - Commands - Database - Read Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_ReadConfig_Returns = string;
 
 /**
  * Tests - CLI - Commands - Database - Read Printed Keys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_ReadPrintedKeys_Returns = Map<string, string>;
 
@@ -568,7 +568,7 @@ export type Tests_Cli_Commands_Database_ReadPrintedKeys_SearchParams = URLSearch
 /**
  * Tests - CLI - Commands - Database - Read Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_ReadSnapshot_Returns_Links = Record<string, unknown>[];
 
@@ -588,49 +588,49 @@ export type Tests_Cli_Commands_Database_ReadSnapshot_Returns = {
 /**
  * Tests - CLI - Commands - Database - Restore Database - Asks Before Rewinding Again When It Cannot Tell Whether The Rewind Ran.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_AsksBeforeRewindingAgainWhenItCannotTellWhetherTheRewindRan_DeclinedCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Asks First And Changes Nothing When The Answer Is No.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_AsksFirstAndChangesNothingWhenTheAnswerIsNo_Calls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Cancels A Pending Restore Without Rewinding.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_CancelsAPendingRestoreWithoutRewinding_CancelCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Clears Both Fences When Cloudflare Refuses The Restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_ClearsBothFencesWhenCloudflareRefusesTheRestore_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Finishes Without Asking When The Unanswered Rewind Already Landed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_FinishesWithoutAskingWhenTheUnansweredRewindAlreadyLanded_LandedCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Keeps Edits Refused While An Unanswered Rewind Could Still Finish.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_KeepsEditsRefusedWhileAnUnansweredRewindCouldStillFinish_WaitingCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Rewinds Only The Content Database And Leaves Every Access Token Working.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_RewindsOnlyTheContentDatabaseAndLeavesEveryAccessTokenWorking_PhoneKey = string;
 
@@ -643,28 +643,28 @@ export type Tests_Cli_Commands_Database_RestoreDatabase_RewindsOnlyTheContentDat
 /**
  * Tests - CLI - Commands - Database - Restore Database - Stays Paused When An Earlier Unanswered Rewind Lands After An Unanswered Retry.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_StaysPausedWhenAnEarlierUnansweredRewindLandsAfterAnUnansweredRetry_RetryCalls = string[];
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Stays Paused When A Retry Is Refused While An Earlier Rewind Got No Answer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_StaysPausedWhenARetryIsRefusedWhileAnEarlierRewindGotNoAnswer_Refused = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Stops Before The Rewind When The Lock Expired During The Question.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_StopsBeforeTheRewindWhenTheLockExpiredDuringTheQuestion_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Restore Database - Writes A Fresh Restore Generation When It Cancels After A Rewind Whose Next Batch Failed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_WritesAFreshRestoreGenerationWhenItCancelsAfterARewindWhoseNextBatchFailed_Keys = Map<string, string>;
 
@@ -677,42 +677,42 @@ export type Tests_Cli_Commands_Database_RestoreDatabase_WritesAFreshRestoreGener
 /**
  * Tests - CLI - Commands - Database - Restore Database - Writes A New Restore Generation Before Either Fence Is Cleared And A Re Run Finishes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RestoreDatabase_WritesANewRestoreGenerationBeforeEitherFenceIsClearedAndAReRunFinishes_FirstRun = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Finishes When The Token Batch Was Saved But Its Answer Was Lost.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_FinishesWhenTheTokenBatchWasSavedButItsAnswerWasLost_NewPepper = string;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Keeps The New Pepper And Says So When The Token Batch Outcome Is Unknown.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_KeepsTheNewPepperAndSaysSoWhenTheTokenBatchOutcomeIsUnknown_OldPepper = string;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Labels The Qr Code When The New Admin Token Cannot Be Checked Yet.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_LabelsTheQRCodeWhenTheNewAdminTokenCannotBeCheckedYet_Output = string;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Puts The Old Pepper Back When The Lost Token Batch Lands After The Read Back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_PutsTheOldPepperBackWhenTheLostTokenBatchLandsAfterTheReadBack_OldPepper = string;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Replaces Every Token With One New Admin And A New Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_ReplacesEveryTokenWithOneNewAdminAndANewPepper_PhoneKey = string;
 
@@ -725,14 +725,14 @@ export type Tests_Cli_Commands_Database_RotateDatabasePepper_ReplacesEveryTokenW
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Says No Key Works When The New Pepper Cannot Be Uploaded.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNoKeyWorksWhenTheNewPepperCannotBeUploaded_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Says Nothing Changed When The Token Batch Fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedWhenTheTokenBatchFails_PhoneKey = string;
 
@@ -741,7 +741,7 @@ export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedW
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Says To Deploy First When The Auth Database Has No Key Hint Column Yet.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_PhoneKey = string;
 
@@ -752,14 +752,14 @@ export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWh
 /**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Stops When Another Change Took Over During The Upload.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_StopsWhenAnotherChangeTookOverDuringTheUpload_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Round Trip - Keeps Links Trackers And Settings Identical From Config To The Databases And Back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RoundTrip_KeepsLinksTrackersAndSettingsIdenticalFromConfigToTheDatabasesAndBack_Original = Lib_Schema_Config & {};
 
@@ -768,7 +768,7 @@ export type Tests_Cli_Commands_Database_RoundTrip_KeepsLinksTrackersAndSettingsI
 /**
  * Tests - CLI - Commands - Database - Run Enable.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_RunEnable_Answers = Array<boolean | string>;
 
@@ -777,7 +777,7 @@ export type Tests_Cli_Commands_Database_RunEnable_Returns = Promise<void>;
 /**
  * Tests - CLI - Commands - Database - Sign In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_SignIn_Name = string;
 
@@ -797,21 +797,21 @@ export type Tests_Cli_Commands_Database_SignIn_Response = Response;
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Adds Worker To The Missed QR Code Line.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_AddsWorkerToTheMissedQRCodeLine_Output = string;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Adds Worker To The Pending Restore Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_AddsWorkerToThePendingRestoreMessage_Output = string;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Connects With The Real Config Path And The Env Beside It.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_ConnectsWithTheRealConfigPathAndTheEnvBesideIt_ProdPath = string;
 
@@ -820,7 +820,7 @@ export type Tests_Cli_Commands_Database_WorkerFolderHints_ConnectsWithTheRealCon
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Env And Worker When The Pepper Does Not Match.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerEnvAndWorkerWhenThePepperDoesNotMatch_FolderDir = string;
 
@@ -829,49 +829,49 @@ export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerEnvAndWo
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder For Pending QR Codes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderForPendingQRCodes_PhoneKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder In Shared Deploy Messages.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderInSharedDeployMessages_LooseConfigPath = string;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder When Database Mode Is Already On.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderWhenDatabaseModeIsAlreadyOn_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder When Old Keys Need A Terminal.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderWhenOldKeysNeedATerminal_OldKey = string;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder When The Auth Database Needs An Update.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderWhenTheAuthDatabaseNeedsAnUpdate_Run = Promise<unknown>;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Names The Worker Folder When The Databases Are Still In Use.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_NamesTheWorkerFolderWhenTheDatabasesAreStillInUse_Run = Promise<void>;
 
 /**
  * Tests - CLI - Commands - Database - Worker Folder Hints - Reads The Workers Dev Host Only For Commands That Need It.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Cli_Commands_Database_WorkerFolderHints_ReadsTheWorkersDevHostOnlyForCommandsThatNeedIt_WorkersDevSettings = Lib_Schema_SettingsConfig & {};
 

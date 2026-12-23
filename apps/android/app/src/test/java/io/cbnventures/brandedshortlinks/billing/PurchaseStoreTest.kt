@@ -17,7 +17,7 @@ import org.junit.Test
  * Covers the Google Play purchase rules against a fake gateway; nothing
  * here shows purchase UI or reaches Google Play.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 public class PurchaseStoreTest {
@@ -25,7 +25,7 @@ public class PurchaseStoreTest {
      * Purchase Store Test - Gateway.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val gateway: FakeBillingGateway = FakeBillingGateway()
 
@@ -35,7 +35,7 @@ public class PurchaseStoreTest {
      * Locked and Unlocked force the state, survive a Play re-query, and Real
      * returns to what Play reported.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun debugOverride() = runTest(UnconfinedTestDispatcher()) {
@@ -67,7 +67,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Unlocks Only When Purchased.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unlocksOnlyWhenPurchased() = runTest(UnconfinedTestDispatcher()) {
@@ -93,7 +93,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Re-Query Acknowledges Again Until Done.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun reQueryAcknowledgesUntilDone() = runTest(UnconfinedTestDispatcher()) {
@@ -123,7 +123,7 @@ public class PurchaseStoreTest {
      * and is acknowledged, so Google Play doesn't refund it after 3 days.
      * The PENDING report is never acknowledged.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun pendingThenPaidIsAcknowledgedOnce() = runTest(UnconfinedTestDispatcher()) {
@@ -157,7 +157,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Other Products Unlock Nothing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun otherProductsUnlockNothing() = runTest(UnconfinedTestDispatcher()) {
@@ -175,7 +175,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Unanswered Query Keeps State.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun unansweredQueryKeepsState() = runTest(UnconfinedTestDispatcher()) {
@@ -194,7 +194,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Product Not Found Is Handled.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun productNotFoundIsHandled() = runTest(UnconfinedTestDispatcher()) {
@@ -216,7 +216,7 @@ public class PurchaseStoreTest {
      * Buy tapped before the price loaded turns busy at once, so a second tap
      * can't start another purchase while Google Play answers.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun busyWhileProductLoads() = runTest(UnconfinedTestDispatcher()) {
@@ -245,7 +245,7 @@ public class PurchaseStoreTest {
      * A pending payment is found, so Restore keeps the pending note instead
      * of saying nothing was found.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun restoreWhilePendingShowsNoError() = runTest(UnconfinedTestDispatcher()) {
@@ -264,7 +264,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Dismiss Issue Clears It.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun dismissIssueClearsIt() = runTest(UnconfinedTestDispatcher()) {
@@ -282,7 +282,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Price Comes From The Store.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun priceComesFromTheStore() = runTest(UnconfinedTestDispatcher()) {
@@ -300,7 +300,7 @@ public class PurchaseStoreTest {
      * A reload that Google Play doesn't answer keeps the price already
      * shown instead of blanking it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun failedReloadKeepsPrice() = runTest(UnconfinedTestDispatcher()) {
@@ -318,7 +318,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Purchase Completes Through Listener.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun purchaseCompletesThroughListener() = runTest(UnconfinedTestDispatcher()) {
@@ -342,7 +342,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Cancel Shows Nothing.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun cancelShowsNothing() = runTest(UnconfinedTestDispatcher()) {
@@ -361,7 +361,7 @@ public class PurchaseStoreTest {
     /**
      * Purchase Store Test - Restore Re-Queries.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun restoreReQueries() = runTest(UnconfinedTestDispatcher()) {
@@ -393,7 +393,7 @@ public class PurchaseStoreTest {
      * is still connecting wait on the same attempt instead of starting a
      * second one; the next connect after it settles starts fresh.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     @Test
     public fun overlappingConnectsShareOneAttempt() = runTest(UnconfinedTestDispatcher()) {
@@ -434,7 +434,7 @@ public class PurchaseStoreTest {
      * @return StorePurchase
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun samplePurchase(state: StorePurchaseState, isAcknowledged: Boolean): StorePurchase {
         return StorePurchase(
@@ -449,7 +449,7 @@ public class PurchaseStoreTest {
 /**
  * Sample Host.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal object SampleHost : PurchaseHost
 
@@ -458,20 +458,20 @@ internal object SampleHost : PurchaseHost
  *
  * Answers like Google Play from fields the test sets.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 internal class FakeBillingGateway : PlayBillingGateway {
     /**
      * Fake Billing Gateway - Connect Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var connectResponse: StoreResponse = StoreResponse.Ok
 
     /**
      * Fake Billing Gateway - Connect Count.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var connectCount: Int = 0
 
@@ -480,49 +480,49 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * Holds every connect open until completed, like a slow Google Play.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var connectGate: CompletableDeferred<Unit>? = null
 
     /**
      * Fake Billing Gateway - Product.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var product: StoreProduct? = StoreProduct(PurchaseStore.PRODUCT_ID, "£9.99")
 
     /**
      * Fake Billing Gateway - Query Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var queryResponse: StoreResponse = StoreResponse.Ok
 
     /**
      * Fake Billing Gateway - Purchases.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var purchases: List<StorePurchase> = emptyList()
 
     /**
      * Fake Billing Gateway - Acknowledge Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var acknowledgeResponse: StoreResponse = StoreResponse.Ok
 
     /**
      * Fake Billing Gateway - Acknowledged Tokens.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val acknowledgedTokens: MutableList<String> = mutableListOf()
 
     /**
      * Fake Billing Gateway - Launch Count.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public var launchCount: Int = 0
 
@@ -530,7 +530,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      * Fake Billing Gateway - Listener.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var listener: (StoreResponse, List<StorePurchase>) -> Unit = { _, _ -> }
 
@@ -539,7 +539,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun connect(): StoreResponse {
         this.connectCount += 1
@@ -560,7 +560,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @return ProductQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryProduct(productId: String): ProductQueryResult {
         return ProductQueryResult(this.queryResponse, if (this.queryResponse == StoreResponse.Ok) this.product else null)
@@ -571,7 +571,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @return PurchasesQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun queryPurchases(): PurchasesQueryResult {
         return PurchasesQueryResult(StoreResponse.Ok, this.purchases)
@@ -584,7 +584,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun acknowledge(purchaseToken: String): StoreResponse {
         this.acknowledgedTokens.add(purchaseToken)
@@ -600,7 +600,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun launchPurchase(host: PurchaseHost, productId: String): StoreResponse {
         this.launchCount += 1
@@ -613,7 +613,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      *
      * @param listener - Listener.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun setPurchasesListener(listener: (StoreResponse, List<StorePurchase>) -> Unit) {
         this.listener = listener
@@ -627,7 +627,7 @@ internal class FakeBillingGateway : PlayBillingGateway {
      * @param response - Response.
      * @param purchases - Purchases.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun emit(response: StoreResponse, purchases: List<StorePurchase>) {
         this.listener(response, purchases)

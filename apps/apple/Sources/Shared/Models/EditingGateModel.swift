@@ -6,7 +6,7 @@ import Foundation;
 /// Whether the editing screens open or show the unlock sheet first. The demo
 /// is always unlocked.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum EditingGate {
     ///
@@ -19,7 +19,7 @@ internal enum EditingGate {
     ///
     /// - Returns: Whether editing opens straight away.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func isUnlocked(isPurchased: Bool, isDemo: Bool) -> Bool {
         return isPurchased || isDemo;

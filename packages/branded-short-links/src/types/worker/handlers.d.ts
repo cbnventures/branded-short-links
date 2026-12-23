@@ -8,7 +8,7 @@ import type { Worker_ApiV2_MatchV2Route_Returns_Value } from './api-v2.d.ts';
 /**
  * Worker - Handlers.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_Handlers_ReservedAppPathRegex = RegExp;
 
@@ -68,7 +68,7 @@ export type Worker_Handlers_HandleRequest_RedirectLogPayload = string;
 /**
  * Worker - Handlers - Reserved Path Not Found Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_Handlers_ReservedPathNotFoundResponse_Request = Request;
 

@@ -91,7 +91,7 @@ public class InMemoryAppSettingsStorage(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadEditInAppDismissed(): Boolean {
         return false
@@ -102,7 +102,7 @@ public class InMemoryAppSettingsStorage(
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         return
@@ -115,7 +115,7 @@ public class InMemoryAppSettingsStorage(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun loadConfigModeDismissed(): Boolean {
         return false
@@ -126,7 +126,7 @@ public class InMemoryAppSettingsStorage(
      *
      * @param isDismissed - Is dismissed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun saveConfigModeDismissed(isDismissed: Boolean) {
         return

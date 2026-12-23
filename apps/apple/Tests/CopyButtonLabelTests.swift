@@ -9,7 +9,7 @@ import Testing;
 /// Covers that tapping Copy keeps the label's size, so a code block's text
 /// never rewraps and the block never changes height.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct CopyButtonLabelTests {
@@ -22,7 +22,7 @@ internal struct CopyButtonLabelTests {
     ///
     /// - Returns: The width and height.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func renderedSize(isCopied: Bool) -> (width: Int, height: Int)? {
         let renderer = ImageRenderer(content: CopyButtonLabel(isCopied: isCopied).font(.footnote.weight(.semibold)));
@@ -41,7 +41,7 @@ internal struct CopyButtonLabelTests {
     ///
     /// "Copy" and "Copied" take the same width and height.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func copiedKeepsTheSameSize() throws {
@@ -58,7 +58,7 @@ internal struct CopyButtonLabelTests {
     /// The label is at least as wide as "Copied" alone, so the wider text
     /// never gets cut off.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func reservesTheWiderLabel() throws {

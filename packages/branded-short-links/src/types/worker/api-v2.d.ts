@@ -3,7 +3,7 @@ import type { Shared_D1SignInRateLimit, Shared_D1SignInRateLimit_Limit_Outcome }
 /**
  * Worker - API V2.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_DailyLimitErrorRegex = RegExp;
 
@@ -20,7 +20,7 @@ export type Worker_ApiV2_V2PathPrefix = string;
 /**
  * Worker - API V2 - Allowed Methods.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_AllowedMethods_Resource = 'link' | 'linkClicks' | 'links' | 'session' | 'settings' | 'token' | 'tokens' | 'tracker' | 'trackers';
 
@@ -29,7 +29,7 @@ export type Worker_ApiV2_AllowedMethods_Returns = string[];
 /**
  * Worker - API V2 - Allowed Roles.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_AllowedRoles_Resource = 'link' | 'linkClicks' | 'links' | 'session' | 'settings' | 'token' | 'tokens' | 'tracker' | 'trackers';
 
@@ -42,7 +42,7 @@ export type Worker_ApiV2_AllowedRoles_IsRead = boolean;
 /**
  * Worker - API V2 - Build Deployment.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_BuildDeployment_WorkerName = string;
 
@@ -73,7 +73,7 @@ export type Worker_ApiV2_BuildDeployment_Returns = {
 /**
  * Worker - API V2 - Client Address.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_ClientAddress_Request = Request;
 
@@ -82,14 +82,14 @@ export type Worker_ApiV2_ClientAddress_Returns = string | undefined;
 /**
  * Worker - API V2 - Count Sign In Blocks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_CountSignInBlocks_Returns = number;
 
 /**
  * Worker - API V2 - Is Daily Limit Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_IsDailyLimitMessage_Message = string;
 
@@ -98,7 +98,7 @@ export type Worker_ApiV2_IsDailyLimitMessage_Returns = boolean;
 /**
  * Worker - API V2 - Is Sign In Blocked.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_IsSignInBlocked_Request = Request;
 
@@ -113,7 +113,7 @@ export type Worker_ApiV2_IsSignInBlocked_BlockedUntil = number | undefined;
 /**
  * Worker - API V2 - Match V2 Route.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_MatchV2Route_Pathname = string;
 
@@ -135,7 +135,7 @@ export type Worker_ApiV2_MatchV2Route_Id = string | undefined;
 /**
  * Worker - API V2 - Next Utc Midnight Iso.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_NextUtcMidnightIso_Now = number;
 
@@ -146,7 +146,7 @@ export type Worker_ApiV2_NextUtcMidnightIso_Day = Date;
 /**
  * Worker - API V2 - Parse If Match.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_ParseIfMatch_Request = Request;
 
@@ -161,7 +161,7 @@ export type Worker_ApiV2_ParseIfMatch_Value = string;
 /**
  * Worker - API V2 - Read Json Body.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_ReadJsonBody_Request = Request;
 
@@ -174,7 +174,7 @@ export type Worker_ApiV2_ReadJsonBody_BodyRecord = Record<string, unknown>;
 /**
  * Worker - API V2 - Record Failed Sign In.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_RecordFailedSignIn_SignInRateLimit = Shared_D1SignInRateLimit | undefined;
 
@@ -193,14 +193,14 @@ export type Worker_ApiV2_RecordFailedSignIn_OldestAddress = string | undefined;
 /**
  * Worker - API V2 - Reset Sign In Blocks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_ResetSignInBlocks_Returns = void;
 
 /**
  * Worker - API V2 - V2 Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_V2Error_Request = Request;
 
@@ -217,7 +217,7 @@ export type Worker_ApiV2_V2Error_Returns = Response;
 /**
  * Worker - API V2 - V2 Json.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_V2Json_Request = Request;
 
@@ -232,7 +232,7 @@ export type Worker_ApiV2_V2Json_Returns = Response;
 /**
  * Worker - API V2 - V2 Method Not Allowed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_V2MethodNotAllowed_Request = Request;
 
@@ -243,7 +243,7 @@ export type Worker_ApiV2_V2MethodNotAllowed_Returns = Response;
 /**
  * Worker - API V2 - V2 Unauthorized.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_ApiV2_V2Unauthorized_Request = Request;
 

@@ -6,7 +6,7 @@ import Foundation;
 /// Where a Worker keeps its links: in config.json (Config mode, read-only in
 /// the app) or in its D1 databases (Database mode, editable in the app).
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DeploymentMode: String, Decodable, Equatable, Sendable {
     ///
@@ -14,7 +14,7 @@ internal enum DeploymentMode: String, Decodable, Equatable, Sendable {
     ///
     /// Links live in config.json and change only through the CLI.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case config = "config";
 
@@ -23,7 +23,7 @@ internal enum DeploymentMode: String, Decodable, Equatable, Sendable {
     ///
     /// Links live in the Worker's databases and can change from the app.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case database = "database";
 
@@ -32,7 +32,7 @@ internal enum DeploymentMode: String, Decodable, Equatable, Sendable {
     ///
     /// Value of the "Mode" row in Worker details.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
@@ -53,7 +53,7 @@ internal enum DeploymentMode: String, Decodable, Equatable, Sendable {
 /// What an access token may do on a Database-mode Worker. Each role can do
 /// everything the one before it can.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equatable, Sendable {
     ///
@@ -61,7 +61,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// Sees links and clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case viewer = "viewer";
 
@@ -70,7 +70,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// Also adds, edits, and deletes links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case editor = "editor";
 
@@ -79,7 +79,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// Also manages trackers, access tokens, and the Worker settings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case admin = "admin";
 
@@ -88,7 +88,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// The raw value, so the role can drive a picker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.rawValue;
@@ -99,7 +99,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// Role name for rows, badges, and the role picker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
@@ -122,7 +122,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// One line under the role in the New Token form.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var roleDescription: String {
         switch self {
@@ -145,7 +145,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     ///
     /// Whether the role may add, edit, and delete links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var canEditLinks: Bool {
         switch self {
@@ -165,7 +165,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
     /// Whether the role may manage trackers, access tokens, and the Worker
     /// settings. Only Admins can.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var canManageWorker: Bool {
         return self == .admin;
@@ -178,7 +178,7 @@ internal enum DeploymentRole: String, Codable, CaseIterable, Identifiable, Equat
 /// What the app learned about the Worker on screen: its mode, the role of
 /// the access token in use, and that token's name.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentAccess: Equatable, Sendable {
     ///
@@ -186,7 +186,7 @@ internal struct DeploymentAccess: Equatable, Sendable {
     ///
     /// Where the Worker keeps its links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let mode: DeploymentMode;
 
@@ -195,7 +195,7 @@ internal struct DeploymentAccess: Equatable, Sendable {
     ///
     /// Role of the access token in use. Always Viewer in Config mode.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let role: DeploymentRole;
 
@@ -205,7 +205,7 @@ internal struct DeploymentAccess: Equatable, Sendable {
     /// Name of the access token in use, which marks it "This device" in
     /// the Access Tokens list.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let tokenName: String;
 }
@@ -216,7 +216,7 @@ internal struct DeploymentAccess: Equatable, Sendable {
 /// Body of GET /__bsl/v2/session: who is signed in, with which role, on a
 /// Worker in which mode.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
@@ -224,7 +224,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// Version of the app API that shaped the body.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let apiVersion: Int;
 
@@ -233,7 +233,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// Where the Worker keeps its links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let mode: DeploymentMode;
 
@@ -242,7 +242,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// Role of the access token that signed in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let role: DeploymentRole;
 
@@ -251,7 +251,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// Name of the access token that signed in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let tokenName: String;
 
@@ -260,7 +260,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// Maps the properties to the session body's snake case keys.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -268,7 +268,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
         ///
         /// Reads the "api_version" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case apiVersion = "api_version";
 
@@ -277,7 +277,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
         ///
         /// Reads the "mode" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case mode = "mode";
 
@@ -286,7 +286,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
         ///
         /// Reads the "role" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case role = "role";
 
@@ -295,7 +295,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
         ///
         /// Reads the "token_name" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case tokenName = "token_name";
     }
@@ -305,7 +305,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
     ///
     /// The mode, role, and token name the app keeps for the Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var access: DeploymentAccess {
         return DeploymentAccess(mode: self.mode, role: self.role, tokenName: self.tokenName);
@@ -318,7 +318,7 @@ internal struct DeploymentSessionResponse: Decodable, Sendable {
 /// Fields of the link editor, checked before anything is sent with the same
 /// rules the CLI and the Worker use.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct LinkDraft: Equatable, Sendable {
     ///
@@ -327,7 +327,7 @@ internal struct LinkDraft: Equatable, Sendable {
     /// Same pattern as the CLI's shortcode check: a path of letters, digits,
     /// and ._~- separated by single slashes, without "." or ".." segments.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let shortcodePattern: String = "^(?!.*/\\.{1,2}(?:/|$))/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)*$";
 
@@ -336,7 +336,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Redirect status codes a link can answer with, in picker order.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let redirectCodes: [Int] = [
         301,
@@ -351,7 +351,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Path as typed, such as /podcast.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var shortcode: String = "";
 
@@ -360,7 +360,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Destination as typed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var redirectURL: String = "";
 
@@ -370,7 +370,7 @@ internal struct LinkDraft: Equatable, Sendable {
     /// Redirect status code. New links start on 302, as the approved New
     /// Link mockup shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var httpResponse: Int = 302;
 
@@ -379,7 +379,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Starts an empty draft for a new link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init() {}
 
@@ -390,7 +390,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// - Parameter link: Link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(link: DeploymentLink) {
         self.shortcode = link.shortcode;
@@ -403,7 +403,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Trimmed shortcode with a leading slash added when it was left out.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var normalizedShortcode: String {
         let trimmedShortcode = self.shortcode.trimmingCharacters(in: .whitespacesAndNewlines);
@@ -420,7 +420,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Trimmed destination.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var normalizedRedirectURL: String {
         return self.redirectURL.trimmingCharacters(in: .whitespacesAndNewlines);
@@ -432,7 +432,7 @@ internal struct LinkDraft: Equatable, Sendable {
     /// Problem with the shortcode, worded like the CLI's prompt checks, or
     /// nil when it can be sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var shortcodeIssue: String? {
         let normalizedShortcode = self.normalizedShortcode;
@@ -458,7 +458,7 @@ internal struct LinkDraft: Equatable, Sendable {
     /// Problem with the destination, worded like the CLI's prompt checks, or
     /// nil when it can be sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var redirectURLIssue: String? {
         let normalizedRedirectURL = self.normalizedRedirectURL;
@@ -479,7 +479,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Whether every field can be sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var isValid: Bool {
         return self.shortcodeIssue == nil && self.redirectURLIssue == nil && LinkDraft.redirectCodes.contains(self.httpResponse);
@@ -490,7 +490,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// JSON fields a create or change sends.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var requestBody: [String: Any] {
         return [
@@ -510,7 +510,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// - Returns: Whether the shortcode is reserved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func isReserved(_ shortcode: String) -> Bool {
         let lowercasedShortcode = shortcode.lowercased();
@@ -528,7 +528,7 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// - Returns: The picker label.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func redirectCodeTitle(_ httpResponse: Int) -> String {
         switch httpResponse {
@@ -564,7 +564,7 @@ internal struct LinkDraft: Equatable, Sendable {
 ///
 /// Day ranges the Clicks card can show.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
@@ -572,7 +572,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
     /// The last 7 UTC days, today included.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case sevenDays = 7;
 
@@ -581,7 +581,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
     /// The last 30 UTC days, today included.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case thirtyDays = 30;
 
@@ -590,7 +590,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
     /// The last 90 UTC days, today included.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case ninetyDays = 90;
 
@@ -599,7 +599,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
     /// Number of days, so the range can drive a picker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: Int {
         return self.rawValue;
@@ -610,7 +610,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
     ///
     /// Segment label, such as "7 Days".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var title: String {
         return "\(self.rawValue) Days";
@@ -622,7 +622,7 @@ internal enum ClickRange: Int, CaseIterable, Identifiable, Sendable {
 ///
 /// Clicks on one UTC day.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
     ///
@@ -630,7 +630,7 @@ internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// UTC day as YYYY-MM-DD.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let day: String;
 
@@ -639,7 +639,7 @@ internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Clicks counted that day.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let clicks: Int;
 
@@ -648,7 +648,7 @@ internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// The day, which is unique within a range.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var id: String {
         return self.day;
@@ -659,7 +659,7 @@ internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
     ///
     /// Start of the UTC day, or nil when the day can't be read.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var date: Date? {
         return DatabaseModeFormat.utcDay(self.day);
@@ -672,7 +672,7 @@ internal struct ClickBucket: Decodable, Hashable, Identifiable, Sendable {
 /// Body of GET /__bsl/v2/links/{id}/clicks: one bucket per UTC day, oldest
 /// first, ending today.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct LinkClicks: Decodable, Equatable, Sendable {
     ///
@@ -680,7 +680,7 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     ///
     /// Number of days covered.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let days: Int;
 
@@ -689,7 +689,7 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     ///
     /// Clicks across the whole range.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let total: Int;
 
@@ -698,7 +698,7 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     ///
     /// One bucket per day, oldest first.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let buckets: [ClickBucket];
 
@@ -707,7 +707,7 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     ///
     /// The total for the card, such as "252 clicks" or "1 click".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var totalLabel: String {
         if self.total == 1 {
@@ -724,7 +724,7 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
 /// One active access token from GET /__bsl/v2/tokens. Keys and their hashes
 /// are never sent.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendable {
     ///
@@ -732,7 +732,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     ///
     /// Random ID used to revoke the token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let id: String;
 
@@ -741,7 +741,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     ///
     /// Name the token signs in with, such as jane-phone.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let name: String;
 
@@ -750,7 +750,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     ///
     /// What the token may do.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let role: DeploymentRole;
 
@@ -760,7 +760,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     /// UTC day of the token's latest sign-in as YYYY-MM-DD, or nil when it
     /// was never used.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let lastUsedOn: String?;
 
@@ -770,7 +770,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     /// Maps the properties to the token's snake case keys and skips the
     /// creation time, which the app doesn't show.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -778,7 +778,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
         ///
         /// Reads the "id" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case id = "id";
 
@@ -787,7 +787,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
         ///
         /// Reads the "name" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case name = "name";
 
@@ -796,7 +796,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
         ///
         /// Reads the "role" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case role = "role";
 
@@ -805,7 +805,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
         ///
         /// Reads the "last_used_on" key, null when never used.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case lastUsedOn = "last_used_on";
     }
@@ -815,7 +815,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
     ///
     /// "Last used Dec 7" or "Never used", for the token's row.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var lastUsedLabel: String {
         guard let lastUsedOn = self.lastUsedOn, let lastUsedDate = DatabaseModeFormat.utcDay(lastUsedOn) else {
@@ -834,7 +834,7 @@ internal struct DeploymentAccessToken: Decodable, Hashable, Identifiable, Sendab
 /// Body of POST /__bsl/v2/tokens: the new token and its key, which is never
 /// sent again.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct CreatedAccessToken: Decodable, Equatable, Sendable {
     ///
@@ -842,7 +842,7 @@ internal struct CreatedAccessToken: Decodable, Equatable, Sendable {
     ///
     /// The token as it appears in the list.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let token: DeploymentAccessToken;
 
@@ -851,7 +851,7 @@ internal struct CreatedAccessToken: Decodable, Equatable, Sendable {
     ///
     /// The new access key, in the long bsl_ format.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let key: String;
 
@@ -865,7 +865,7 @@ internal struct CreatedAccessToken: Decodable, Equatable, Sendable {
     ///
     /// - Returns: The link, or nil when it can't be built.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func addWorkerURL(deploymentHost: String) -> URL? {
         return AppLink.addWorkerURL(deploymentAddress: deploymentHost, username: self.token.name, accessKey: self.key);
@@ -877,7 +877,7 @@ internal struct CreatedAccessToken: Decodable, Equatable, Sendable {
 ///
 /// Fields of the New Token form.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct AccessTokenDraft: Equatable, Sendable {
     ///
@@ -886,7 +886,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
     /// The username rule app access has always used: lowercase letters,
     /// digits, periods, underscores, and hyphens, up to 64 characters.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let namePattern: String = "^[a-z0-9][a-z0-9._-]{0,63}$";
 
@@ -895,7 +895,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
     ///
     /// Name as typed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var name: String = "";
 
@@ -904,7 +904,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
     ///
     /// Role picked. New tokens start as Viewers, the least access.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var role: DeploymentRole = .viewer;
 
@@ -913,7 +913,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
     ///
     /// Trimmed, lowercase name, as the Worker compares it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var normalizedName: String {
         return self.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased();
@@ -924,7 +924,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
     ///
     /// Problem with the name, or nil when it can be sent.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var nameIssue: String? {
         guard self.normalizedName.range(of: AccessTokenDraft.namePattern, options: .regularExpression) != nil else {
@@ -940,7 +940,7 @@ internal struct AccessTokenDraft: Equatable, Sendable {
 ///
 /// The two Worker settings the app can show and Admins can change.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct WorkerSettings: Decodable, Equatable, Sendable {
     ///
@@ -949,7 +949,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
     /// Where a short link that matches nothing redirects, or nil for the
     /// not-found page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var fallbackURL: String?;
 
@@ -958,7 +958,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
     ///
     /// Whether the root path shows the service or redirect page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var rootPage: Bool;
 
@@ -967,7 +967,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
     ///
     /// Maps the properties to the settings body's snake case keys.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private enum CodingKeys: String, CodingKey {
         ///
@@ -975,7 +975,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
         ///
         /// Reads the "fallback_url" key, null when unset.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case fallbackURL = "fallback_url";
 
@@ -984,7 +984,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
         ///
         /// Reads the "root_page" key.
         ///
-        /// - Since: UNRELEASED
+        /// - Since: 2.3.0
         ///
         case rootPage = "root_page";
     }
@@ -997,7 +997,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
     /// - Parameter fallbackURL: Fallback URL.
     /// - Parameter rootPage: Root page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init(fallbackURL: String?, rootPage: Bool) {
         self.fallbackURL = fallbackURL;
@@ -1010,7 +1010,7 @@ internal struct WorkerSettings: Decodable, Equatable, Sendable {
 ///
 /// One change to the Worker settings. Only the fields set are sent.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
@@ -1018,7 +1018,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
     /// A new fallback URL, or nil to remove it.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case fallbackURL(String?);
 
@@ -1027,7 +1027,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
     /// Shows or hides the root page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case rootPage(Bool);
 
@@ -1036,7 +1036,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
     /// JSON fields the change sends. A removed fallback URL is sent as null.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var requestBody: [String: Any] {
         switch self {
@@ -1069,7 +1069,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
     /// - Returns: The changed settings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func applied(to settings: WorkerSettings) -> WorkerSettings {
         var changedSettings = settings;
@@ -1097,7 +1097,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
     ///
     /// - Returns: The problem, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func fallbackURLIssue(_ text: String) -> String? {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines);
@@ -1119,7 +1119,7 @@ internal enum WorkerSettingsChange: Equatable, Sendable {
 ///
 /// Date helpers for the UTC days the Worker sends.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum DatabaseModeFormat {
     ///
@@ -1131,7 +1131,7 @@ internal enum DatabaseModeFormat {
     ///
     /// - Returns: The date, or nil when the day can't be read.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func utcDay(_ day: String) -> Date? {
         let dayParts = day.split(separator: "-").compactMap { dayPart in Int(dayPart) };
@@ -1159,7 +1159,7 @@ internal enum DatabaseModeFormat {
     ///
     /// - Returns: The label.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func shortDay(_ date: Date) -> String {
         var formatStyle = Date.FormatStyle(date: .omitted, time: .omitted)
@@ -1181,7 +1181,7 @@ internal enum DatabaseModeFormat {
     ///
     /// - Returns: The date, or nil when it can't be read.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func isoDate(_ text: String) -> Date? {
         let fractionalStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true);
@@ -1198,7 +1198,7 @@ internal enum DatabaseModeFormat {
     ///
     /// The time zone the Worker counts days in.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var utcTimeZone: TimeZone {
         return TimeZone(identifier: "UTC") ?? TimeZone.current;
@@ -1209,7 +1209,7 @@ internal enum DatabaseModeFormat {
     ///
     /// Gregorian calendar in UTC, for reading the Worker's days.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var utcCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian);

@@ -7,13 +7,13 @@ package io.cbnventures.brandedshortlinks.debugtools
  * set turns them on, so release code that calls a debug-only setter does
  * nothing.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public object DebugTools {
     /**
      * Debug Tools - Is Available.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public const val IS_AVAILABLE: Boolean = false
 }

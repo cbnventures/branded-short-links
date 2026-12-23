@@ -7,7 +7,7 @@ import SwiftUI;
 /// editing isn't unlocked, such as after a refund. Unlocking from here
 /// shows the screen right away.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_LockedEditingView: View {
     ///
@@ -15,7 +15,7 @@ internal struct MacOS_LockedEditingView: View {
     ///
     /// The screen's title, kept in the navigation bar.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let title: LocalizedStringKey;
 
@@ -24,7 +24,7 @@ internal struct MacOS_LockedEditingView: View {
     ///
     /// Whether the unlock sheet is showing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isShowingUnlock: Bool = false;
 
@@ -33,7 +33,7 @@ internal struct MacOS_LockedEditingView: View {
     ///
     /// A lock, a short explanation, and Unlock Editing.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         ContentUnavailableView {

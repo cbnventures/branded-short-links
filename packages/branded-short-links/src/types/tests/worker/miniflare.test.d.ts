@@ -6,7 +6,7 @@ import type { Lib_Schema_DatabaseConfig } from '../../lib/schema.d.ts';
 /**
  * Tests - Worker - Miniflare.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 
 export type Tests_Worker_Miniflare_PackageDir = string;
@@ -33,7 +33,7 @@ export type Tests_Worker_Miniflare_HarnessWorker = WorkerHandle<Tests_Worker_Min
 /**
  * Tests - Worker - Miniflare - Current Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_CurrentWorker_Returns_Env_BslDb = D1Database;
 
@@ -49,7 +49,7 @@ export type Tests_Worker_Miniflare_CurrentWorker_Returns = WorkerHandle<Tests_Wo
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ActiveKey = string;
 
@@ -77,7 +77,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_Env = {
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Answers The V1 Errors The Old Apps Expect.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_AnswersTheV1ErrorsTheOldAppsExpect_RejectedResponses = Array<Awaited<ReturnType<TestHarness['fetch']>>>;
 
@@ -90,7 +90,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_AnswersTheV1ErrorsThe
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Apply D1 Migrations To Separate Databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ApplyD1MigrationsToSeparateDatabases_Env_BslDb = D1Database;
 
@@ -108,7 +108,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ApplyD1MigrationsToSe
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Prunes Old Click Counts On The Cron Only While The Markers Match.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_PrunesOldClickCountsOnTheCronOnlyWhileTheMarkersMatch_Env_BslDb = D1Database;
 
@@ -124,7 +124,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_PrunesOldClickCountsO
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Redirects From D1 And Counts Only Get Requests.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_RedirectsFromD1AndCountsOnlyGetRequests_HeadResponse = Awaited<ReturnType<TestHarness['fetch']>>;
 
@@ -144,7 +144,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_RedirectsFromD1AndCou
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Returns 404 When No Token Is Active.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_Returns404WhenNoTokenIsActive_Env_BslDb = D1Database;
 
@@ -160,7 +160,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_Returns404WhenNoToken
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Serves The V1 Links Api From D1.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ServesTheV1LinksApiFromD1_Response = Awaited<ReturnType<TestHarness['fetch']>>;
 
@@ -169,7 +169,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ServesTheV1LinksApiFr
 /**
  * Tests - Worker - Miniflare - Database Mode On Miniflare - Serves The V2 Api From D1.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ServesTheV2ApiFromD1_AdminAuthorization = string;
 
@@ -192,7 +192,7 @@ export type Tests_Worker_Miniflare_DatabaseModeOnMiniflare_ServesTheV2ApiFromD1_
 /**
  * Tests - Worker - Miniflare - Hash Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_HashKey_Key = string;
 
@@ -201,7 +201,7 @@ export type Tests_Worker_Miniflare_HashKey_Returns = string;
 /**
  * Tests - Worker - Miniflare - Is Shipped Table.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_IsShippedTable_Name = string;
 
@@ -210,7 +210,7 @@ export type Tests_Worker_Miniflare_IsShippedTable_Returns = boolean;
 /**
  * Tests - Worker - Miniflare - Read New Clicks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_Miniflare_ReadNewClicks_Database = D1Database;
 

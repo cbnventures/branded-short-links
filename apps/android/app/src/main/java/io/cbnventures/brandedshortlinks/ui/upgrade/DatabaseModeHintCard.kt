@@ -48,7 +48,7 @@ import io.cbnventures.brandedshortlinks.ui.common.rememberCopyFeedbackState
  * @param modifier - Modifier.
  * @param onDismiss - Hides the card for good, or null when it can't be dismissed.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun DatabaseModeHintCard(hint: DatabaseModeHint, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) {

@@ -56,7 +56,7 @@ import io.cbnventures.brandedshortlinks.ui.common.SectionRow
  * @param onOpenAccessTokens - On open access tokens.
  * @param onUnlock - On unlock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

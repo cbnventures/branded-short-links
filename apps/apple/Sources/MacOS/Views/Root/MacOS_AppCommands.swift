@@ -7,7 +7,7 @@ import SwiftUI;
 /// Actions the main window's home view hands to the menu bar commands,
 /// since the search field's focus lives in the view's own state.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_HomeCommandActions {
     ///
@@ -15,7 +15,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Moves the keyboard into the sidebar search field (⌘F).
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let focusSearch: () -> Void;
 
@@ -24,7 +24,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Opens New Link, or nil when the token can't add links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var newLink: (() -> Void)? = nil;
 
@@ -33,7 +33,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Opens Edit Link on the selected link, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var editSelectedLink: (() -> Void)? = nil;
 
@@ -42,7 +42,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Asks to delete the selected link, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var deleteSelectedLink: (() -> Void)? = nil;
 
@@ -51,7 +51,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Opens the unlock sheet on this window.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var showUnlock: (() -> Void)? = nil;
 
@@ -60,7 +60,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// Opens the unlock sheet and restores, so the answer shows there.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var restorePurchase: (() -> Void)? = nil;
 }
@@ -72,7 +72,7 @@ extension FocusedValues {
     /// Published by the macOS home view while its window is focused, so
     /// Search Links and the Worker items turn off everywhere else.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Entry internal var homeCommandActions: MacOS_HomeCommandActions? = nil;
 }
@@ -107,7 +107,7 @@ internal struct MacOS_AppCommands: Commands {
     /// Actions from the home view, or nil while the Add Worker screen, the
     /// Settings window, or no window is focused.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @FocusedValue(\.homeCommandActions) private var homeCommandActions;
 
@@ -116,7 +116,7 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// Shared store observed so Unlock Editing… hides once unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ObservedObject private var purchaseStore: PurchaseStore;
 
@@ -125,7 +125,7 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// Opens another main window for New Window (⌥⌘N).
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.openWindow) private var openWindow;
 
@@ -155,7 +155,7 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// - Returns: The action, or nil.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func action(_ keyPath: KeyPath<MacOS_HomeCommandActions, (() -> Void)?>) -> (() -> Void)? {
         guard let homeCommandActions = self.homeCommandActions else {
@@ -172,7 +172,7 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// - Parameter keyPath: Key path.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func run(_ keyPath: KeyPath<MacOS_HomeCommandActions, (() -> Void)?>) {
         if let action = self.action(keyPath) {
@@ -202,7 +202,7 @@ internal struct MacOS_AppCommands: Commands {
     /// Whether Search Links has nothing to focus, because no Worker or demo
     /// is showing or the home view is not in the focused window.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isSearchDisabled: Bool {
         if self.deploymentStore.hasNoWorker {
@@ -218,7 +218,7 @@ internal struct MacOS_AppCommands: Commands {
     /// Added Workers that get a number shortcut, the first nine in list
     /// order, paired with the number that picks each one.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var shortcutWorkers: [(number: Int, worker: DeploymentCredentials)] {
         let workers = self.deploymentStore.workers;

@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *
  * How the Worker sends a tracker field back.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class TrackerFieldKind {
     /**
@@ -23,7 +23,7 @@ public enum class TrackerFieldKind {
      *
      * Sent back in full, such as a Measurement ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Plain,
 
@@ -32,7 +32,7 @@ public enum class TrackerFieldKind {
      *
      * Sent back only as set or not set, because a URL can hide a secret.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Url,
 
@@ -42,7 +42,7 @@ public enum class TrackerFieldKind {
      * Sent back only as set or not set, with the last four characters of a
      * long secret.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Secret,
 }
@@ -52,7 +52,7 @@ public enum class TrackerFieldKind {
  *
  * One field of a tracker type, labeled as the CLI prompts for it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class TrackerField(
     /**
@@ -60,7 +60,7 @@ public data class TrackerField(
      *
      * The JSON key, such as "measurement_id".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val key: String,
 
@@ -69,7 +69,7 @@ public data class TrackerField(
      *
      * The CLI's prompt label, such as "Measurement ID".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val label: String,
 
@@ -78,7 +78,7 @@ public data class TrackerField(
      *
      * How the Worker sends the field back.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val kind: TrackerFieldKind,
 
@@ -87,7 +87,7 @@ public data class TrackerField(
      *
      * Whether the field must be filled in.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isRequired: Boolean,
 
@@ -96,7 +96,7 @@ public data class TrackerField(
      *
      * A prefix the value must start with, such as "tk_", or null.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requiredPrefix: String? = null,
 ) {
@@ -106,7 +106,7 @@ public data class TrackerField(
      * Reports whether the Worker sends the field back only as set or not
      * set.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isMasked: Boolean
         get() = this.kind != TrackerFieldKind.Plain
@@ -120,7 +120,7 @@ public data class TrackerField(
      *
      * @return TrackerFieldIssue?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun issue(value: String): TrackerFieldIssue? {
         val trimmedValue = value.trim()
@@ -151,7 +151,7 @@ public data class TrackerField(
      *
      * Holds the HTTPS check URL fields use.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -163,7 +163,7 @@ public data class TrackerField(
          *
          * @return Boolean
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun isHttpsUrl(value: String): Boolean {
             if (!value.startsWith("https://")) {
@@ -188,7 +188,7 @@ public data class TrackerField(
  *
  * The problems the tracker editor names, worded like the CLI's checks.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public sealed interface TrackerFieldIssue {
     /**
@@ -196,7 +196,7 @@ public sealed interface TrackerFieldIssue {
      *
      * The tracker name is empty.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data object NameRequired : TrackerFieldIssue
 
@@ -205,7 +205,7 @@ public sealed interface TrackerFieldIssue {
      *
      * A required field is empty.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class Required(
         /**
@@ -213,7 +213,7 @@ public sealed interface TrackerFieldIssue {
          *
          * The field's label.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val label: String,
     ) : TrackerFieldIssue
@@ -223,7 +223,7 @@ public sealed interface TrackerFieldIssue {
      *
      * A field doesn't start with what it must, such as "https://".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public data class NeedsPrefix(
         /**
@@ -231,7 +231,7 @@ public sealed interface TrackerFieldIssue {
          *
          * The field's label.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val label: String,
 
@@ -240,7 +240,7 @@ public sealed interface TrackerFieldIssue {
          *
          * What the value must start with.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val prefix: String,
     ) : TrackerFieldIssue
@@ -251,7 +251,7 @@ public sealed interface TrackerFieldIssue {
  *
  * The services a tracker can send clicks to, named as the CLI names them.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class TrackerType(
     /**
@@ -259,7 +259,7 @@ public enum class TrackerType(
      *
      * The type as stored, such as "ga4".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val rawValue: String,
 
@@ -268,7 +268,7 @@ public enum class TrackerType(
      *
      * The type name from the CLI's Tracker type menu.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val title: String,
 ) {
@@ -277,7 +277,7 @@ public enum class TrackerType(
      *
      * Google Analytics 4 Measurement Protocol.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Ga4("ga4", "Google Analytics 4 (ga4)"),
 
@@ -286,7 +286,7 @@ public enum class TrackerType(
      *
      * Facebook Pixel.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Facebook("facebook", "Facebook Pixel (facebook)"),
 
@@ -295,7 +295,7 @@ public enum class TrackerType(
      *
      * An ntfy topic.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Ntfy("ntfy", "ntfy"),
 
@@ -304,7 +304,7 @@ public enum class TrackerType(
      *
      * A reverse proxy for ntfy.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     NtfyReverseProxy("ntfy-reverse-proxy", "Reverse Proxy for ntfy (ntfy-reverse-proxy)"),
 
@@ -313,7 +313,7 @@ public enum class TrackerType(
      *
      * A plain-text webhook.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     PlainText("plain-text", "Plain Text"),
 
@@ -322,7 +322,7 @@ public enum class TrackerType(
      *
      * PostHog capture.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Posthog("posthog", "PostHog");
 
@@ -331,7 +331,7 @@ public enum class TrackerType(
      *
      * The type's fields in the CLI's prompt order.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val fields: List<TrackerField>
         get() {
@@ -385,7 +385,7 @@ public enum class TrackerType(
      *
      * Reads a type from its raw value.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -398,7 +398,7 @@ public enum class TrackerType(
          *
          * @return TrackerType?
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromRawValue(rawValue: String): TrackerType? {
             return entries.find { trackerType -> trackerType.rawValue == rawValue }
@@ -414,7 +414,7 @@ public enum class TrackerType(
          *
          * @return String
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun titleForRawType(rawType: String): String {
             val trackerType = fromRawValue(rawType)
@@ -434,7 +434,7 @@ public enum class TrackerType(
  * How the Worker answers a URL or secret field: whether a value is stored,
  * and the last four characters of a long secret.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class TrackerStoredValue(
     /**
@@ -442,7 +442,7 @@ public data class TrackerStoredValue(
      *
      * Whether a value is stored.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isSet: Boolean,
 
@@ -452,7 +452,7 @@ public data class TrackerStoredValue(
      * The last four characters with a leading ellipsis, such as "…1a2b",
      * sent only for secrets of 12 or more characters.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val hint: String? = null,
 )
@@ -463,7 +463,7 @@ public data class TrackerStoredValue(
  * One tracker from GET "/__bsl/v2/trackers". Plain fields come back in
  * full; URL and secret fields only as set or not set.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class DeploymentTracker(
     /**
@@ -471,7 +471,7 @@ public data class DeploymentTracker(
      *
      * The random ID used to change or delete the tracker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val id: String,
 
@@ -480,7 +480,7 @@ public data class DeploymentTracker(
      *
      * The tracker's version, sent back in If-Match.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val etag: String,
 
@@ -489,7 +489,7 @@ public data class DeploymentTracker(
      *
      * The tracker's name, unique per Worker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val name: String,
 
@@ -498,7 +498,7 @@ public data class DeploymentTracker(
      *
      * The tracker type as stored, such as "ga4".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val rawType: String,
 
@@ -507,7 +507,7 @@ public data class DeploymentTracker(
      *
      * Plain fields by JSON key.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val plainValues: Map<String, String>,
 
@@ -516,7 +516,7 @@ public data class DeploymentTracker(
      *
      * URL and secret fields by JSON key, as set or not set.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val storedValues: Map<String, TrackerStoredValue>,
 ) {
@@ -525,7 +525,7 @@ public data class DeploymentTracker(
      *
      * The tracker's type, or null when this build doesn't know it.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val type: TrackerType?
         get() = TrackerType.fromRawValue(this.rawType)
@@ -535,7 +535,7 @@ public data class DeploymentTracker(
      *
      * The type name for the tracker's row.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val typeTitle: String
         get() = TrackerType.titleForRawType(this.rawType)
@@ -545,7 +545,7 @@ public data class DeploymentTracker(
      *
      * Reads a tracker from the Worker's JSON.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -560,7 +560,7 @@ public data class DeploymentTracker(
          *
          * @throws IllegalArgumentException When a fixed field is missing.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromJson(element: JsonElement): DeploymentTracker {
             val trackerObject = element.jsonObject
@@ -620,7 +620,7 @@ public data class DeploymentTracker(
          * @throws IllegalArgumentException When the field is missing.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun requiredString(trackerObject: JsonObject, key: String): String {
             val fieldElement = trackerObject[key]
@@ -640,7 +640,7 @@ public data class DeploymentTracker(
  * The fields of the tracker editor. A stored URL or secret is kept unless
  * the person chooses Replace, so the app never needs to know it.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class TrackerDraft(
     /**
@@ -648,7 +648,7 @@ public data class TrackerDraft(
      *
      * The tracker type picked.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val type: TrackerType = TrackerType.Ga4,
 
@@ -657,7 +657,7 @@ public data class TrackerDraft(
      *
      * The tracker name as typed.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val name: String = "",
 
@@ -666,7 +666,7 @@ public data class TrackerDraft(
      *
      * Typed values by JSON key.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val values: Map<String, String> = emptyMap(),
 
@@ -675,7 +675,7 @@ public data class TrackerDraft(
      *
      * Keys of stored URL and secret fields the person chose to replace.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val replacing: Set<String> = emptySet(),
 
@@ -684,7 +684,7 @@ public data class TrackerDraft(
      *
      * The tracker being edited, or null for a new tracker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val original: DeploymentTracker? = null,
 ) {
@@ -698,7 +698,7 @@ public data class TrackerDraft(
      *
      * @return Boolean
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun keepsStoredValue(field: TrackerField): Boolean {
         val currentOriginal = this.original
@@ -726,7 +726,7 @@ public data class TrackerDraft(
      *
      * @return TrackerStoredValue?
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun storedValue(field: TrackerField): TrackerStoredValue? {
         val currentOriginal = this.original
@@ -744,7 +744,7 @@ public data class TrackerDraft(
      * The first problem in reading order, or null when the draft can be
      * sent.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val issue: TrackerFieldIssue?
         get() {
@@ -774,7 +774,7 @@ public data class TrackerDraft(
      * The JSON fields a create or change sends. Kept URLs and secrets are
      * left out, so the Worker keeps them; empty optional fields are left out.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val requestBody: JsonObject
         get() {
@@ -806,7 +806,7 @@ public data class TrackerDraft(
      *
      * Starts a draft for an existing tracker.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -818,7 +818,7 @@ public data class TrackerDraft(
          *
          * @return TrackerDraft
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun fromTracker(tracker: DeploymentTracker): TrackerDraft {
             return TrackerDraft(

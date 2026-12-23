@@ -6,7 +6,7 @@ import Foundation;
 /// The latest copy of a tracker after a conflict: still there with a new
 /// version, gone, or unknown because the list couldn't load.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal enum TrackerReload: Equatable, Sendable {
     ///
@@ -14,7 +14,7 @@ internal enum TrackerReload: Equatable, Sendable {
     ///
     /// The tracker's current version.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case latest(DeploymentTracker);
 
@@ -23,7 +23,7 @@ internal enum TrackerReload: Equatable, Sendable {
     ///
     /// The tracker was deleted elsewhere.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case gone;
 
@@ -32,7 +32,7 @@ internal enum TrackerReload: Equatable, Sendable {
     ///
     /// The trackers couldn't be loaded, so nothing is known.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     case unavailable;
 }
@@ -44,7 +44,7 @@ internal enum TrackerReload: Equatable, Sendable {
 /// checked right before it is sent: the form's session must still be open,
 /// editing must be unlocked (or the demo), and the role must be Admin.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 extension DeploymentStore {
     ///
@@ -60,7 +60,7 @@ extension DeploymentStore {
     ///
     /// - Throws: A deployment editing error to show on the form.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @discardableResult
     internal func saveTracker(_ draft: TrackerDraft, sessionID: DeploymentSessionID, isPurchased: Bool) async throws -> DeploymentTracker {
@@ -90,7 +90,7 @@ extension DeploymentStore {
     /// - Throws: A deployment editing error, such as a conflict when the
     ///   tracker changed since it was loaded.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func deleteTracker(_ tracker: DeploymentTracker, sessionID: DeploymentSessionID, isPurchased: Bool) async throws {
         let editor = try self.editor(for: sessionID, isPurchased: isPurchased, permission: .manageWorker);
@@ -115,7 +115,7 @@ extension DeploymentStore {
     ///
     /// - Returns: The latest version, gone, or unavailable.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func reloadTracker(id trackerID: String, sessionID: DeploymentSessionID) async -> TrackerReload {
         guard sessionID == self.sessionID, let editor = self.editor else {
@@ -146,7 +146,7 @@ extension DeploymentStore {
     ///
     /// - Throws: A deployment editing error to show on the form.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createAccessToken(_ draft: AccessTokenDraft, sessionID: DeploymentSessionID, isPurchased: Bool) async throws -> CreatedAccessToken {
         let editor = try self.editor(for: sessionID, isPurchased: isPurchased, permission: .manageWorker);
@@ -167,7 +167,7 @@ extension DeploymentStore {
     ///
     /// - Returns: Whether it is this device's token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func isThisDevice(_ token: DeploymentAccessToken) -> Bool {
         guard let access = self.access else {
@@ -195,7 +195,7 @@ extension DeploymentStore {
     ///
     /// - Throws: A deployment editing error, such as the last Admin token.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @discardableResult
     internal func revokeAccessToken(_ token: DeploymentAccessToken, sessionID: DeploymentSessionID, isPurchased: Bool) async throws -> Bool {
@@ -245,7 +245,7 @@ extension DeploymentStore {
     ///
     /// - Throws: A deployment editing error to show next to the setting.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateSettings(_ change: WorkerSettingsChange, sessionID: DeploymentSessionID, isPurchased: Bool) async throws -> WorkerSettings {
         let editor = try self.editor(for: sessionID, isPurchased: isPurchased, permission: .manageWorker);

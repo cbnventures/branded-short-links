@@ -32,7 +32,7 @@ import io.cbnventures.brandedshortlinks.data.EditingSessionId
  * @param permission - Permission.
  * @param onClose - On close.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun EditingSessionGuard(
@@ -64,7 +64,7 @@ public fun EditingSessionGuard(
  * @param deploymentState - Deployment state.
  * @param onRetry - On retry.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 public fun EditingUnreachableNotice(deploymentState: DeploymentState, onRetry: () -> Unit) {

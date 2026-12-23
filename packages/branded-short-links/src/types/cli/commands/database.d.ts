@@ -23,7 +23,7 @@ import type {
 /**
  * CLI - Commands - Database - Database Limit Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_DatabaseLimitMessage = string;
 
@@ -36,25 +36,25 @@ export type Cli_Commands_Database_PepperEnvKey = string;
 /**
  * CLI - Commands - Database - Deploy Failed Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 
 /**
  * CLI - Commands - Database - Non Interactive Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 
 /**
  * CLI - Commands - Database - Pepper Env Key.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 
 /**
  * CLI - Commands - Database - Ask To Continue.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_AskToContinue_Returns = Promise<boolean>;
 
@@ -67,7 +67,7 @@ export type Cli_Commands_Database_AskToContinue_Answer = {
 /**
  * CLI - Commands - Database - Build Admin Name Question.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_BuildAdminNameQuestion_TakenNames = string[];
 
@@ -89,7 +89,7 @@ export type Cli_Commands_Database_BuildAdminNameQuestion_Returns = {
 /**
  * CLI - Commands - Database - Check Admin Name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_CheckAdminName_Value = unknown;
 
@@ -102,7 +102,7 @@ export type Cli_Commands_Database_CheckAdminName_NormalizedName = string;
 /**
  * CLI - Commands - Database - Connect.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_Connect_Settings = Lib_Schema_SettingsConfig;
 
@@ -121,7 +121,7 @@ export type Cli_Commands_Database_Connect_Target = Shared_CloudflareTarget;
 /**
  * CLI - Commands - Database - Count Token Rows.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_CountTokenRows_Remote = Shared_DatabaseRemote & {};
 
@@ -136,7 +136,7 @@ export type Cli_Commands_Database_CountTokenRows_Row = Record<string, unknown> |
 /**
  * CLI - Commands - Database - Delete Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_DeleteDatabase_Remote = Shared_DatabaseRemote & {};
 
@@ -149,7 +149,7 @@ export type Cli_Commands_Database_DeleteDatabase_Outcome = 'deleted' | 'missing'
 /**
  * CLI - Commands - Database - Delete Databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_DeleteDatabases_ConfigPath = string;
 
@@ -178,7 +178,7 @@ export type Cli_Commands_Database_DeleteDatabases_OperationId = string;
 /**
  * CLI - Commands - Database - Deploy Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_DeployDatabaseMode_ConfigPath = string;
 
@@ -221,7 +221,7 @@ export type Cli_Commands_Database_DeployDatabaseMode_PublicHost = string;
 /**
  * CLI - Commands - Database - Disable Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_DisableDatabase_ConfigPath = string;
 
@@ -270,7 +270,7 @@ export type Cli_Commands_Database_DisableDatabase_Outcome = 'failed' | 'publishe
 /**
  * CLI - Commands - Database - Enable Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_EnableDatabase_ConfigPath = string;
 
@@ -392,7 +392,7 @@ export type Cli_Commands_Database_EnableDatabase_Outcome = 'failed' | 'published
 /**
  * CLI - Commands - Database - Export Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_ExportDatabase_ConfigPath = string;
 
@@ -421,7 +421,7 @@ export type Cli_Commands_Database_ExportDatabase_ExportPath = string;
 /**
  * CLI - Commands - Database - Find Databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_FindDatabases_Remote = Shared_DatabaseRemote & {};
 
@@ -450,7 +450,7 @@ export type Cli_Commands_Database_FindDatabases_Adoptable = boolean;
 /**
  * CLI - Commands - Database - Generate Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_GenerateDatabaseMode_ConfigPath = string;
 
@@ -465,7 +465,7 @@ export type Cli_Commands_Database_GenerateDatabaseMode_Databases = Shared_Locate
 /**
  * CLI - Commands - Database - Get Deploy Unknown Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_GetDeployUnknownMessage_ConfigPath = string;
 
@@ -474,7 +474,7 @@ export type Cli_Commands_Database_GetDeployUnknownMessage_Returns = string;
 /**
  * CLI - Commands - Database - Get Missing Databases Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_GetMissingDatabasesMessage_ConfigPath = string;
 
@@ -483,7 +483,7 @@ export type Cli_Commands_Database_GetMissingDatabasesMessage_Returns = string;
 /**
  * CLI - Commands - Database - Get Pepper Mismatch Message.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_GetPepperMismatchMessage_ConfigPath = string;
 
@@ -492,7 +492,7 @@ export type Cli_Commands_Database_GetPepperMismatchMessage_Returns = string;
 /**
  * CLI - Commands - Database - Migrate.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_Migrate_AccountId = string;
 
@@ -509,7 +509,7 @@ export type Cli_Commands_Database_Migrate_Returns = void;
 /**
  * CLI - Commands - Database - Open Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_OpenDatabaseMode_ConfigPath = string;
 
@@ -530,7 +530,7 @@ export type Cli_Commands_Database_OpenDatabaseMode_Databases = Shared_LocatedDat
 /**
  * CLI - Commands - Database - Parse Pending Qr Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_ParsePendingQrNames_Value = string | undefined;
 
@@ -541,7 +541,7 @@ export type Cli_Commands_Database_ParsePendingQrNames_Parsed = unknown;
 /**
  * CLI - Commands - Database - Prepare Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_PrepareDatabase_Remote = Shared_DatabaseRemote & {};
 
@@ -560,7 +560,7 @@ export type Cli_Commands_Database_PrepareDatabase_Created = Shared_CloudflareD1C
 /**
  * CLI - Commands - Database - Read Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_ReadSettings_ConfigPath = string;
 
@@ -571,7 +571,7 @@ export type Cli_Commands_Database_ReadSettings_Raw = unknown;
 /**
  * CLI - Commands - Database - Reissue Pending Qr Codes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_ReissuePendingQrCodes_ConfigPath = string;
 
@@ -604,7 +604,7 @@ export type Cli_Commands_Database_ReissuePendingQrCodes_Results = Shared_Cloudfl
 /**
  * CLI - Commands - Database - Require Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_RequirePepper_PepperCheck = string | undefined;
 
@@ -617,7 +617,7 @@ export type Cli_Commands_Database_RequirePepper_Pepper = string | undefined;
 /**
  * CLI - Commands - Database - Resolve Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_ResolvePepper_Remote = Shared_DatabaseRemote & {};
 
@@ -642,7 +642,7 @@ export type Cli_Commands_Database_ResolvePepper_Pepper = string;
 /**
  * CLI - Commands - Database - Set Content Pause.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_SetContentPause_Remote = Shared_DatabaseRemote & {};
 
@@ -655,7 +655,7 @@ export type Cli_Commands_Database_SetContentPause_Returns = Promise<void>;
 /**
  * CLI - Commands - Database - Upload Pepper.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Database_UploadPepper_Remote = Shared_DatabaseRemote & {};
 

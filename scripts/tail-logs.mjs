@@ -60,7 +60,7 @@ const logger = toolkit['Logger'];
  * Application slug used to find the shared folder and worker folders, the
  * same one the manage CLI uses.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const APP_NAME = 'branded-short-links';
 
@@ -152,7 +152,7 @@ function loadToken(configPath) {
  *
  * @returns {DiscoveredConfig | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 function readTailConfig(configPath) {
   try {
@@ -272,7 +272,7 @@ async function chooseConfig() {
  *
  * @returns {Promise<CloudflareAccount[]>}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 async function listAccountPages(token, page) {
   if (page > 100) {
@@ -669,7 +669,7 @@ let shuttingDown = false;
  * The throwaway folder of the running wrangler tail, so Ctrl+C can remove it even
  * when the script exits before the tail process closes.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 let currentTailDir = /** @type {string | undefined} */ (undefined);
 

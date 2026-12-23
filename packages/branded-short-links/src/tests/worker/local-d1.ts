@@ -248,7 +248,7 @@ function interleave(database: Tests_Worker_LocalD1_Interleave_Database, fragment
    *
    * @returns {Tests_Worker_LocalD1_Interleave_WrappedBatch_Returns}
    *
-   * @since UNRELEASED
+   * @since 2.3.0
    */
   const wrappedBatch: Tests_Worker_LocalD1_Interleave_WrappedBatch = async (statements) => {
     if (done === false && statements.some((statement) => String(Reflect.get(statement, 'sql')).includes(fragment) === true) === true) {

@@ -107,7 +107,7 @@ vi.mock('node:crypto', async (importOriginal) => {
  * The random part every temp file name gets while randomBytes is pinned, so a test
  * can put something at that path before the write runs.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const fixedRandomHex: Tests_Cli_Commands_WorkerEnvSafety_FixedRandomHex = 'aaaaaaaaaaaa';
 
@@ -118,7 +118,7 @@ const fixedRandomHex: Tests_Cli_Commands_WorkerEnvSafety_FixedRandomHex = 'aaaaa
  *
  * @returns {Tests_Cli_Commands_WorkerEnvSafety_PinRandomBytes_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function pinRandomBytes(): Tests_Cli_Commands_WorkerEnvSafety_PinRandomBytes_Returns {
   vi.mocked(randomBytes).mockImplementationOnce(() => Buffer.from(fixedRandomHex, 'hex'));
@@ -135,7 +135,7 @@ function pinRandomBytes(): Tests_Cli_Commands_WorkerEnvSafety_PinRandomBytes_Ret
  *
  * @returns {Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function entryExists(path: Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Path): Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Returns {
   try {
@@ -152,7 +152,7 @@ function entryExists(path: Tests_Cli_Commands_WorkerEnvSafety_EntryExists_Path):
  *
  * Environment keys these tests change, restored after each one.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const savedKeys: Tests_Cli_Commands_WorkerEnvSafety_SavedKeys = [
   'XDG_CONFIG_HOME',
@@ -175,7 +175,7 @@ const savedKeys: Tests_Cli_Commands_WorkerEnvSafety_SavedKeys = [
  *
  * @returns {Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function folderMode(path: Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Path): Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Returns {
   const stats: Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Stats = statSync(path);
@@ -197,7 +197,7 @@ function folderMode(path: Tests_Cli_Commands_WorkerEnvSafety_FolderMode_Path): T
  *
  * @returns {Tests_Cli_Commands_WorkerEnvSafety_MakeOld_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function makeOld(path: Tests_Cli_Commands_WorkerEnvSafety_MakeOld_Path): Tests_Cli_Commands_WorkerEnvSafety_MakeOld_Returns {
   const oldTime: Tests_Cli_Commands_WorkerEnvSafety_MakeOld_OldTime = new Date(Date.now() - (60 * 60 * 1000));
@@ -215,7 +215,7 @@ function makeOld(path: Tests_Cli_Commands_WorkerEnvSafety_MakeOld_Path): Tests_C
  * temp files from interrupted writes are cleaned up, and the token reader parses a
  * .env line the same way the loader does.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 describe('workerEnvSafety', () => {
   let tempRoot: Tests_Cli_Commands_WorkerEnvSafety_TempRoot = '';

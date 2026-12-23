@@ -7,7 +7,7 @@ import SwiftUI;
 /// Mac's Worker Settings pane. Everyone sees them; only Admins can change
 /// them, after editing is unlocked.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_WorkerSettingsView: View {
     ///
@@ -15,7 +15,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Shared store whose editor reads and changes the settings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -24,7 +24,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Shared store that says whether editing is unlocked.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
@@ -33,7 +33,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Loaded settings, or nil before the first load.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var settings: WorkerSettings? = nil;
 
@@ -42,7 +42,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Why the settings couldn't load or change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -51,7 +51,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Whether a change is in progress.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isSaving: Bool = false;
 
@@ -60,7 +60,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Whether the unlock sheet shows.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isShowingUnlock: Bool = false;
 
@@ -70,7 +70,7 @@ internal struct MacOS_WorkerSettingsView: View {
     /// Session the Fallback URL editor was opened for, or nil while it is
     /// closed.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var fallbackEditorSessionID: DeploymentSessionID? = nil;
 
@@ -80,7 +80,7 @@ internal struct MacOS_WorkerSettingsView: View {
     /// Session the settings on screen were loaded from. Changes go only to
     /// that session.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var loadedSessionID: DeploymentSessionID? = nil;
 
@@ -89,7 +89,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Whether the token in use is an Admin's.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isAdmin: Bool {
         return self.deploymentStore.role == .admin;
@@ -100,7 +100,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Whether the rows are editable: an Admin on a reachable Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var canChange: Bool {
         return self.deploymentStore.canManageWorker;
@@ -111,7 +111,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Whether changes open straight away, or the unlock sheet first.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var isUnlocked: Bool {
         return EditingGate.isUnlocked(isPurchased: self.purchaseStore.isUnlocked, isDemo: self.deploymentStore.isDemo);
@@ -123,7 +123,7 @@ internal struct MacOS_WorkerSettingsView: View {
     /// Mode and Role, then the two settings with the footer that fits the
     /// role.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         Form {
@@ -171,7 +171,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// The value, with a chevron that opens the editor for Admins.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private var fallbackURLRow: some View {
@@ -216,7 +216,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// A switch for Admins; "On" or "Off" for everyone else.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @ViewBuilder
     private var rootPageRow: some View {
@@ -237,7 +237,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Sends the change, or opens the unlock sheet and leaves the switch.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var rootPageBinding: Binding<Bool> {
         return Binding(
@@ -267,7 +267,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// Reads the settings and notes which session they came from.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func load() async {
         guard let editor = self.deploymentStore.editor else {
@@ -302,7 +302,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// - Returns: The problem, or nil when it was saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func apply(_ change: WorkerSettingsChange, sessionID: DeploymentSessionID) async -> String? {
         let isPurchased = self.purchaseStore.isUnlocked;
@@ -339,7 +339,7 @@ internal struct MacOS_WorkerSettingsView: View {
 ///
 /// Edits the Worker's fallback URL on Mac. An empty field removes it.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 private struct MacOS_FallbackURLEditorView: View {
     ///
@@ -348,7 +348,7 @@ private struct MacOS_FallbackURLEditorView: View {
     /// Session the editor was opened for. It closes when that session, the
     /// purchase, or the Admin role is gone.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let sessionID: DeploymentSessionID;
 
@@ -357,7 +357,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// The value when the editor opened.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let currentFallbackURL: String?;
 
@@ -366,7 +366,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Sends the new value and returns a problem, or nil when saved.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate let onSave: (String?) async -> String?;
 
@@ -375,7 +375,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Closes the sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -384,7 +384,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Shared store that says whether the Worker can be reached.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -393,7 +393,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// The field.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var text: String = "";
 
@@ -402,7 +402,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Whether the field was filled.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var hasLoaded: Bool = false;
 
@@ -411,7 +411,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Whether Save is in progress.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var isSaving: Bool = false;
 
@@ -420,7 +420,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// A problem with the URL or the Worker's answer.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @State private var issue: String? = nil;
 
@@ -429,7 +429,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Whether the field differs from the saved value.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var hasChanges: Bool {
         return self.text.trimmingCharacters(in: .whitespacesAndNewlines) != (self.currentFallbackURL ?? "");
@@ -440,7 +440,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// The field in a form with Cancel and Save.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
         NavigationStack {
@@ -500,7 +500,7 @@ private struct MacOS_FallbackURLEditorView: View {
     ///
     /// Checks the URL, then sends it, or removes the fallback when empty.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func save() {
         if let fallbackURLIssue = WorkerSettingsChange.fallbackURLIssue(self.text) {

@@ -334,7 +334,7 @@ public class MainActivity : ComponentActivity() {
      * @return Boolean
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun isNetworkAvailable(connectivityManager: ConnectivityManager?): Boolean {
         if (connectivityManager == null) {

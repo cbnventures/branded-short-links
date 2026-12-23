@@ -296,7 +296,7 @@ import type {
  * Shown when Cloudflare won't create a database because the account has reached
  * its D1 database limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const databaseLimitMessage: Cli_Commands_Database_DatabaseLimitMessage = 'Database mode needs two D1 databases, and your Cloudflare account has reached its database limit. Delete databases you don\'t use, or upgrade your Cloudflare plan.';
 
@@ -306,7 +306,7 @@ const databaseLimitMessage: Cli_Commands_Database_DatabaseLimitMessage = 'Databa
  * Shown when a key-changing deploy failed before publishing, after config.json went
  * back to its backup.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const deployFailedMessage: Cli_Commands_Database_DeployFailedMessage = 'The deploy failed, so nothing changed. Your devices keep their current access keys.';
 
@@ -316,7 +316,7 @@ const deployFailedMessage: Cli_Commands_Database_DeployFailedMessage = 'The depl
  * Shown when a Database-mode command runs without a terminal, where keys would end
  * up in logs.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const nonInteractiveMessage: Cli_Commands_Database_NonInteractiveMessage = 'Run this command on your computer.';
 
@@ -326,7 +326,7 @@ const nonInteractiveMessage: Cli_Commands_Database_NonInteractiveMessage = 'Run 
  * Name of the token pepper in the .env file and of the Worker secret. Both use the
  * same name.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const pepperEnvKey: Cli_Commands_Database_PepperEnvKey = 'BSL_TOKEN_PEPPER';
 
@@ -338,7 +338,7 @@ const pepperEnvKey: Cli_Commands_Database_PepperEnvKey = 'BSL_TOKEN_PEPPER';
  *
  * @returns {Cli_Commands_Database_AskToContinue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function askToContinue(): Cli_Commands_Database_AskToContinue_Returns {
   const answer: Cli_Commands_Database_AskToContinue_Answer = await prompts({
@@ -361,7 +361,7 @@ async function askToContinue(): Cli_Commands_Database_AskToContinue_Returns {
  *
  * @returns {Cli_Commands_Database_BuildAdminNameQuestion_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function buildAdminNameQuestion(takenNames: Cli_Commands_Database_BuildAdminNameQuestion_TakenNames): Cli_Commands_Database_BuildAdminNameQuestion_Returns {
   return {
@@ -383,7 +383,7 @@ function buildAdminNameQuestion(takenNames: Cli_Commands_Database_BuildAdminName
  *
  * @returns {Cli_Commands_Database_CheckAdminName_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function checkAdminName(value: Cli_Commands_Database_CheckAdminName_Value, takenNames: Cli_Commands_Database_CheckAdminName_TakenNames): Cli_Commands_Database_CheckAdminName_Returns {
   try {
@@ -409,7 +409,7 @@ function checkAdminName(value: Cli_Commands_Database_CheckAdminName_Value, taken
  *
  * @returns {Cli_Commands_Database_Connect_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function connect(settings: Cli_Commands_Database_Connect_Settings, interactive: Cli_Commands_Database_Connect_Interactive, configPath: Cli_Commands_Database_Connect_ConfigPath, needsHost: Cli_Commands_Database_Connect_NeedsHost = true): Cli_Commands_Database_Connect_Returns {
   const token: Cli_Commands_Database_Connect_Token = await resolveApiToken(interactive, dirname(resolve(configPath)));
@@ -437,7 +437,7 @@ async function connect(settings: Cli_Commands_Database_Connect_Settings, interac
  *
  * @returns {Cli_Commands_Database_DeleteDatabases_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deleteDatabases(configPath: Cli_Commands_Database_DeleteDatabases_ConfigPath): Cli_Commands_Database_DeleteDatabases_Returns {
   if (isInteractiveTerminal() === false) {
@@ -506,7 +506,7 @@ async function deleteDatabases(configPath: Cli_Commands_Database_DeleteDatabases
  *
  * @returns {Cli_Commands_Database_DeleteDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deleteDatabase(remote: Cli_Commands_Database_DeleteDatabase_Remote, database: Cli_Commands_Database_DeleteDatabase_Database): Cli_Commands_Database_DeleteDatabase_Returns {
   const outcome: Cli_Commands_Database_DeleteDatabase_Outcome = await CloudflareClient.deleteD1Database(remote['token'], remote['accountId'], database['id']);
@@ -529,7 +529,7 @@ async function deleteDatabase(remote: Cli_Commands_Database_DeleteDatabase_Remot
  *
  * @returns {Cli_Commands_Database_DeployDatabaseMode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function deployDatabaseMode(configPath: Cli_Commands_Database_DeployDatabaseMode_ConfigPath, token: Cli_Commands_Database_DeployDatabaseMode_Token, interactive: Cli_Commands_Database_DeployDatabaseMode_Interactive): Cli_Commands_Database_DeployDatabaseMode_Returns {
   const config: Cli_Commands_Database_DeployDatabaseMode_Config = databaseConfigSchema.parse(loadConfig(configPath));
@@ -638,7 +638,7 @@ async function deployDatabaseMode(configPath: Cli_Commands_Database_DeployDataba
  *
  * @returns {Cli_Commands_Database_DisableDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function disableDatabase(configPath: Cli_Commands_Database_DisableDatabase_ConfigPath): Cli_Commands_Database_DisableDatabase_Returns {
   if (isInteractiveTerminal() === false) {
@@ -786,7 +786,7 @@ async function disableDatabase(configPath: Cli_Commands_Database_DisableDatabase
  *
  * @returns {Cli_Commands_Database_EnableDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function enableDatabase(configPath: Cli_Commands_Database_EnableDatabase_ConfigPath): Cli_Commands_Database_EnableDatabase_Returns {
   if (isInteractiveTerminal() === false) {
@@ -1080,7 +1080,7 @@ async function enableDatabase(configPath: Cli_Commands_Database_EnableDatabase_C
  *
  * @returns {Cli_Commands_Database_ExportDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function exportDatabase(configPath: Cli_Commands_Database_ExportDatabase_ConfigPath, file?: Cli_Commands_Database_ExportDatabase_File): Cli_Commands_Database_ExportDatabase_Returns {
   const raw: Cli_Commands_Database_ExportDatabase_Raw = loadConfig(configPath);
@@ -1141,7 +1141,7 @@ async function exportDatabase(configPath: Cli_Commands_Database_ExportDatabase_C
  *
  * @returns {Cli_Commands_Database_GenerateDatabaseMode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function generateDatabaseMode(configPath: Cli_Commands_Database_GenerateDatabaseMode_ConfigPath): Cli_Commands_Database_GenerateDatabaseMode_Returns {
   const settings: Cli_Commands_Database_GenerateDatabaseMode_Settings = readSettings(configPath);
@@ -1170,7 +1170,7 @@ async function generateDatabaseMode(configPath: Cli_Commands_Database_GenerateDa
  *
  * @returns {Cli_Commands_Database_GetDeployUnknownMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getDeployUnknownMessage(configPath: Cli_Commands_Database_GetDeployUnknownMessage_ConfigPath): Cli_Commands_Database_GetDeployUnknownMessage_Returns {
   return `Couldn't confirm the deploy. Run "${getCommandHint(configPath, 'deploy')}" again; the new keys are already saved.`;
@@ -1186,7 +1186,7 @@ function getDeployUnknownMessage(configPath: Cli_Commands_Database_GetDeployUnkn
  *
  * @returns {Cli_Commands_Database_GetMissingDatabasesMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getMissingDatabasesMessage(configPath: Cli_Commands_Database_GetMissingDatabasesMessage_ConfigPath): Cli_Commands_Database_GetMissingDatabasesMessage_Returns {
   return `Database mode needs its two databases. Run "${getCommandHint(configPath, 'database enable')}" or "${getCommandHint(configPath, 'deploy')}".`;
@@ -1203,7 +1203,7 @@ function getMissingDatabasesMessage(configPath: Cli_Commands_Database_GetMissing
  *
  * @returns {Cli_Commands_Database_CountTokenRows_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function countTokenRows(remote: Cli_Commands_Database_CountTokenRows_Remote, authId: Cli_Commands_Database_CountTokenRows_AuthId): Cli_Commands_Database_CountTokenRows_Returns {
   const results: Cli_Commands_Database_CountTokenRows_Results = await runStatements(remote, authId, [{
@@ -1229,7 +1229,7 @@ async function countTokenRows(remote: Cli_Commands_Database_CountTokenRows_Remot
  *
  * @returns {Cli_Commands_Database_FindDatabases_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function findDatabases(remote: Cli_Commands_Database_FindDatabases_Remote, workerName: Cli_Commands_Database_FindDatabases_WorkerName, adoptEmpty: Cli_Commands_Database_FindDatabases_AdoptEmpty = false): Cli_Commands_Database_FindDatabases_Returns {
   const names: Cli_Commands_Database_FindDatabases_Names = getDatabaseNames(workerName);
@@ -1288,7 +1288,7 @@ async function findDatabases(remote: Cli_Commands_Database_FindDatabases_Remote,
  *
  * @returns {Cli_Commands_Database_Migrate_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function migrate(
   accountId: Cli_Commands_Database_Migrate_AccountId,
@@ -1317,7 +1317,7 @@ function migrate(
  *
  * @returns {Cli_Commands_Database_ParsePendingQrNames_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parsePendingQrNames(value: Cli_Commands_Database_ParsePendingQrNames_Value): Cli_Commands_Database_ParsePendingQrNames_Returns {
   if (value === undefined) {
@@ -1347,7 +1347,7 @@ function parsePendingQrNames(value: Cli_Commands_Database_ParsePendingQrNames_Va
  *
  * @returns {Cli_Commands_Database_PrepareDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function prepareDatabase(remote: Cli_Commands_Database_PrepareDatabase_Remote, role: Cli_Commands_Database_PrepareDatabase_Role, workerName: Cli_Commands_Database_PrepareDatabase_WorkerName, existing: Cli_Commands_Database_PrepareDatabase_Existing): Cli_Commands_Database_PrepareDatabase_Returns {
   const name: Cli_Commands_Database_PrepareDatabase_Name = getDatabaseNames(workerName)[role];
@@ -1396,7 +1396,7 @@ async function prepareDatabase(remote: Cli_Commands_Database_PrepareDatabase_Rem
  *
  * @returns {Cli_Commands_Database_OpenDatabaseMode_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function openDatabaseMode(configPath: Cli_Commands_Database_OpenDatabaseMode_ConfigPath, interactive: Cli_Commands_Database_OpenDatabaseMode_Interactive, needsHost: Cli_Commands_Database_OpenDatabaseMode_NeedsHost = true): Cli_Commands_Database_OpenDatabaseMode_Returns {
   const raw: Cli_Commands_Database_OpenDatabaseMode_Raw = loadConfig(configPath);
@@ -1431,7 +1431,7 @@ async function openDatabaseMode(configPath: Cli_Commands_Database_OpenDatabaseMo
  *
  * @returns {Cli_Commands_Database_ReadSettings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readSettings(configPath: Cli_Commands_Database_ReadSettings_ConfigPath): Cli_Commands_Database_ReadSettings_Returns {
   const raw: Cli_Commands_Database_ReadSettings_Raw = loadConfig(configPath);
@@ -1455,7 +1455,7 @@ function readSettings(configPath: Cli_Commands_Database_ReadSettings_ConfigPath)
  *
  * @returns {Cli_Commands_Database_ReissuePendingQrCodes_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function reissuePendingQrCodes(configPath: Cli_Commands_Database_ReissuePendingQrCodes_ConfigPath, remote: Cli_Commands_Database_ReissuePendingQrCodes_Remote, auth: Cli_Commands_Database_ReissuePendingQrCodes_Auth, operationId: Cli_Commands_Database_ReissuePendingQrCodes_OperationId, pepper: Cli_Commands_Database_ReissuePendingQrCodes_Pepper, publicHost: Cli_Commands_Database_ReissuePendingQrCodes_PublicHost): Cli_Commands_Database_ReissuePendingQrCodes_Returns {
   const meta: Cli_Commands_Database_ReissuePendingQrCodes_Meta = auth['state']['meta'];
@@ -1527,7 +1527,7 @@ async function reissuePendingQrCodes(configPath: Cli_Commands_Database_ReissuePe
  *
  * @returns {Cli_Commands_Database_GetPepperMismatchMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getPepperMismatchMessage(configPath: Cli_Commands_Database_GetPepperMismatchMessage_ConfigPath): Cli_Commands_Database_GetPepperMismatchMessage_Returns {
   return `This Worker already has a token pepper, and it isn't the one in "${getEnvFilePath(dirname(resolve(configPath)))}". Copy BSL_TOKEN_PEPPER from the computer that set up Database mode, or run "${getCommandHint(configPath, 'database rotate-pepper')}" (every access token gets a new key).`;
@@ -1544,7 +1544,7 @@ function getPepperMismatchMessage(configPath: Cli_Commands_Database_GetPepperMis
  *
  * @returns {Cli_Commands_Database_RequirePepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function requirePepper(pepperCheck: Cli_Commands_Database_RequirePepper_PepperCheck, configPath: Cli_Commands_Database_RequirePepper_ConfigPath): Cli_Commands_Database_RequirePepper_Returns {
   const pepper: Cli_Commands_Database_RequirePepper_Pepper = readEnvValue(pepperEnvKey, dirname(resolve(configPath)));
@@ -1574,7 +1574,7 @@ function requirePepper(pepperCheck: Cli_Commands_Database_RequirePepper_PepperCh
  *
  * @returns {Cli_Commands_Database_ResolvePepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function resolvePepper(remote: Cli_Commands_Database_ResolvePepper_Remote, authId: Cli_Commands_Database_ResolvePepper_AuthId, operationId: Cli_Commands_Database_ResolvePepper_OperationId, configPath: Cli_Commands_Database_ResolvePepper_ConfigPath): Cli_Commands_Database_ResolvePepper_Returns {
   const configDir: Cli_Commands_Database_ResolvePepper_ConfigDir = dirname(resolve(configPath));
@@ -1618,7 +1618,7 @@ async function resolvePepper(remote: Cli_Commands_Database_ResolvePepper_Remote,
  *
  * @returns {Cli_Commands_Database_SetContentPause_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function setContentPause(remote: Cli_Commands_Database_SetContentPause_Remote, contentId: Cli_Commands_Database_SetContentPause_ContentId, reason: Cli_Commands_Database_SetContentPause_Reason): Cli_Commands_Database_SetContentPause_Returns {
   await runStatements(remote, contentId, [(reason === undefined) ? {
@@ -1644,7 +1644,7 @@ async function setContentPause(remote: Cli_Commands_Database_SetContentPause_Rem
  *
  * @returns {Cli_Commands_Database_UploadPepper_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function uploadPepper(remote: Cli_Commands_Database_UploadPepper_Remote, workerName: Cli_Commands_Database_UploadPepper_WorkerName, pepper: Cli_Commands_Database_UploadPepper_Pepper): Cli_Commands_Database_UploadPepper_Returns {
   const outcome: Cli_Commands_Database_UploadPepper_Outcome = await CloudflareClient.putWorkerSecret(remote['token'], remote['accountId'], workerName, pepperEnvKey, pepper);

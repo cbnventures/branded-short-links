@@ -9,7 +9,7 @@ package io.cbnventures.brandedshortlinks.data
  * sends a request. None of its functions suspend, so calls from the main
  * thread run one after another.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public class DemoEditingService(
     /**
@@ -18,7 +18,7 @@ public class DemoEditingService(
      * Gives "today" for sample clicks and the demo token's last use.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val currentTimeMillis: () -> Long = { System.currentTimeMillis() },
 ) : DeploymentEditing {
@@ -26,7 +26,7 @@ public class DemoEditingService(
      * Demo Editing Service - Stored Links.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val storedLinks: MutableList<DeploymentLink> = DemoDeployment.response.links.toMutableList()
 
@@ -34,7 +34,7 @@ public class DemoEditingService(
      * Demo Editing Service - Stored Trackers.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val storedTrackers: MutableList<DeploymentTracker> = sampleTrackers().toMutableList()
 
@@ -42,7 +42,7 @@ public class DemoEditingService(
      * Demo Editing Service - Stored Tokens.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private val storedTokens: MutableList<DeploymentAccessToken> = sampleTokens(DatabaseModeFormat.utcDayString(currentTimeMillis())).toMutableList()
 
@@ -50,7 +50,7 @@ public class DemoEditingService(
      * Demo Editing Service - Stored Settings.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var storedSettings: WorkerSettings = WorkerSettings(fallbackUrl = DemoDeployment.BASE_URL, rootPage = true)
 
@@ -60,7 +60,7 @@ public class DemoEditingService(
      * Numbers new IDs and ETags.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private var nextNumber: Int = 100
 
@@ -69,7 +69,7 @@ public class DemoEditingService(
      *
      * @return List<DeploymentLink>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun links(): List<DeploymentLink> {
         return this.storedLinks.toList()
@@ -82,7 +82,7 @@ public class DemoEditingService(
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createLink(draft: LinkDraft): DeploymentLink {
         this.checkShortcode(draft, null)
@@ -104,7 +104,7 @@ public class DemoEditingService(
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateLink(id: String, etag: String, draft: LinkDraft): DeploymentLink {
         val linkIndex = this.linkIndex(id, etag)
@@ -125,7 +125,7 @@ public class DemoEditingService(
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun deleteLink(id: String, etag: String) {
         val linkIndex = this.linkIndex(id, etag)
@@ -141,7 +141,7 @@ public class DemoEditingService(
      *
      * @return LinkClicks
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun clicks(linkId: String, range: ClickRange): LinkClicks {
         val link = this.storedLinks.firstOrNull { storedLink -> storedLink.databaseId == linkId }
@@ -160,7 +160,7 @@ public class DemoEditingService(
      *
      * @return List<DeploymentTracker>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun trackers(): List<DeploymentTracker> {
         return this.storedTrackers.toList()
@@ -173,7 +173,7 @@ public class DemoEditingService(
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createTracker(draft: TrackerDraft): DeploymentTracker {
         this.checkTrackerName(draft, null)
@@ -195,7 +195,7 @@ public class DemoEditingService(
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateTracker(id: String, etag: String, draft: TrackerDraft): DeploymentTracker {
         val trackerIndex = this.trackerIndex(id, etag)
@@ -215,7 +215,7 @@ public class DemoEditingService(
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun deleteTracker(id: String, etag: String) {
         val trackerIndex = this.trackerIndex(id, etag)
@@ -228,7 +228,7 @@ public class DemoEditingService(
      *
      * @return List<DeploymentAccessToken>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun accessTokens(): List<DeploymentAccessToken> {
         return this.storedTokens.toList()
@@ -243,7 +243,7 @@ public class DemoEditingService(
      *
      * @return CreatedAccessToken
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun createAccessToken(draft: AccessTokenDraft): CreatedAccessToken {
         val tokenName = draft.normalizedName
@@ -273,7 +273,7 @@ public class DemoEditingService(
      *
      * @param id - ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun revokeAccessToken(id: String) {
         val tokenIndex = this.storedTokens.indexOfFirst { storedToken -> storedToken.id == id }
@@ -297,7 +297,7 @@ public class DemoEditingService(
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun settings(): WorkerSettings {
         return this.storedSettings
@@ -310,7 +310,7 @@ public class DemoEditingService(
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override suspend fun updateSettings(change: WorkerSettingsChange): WorkerSettings {
         this.storedSettings = change.appliedTo(this.storedSettings)
@@ -323,7 +323,7 @@ public class DemoEditingService(
      *
      * Holds the demo access and the sample data builders.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public companion object {
         /**
@@ -331,7 +331,7 @@ public class DemoEditingService(
          *
          * The token the demo signs in with.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public const val TOKEN_NAME: String = "demo-admin"
 
@@ -340,7 +340,7 @@ public class DemoEditingService(
          *
          * Shown for every token made in the demo; no Worker accepts it.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public const val SAMPLE_KEY: String = "bsl_Sample0nlyNotARealKey_DemoWorkerOnThisDevice0000"
 
@@ -349,7 +349,7 @@ public class DemoEditingService(
          *
          * The demo is always an Admin on a Database-mode Worker.
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public val access: DeploymentAccess = DeploymentAccess(
             mode = DeploymentMode.Database,
@@ -361,7 +361,7 @@ public class DemoEditingService(
          * Demo Editing Service - Day Millis.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private const val DAY_MILLIS: Long = 86_400_000L
 
@@ -371,7 +371,7 @@ public class DemoEditingService(
          * Base clicks per weekday, so sample bars look like real traffic.
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private val weeklyRhythm: List<Int> = listOf(3, 9, 12, 11, 10, 7, 4)
 
@@ -388,7 +388,7 @@ public class DemoEditingService(
          *
          * @return LinkClicks
          *
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         public fun sampleClicks(linkId: String, days: Int, hasClicks: Boolean, todayMillis: Long): LinkClicks {
             val seed = linkId.sumOf { character -> character.code }
@@ -417,7 +417,7 @@ public class DemoEditingService(
          * @return Int
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun sampleCount(seed: Int, dayNumber: Long): Int {
             val weekday = Math.floorMod(dayNumber, 7L).toInt()
@@ -434,7 +434,7 @@ public class DemoEditingService(
          * @return List<DeploymentTracker>
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun sampleTrackers(): List<DeploymentTracker> {
             return listOf(
@@ -468,7 +468,7 @@ public class DemoEditingService(
          * @return List<DeploymentAccessToken>
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun sampleTokens(today: String): List<DeploymentAccessToken> {
             return listOf(
@@ -489,7 +489,7 @@ public class DemoEditingService(
          * @return DeploymentLink
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun makeLink(draft: LinkDraft, id: String, etag: String, clicks7d: Int): DeploymentLink {
             return DeploymentLink(
@@ -516,7 +516,7 @@ public class DemoEditingService(
          * @return DeploymentTracker
          *
          * @private
-         * @since UNRELEASED
+         * @since 2.3.0
          */
         private fun makeTracker(draft: TrackerDraft, id: String, etag: String): DeploymentTracker {
             val plainValues = mutableMapOf<String, String>()
@@ -565,7 +565,7 @@ public class DemoEditingService(
      * @return Int
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun takeNumber(): Int {
         this.nextNumber += 1
@@ -582,7 +582,7 @@ public class DemoEditingService(
      * @return Int
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun linkIndex(id: String, etag: String): Int {
         val linkIndex = this.storedLinks.indexOfFirst { storedLink -> storedLink.databaseId == id }
@@ -607,7 +607,7 @@ public class DemoEditingService(
      * @return Int
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun trackerIndex(id: String, etag: String): Int {
         val trackerIndex = this.storedTrackers.indexOfFirst { storedTracker -> storedTracker.id == id }
@@ -630,7 +630,7 @@ public class DemoEditingService(
      * @param excludingId - Excluding ID.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun checkShortcode(draft: LinkDraft, excludingId: String?) {
         val shortcode = draft.normalizedShortcode.lowercase()
@@ -655,7 +655,7 @@ public class DemoEditingService(
      * @param excludingId - Excluding ID.
      *
      * @private
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     private fun checkTrackerName(draft: TrackerDraft, excludingId: String?) {
         val trackerName = draft.name.trim()

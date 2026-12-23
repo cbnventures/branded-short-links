@@ -7,7 +7,7 @@ import Foundation;
 /// and settings kept in memory on the device. Nothing is sent over the
 /// network, and everything resets when the demo ends.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal actor DemoEditingService: DeploymentEditing {
     ///
@@ -15,7 +15,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// Name of the demo's own access token, marked "This device".
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let tokenName: String = "demo-admin";
 
@@ -25,7 +25,7 @@ internal actor DemoEditingService: DeploymentEditing {
     /// The demo acts as a Database-mode Worker signed in as an Admin, so every
     /// editing screen can be tried.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static let access: DeploymentAccess = DeploymentAccess(
         mode: .database,
@@ -38,7 +38,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// Clearly fake access key shown when a demo token is created.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static let sampleKey: String = "bsl_Sample0nlyNotARealKey_DemoWorkerOnThisDevice0000";
 
@@ -47,7 +47,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// The demo's links, in the order they were added.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var storedLinks: [DeploymentLink];
 
@@ -56,7 +56,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// The demo's trackers, in firing order.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var storedTrackers: [DeploymentTracker];
 
@@ -65,7 +65,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// The demo's access tokens.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var storedTokens: [DeploymentAccessToken];
 
@@ -74,7 +74,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// The demo's fallback URL and root page.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var storedSettings: WorkerSettings;
 
@@ -83,7 +83,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// Counter for new IDs and ETags.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var nextNumber: Int = 100;
 
@@ -92,7 +92,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// Starts from the sample data.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal init() {
         self.storedLinks = DemoDeploymentService.sampleLinks;
@@ -108,7 +108,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The links.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func links() async throws -> [DeploymentLink] {
         return self.storedLinks;
@@ -125,7 +125,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A shortcode taken or reserved shortcode error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createLink(_ draft: LinkDraft) async throws -> DeploymentLink {
         try self.checkShortcode(draft, excludingID: nil);
@@ -151,7 +151,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A conflict, removed, or shortcode error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateLink(id: String, etag: String, draft: LinkDraft) async throws -> DeploymentLink {
         let linkIndex = try self.linkIndex(id: id, etag: etag);
@@ -180,7 +180,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A conflict or removed error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func deleteLink(id: String, etag: String) async throws {
         let linkIndex = try self.linkIndex(id: id, etag: etag);
@@ -201,7 +201,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A removed error when the link is gone.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func clicks(linkID: String, range: ClickRange) async throws -> LinkClicks {
         guard let link = self.storedLinks.first(where: { storedLink in storedLink.id == linkID }) else {
@@ -220,7 +220,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The trackers.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func trackers() async throws -> [DeploymentTracker] {
         return self.storedTrackers;
@@ -237,7 +237,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A name taken error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createTracker(_ draft: TrackerDraft) async throws -> DeploymentTracker {
         try self.checkTrackerName(draft, excludingID: nil);
@@ -262,7 +262,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A conflict, removed, or name taken error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateTracker(id: String, etag: String, draft: TrackerDraft) async throws -> DeploymentTracker {
         let trackerIndex = try self.trackerIndex(id: id, etag: etag);
@@ -286,7 +286,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A conflict or removed error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func deleteTracker(id: String, etag: String) async throws {
         let trackerIndex = try self.trackerIndex(id: id, etag: etag);
@@ -301,7 +301,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The access tokens.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func accessTokens() async throws -> [DeploymentAccessToken] {
         return self.storedTokens;
@@ -318,7 +318,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A name taken error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func createAccessToken(_ draft: AccessTokenDraft) async throws -> CreatedAccessToken {
         let tokenName = draft.normalizedName;
@@ -343,7 +343,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A last admin error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func revokeAccessToken(id: String) async throws {
         guard let tokenIndex = self.storedTokens.firstIndex(where: { storedToken in storedToken.id == id }) else {
@@ -366,7 +366,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The settings.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func settings() async throws -> WorkerSettings {
         return self.storedSettings;
@@ -381,7 +381,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The settings after the change.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal func updateSettings(_ change: WorkerSettingsChange) async throws -> WorkerSettings {
         self.storedSettings = change.applied(to: self.storedSettings);
@@ -402,7 +402,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal static func sampleClicks(linkID: String, days: Int, hasClicks: Bool, today: Date) -> LinkClicks {
         var calendar = Calendar(identifier: .gregorian);
@@ -439,7 +439,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The day's clicks.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func sampleCount(seed: Int, dayNumber: Int) -> Int {
         let weeklyRhythm = [3, 9, 12, 11, 10, 7, 4];
@@ -459,7 +459,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The day.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func utcDayString(_ date: Date) -> String {
         return date.formatted(Date.ISO8601FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? TimeZone.current).year().month().day());
@@ -470,7 +470,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// Two sample trackers with made-up values.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var sampleTrackers: [DeploymentTracker] {
         return [
@@ -501,7 +501,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// The demo's own Admin token and two made-up teammates.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static var sampleTokens: [DeploymentAccessToken] {
         return [
@@ -524,7 +524,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The link.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func makeLink(_ draft: LinkDraft, id: String, etag: String, clicksSevenDays: Int) -> DeploymentLink {
         return DeploymentLink(
@@ -551,7 +551,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The tracker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private static func makeTracker(_ draft: TrackerDraft, id: String, etag: String, original: DeploymentTracker?) -> DeploymentTracker {
         var plainValues: [String: String] = [:];
@@ -596,7 +596,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Returns: The number.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func takeNumber() -> Int {
         self.nextNumber += 1;
@@ -616,7 +616,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A removed or conflict error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func linkIndex(id: String, etag: String) throws -> Int {
         guard let linkIndex = self.storedLinks.firstIndex(where: { storedLink in storedLink.id == id }) else {
@@ -642,7 +642,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A removed or conflict error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func trackerIndex(id: String, etag: String) throws -> Int {
         guard let trackerIndex = self.storedTrackers.firstIndex(where: { storedTracker in storedTracker.id == id }) else {
@@ -667,7 +667,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A reserved shortcode or shortcode taken error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func checkShortcode(_ draft: LinkDraft, excludingID: String?) throws {
         let shortcode = draft.normalizedShortcode.lowercased();
@@ -695,7 +695,7 @@ internal actor DemoEditingService: DeploymentEditing {
     ///
     /// - Throws: A name taken error.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private func checkTrackerName(_ draft: TrackerDraft, excludingID: String?) throws {
         let trackerName = draft.name.trimmingCharacters(in: .whitespacesAndNewlines);

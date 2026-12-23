@@ -127,7 +127,7 @@ import type {
  * Whether this command already made a new access token for this computer. One command
  * makes at most one, across every request it sends, the read after a conflict included.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const recoveryBudget: Cli_Commands_DatabaseContent_RecoveryBudget = {
   used: false,
@@ -144,7 +144,7 @@ const recoveryBudget: Cli_Commands_DatabaseContent_RecoveryBudget = {
  *
  * @returns {Cli_Commands_DatabaseContent_AddDatabaseLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function addDatabaseLink(configPath: Cli_Commands_DatabaseContent_AddDatabaseLink_ConfigPath, link: Cli_Commands_DatabaseContent_AddDatabaseLink_Link): Cli_Commands_DatabaseContent_AddDatabaseLink_Returns {
   const result: Cli_Commands_DatabaseContent_AddDatabaseLink_Result = await callWorker(configPath, {
@@ -173,7 +173,7 @@ async function addDatabaseLink(configPath: Cli_Commands_DatabaseContent_AddDatab
  *
  * @returns {Cli_Commands_DatabaseContent_AddDatabaseTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function addDatabaseTracker(configPath: Cli_Commands_DatabaseContent_AddDatabaseTracker_ConfigPath, tracker: Cli_Commands_DatabaseContent_AddDatabaseTracker_Tracker): Cli_Commands_DatabaseContent_AddDatabaseTracker_Returns {
   const result: Cli_Commands_DatabaseContent_AddDatabaseTracker_Result = await callWorker(configPath, {
@@ -201,7 +201,7 @@ async function addDatabaseTracker(configPath: Cli_Commands_DatabaseContent_AddDa
  *
  * @returns {Cli_Commands_DatabaseContent_CallWorker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function callWorker(configPath: Cli_Commands_DatabaseContent_CallWorker_ConfigPath, request: Cli_Commands_DatabaseContent_CallWorker_Request): Cli_Commands_DatabaseContent_CallWorker_Returns {
   const raw: Cli_Commands_DatabaseContent_CallWorker_Raw = loadConfig(configPath);
@@ -247,7 +247,7 @@ async function callWorker(configPath: Cli_Commands_DatabaseContent_CallWorker_Co
  *
  * @returns {Cli_Commands_DatabaseContent_DescribeWorkerError_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function describeWorkerError(status: Cli_Commands_DatabaseContent_DescribeWorkerError_Status, body: Cli_Commands_DatabaseContent_DescribeWorkerError_Body, configPath?: Cli_Commands_DatabaseContent_DescribeWorkerError_ConfigPath): Cli_Commands_DatabaseContent_DescribeWorkerError_Returns {
   const code: Cli_Commands_DatabaseContent_DescribeWorkerError_Code = readField(body, 'error');
@@ -301,7 +301,7 @@ function describeWorkerError(status: Cli_Commands_DatabaseContent_DescribeWorker
  *
  * @returns {Cli_Commands_DatabaseContent_EditDatabaseLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function editDatabaseLink(configPath: Cli_Commands_DatabaseContent_EditDatabaseLink_ConfigPath, link: Cli_Commands_DatabaseContent_EditDatabaseLink_Link, updates: Cli_Commands_DatabaseContent_EditDatabaseLink_Updates): Cli_Commands_DatabaseContent_EditDatabaseLink_Returns {
   const result: Cli_Commands_DatabaseContent_EditDatabaseLink_Result = await callWorker(configPath, {
@@ -339,7 +339,7 @@ async function editDatabaseLink(configPath: Cli_Commands_DatabaseContent_EditDat
  *
  * @returns {Cli_Commands_DatabaseContent_EditDatabaseTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function editDatabaseTracker(configPath: Cli_Commands_DatabaseContent_EditDatabaseTracker_ConfigPath, tracker: Cli_Commands_DatabaseContent_EditDatabaseTracker_Tracker, updates: Cli_Commands_DatabaseContent_EditDatabaseTracker_Updates): Cli_Commands_DatabaseContent_EditDatabaseTracker_Returns {
   const body: Cli_Commands_DatabaseContent_EditDatabaseTracker_Body = Object.fromEntries(Object.entries(updates).filter((entry) => typeof entry[1] !== 'string' || isKeptValue(entry[1]) === false));
@@ -373,7 +373,7 @@ async function editDatabaseTracker(configPath: Cli_Commands_DatabaseContent_Edit
  *
  * @returns {Cli_Commands_DatabaseContent_FormatKeptValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatKeptValue(hint: Cli_Commands_DatabaseContent_FormatKeptValue_Hint): Cli_Commands_DatabaseContent_FormatKeptValue_Returns {
   return (hint === undefined) ? '(unchanged)' : `(unchanged ${hint})`;
@@ -389,7 +389,7 @@ function formatKeptValue(hint: Cli_Commands_DatabaseContent_FormatKeptValue_Hint
  *
  * @returns {Cli_Commands_DatabaseContent_GetDatabaseSettings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function getDatabaseSettings(configPath: Cli_Commands_DatabaseContent_GetDatabaseSettings_ConfigPath): Cli_Commands_DatabaseContent_GetDatabaseSettings_Returns {
   const result: Cli_Commands_DatabaseContent_GetDatabaseSettings_Result = await callWorker(configPath, {
@@ -419,7 +419,7 @@ async function getDatabaseSettings(configPath: Cli_Commands_DatabaseContent_GetD
  *
  * @returns {Cli_Commands_DatabaseContent_IsKeptValue_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isKeptValue(value: Cli_Commands_DatabaseContent_IsKeptValue_Value): Cli_Commands_DatabaseContent_IsKeptValue_Returns {
   return value.startsWith('(unchanged') === true && value.endsWith(')') === true;
@@ -435,7 +435,7 @@ function isKeptValue(value: Cli_Commands_DatabaseContent_IsKeptValue_Value): Cli
  *
  * @returns {Cli_Commands_DatabaseContent_ListDatabaseLinks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function listDatabaseLinks(configPath: Cli_Commands_DatabaseContent_ListDatabaseLinks_ConfigPath): Cli_Commands_DatabaseContent_ListDatabaseLinks_Returns {
   const result: Cli_Commands_DatabaseContent_ListDatabaseLinks_Result = await callWorker(configPath, {
@@ -461,7 +461,7 @@ async function listDatabaseLinks(configPath: Cli_Commands_DatabaseContent_ListDa
  *
  * @returns {Cli_Commands_DatabaseContent_ListDatabaseTrackers_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function listDatabaseTrackers(configPath: Cli_Commands_DatabaseContent_ListDatabaseTrackers_ConfigPath): Cli_Commands_DatabaseContent_ListDatabaseTrackers_Returns {
   const result: Cli_Commands_DatabaseContent_ListDatabaseTrackers_Result = await callWorker(configPath, {
@@ -488,7 +488,7 @@ async function listDatabaseTrackers(configPath: Cli_Commands_DatabaseContent_Lis
  *
  * @returns {Cli_Commands_DatabaseContent_ReadField_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function readField(body: Cli_Commands_DatabaseContent_ReadField_Body, name: Cli_Commands_DatabaseContent_ReadField_Name): Cli_Commands_DatabaseContent_ReadField_Returns {
   const value: Cli_Commands_DatabaseContent_ReadField_Value = (typeof body === 'object' && body !== null) ? Reflect.get(body, name) : undefined;
@@ -507,7 +507,7 @@ function readField(body: Cli_Commands_DatabaseContent_ReadField_Body, name: Cli_
  *
  * @returns {Cli_Commands_DatabaseContent_RecoverCliToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function recoverCliToken(configPath: Cli_Commands_DatabaseContent_RecoverCliToken_ConfigPath, problem: Cli_Commands_DatabaseContent_RecoverCliToken_Problem): Cli_Commands_DatabaseContent_RecoverCliToken_Returns {
   if (isInteractiveTerminal() === false) {
@@ -541,7 +541,7 @@ async function recoverCliToken(configPath: Cli_Commands_DatabaseContent_RecoverC
  *
  * @returns {Cli_Commands_DatabaseContent_RemoveDatabaseLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function removeDatabaseLink(configPath: Cli_Commands_DatabaseContent_RemoveDatabaseLink_ConfigPath, link: Cli_Commands_DatabaseContent_RemoveDatabaseLink_Link): Cli_Commands_DatabaseContent_RemoveDatabaseLink_Returns {
   const result: Cli_Commands_DatabaseContent_RemoveDatabaseLink_Result = await callWorker(configPath, {
@@ -574,7 +574,7 @@ async function removeDatabaseLink(configPath: Cli_Commands_DatabaseContent_Remov
  *
  * @returns {Cli_Commands_DatabaseContent_RemoveDatabaseTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function removeDatabaseTracker(configPath: Cli_Commands_DatabaseContent_RemoveDatabaseTracker_ConfigPath, tracker: Cli_Commands_DatabaseContent_RemoveDatabaseTracker_Tracker): Cli_Commands_DatabaseContent_RemoveDatabaseTracker_Returns {
   const result: Cli_Commands_DatabaseContent_RemoveDatabaseTracker_Result = await callWorker(configPath, {
@@ -609,7 +609,7 @@ async function removeDatabaseTracker(configPath: Cli_Commands_DatabaseContent_Re
  *
  * @returns {Cli_Commands_DatabaseContent_RequireSuccess_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function requireSuccess(result: Cli_Commands_DatabaseContent_RequireSuccess_Result, missing: Cli_Commands_DatabaseContent_RequireSuccess_Missing, taken: Cli_Commands_DatabaseContent_RequireSuccess_Taken, configPath: Cli_Commands_DatabaseContent_RequireSuccess_ConfigPath): Cli_Commands_DatabaseContent_RequireSuccess_Returns {
   if (result['status'] === 404) {
@@ -640,7 +640,7 @@ function requireSuccess(result: Cli_Commands_DatabaseContent_RequireSuccess_Resu
  *
  * @returns {Cli_Commands_DatabaseContent_RequireWorkerReached_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function requireWorkerReached(result: Cli_Commands_DatabaseContent_RequireWorkerReached_Result): Cli_Commands_DatabaseContent_RequireWorkerReached_Returns {
   if (result['blocked'] === true) {
@@ -661,7 +661,7 @@ function requireWorkerReached(result: Cli_Commands_DatabaseContent_RequireWorker
  *
  * @returns {Cli_Commands_DatabaseContent_SetDatabaseSettings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function setDatabaseSettings(configPath: Cli_Commands_DatabaseContent_SetDatabaseSettings_ConfigPath, updates: Cli_Commands_DatabaseContent_SetDatabaseSettings_Updates): Cli_Commands_DatabaseContent_SetDatabaseSettings_Returns {
   const result: Cli_Commands_DatabaseContent_SetDatabaseSettings_Result = await callWorker(configPath, {
@@ -687,7 +687,7 @@ async function setDatabaseSettings(configPath: Cli_Commands_DatabaseContent_SetD
  *
  * @returns {Cli_Commands_DatabaseContent_ShowCurrentLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function showCurrentLink(link: Cli_Commands_DatabaseContent_ShowCurrentLink_Link): Cli_Commands_DatabaseContent_ShowCurrentLink_Returns {
   if (link === undefined) {
@@ -718,7 +718,7 @@ function showCurrentLink(link: Cli_Commands_DatabaseContent_ShowCurrentLink_Link
  *
  * @returns {Cli_Commands_DatabaseContent_ShowCurrentTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function showCurrentTracker(tracker: Cli_Commands_DatabaseContent_ShowCurrentTracker_Tracker): Cli_Commands_DatabaseContent_ShowCurrentTracker_Returns {
   if (tracker === undefined) {
@@ -748,7 +748,7 @@ function showCurrentTracker(tracker: Cli_Commands_DatabaseContent_ShowCurrentTra
  *
  * @returns {Cli_Commands_DatabaseContent_SpendRecovery_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function spendRecovery(configPath: Cli_Commands_DatabaseContent_SpendRecovery_ConfigPath, problem: Cli_Commands_DatabaseContent_SpendRecovery_Problem): Cli_Commands_DatabaseContent_SpendRecovery_Returns {
   const token: Cli_Commands_DatabaseContent_SpendRecovery_Token = await recoverCliToken(configPath, problem);
@@ -766,7 +766,7 @@ async function spendRecovery(configPath: Cli_Commands_DatabaseContent_SpendRecov
  *
  * @returns {Cli_Commands_DatabaseContent_StartWorkerCommand_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function startWorkerCommand(): Cli_Commands_DatabaseContent_StartWorkerCommand_Returns {
   Reflect.set(recoveryBudget, 'used', false);
@@ -784,7 +784,7 @@ function startWorkerCommand(): Cli_Commands_DatabaseContent_StartWorkerCommand_R
  *
  * @returns {Cli_Commands_DatabaseContent_ToDatabaseLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function toDatabaseLink(row: Cli_Commands_DatabaseContent_ToDatabaseLink_Row): Cli_Commands_DatabaseContent_ToDatabaseLink_Returns {
   return {
@@ -806,7 +806,7 @@ function toDatabaseLink(row: Cli_Commands_DatabaseContent_ToDatabaseLink_Row): C
  *
  * @returns {Cli_Commands_DatabaseContent_ToDatabaseTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function toDatabaseTracker(row: Cli_Commands_DatabaseContent_ToDatabaseTracker_Row): Cli_Commands_DatabaseContent_ToDatabaseTracker_Returns {
   const tracker: Cli_Commands_DatabaseContent_ToDatabaseTracker_Tracker = {};

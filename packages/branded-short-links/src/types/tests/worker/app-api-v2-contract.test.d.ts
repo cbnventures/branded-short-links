@@ -3,7 +3,7 @@ import type { Tests_Worker_LocalD1_CreateConfigHarness_Returns, Tests_Worker_Loc
 /**
  * Tests - Worker - App API V2 Contract.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_DatabaseKeys = Record<'admin' | 'editor' | 'spare' | 'terminal' | 'viewer', string>;
 
@@ -42,7 +42,7 @@ export type Tests_Worker_AppApiV2Contract_ConfigModeConfig = Record<string, unkn
 /**
  * Tests - Worker - App API V2 Contract - Basic Auth.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_BasicAuth_Name = string;
 
@@ -53,7 +53,7 @@ export type Tests_Worker_AppApiV2Contract_BasicAuth_Returns = string;
 /**
  * Tests - Worker - App API V2 Contract - Route Init.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_RouteInit_Route_Method = string;
 
@@ -90,7 +90,7 @@ export type Tests_Worker_AppApiV2Contract_RouteInit_Init = RequestInit;
 /**
  * Tests - Worker - App API V2 Contract - Seed Database Worker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_SeedDatabaseWorker_Returns = Promise<Tests_Worker_LocalD1_CreateDatabaseHarness_Returns>;
 
@@ -99,7 +99,7 @@ export type Tests_Worker_AppApiV2Contract_SeedDatabaseWorker_Harness = Tests_Wor
 /**
  * Tests - Worker - App API V2 Contract - V2 Binding Errors.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2BindingErrors_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -112,7 +112,7 @@ export type Tests_Worker_AppApiV2Contract_V2BindingErrors_Json = Record<string, 
 /**
  * Tests - Worker - App API V2 Contract - V2 Contract Matrix.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2ContractMatrix_Allowed = boolean;
 
@@ -173,7 +173,7 @@ export type Tests_Worker_AppApiV2Contract_V2ContractMatrix_PausedJson = Record<s
 /**
  * Tests - Worker - App API V2 Contract - V2 Contract Matrix - Keeps Reads And Token Writes Working While Content Writes Are Paused.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2ContractMatrix_KeepsReadsAndTokenWritesWorkingWhileContentWritesArePaused_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 
@@ -182,7 +182,7 @@ export type Tests_Worker_AppApiV2Contract_V2ContractMatrix_KeepsReadsAndTokenWri
 /**
  * Tests - Worker - App API V2 Contract - V2 Interleaved Writes.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2InterleavedWrites_Interleavings_Item_Label = string;
 
@@ -228,7 +228,7 @@ export type Tests_Worker_AppApiV2Contract_V2InterleavedWrites_Json = Record<stri
 /**
  * Tests - Worker - App API V2 Contract - V2 Never Returns Secrets - Config Mode Never Returns Access Keys Or Tracker Secrets.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2NeverReturnsSecrets_ConfigModeNeverReturnsAccessKeysOrTrackerSecrets_ConfigHarness = Tests_Worker_LocalD1_CreateConfigHarness_Returns & {};
 
@@ -241,7 +241,7 @@ export type Tests_Worker_AppApiV2Contract_V2NeverReturnsSecrets_ConfigModeNeverR
 /**
  * Tests - Worker - App API V2 Contract - V2 Never Returns Secrets - Database Mode Never Returns Keys Hashes The Pepper The Terminal Key Or Tracker Secrets.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_AppApiV2Contract_V2NeverReturnsSecrets_DatabaseModeNeverReturnsKeysHashesThePepperTheTerminalKeyOrTrackerSecrets_Harness = Tests_Worker_LocalD1_CreateDatabaseHarness_Returns & {};
 

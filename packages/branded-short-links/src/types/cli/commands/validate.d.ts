@@ -5,14 +5,14 @@ import type { Lib_Schema_Config, Lib_Schema_DatabaseConfig } from '../../lib/sch
 /**
  * CLI - Commands - Validate - Reserved App Path Regex.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Validate_ReservedAppPathRegex = RegExp;
 
 /**
  * CLI - Commands - Validate - Get Short Key Warnings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Commands_Validate_GetShortKeyWarnings_ConfigPath = string;
 

@@ -99,7 +99,7 @@ import type {
  * Shown when the CLI can't tell whether Time Travel ran. Both fences stay up, so app
  * edits stay refused until a re-run finishes or cancels the restore.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const uncertainMessage: Cli_Commands_DatabaseRestore_UncertainMessage = 'Couldn\'t confirm the restore. Run the same command again to finish it.';
 
@@ -115,7 +115,7 @@ const uncertainMessage: Cli_Commands_DatabaseRestore_UncertainMessage = 'Couldn\
  *
  * @returns {Cli_Commands_DatabaseRestore_RestoreDatabase_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function restoreDatabase(configPath: Cli_Commands_DatabaseRestore_RestoreDatabase_ConfigPath, options: Cli_Commands_DatabaseRestore_RestoreDatabase_Options): Cli_Commands_DatabaseRestore_RestoreDatabase_Returns {
   if (isInteractiveTerminal() === false) {
@@ -186,7 +186,7 @@ async function restoreDatabase(configPath: Cli_Commands_DatabaseRestore_RestoreD
  *
  * @returns {Cli_Commands_DatabaseRestore_GetStillPendingMessage_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function getStillPendingMessage(configPath: Cli_Commands_DatabaseRestore_GetStillPendingMessage_ConfigPath): Cli_Commands_DatabaseRestore_GetStillPendingMessage_Returns {
   return `The restore is still pending, so changes can't be saved in the app. Run the same command again to finish it, or run "${getCommandHint(configPath, 'database restore --cancel')}" to keep links, trackers and settings as they are now.`;
@@ -203,7 +203,7 @@ function getStillPendingMessage(configPath: Cli_Commands_DatabaseRestore_GetStil
  *
  * @returns {Cli_Commands_DatabaseRestore_CancelRestore_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function cancelRestore(context: Cli_Commands_DatabaseRestore_CancelRestore_Context, pending: Cli_Commands_DatabaseRestore_CancelRestore_Pending): Cli_Commands_DatabaseRestore_CancelRestore_Returns {
   if (pending === undefined) {
@@ -255,7 +255,7 @@ async function cancelRestore(context: Cli_Commands_DatabaseRestore_CancelRestore
  *
  * @returns {Cli_Commands_DatabaseRestore_ClearFences_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function clearFences(context: Cli_Commands_DatabaseRestore_ClearFences_Context): Cli_Commands_DatabaseRestore_ClearFences_Returns {
   await renewLock(context['opened']['connection']['remote'], context['opened']['auth']['id'], context['operationId']);
@@ -286,7 +286,7 @@ async function clearFences(context: Cli_Commands_DatabaseRestore_ClearFences_Con
  *
  * @returns {Cli_Commands_DatabaseRestore_ConfirmLostRewinds_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function confirmLostRewinds(attempts: Cli_Commands_DatabaseRestore_ConfirmLostRewinds_Attempts, at: Cli_Commands_DatabaseRestore_ConfirmLostRewinds_At): Cli_Commands_DatabaseRestore_ConfirmLostRewinds_Returns {
   process.stdout.write('\n');
@@ -309,7 +309,7 @@ async function confirmLostRewinds(attempts: Cli_Commands_DatabaseRestore_Confirm
  *
  * @returns {Cli_Commands_DatabaseRestore_DescribeLostRewind_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function describeLostRewind(lost: Cli_Commands_DatabaseRestore_DescribeLostRewind_Lost, at: Cli_Commands_DatabaseRestore_DescribeLostRewind_At): Cli_Commands_DatabaseRestore_DescribeLostRewind_Returns {
   const sentAt: Cli_Commands_DatabaseRestore_DescribeLostRewind_SentAt = (Number.isFinite(lost['sentAt']) === true) ? formatLocalTime(new Date(lost['sentAt'] * 1000)) : 'an earlier time';
@@ -328,7 +328,7 @@ function describeLostRewind(lost: Cli_Commands_DatabaseRestore_DescribeLostRewin
  *
  * @returns {Cli_Commands_DatabaseRestore_FinishRestore_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function finishRestore(context: Cli_Commands_DatabaseRestore_FinishRestore_Context, at: Cli_Commands_DatabaseRestore_FinishRestore_At): Cli_Commands_DatabaseRestore_FinishRestore_Returns {
   await reApplyMigrations(context);
@@ -363,7 +363,7 @@ async function finishRestore(context: Cli_Commands_DatabaseRestore_FinishRestore
  *
  * @returns {Cli_Commands_DatabaseRestore_IsSettled_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function isSettled(attempts: Cli_Commands_DatabaseRestore_IsSettled_Attempts): Cli_Commands_DatabaseRestore_IsSettled_Returns {
   return (
@@ -387,7 +387,7 @@ function isSettled(attempts: Cli_Commands_DatabaseRestore_IsSettled_Attempts): C
  *
  * @returns {Cli_Commands_DatabaseRestore_MarkRewound_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function markRewound(context: Cli_Commands_DatabaseRestore_MarkRewound_Context, restoreId: Cli_Commands_DatabaseRestore_MarkRewound_RestoreId): Cli_Commands_DatabaseRestore_MarkRewound_Returns {
   try {
@@ -426,7 +426,7 @@ async function markRewound(context: Cli_Commands_DatabaseRestore_MarkRewound_Con
  *
  * @returns {Cli_Commands_DatabaseRestore_ParsePending_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parsePending(value: Cli_Commands_DatabaseRestore_ParsePending_Value): Cli_Commands_DatabaseRestore_ParsePending_Returns {
   if (value === undefined) {
@@ -460,7 +460,7 @@ function parsePending(value: Cli_Commands_DatabaseRestore_ParsePending_Value): C
  *
  * @returns {Cli_Commands_DatabaseRestore_ParseRestoreTime_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseRestoreTime(value: Cli_Commands_DatabaseRestore_ParseRestoreTime_Value): Cli_Commands_DatabaseRestore_ParseRestoreTime_Returns {
   const date: Cli_Commands_DatabaseRestore_ParseRestoreTime_Date = new Date(value);
@@ -483,7 +483,7 @@ function parseRestoreTime(value: Cli_Commands_DatabaseRestore_ParseRestoreTime_V
  *
  * @returns {Cli_Commands_DatabaseRestore_ReadLostRewinds_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function readLostRewinds(context: Cli_Commands_DatabaseRestore_ReadLostRewinds_Context): Cli_Commands_DatabaseRestore_ReadLostRewinds_Returns {
   const remote: Cli_Commands_DatabaseRestore_ReadLostRewinds_Remote = context['opened']['connection']['remote'];
@@ -526,7 +526,7 @@ async function readLostRewinds(context: Cli_Commands_DatabaseRestore_ReadLostRew
  *
  * @returns {Cli_Commands_DatabaseRestore_ReApplyMigrations_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function reApplyMigrations(context: Cli_Commands_DatabaseRestore_ReApplyMigrations_Context): Cli_Commands_DatabaseRestore_ReApplyMigrations_Returns {
   await renewLock(context['opened']['connection']['remote'], context['opened']['auth']['id'], context['operationId']);
@@ -559,7 +559,7 @@ async function reApplyMigrations(context: Cli_Commands_DatabaseRestore_ReApplyMi
  *
  * @returns {Cli_Commands_DatabaseRestore_ResumeRestore_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function resumeRestore(context: Cli_Commands_DatabaseRestore_ResumeRestore_Context, pending: Cli_Commands_DatabaseRestore_ResumeRestore_Pending): Cli_Commands_DatabaseRestore_ResumeRestore_Returns {
   const contentState: Cli_Commands_DatabaseRestore_ResumeRestore_ContentState = await readDatabaseState(context['opened']['connection']['remote'], context['opened']['content']['id']);
@@ -612,7 +612,7 @@ async function resumeRestore(context: Cli_Commands_DatabaseRestore_ResumeRestore
  *
  * @returns {Cli_Commands_DatabaseRestore_RewindAndFinish_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function rewindAndFinish(context: Cli_Commands_DatabaseRestore_RewindAndFinish_Context, restore: Cli_Commands_DatabaseRestore_RewindAndFinish_Restore): Cli_Commands_DatabaseRestore_RewindAndFinish_Returns {
   const remote: Cli_Commands_DatabaseRestore_RewindAndFinish_Remote = context['opened']['connection']['remote'];
@@ -706,7 +706,7 @@ async function rewindAndFinish(context: Cli_Commands_DatabaseRestore_RewindAndFi
  *
  * @returns {Cli_Commands_DatabaseRestore_WriteLostRewinds_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function writeLostRewinds(context: Cli_Commands_DatabaseRestore_WriteLostRewinds_Context, attempts: Cli_Commands_DatabaseRestore_WriteLostRewinds_Attempts): Cli_Commands_DatabaseRestore_WriteLostRewinds_Returns {
   await writeFencedMeta(context['opened']['connection']['remote'], context['opened']['auth']['id'], context['operationId'], 'restore_rewind_sent', (attempts.length === 0) ? undefined : JSON.stringify(attempts.map((attempt) => ({

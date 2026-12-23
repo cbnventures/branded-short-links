@@ -7,7 +7,7 @@ package io.cbnventures.brandedshortlinks.data
  * Worker. The Worker's v2 API and the on-device demo both provide it. Every
  * function throws an editing exception when it fails.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public interface DeploymentEditing {
     /**
@@ -17,7 +17,7 @@ public interface DeploymentEditing {
      *
      * @return List<DeploymentLink>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun links(): List<DeploymentLink>
 
@@ -30,7 +30,7 @@ public interface DeploymentEditing {
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun createLink(draft: LinkDraft): DeploymentLink
 
@@ -45,7 +45,7 @@ public interface DeploymentEditing {
      *
      * @return DeploymentLink
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun updateLink(id: String, etag: String, draft: LinkDraft): DeploymentLink
 
@@ -57,7 +57,7 @@ public interface DeploymentEditing {
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun deleteLink(id: String, etag: String)
 
@@ -71,7 +71,7 @@ public interface DeploymentEditing {
      *
      * @return LinkClicks
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun clicks(linkId: String, range: ClickRange): LinkClicks
 
@@ -82,7 +82,7 @@ public interface DeploymentEditing {
      *
      * @return List<DeploymentTracker>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun trackers(): List<DeploymentTracker>
 
@@ -95,7 +95,7 @@ public interface DeploymentEditing {
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun createTracker(draft: TrackerDraft): DeploymentTracker
 
@@ -111,7 +111,7 @@ public interface DeploymentEditing {
      *
      * @return DeploymentTracker
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun updateTracker(id: String, etag: String, draft: TrackerDraft): DeploymentTracker
 
@@ -123,7 +123,7 @@ public interface DeploymentEditing {
      * @param id - ID.
      * @param etag - ETag.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun deleteTracker(id: String, etag: String)
 
@@ -134,7 +134,7 @@ public interface DeploymentEditing {
      *
      * @return List<DeploymentAccessToken>
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun accessTokens(): List<DeploymentAccessToken>
 
@@ -147,7 +147,7 @@ public interface DeploymentEditing {
      *
      * @return CreatedAccessToken
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun createAccessToken(draft: AccessTokenDraft): CreatedAccessToken
 
@@ -158,7 +158,7 @@ public interface DeploymentEditing {
      *
      * @param id - ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun revokeAccessToken(id: String)
 
@@ -169,7 +169,7 @@ public interface DeploymentEditing {
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun settings(): WorkerSettings
 
@@ -182,7 +182,7 @@ public interface DeploymentEditing {
      *
      * @return WorkerSettings
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun updateSettings(change: WorkerSettingsChange): WorkerSettings
 }
@@ -193,7 +193,7 @@ public interface DeploymentEditing {
  * What one refresh of a Worker found: its links, its mode and the role of
  * the token in use, and, when editing is off, why.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class DeploymentWorkerLoad(
     /**
@@ -202,7 +202,7 @@ public data class DeploymentWorkerLoad(
      * The links to show. In Database mode they come from v2, with IDs,
      * ETags, and seven-day clicks.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val response: DeploymentLinksResponse,
 
@@ -212,7 +212,7 @@ public data class DeploymentWorkerLoad(
      * The mode and role from the v2 session, or null when the Worker doesn't
      * answer v2 (or only v1 verified Config mode).
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val access: DeploymentAccess?,
 
@@ -222,7 +222,7 @@ public data class DeploymentWorkerLoad(
      * Why a Database-mode Worker can't be edited from the app, such as an
      * older Worker, or null.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val editingNotice: EditingIssue? = null,
 
@@ -235,7 +235,7 @@ public data class DeploymentWorkerLoad(
      * blocks changes until the Worker answers again. Null when the access
      * above is a verified answer.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val unavailableReason: EditingIssue? = null,
 
@@ -247,7 +247,7 @@ public data class DeploymentWorkerLoad(
      * without IDs or versions, so changes are blocked until the links load
      * again. Null when the links loaded.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val linksUnavailableReason: EditingIssue? = null,
 ) {
@@ -257,7 +257,7 @@ public data class DeploymentWorkerLoad(
      * Reports whether the access above is the Worker's own answer (including
      * a verified Config mode or no v2 at all), rather than unknown.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isAccessVerified: Boolean
         get() = this.unavailableReason == null

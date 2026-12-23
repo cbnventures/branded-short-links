@@ -131,7 +131,7 @@ export type Cli_Menu_Interactive_AddTrackerFlow_ErrorMessage = string;
 /**
  * CLI - Menu - Interactive - Ask Prompts.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Interactive_AskPrompts_Questions = Parameters<typeof prompts>[0];
 
@@ -261,7 +261,7 @@ export type Cli_Menu_Interactive_EditTrackerFlow_ErrorMessage = string;
 /**
  * CLI - Menu - Interactive - Get Worker Config Choices.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs = string[];
 
@@ -438,7 +438,7 @@ export type Cli_Menu_Interactive_LinksMenu_FallbackErrorMessage = string;
 /**
  * CLI - Menu - Interactive - Manage Worker Folders.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath = string;
 
@@ -502,7 +502,7 @@ export type Cli_Menu_Interactive_PersistTracker_Returns = Promise<boolean>;
 /**
  * CLI - Menu - Interactive - Pick Or Create Worker Config.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs = string[];
 

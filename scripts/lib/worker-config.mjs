@@ -9,7 +9,7 @@ import { PATTERN_CLOUDFLARE_ACCOUNT_ID } from './regex.mjs';
  * The file each worker folder, the shared folder, the working directory, or
  * the project root holds when it configures a Worker.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 const CONFIG_FILE_NAME = 'config.json';
 
@@ -19,7 +19,7 @@ const CONFIG_FILE_NAME = 'config.json';
  * The same plain-words rule the CLI shows for a bad worker folder name, kept
  * equal to the CLI's text by a test.
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export const WORKER_FOLDER_NAME_RULE = 'Use 1 to 64 lowercase letters, digits, hyphens, or underscores, starting with a letter or digit. Windows reserved names such as "con" or "nul" aren\'t allowed.';
 
@@ -31,7 +31,7 @@ export const WORKER_FOLDER_NAME_RULE = 'Use 1 to 64 lowercase letters, digits, h
  *
  * @typedef {{ worker?: string, config?: string }} ConfigArgs
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 
 /**
@@ -42,7 +42,7 @@ export const WORKER_FOLDER_NAME_RULE = 'Use 1 to 64 lowercase letters, digits, h
  *
  * @typedef {Pick<typeof import('@cbnventures/nova/toolkit').Bootstrap, 'getConfigSubdirPath' | 'isValidConfigSubdirName' | 'resolveFileDirs'>} BootstrapLike
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 
 /**
@@ -55,7 +55,7 @@ export const WORKER_FOLDER_NAME_RULE = 'Use 1 to 64 lowercase letters, digits, h
  *
  * @returns {ConfigArgs}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function parseConfigArgs(args) {
   const parsed = /** @type {ConfigArgs} */ ({});
@@ -107,7 +107,7 @@ export function parseConfigArgs(args) {
  *
  * @returns {string[]}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function findConfigPaths(bootstrap, appName) {
   return bootstrap.resolveFileDirs(appName, CONFIG_FILE_NAME, [
@@ -130,7 +130,7 @@ export function findConfigPaths(bootstrap, appName) {
  *
  * @returns {string | undefined}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function selectConfigPath(bootstrap, appName, options) {
   if (options.config !== undefined && options.config.trim() !== '') {
@@ -171,7 +171,7 @@ export function selectConfigPath(bootstrap, appName, options) {
  *
  * @returns {string[]}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function getRouteLines(baseDomain) {
   if (baseDomain === undefined || baseDomain === '') {
@@ -198,7 +198,7 @@ export function getRouteLines(baseDomain) {
  *
  * @returns {string}
  *
- * @since UNRELEASED
+ * @since 0.0.0
  */
 export function chooseAccountId(accounts, envAccountId) {
   if (accounts.length === 0) {

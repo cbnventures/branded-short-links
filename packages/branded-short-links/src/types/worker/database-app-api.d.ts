@@ -21,7 +21,7 @@ import type { Worker_ApiV2_BuildDeployment_Returns } from './api-v2.d.ts';
 /**
  * Worker - Database App API - Build Links Body.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_BuildLinksBody_Config = Lib_Schema_DatabaseConfig;
 
@@ -64,7 +64,7 @@ export type Worker_DatabaseAppApi_BuildLinksBody_Result = z.ZodSafeParseResult<L
 /**
  * Worker - Database App API - Handle Database App Links Request.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Request = Request;
 
@@ -97,7 +97,7 @@ export type Worker_DatabaseAppApi_HandleDatabaseAppLinksRequest_Body = unknown;
 /**
  * Worker - Database App API - JSON Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_JsonResponse_Request = Request;
 
@@ -112,7 +112,7 @@ export type Worker_DatabaseAppApi_JsonResponse_Returns = Response;
 /**
  * Worker - Database App API - Note Token Use.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_NoteTokenUse_AuthDb = D1Database;
 
@@ -131,7 +131,7 @@ export type Worker_DatabaseAppApi_NoteTokenUse_MarkUsedPromise = Promise<void>;
 /**
  * Worker - Database App API - Notify Database Error.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_NotifyDatabaseError_Request = Request;
 
@@ -154,7 +154,7 @@ export type Worker_DatabaseAppApi_NotifyDatabaseError_NotificationPromise = Prom
 /**
  * Worker - Database App API - Read Sign In State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_ReadSignInState_Request = Request;
 
@@ -179,7 +179,7 @@ export type Worker_DatabaseAppApi_ReadSignInState_AuthState = Shared_D1AuthState
 /**
  * Worker - Database App API - Rejected Sign In Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_RejectedSignInResponse_Request = Request;
 
@@ -204,7 +204,7 @@ export type Worker_DatabaseAppApi_RejectedSignInResponse_NotificationPromise = P
 /**
  * Worker - Database App API - Verify Database Credentials.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_DatabaseAppApi_VerifyDatabaseCredentials_Request = Request;
 

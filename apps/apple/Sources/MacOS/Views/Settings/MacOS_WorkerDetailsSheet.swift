@@ -8,7 +8,7 @@ import SwiftUI;
 /// is the one open in the main window. Switching Workers stays in the main
 /// window.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 internal struct MacOS_WorkerDetailsSheet: View {
     ///
@@ -16,7 +16,7 @@ internal struct MacOS_WorkerDetailsSheet: View {
     ///
     /// Shared store that says which Worker is open and what it has loaded.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
@@ -25,7 +25,7 @@ internal struct MacOS_WorkerDetailsSheet: View {
     ///
     /// Closes the sheet from Done, which Escape also presses.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Environment(\.dismiss) private var dismiss;
 
@@ -34,7 +34,7 @@ internal struct MacOS_WorkerDetailsSheet: View {
     ///
     /// Added Worker the sheet describes.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal let worker: DeploymentCredentials;
 
@@ -43,7 +43,7 @@ internal struct MacOS_WorkerDetailsSheet: View {
     ///
     /// What the sheet lists for this Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     private var details: WorkerDetails {
         return self.deploymentStore.workerDetails(for: self.worker);
@@ -55,7 +55,7 @@ internal struct MacOS_WorkerDetailsSheet: View {
     /// The details in a grouped form, titled with the Worker's address, with
     /// Done.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     internal var body: some View {
         let details = self.details;

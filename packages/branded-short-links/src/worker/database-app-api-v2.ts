@@ -249,7 +249,7 @@ import type {
  * The click ranges the graph offers, in days. Any other days value is refused, so
  * one request can never read more than a year of rows.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const clickRangeDays: Worker_DatabaseAppApiV2_ClickRangeDays = [
   7,
@@ -264,7 +264,7 @@ const clickRangeDays: Worker_DatabaseAppApiV2_ClickRangeDays = [
  * The routes that change the content database. While a restore is pending, a write to
  * any of them is paused before the content database is read.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const contentWriteResources: Worker_DatabaseAppApiV2_ContentWriteResources = [
   'links',
@@ -280,7 +280,7 @@ const contentWriteResources: Worker_DatabaseAppApiV2_ContentWriteResources = [
  * Milliseconds in one day,
  * used to step through UTC days.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const dayMilliseconds: Worker_DatabaseAppApiV2_DayMilliseconds = 86400000;
 
@@ -290,7 +290,7 @@ const dayMilliseconds: Worker_DatabaseAppApiV2_DayMilliseconds = 86400000;
  * The link fields a
  * request body may carry.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const linkFields: Worker_DatabaseAppApiV2_LinkFields = [
   'shortcode',
@@ -304,7 +304,7 @@ const linkFields: Worker_DatabaseAppApiV2_LinkFields = [
  * Hashed with the pepper to compare against the auth database's pepper_check, so a
  * data center still on an old pepper can't change tokens after a rotation.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const pepperCheckLabel: Worker_DatabaseAppApiV2_PepperCheckLabel = 'bsl-pepper-check';
 
@@ -314,7 +314,7 @@ const pepperCheckLabel: Worker_DatabaseAppApiV2_PepperCheckLabel = 'bsl-pepper-c
  * Case-insensitive match for /__bsl
  * and below, which no shortcode may use.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const reservedAppPathRegex: Worker_DatabaseAppApiV2_ReservedAppPathRegex = new RegExp(reservedAppPathPattern, 'i');
 
@@ -324,7 +324,7 @@ const reservedAppPathRegex: Worker_DatabaseAppApiV2_ReservedAppPathRegex = new R
  * Secrets shorter than this are shown as set with no hint, so the last four
  * characters never give away most of a short secret.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const secretHintMinimumLength: Worker_DatabaseAppApiV2_SecretHintMinimumLength = 12;
 
@@ -334,7 +334,7 @@ const secretHintMinimumLength: Worker_DatabaseAppApiV2_SecretHintMinimumLength =
  * How old this isolate's settings copy may be for the session to show its fallback
  * URL. It matches the redirect path's 60-second settings cache.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const sessionSnapshotMaxAge: Worker_DatabaseAppApiV2_SessionSnapshotMaxAge = 60000;
 
@@ -344,7 +344,7 @@ const sessionSnapshotMaxAge: Worker_DatabaseAppApiV2_SessionSnapshotMaxAge = 600
  * The settings the app may read and change.
  * Every other setting stays with the CLI.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const settingFields: Worker_DatabaseAppApiV2_SettingFields = [
   'fallback_url',
@@ -357,7 +357,7 @@ const settingFields: Worker_DatabaseAppApiV2_SettingFields = [
  * The fields a new access
  * token request carries.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const tokenFields: Worker_DatabaseAppApiV2_TokenFields = [
   'name',
@@ -370,7 +370,7 @@ const tokenFields: Worker_DatabaseAppApiV2_TokenFields = [
  * The roles an access
  * token can have.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const tokenRoles: Worker_DatabaseAppApiV2_TokenRoles = [
   'admin',
@@ -384,7 +384,7 @@ const tokenRoles: Worker_DatabaseAppApiV2_TokenRoles = [
  * The tracker fields answered as stored, by tracker type. Any stored field outside
  * these lists is never copied into an answer.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackerPlainFields: Worker_DatabaseAppApiV2_TrackerPlainFields = {
   'facebook': ['pixel_id'],
@@ -401,7 +401,7 @@ const trackerPlainFields: Worker_DatabaseAppApiV2_TrackerPlainFields = {
  * The tracker fields that hold secrets, by tracker type. The API answers them only
  * as set or not set, with a short hint, and never returns the value.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackerSecretFields: Worker_DatabaseAppApiV2_TrackerSecretFields = {
   'facebook': [],
@@ -418,7 +418,7 @@ const trackerSecretFields: Worker_DatabaseAppApiV2_TrackerSecretFields = {
  * The tracker fields that hold a URL, by tracker type. A webhook or endpoint URL can
  * itself be the secret, in its host, path, or query, so it is answered only as set.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 const trackerUrlFields: Worker_DatabaseAppApiV2_TrackerUrlFields = {
   'facebook': [],
@@ -439,7 +439,7 @@ const trackerUrlFields: Worker_DatabaseAppApiV2_TrackerUrlFields = {
  *
  * @returns {Worker_DatabaseAppApiV2_EtagHeaders_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function etagHeaders(etag: Worker_DatabaseAppApiV2_EtagHeaders_Etag): Worker_DatabaseAppApiV2_EtagHeaders_Returns {
   return {
@@ -458,7 +458,7 @@ function etagHeaders(etag: Worker_DatabaseAppApiV2_EtagHeaders_Etag): Worker_Dat
  *
  * @returns {Worker_DatabaseAppApiV2_HasOnlyKeys_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function hasOnlyKeys(body: Worker_DatabaseAppApiV2_HasOnlyKeys_Body, allowed: Worker_DatabaseAppApiV2_HasOnlyKeys_Allowed): Worker_DatabaseAppApiV2_HasOnlyKeys_Returns {
   return Object.keys(body).every((key) => allowed.includes(key));
@@ -475,7 +475,7 @@ function hasOnlyKeys(body: Worker_DatabaseAppApiV2_HasOnlyKeys_Body, allowed: Wo
  *
  * @returns {Worker_DatabaseAppApiV2_InvalidRequest_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function invalidRequest(request: Worker_DatabaseAppApiV2_InvalidRequest_Request, message: Worker_DatabaseAppApiV2_InvalidRequest_Message): Worker_DatabaseAppApiV2_InvalidRequest_Returns {
   return v2Error(request, 400, 'invalid_request', message);
@@ -492,7 +492,7 @@ function invalidRequest(request: Worker_DatabaseAppApiV2_InvalidRequest_Request,
  *
  * @returns {Worker_DatabaseAppApiV2_ForgetCachedRedirect_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function forgetCachedRedirect(context: Worker_DatabaseAppApiV2_ForgetCachedRedirect_Context, shortcode: Worker_DatabaseAppApiV2_ForgetCachedRedirect_Shortcode): Worker_DatabaseAppApiV2_ForgetCachedRedirect_Returns {
   const cache: Worker_DatabaseAppApiV2_ForgetCachedRedirect_Cache = getEdgeCache();
@@ -516,7 +516,7 @@ function forgetCachedRedirect(context: Worker_DatabaseAppApiV2_ForgetCachedRedir
  *
  * @returns {Worker_DatabaseAppApiV2_ForgetSnapshot_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function forgetSnapshot(context: Worker_DatabaseAppApiV2_ForgetSnapshot_Context): Worker_DatabaseAppApiV2_ForgetSnapshot_Returns {
   Reflect.set(context['state'], 'snapshot', undefined);
@@ -535,7 +535,7 @@ function forgetSnapshot(context: Worker_DatabaseAppApiV2_ForgetSnapshot_Context)
  *
  * @returns {Worker_DatabaseAppApiV2_ContentProblemResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function contentProblemResponse(context: Worker_DatabaseAppApiV2_ContentProblemResponse_Context, meta: Worker_DatabaseAppApiV2_ContentProblemResponse_Meta): Worker_DatabaseAppApiV2_ContentProblemResponse_Returns {
   if (isOwnedDatabase(meta, 'content', context['config']['settings']['worker_name']) === false) {
@@ -573,7 +573,7 @@ function contentProblemResponse(context: Worker_DatabaseAppApiV2_ContentProblemR
  *
  * @returns {Worker_DatabaseAppApiV2_WriteOutcomeResponse_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function writeOutcomeResponse(request: Worker_DatabaseAppApiV2_WriteOutcomeResponse_Request, outcome: Worker_DatabaseAppApiV2_WriteOutcomeResponse_Outcome, conflictError: Worker_DatabaseAppApiV2_WriteOutcomeResponse_ConflictError): Worker_DatabaseAppApiV2_WriteOutcomeResponse_Returns {
   switch (outcome['status']) {
@@ -624,7 +624,7 @@ function writeOutcomeResponse(request: Worker_DatabaseAppApiV2_WriteOutcomeRespo
  *
  * @returns {Worker_DatabaseAppApiV2_VersionTag_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function versionTag(etag: Worker_DatabaseAppApiV2_VersionTag_Etag, generation: Worker_DatabaseAppApiV2_VersionTag_Generation): Worker_DatabaseAppApiV2_VersionTag_Returns {
   if (generation === '') {
@@ -646,7 +646,7 @@ function versionTag(etag: Worker_DatabaseAppApiV2_VersionTag_Etag, generation: W
  *
  * @returns {Worker_DatabaseAppApiV2_FormatLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatLink(row: Worker_DatabaseAppApiV2_FormatLink_Row, baseUrl: Worker_DatabaseAppApiV2_FormatLink_BaseUrl, generation: Worker_DatabaseAppApiV2_FormatLink_Generation): Worker_DatabaseAppApiV2_FormatLink_Returns {
   return {
@@ -669,7 +669,7 @@ function formatLink(row: Worker_DatabaseAppApiV2_FormatLink_Row, baseUrl: Worker
  *
  * @returns {Worker_DatabaseAppApiV2_MaskSecret_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function maskSecret(value: Worker_DatabaseAppApiV2_MaskSecret_Value): Worker_DatabaseAppApiV2_MaskSecret_Returns {
   if (typeof value !== 'string' || value === '') {
@@ -700,7 +700,7 @@ function maskSecret(value: Worker_DatabaseAppApiV2_MaskSecret_Value): Worker_Dat
  *
  * @returns {Worker_DatabaseAppApiV2_MaskUrl_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function maskUrl(value: Worker_DatabaseAppApiV2_MaskUrl_Value): Worker_DatabaseAppApiV2_MaskUrl_Returns {
   return {
@@ -718,7 +718,7 @@ function maskUrl(value: Worker_DatabaseAppApiV2_MaskUrl_Value): Worker_DatabaseA
  *
  * @returns {Worker_DatabaseAppApiV2_ParseTrackerFields_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function parseTrackerFields(row: Worker_DatabaseAppApiV2_ParseTrackerFields_Row): Worker_DatabaseAppApiV2_ParseTrackerFields_Returns {
   let fields: Worker_DatabaseAppApiV2_ParseTrackerFields_Fields = undefined;
@@ -753,7 +753,7 @@ function parseTrackerFields(row: Worker_DatabaseAppApiV2_ParseTrackerFields_Row)
  *
  * @returns {Worker_DatabaseAppApiV2_FormatTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatTracker(row: Worker_DatabaseAppApiV2_FormatTracker_Row, generation: Worker_DatabaseAppApiV2_FormatTracker_Generation): Worker_DatabaseAppApiV2_FormatTracker_Returns {
   const fields: Worker_DatabaseAppApiV2_FormatTracker_Fields = parseTrackerFields(row);
@@ -797,7 +797,7 @@ function formatTracker(row: Worker_DatabaseAppApiV2_FormatTracker_Row, generatio
  *
  * @returns {Worker_DatabaseAppApiV2_FormatToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function formatToken(row: Worker_DatabaseAppApiV2_FormatToken_Row): Worker_DatabaseAppApiV2_FormatToken_Returns {
   return {
@@ -823,7 +823,7 @@ function formatToken(row: Worker_DatabaseAppApiV2_FormatToken_Row): Worker_Datab
  *
  * @returns {Worker_DatabaseAppApiV2_HandleSession_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function handleSession(request: Worker_DatabaseAppApiV2_HandleSession_Request, config: Worker_DatabaseAppApiV2_HandleSession_Config, state: Worker_DatabaseAppApiV2_HandleSession_State, token: Worker_DatabaseAppApiV2_HandleSession_Token, now: Worker_DatabaseAppApiV2_HandleSession_Now): Worker_DatabaseAppApiV2_HandleSession_Returns {
   const snapshot: Worker_DatabaseAppApiV2_HandleSession_Snapshot = state['snapshot'];
@@ -853,7 +853,7 @@ function handleSession(request: Worker_DatabaseAppApiV2_HandleSession_Request, c
  *
  * @returns {Worker_DatabaseAppApiV2_HandleLinks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleLinks(context: Worker_DatabaseAppApiV2_HandleLinks_Context): Worker_DatabaseAppApiV2_HandleLinks_Returns {
   const request: Worker_DatabaseAppApiV2_HandleLinks_Request = context['request'];
@@ -942,7 +942,7 @@ async function handleLinks(context: Worker_DatabaseAppApiV2_HandleLinks_Context)
  *
  * @returns {Worker_DatabaseAppApiV2_HandleLink_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleLink(context: Worker_DatabaseAppApiV2_HandleLink_Context): Worker_DatabaseAppApiV2_HandleLink_Returns {
   const request: Worker_DatabaseAppApiV2_HandleLink_Request = context['request'];
@@ -1052,7 +1052,7 @@ async function handleLink(context: Worker_DatabaseAppApiV2_HandleLink_Context): 
  *
  * @returns {Worker_DatabaseAppApiV2_HandleLinkClicks_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleLinkClicks(context: Worker_DatabaseAppApiV2_HandleLinkClicks_Context): Worker_DatabaseAppApiV2_HandleLinkClicks_Returns {
   const request: Worker_DatabaseAppApiV2_HandleLinkClicks_Request = context['request'];
@@ -1114,7 +1114,7 @@ async function handleLinkClicks(context: Worker_DatabaseAppApiV2_HandleLinkClick
  *
  * @returns {Worker_DatabaseAppApiV2_HandleTrackers_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleTrackers(context: Worker_DatabaseAppApiV2_HandleTrackers_Context): Worker_DatabaseAppApiV2_HandleTrackers_Returns {
   const request: Worker_DatabaseAppApiV2_HandleTrackers_Request = context['request'];
@@ -1200,7 +1200,7 @@ async function handleTrackers(context: Worker_DatabaseAppApiV2_HandleTrackers_Co
  *
  * @returns {Worker_DatabaseAppApiV2_HandleTracker_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleTracker(context: Worker_DatabaseAppApiV2_HandleTracker_Context): Worker_DatabaseAppApiV2_HandleTracker_Returns {
   const request: Worker_DatabaseAppApiV2_HandleTracker_Request = context['request'];
@@ -1326,7 +1326,7 @@ async function handleTracker(context: Worker_DatabaseAppApiV2_HandleTracker_Cont
  *
  * @returns {Worker_DatabaseAppApiV2_HandleTokens_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleTokens(context: Worker_DatabaseAppApiV2_HandleTokens_Context): Worker_DatabaseAppApiV2_HandleTokens_Returns {
   const request: Worker_DatabaseAppApiV2_HandleTokens_Request = context['request'];
@@ -1404,7 +1404,7 @@ async function handleTokens(context: Worker_DatabaseAppApiV2_HandleTokens_Contex
  *
  * @returns {Worker_DatabaseAppApiV2_HandleToken_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleToken(context: Worker_DatabaseAppApiV2_HandleToken_Context): Worker_DatabaseAppApiV2_HandleToken_Returns {
   const outcome: Worker_DatabaseAppApiV2_HandleToken_Outcome = await revokeToken(context['bindings']['authDb'], {
@@ -1431,7 +1431,7 @@ async function handleToken(context: Worker_DatabaseAppApiV2_HandleToken_Context)
  *
  * @returns {Worker_DatabaseAppApiV2_HandleSettings_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleSettings(context: Worker_DatabaseAppApiV2_HandleSettings_Context): Worker_DatabaseAppApiV2_HandleSettings_Returns {
   const request: Worker_DatabaseAppApiV2_HandleSettings_Request = context['request'];
@@ -1520,7 +1520,7 @@ async function handleSettings(context: Worker_DatabaseAppApiV2_HandleSettings_Co
  *
  * @returns {Worker_DatabaseAppApiV2_DispatchRoute_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function dispatchRoute(resource: Worker_DatabaseAppApiV2_DispatchRoute_Resource, context: Worker_DatabaseAppApiV2_DispatchRoute_Context): Worker_DatabaseAppApiV2_DispatchRoute_Returns {
   switch (resource) {
@@ -1579,7 +1579,7 @@ async function dispatchRoute(resource: Worker_DatabaseAppApiV2_DispatchRoute_Res
  *
  * @returns {Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function handleDatabaseAppApiV2(request: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Request, config: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Config, bindings: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Bindings, state: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_State, route: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Route, ctx: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Ctx, emailBinding?: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_EmailBinding, signInRateLimit?: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_SignInRateLimit): Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Returns {
   const now: Worker_DatabaseAppApiV2_HandleDatabaseAppApiV2_Now = Date.now();

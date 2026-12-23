@@ -10,7 +10,7 @@ import Testing;
 /// and how refreshes report Database mode, a changed key, and being
 /// offline. A fake transport stands in for the Worker.
 ///
-/// - Since: UNRELEASED
+/// - Since: 2.3.0
 ///
 @MainActor
 internal struct DeploymentStoreEditingTests {
@@ -20,7 +20,7 @@ internal struct DeploymentStoreEditingTests {
     /// The demo starts as an Admin in Database mode, saved and deleted
     /// links update the list, and leaving the demo throws the edits away.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func demoEditsStayInDemo() async throws {
@@ -65,7 +65,7 @@ internal struct DeploymentStoreEditingTests {
     /// A Config-mode Worker has no editor, and the empty list points to
     /// the CLI.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func configModeIsReadOnly() async {
@@ -92,7 +92,7 @@ internal struct DeploymentStoreEditingTests {
     /// A Viewer can't edit, an Editor can edit links but not manage the
     /// Worker.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test(arguments: [
         ("viewer", false, false),
@@ -124,7 +124,7 @@ internal struct DeploymentStoreEditingTests {
     /// A changed key and a lost connection each turn editing off and are
     /// cleared by the next good refresh.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func keyChangedAndOffline() async {
@@ -168,7 +168,7 @@ internal struct DeploymentStoreEditingTests {
     /// A rescanned QR code only replaces the key when it points at the
     /// same Worker address.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @Test
     internal func sameWorkerCheck() {

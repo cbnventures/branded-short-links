@@ -7,7 +7,7 @@ package io.cbnventures.brandedshortlinks.billing
  * to this interface; the real gateway wraps BillingClient, and tests use a
  * fake so they never show purchase UI or reach Google Play.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public interface PlayBillingGateway {
     /**
@@ -17,7 +17,7 @@ public interface PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun connect(): StoreResponse
 
@@ -31,7 +31,7 @@ public interface PlayBillingGateway {
      *
      * @return ProductQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun queryProduct(productId: String): ProductQueryResult
 
@@ -42,7 +42,7 @@ public interface PlayBillingGateway {
      *
      * @return PurchasesQueryResult
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun queryPurchases(): PurchasesQueryResult
 
@@ -56,7 +56,7 @@ public interface PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public suspend fun acknowledge(purchaseToken: String): StoreResponse
 
@@ -71,7 +71,7 @@ public interface PlayBillingGateway {
      *
      * @return StoreResponse
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun launchPurchase(host: PurchaseHost, productId: String): StoreResponse
 
@@ -83,7 +83,7 @@ public interface PlayBillingGateway {
      *
      * @param listener - Listener.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public fun setPurchasesListener(listener: (StoreResponse, List<StorePurchase>) -> Unit)
 }
@@ -94,7 +94,7 @@ public interface PlayBillingGateway {
  * What the purchase sheet opens over. The real gateway needs an Activity;
  * the interface stays free of Android types so tests can pass a stand-in.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public interface PurchaseHost
 
@@ -103,34 +103,34 @@ public interface PurchaseHost
  *
  * Google Play's answer codes, in the app's own type.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class StoreResponse {
     /**
      * Store Response - Ok.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Ok,
 
     /**
      * Store Response - User Canceled.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     UserCanceled,
 
     /**
      * Store Response - Item Already Owned.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ItemAlreadyOwned,
 
     /**
      * Store Response - Item Unavailable.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ItemUnavailable,
 
@@ -139,28 +139,28 @@ public enum class StoreResponse {
      *
      * Covers a lost connection and timeouts too.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     ServiceUnavailable,
 
     /**
      * Store Response - Billing Unavailable.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     BillingUnavailable,
 
     /**
      * Store Response - Network Error.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     NetworkError,
 
     /**
      * Store Response - Developer Error.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     DeveloperError,
 
@@ -169,7 +169,7 @@ public enum class StoreResponse {
      *
      * Any other failure.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Error,
 }
@@ -179,13 +179,13 @@ public enum class StoreResponse {
  *
  * A product Google Play can sell, with its localized price.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class StoreProduct(
     /**
      * Store Product - Product ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val productId: String,
 
@@ -194,7 +194,7 @@ public data class StoreProduct(
      *
      * The price exactly as Google Play formats it, such as "£9.99".
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val formattedPrice: String,
 )
@@ -202,13 +202,13 @@ public data class StoreProduct(
 /**
  * Store Purchase State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public enum class StorePurchaseState {
     /**
      * Store Purchase State - Purchased.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Purchased,
 
@@ -217,14 +217,14 @@ public enum class StorePurchaseState {
      *
      * Waiting for payment, such as cash at a store; it unlocks nothing yet.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Pending,
 
     /**
      * Store Purchase State - Unspecified.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     Unspecified,
 }
@@ -234,34 +234,34 @@ public enum class StorePurchaseState {
  *
  * One purchase from Google Play.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class StorePurchase(
     /**
      * Store Purchase - Product IDs.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val productIds: List<String>,
 
     /**
      * Store Purchase - State.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val state: StorePurchaseState,
 
     /**
      * Store Purchase - Is Acknowledged.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val isAcknowledged: Boolean,
 
     /**
      * Store Purchase - Purchase Token.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val purchaseToken: String,
 ) {
@@ -272,7 +272,7 @@ public data class StorePurchase(
      *
      * @return String
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public override fun toString(): String {
         return "StorePurchase(productIds=${this.productIds}, state=${this.state}, isAcknowledged=${this.isAcknowledged})"
@@ -282,13 +282,13 @@ public data class StorePurchase(
 /**
  * Product Query Result.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class ProductQueryResult(
     /**
      * Product Query Result - Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val response: StoreResponse,
 
@@ -297,7 +297,7 @@ public data class ProductQueryResult(
      *
      * Null when the query failed or Google Play doesn't know the product.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val product: StoreProduct?,
 )
@@ -305,20 +305,20 @@ public data class ProductQueryResult(
 /**
  * Purchases Query Result.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 public data class PurchasesQueryResult(
     /**
      * Purchases Query Result - Response.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val response: StoreResponse,
 
     /**
      * Purchases Query Result - Purchases.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     public val purchases: List<StorePurchase>,
 )

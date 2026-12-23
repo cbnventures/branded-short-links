@@ -34,7 +34,7 @@ internal struct iOS_HomeView: View {
     ///
     /// The screen's link sheets and confirmations.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @StateObject private var linkEditingRouter: LinkEditingRouter = LinkEditingRouter();
 
@@ -43,7 +43,7 @@ internal struct iOS_HomeView: View {
     ///
     /// Shared store passed into the Settings sheet.
     ///
-    /// - Since: UNRELEASED
+    /// - Since: 2.3.0
     ///
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 

@@ -181,7 +181,7 @@ export type Shared_CloudflareZone = {
 /**
  * Shared - Cloudflare Account.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareAccount_Id = string;
 
@@ -195,7 +195,7 @@ export type Shared_CloudflareAccount = {
 /**
  * Shared - Public Host Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_PublicHostSettings_BaseDomain = string | undefined;
 
@@ -206,7 +206,7 @@ export type Shared_PublicHostSettings = {
 /**
  * Shared - Cloudflare Target.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareTarget_AccountId = string;
 
@@ -237,7 +237,7 @@ export type Shared_CloudflareWorkerDomain = {
 /**
  * Shared - Cloudflare D1 Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareD1Database_Id = string;
 
@@ -251,7 +251,7 @@ export type Shared_CloudflareD1Database = {
 /**
  * Shared - Cloudflare D1 Restore Outcome.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareD1RestoreOutcome_Status = 'restored' | 'rejected';
 
@@ -265,7 +265,7 @@ export type Shared_CloudflareD1RestoreOutcome = {
 /**
  * Shared - Cloudflare D1 Create Outcome.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareD1CreateOutcome_Created_Status = 'created';
 
@@ -287,7 +287,7 @@ export type Shared_CloudflareD1CreateOutcome = Shared_CloudflareD1CreateOutcome_
 /**
  * Shared - Cloudflare D1 Statement.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareD1Statement_Sql = string;
 
@@ -303,7 +303,7 @@ export type Shared_CloudflareD1Statement = {
 /**
  * Shared - Cloudflare D1 Result.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CloudflareD1Result_Row = Record<string, unknown>;
 
@@ -319,7 +319,7 @@ export type Shared_CloudflareD1Result = {
 /**
  * Shared - D1 Migration Target.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1MigrationTarget_Binding = string;
 
@@ -339,7 +339,7 @@ export type Shared_D1MigrationTarget = {
 /**
  * Shared - Database Ids.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseIds_ContentId = string;
 
@@ -353,7 +353,7 @@ export type Shared_DatabaseIds = {
 /**
  * Shared - Database Names.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseNames_Content = string;
 
@@ -367,7 +367,7 @@ export type Shared_DatabaseNames = {
 /**
  * Shared - Database Remote.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseRemote_Token = string;
 
@@ -384,7 +384,7 @@ export type Shared_DatabaseRemote = {
 /**
  * Shared - Database State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseState_Tables = string[];
 
@@ -398,7 +398,7 @@ export type Shared_DatabaseState = {
 /**
  * Shared - Database Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseToken_Id = string;
 
@@ -421,7 +421,7 @@ export type Shared_DatabaseToken = {
 /**
  * Shared - Access Token List.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_AccessTokenList_Mode = 'config' | 'database';
 
@@ -456,7 +456,7 @@ export type Shared_AccessTokenList = {
 /**
  * Shared - Content Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentSnapshot_Links = Lib_Schema_LinksConfig & {};
 
@@ -470,7 +470,7 @@ export type Shared_ContentSnapshot = {
 /**
  * Shared - Database Connection.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseConnection_Token = string;
 
@@ -487,7 +487,7 @@ export type Shared_DatabaseConnection = {
 /**
  * Shared - Located Database.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_LocatedDatabase_Id = string;
 
@@ -504,7 +504,7 @@ export type Shared_LocatedDatabase = {
 /**
  * Shared - Opened Database Mode.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_OpenedDatabaseMode_Settings = Lib_Schema_DatabaseConfig['settings'];
 
@@ -524,7 +524,7 @@ export type Shared_OpenedDatabaseMode = {
 /**
  * Shared - Database Operation.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseOperation_Opened = Shared_OpenedDatabaseMode & {};
 
@@ -538,7 +538,7 @@ export type Shared_DatabaseOperation = {
 /**
  * Shared - Database Token Lock.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseTokenLock_Opened = Shared_OpenedDatabaseMode & {};
 
@@ -555,7 +555,7 @@ export type Shared_DatabaseTokenLock = {
 /**
  * Shared - Replaced Short Keys.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ReplacedShortKeys_BackupPath = string | undefined;
 
@@ -569,7 +569,7 @@ export type Shared_ReplacedShortKeys = {
 /**
  * Shared - Database Restore Record.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseRestoreRecord_Id = string;
 
@@ -586,7 +586,7 @@ export type Shared_DatabaseRestoreRecord = {
 /**
  * Shared - Located Databases.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_LocatedDatabases_Content = Shared_LocatedDatabase | undefined;
 
@@ -617,7 +617,7 @@ export type Shared_PublicDnsRecord = {
 /**
  * Shared - D1 Click Entry.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1ClickEntry_LinkId = string;
 
@@ -634,7 +634,7 @@ export type Shared_D1ClickEntry = {
 /**
  * Shared - D1 Meta Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1MetaRow_Key = string;
 
@@ -648,7 +648,7 @@ export type Shared_D1MetaRow = {
 /**
  * Shared - D1 Setting Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1SettingRow_Key = string;
 
@@ -662,7 +662,7 @@ export type Shared_D1SettingRow = {
 /**
  * Shared - D1 Link Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1LinkRow_Id = string;
 
@@ -679,7 +679,7 @@ export type Shared_D1LinkRow = {
 /**
  * Shared - D1 Link List Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1LinkListRow_Shortcode = string;
 
@@ -696,7 +696,7 @@ export type Shared_D1LinkListRow = {
 /**
  * Shared - D1 Tracker Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1TrackerRow_Name = string;
 
@@ -713,7 +713,7 @@ export type Shared_D1TrackerRow = {
 /**
  * Shared - D1 Token Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1TokenRow_Id = string;
 
@@ -742,7 +742,7 @@ export type Shared_D1TokenRow = {
 /**
  * Shared - D1 Auth State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1AuthState_ActiveTokens = number;
 
@@ -759,7 +759,7 @@ export type Shared_D1AuthState = {
 /**
  * Shared - D1 Link List.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1LinkList_Links = Shared_D1LinkListRow[];
 
@@ -776,7 +776,7 @@ export type Shared_D1LinkList = {
 /**
  * Shared - D1 Redirect Snapshot.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1RedirectSnapshot_Settings = Shared_D1SettingRow[];
 
@@ -793,7 +793,7 @@ export type Shared_D1RedirectSnapshot = {
 /**
  * Shared - D1 Fenced Write Result.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1FencedWriteResult_Status = 'applied' | 'paused' | 'unchanged';
 
@@ -807,7 +807,7 @@ export type Shared_D1FencedWriteResult = {
 /**
  * Shared - D1 V2 Link Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1V2LinkRow_Id = string;
 
@@ -830,7 +830,7 @@ export type Shared_D1V2LinkRow = {
 /**
  * Shared - D1 V2 Tracker Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1V2TrackerRow_Id = string;
 
@@ -856,7 +856,7 @@ export type Shared_D1V2TrackerRow = {
 /**
  * Shared - D1 V2 Token Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1V2TokenRow_Id = string;
 
@@ -879,7 +879,7 @@ export type Shared_D1V2TokenRow = {
 /**
  * Shared - D1 Click Day Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1ClickDayRow_Day = string;
 
@@ -893,7 +893,7 @@ export type Shared_D1ClickDayRow = {
 /**
  * Shared - D1 Click Total Row.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1ClickTotalRow_LinkId = string;
 
@@ -907,7 +907,7 @@ export type Shared_D1ClickTotalRow = {
 /**
  * Shared - D1 Write Outcome.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1WriteOutcome_Status = 'applied' | 'conflict' | 'forbidden' | 'last_admin' | 'locked' | 'not_found' | 'paused' | 'precondition_failed';
 
@@ -921,7 +921,7 @@ export type Shared_D1WriteOutcome = {
 /**
  * Shared - D1 Sign In Rate Limit.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1SignInRateLimit_Limit_Options_Key = string;
 
@@ -944,7 +944,7 @@ export type Shared_D1SignInRateLimit = {
 /**
  * Shared - D1 User Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1UserSettings_RootPage = boolean;
 
@@ -958,7 +958,7 @@ export type Shared_D1UserSettings = {
 /**
  * Shared - D1 Bindings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1Bindings_Pepper = string;
 
@@ -971,7 +971,7 @@ export type Shared_D1Bindings<Database> = {
 /**
  * Shared - D1 Session Bindings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1SessionBindings_Pepper = string;
 
@@ -984,7 +984,7 @@ export type Shared_D1SessionBindings<Database> = {
 /**
  * Shared - D1 Redirect Settings.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1RedirectSettings_Settings = Shared_D1UserSettings;
 
@@ -998,7 +998,7 @@ export type Shared_D1RedirectSettings = {
 /**
  * Shared - D1 Isolate State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1IsolateState_Snapshot = Shared_D1RedirectSettings | undefined;
 
@@ -1027,7 +1027,7 @@ export type Shared_D1IsolateState = {
 /**
  * Shared - D1 Worker Env.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1WorkerEnv_BslTokenPepper = string;
 
@@ -1044,7 +1044,7 @@ export type Shared_D1WorkerEnv<Database, Email> = {
 /**
  * Shared - D1 V2 Route Context.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1V2RouteContext_Request = Request;
 
@@ -1080,7 +1080,7 @@ export type Shared_D1V2RouteContext<Database, Context, Email> = {
 /**
  * Shared - D1 Sign In State.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1SignInState_Response = Response | undefined;
 
@@ -1094,7 +1094,7 @@ export type Shared_D1SignInState = {
 /**
  * Shared - D1 Verified Credentials.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_D1VerifiedCredentials_Response = Response | undefined;
 
@@ -1111,7 +1111,7 @@ export type Shared_D1VerifiedCredentials = {
 /**
  * Shared - CLI Access Token.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_CliAccessToken_Name = string;
 
@@ -1125,7 +1125,7 @@ export type Shared_CliAccessToken = {
 /**
  * Shared - Worker API Request.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_WorkerApiRequest_Method = 'DELETE' | 'GET' | 'PATCH' | 'POST';
 
@@ -1145,7 +1145,7 @@ export type Shared_WorkerApiRequest = {
 /**
  * Shared - Worker API Result.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_WorkerApiResult_Status = number;
 
@@ -1165,7 +1165,7 @@ export type Shared_WorkerApiResult = {
 /**
  * Shared - Database Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseLink_Id = string;
 
@@ -1179,7 +1179,7 @@ export type Shared_DatabaseLink = Lib_Schema_LinkItemConfig & {
 /**
  * Shared - Database Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_DatabaseTracker_Id = string;
 
@@ -1193,7 +1193,7 @@ export type Shared_DatabaseTracker = Lib_Schema_TrackerConfig & {
 /**
  * Shared - Menu Link.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_MenuLink_Id = string | undefined;
 
@@ -1207,7 +1207,7 @@ export type Shared_MenuLink = Lib_Schema_LinkItemConfig & {
 /**
  * Shared - Menu Tracker.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_MenuTracker_Id = string | undefined;
 
@@ -1221,21 +1221,21 @@ export type Shared_MenuTracker = Lib_Schema_TrackerConfig & {
 /**
  * Shared - Content HTTP Response.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentHttpResponse = 301 | 302 | 303 | 307 | 308;
 
 /**
  * Shared - Content Tracker Type.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentTrackerType = 'ga4' | 'facebook' | 'ntfy' | 'ntfy-reverse-proxy' | 'plain-text' | 'posthog';
 
 /**
  * Shared - Content Link Options.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentLinkOptions_RedirectUrl = string | undefined;
 
@@ -1249,7 +1249,7 @@ export type Shared_ContentLinkOptions = {
 /**
  * Shared - Content Tracker Options.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentTrackerOptions_Value = string | undefined;
 
@@ -1260,7 +1260,7 @@ export type Shared_ContentTrackerOptions = Record<string, Shared_ContentTrackerO
 /**
  * Shared - Content Tracker Field Rule.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_ContentTrackerFieldRule_Field = string;
 
@@ -1283,7 +1283,7 @@ export type Shared_ContentTrackerFieldRule = {
 /**
  * Shared - Fenced Read.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_FencedRead_Held = boolean;
 
@@ -1300,7 +1300,7 @@ export type Shared_FencedRead = {
 /**
  * Shared - Pending Fake Write.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_PendingFakeWrite_DatabaseId = string;
 
@@ -1314,7 +1314,7 @@ export type Shared_PendingFakeWrite = {
 /**
  * Shared - Lost Rewind.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_LostRewind_Probe = string;
 
@@ -1331,7 +1331,7 @@ export type Shared_LostRewind = {
 /**
  * Shared - Worker Folder Migration.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Shared_WorkerFolderMigration_TargetPath = string;
 

@@ -1,7 +1,7 @@
 /**
  * Worker - Edge Cache - Cache Key URL.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_EdgeCache_CacheKeyUrl_BaseDomain = string;
 
@@ -12,7 +12,7 @@ export type Worker_EdgeCache_CacheKeyUrl_Returns = string;
 /**
  * Worker - Edge Cache - Delete Cached JSON.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_EdgeCache_DeleteCachedJson_Cache = Cache | undefined;
 
@@ -25,7 +25,7 @@ export type Worker_EdgeCache_DeleteCachedJson_Returns = Promise<void>;
 /**
  * Worker - Edge Cache - Get Edge Cache.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_EdgeCache_GetEdgeCache_Returns = Cache | undefined;
 
@@ -34,7 +34,7 @@ export type Worker_EdgeCache_GetEdgeCache_Storage = CacheStorage | undefined;
 /**
  * Worker - Edge Cache - Read Cached JSON.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_EdgeCache_ReadCachedJson_Cache = Cache | undefined;
 
@@ -49,7 +49,7 @@ export type Worker_EdgeCache_ReadCachedJson_Response = Response | undefined;
 /**
  * Worker - Edge Cache - Write Cached JSON.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Worker_EdgeCache_WriteCachedJson_Cache = Cache | undefined;
 

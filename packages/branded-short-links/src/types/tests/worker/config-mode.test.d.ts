@@ -4,7 +4,7 @@ import type { Tests_Worker_LocalD1_CreateRecordingCtx_Returns } from './local-d1
 /**
  * Tests - Worker - Config Mode - Create Worker - Answers Key Changed For A Recently Replaced Key On Both App Apis.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_ConfigMode_CreateWorker_AnswersKeyChangedForARecentlyReplacedKeyOnBothAppAPIs_Recorder = Tests_Worker_LocalD1_CreateRecordingCtx_Returns & {};
 
@@ -19,7 +19,7 @@ export type Tests_Worker_ConfigMode_CreateWorker_AnswersKeyChangedForARecentlyRe
 /**
  * Tests - Worker - Config Mode - Create Worker - Keeps Config Mode When The Mode Is Config And Has No Cron Work.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_ConfigMode_CreateWorker_KeepsConfigModeWhenTheModeIsConfigAndHasNoCronWork_Recorder = Tests_Worker_LocalD1_CreateRecordingCtx_Returns & {};
 
@@ -30,7 +30,7 @@ export type Tests_Worker_ConfigMode_CreateWorker_KeepsConfigModeWhenTheModeIsCon
 /**
  * Tests - Worker - Config Mode - Handle App Links Request - Adds The Invalid Credentials Reason To A 401.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_ConfigMode_HandleAppLinksRequest_AddsTheInvalidCredentialsReasonToA401_Response = Response;
 
@@ -39,7 +39,7 @@ export type Tests_Worker_ConfigMode_HandleAppLinksRequest_AddsTheInvalidCredenti
 /**
  * Tests - Worker - Config Mode - Handle Request - Answers Unknown Reserved Paths With A Json 404 And No Notification.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 export type Tests_Worker_ConfigMode_HandleRequest_AnswersUnknownReservedPathsWithAJson404AndNoNotification_Recorder = Tests_Worker_LocalD1_CreateRecordingCtx_Returns & {};
 

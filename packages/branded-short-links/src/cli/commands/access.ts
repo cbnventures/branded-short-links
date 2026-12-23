@@ -111,7 +111,7 @@ function normalizeAccessUsername(username: Cli_Commands_Access_NormalizeAccessUs
  *
  * @returns {Cli_Commands_Access_CheckAccessKeyFormat_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function checkAccessKeyFormat(format: Cli_Commands_Access_CheckAccessKeyFormat_Format): Cli_Commands_Access_CheckAccessKeyFormat_Returns {
   if (format !== undefined && format !== 'random') {
@@ -257,7 +257,7 @@ function removeAccessUser(configPath: Cli_Commands_Access_RemoveAccessUser_Confi
  *
  * @returns {Cli_Commands_Access_ListAccessUsers_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 function listAccessUsers(configPath: Cli_Commands_Access_ListAccessUsers_ConfigPath): Cli_Commands_Access_ListAccessUsers_Returns {
   const config: Cli_Commands_Access_ListAccessUsers_Config = configSchema.parse(loadConfig(configPath));
@@ -346,7 +346,7 @@ async function getAddWorkerUrl(configPath: Cli_Commands_Access_GetAddWorkerUrl_C
  *
  * @returns {Cli_Commands_Access_GetAddWorkerHost_Returns}
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 async function getAddWorkerHost(configPath: Cli_Commands_Access_GetAddWorkerHost_ConfigPath, interactive: Cli_Commands_Access_GetAddWorkerHost_Interactive): Cli_Commands_Access_GetAddWorkerHost_Returns {
   const config: Cli_Commands_Access_GetAddWorkerHost_Config = configSchema.parse(loadConfig(configPath));

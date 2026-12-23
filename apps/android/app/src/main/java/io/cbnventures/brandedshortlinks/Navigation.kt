@@ -642,7 +642,7 @@ private fun RestoringPage() {
  * a link is opened.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 @Composable
 private fun LinkDetailPlaceholder() {
@@ -685,7 +685,7 @@ private fun LinkDetailPlaceholder() {
  * @param listKey - List key.
  *
  * @private
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private fun openLinkDetail(backStack: NavBackStack<NavKey>, listKey: String) {
     backStack.removeAll { key -> key is LinkDetailKey }
@@ -736,13 +736,13 @@ private fun popToLinks(backStack: NavBackStack<NavKey>) {
  *
  * A link form or delete question, bound to the session it opened in.
  *
- * @since UNRELEASED
+ * @since 2.3.0
  */
 private data class LinkEditorTarget(
     /**
      * Link Editor Target - Session ID.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val sessionId: EditingSessionId,
 
@@ -751,7 +751,7 @@ private data class LinkEditorTarget(
      *
      * The link being changed, or null to add one.
      *
-     * @since UNRELEASED
+     * @since 2.3.0
      */
     val link: DeploymentLink?,
 )
