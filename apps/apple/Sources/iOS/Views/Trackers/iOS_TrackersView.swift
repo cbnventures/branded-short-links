@@ -57,8 +57,8 @@ internal struct iOS_TrackersView: View {
     ///
     /// iOS Trackers View - Tracker pending deletion.
     ///
-    /// Tracker a row's Delete swipe asks about. Nothing is deleted until the
-    /// person confirms.
+    /// Tracker a row's Delete long-press action asks about. Nothing is
+    /// deleted until the person confirms.
     ///
     /// - Since: UNRELEASED
     ///
@@ -129,9 +129,9 @@ internal struct iOS_TrackersView: View {
     ///
     /// iOS Trackers View - Can delete.
     ///
-    /// Whether a row offers the Delete swipe: Admins on a Worker the app can
-    /// reach, like the editor's Delete Tracker. The list only shows once
-    /// editing is unlocked.
+    /// Whether a row offers the Delete long-press action: Admins on a Worker
+    /// the app can reach, like the editor's Delete Tracker. The list only
+    /// shows once editing is unlocked.
     ///
     /// - Since: UNRELEASED
     ///
@@ -191,14 +191,6 @@ internal struct iOS_TrackersView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(!self.deploymentStore.canManageWorker)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if self.canDelete {
-                                Button("Delete") {
-                                    self.askToDelete(tracker);
-                                }
-                                .tint(.red);
-                            }
-                        }
                         .contextMenu {
                             if self.canDelete {
                                 Button(role: .destructive) {

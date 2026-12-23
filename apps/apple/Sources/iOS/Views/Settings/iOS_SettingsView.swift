@@ -46,8 +46,8 @@ internal struct iOS_SettingsView: View {
     ///
     /// Settings View - Worker pending removal.
     ///
-    /// Worker a row's Remove Worker swipe asks about. Nothing is removed
-    /// until the person confirms.
+    /// Worker a row's Remove Worker long-press action asks about. Nothing is
+    /// removed until the person confirms.
     ///
     /// - Since: UNRELEASED
     ///
@@ -234,9 +234,9 @@ internal struct iOS_SettingsView: View {
     ///
     /// Settings View - Workers section.
     ///
-    /// Each added Worker, opening its Worker page and removable with a swipe
-    /// or long press after a confirmation, followed by Add Worker, or the
-    /// demo followed by Exit Demo.
+    /// Each added Worker, opening its Worker page and removable with a long
+    /// press after a confirmation, followed by Add Worker, or the demo
+    /// followed by Exit Demo.
     ///
     /// - Since: 2.2.0
     ///
@@ -272,12 +272,6 @@ internal struct iOS_SettingsView: View {
                         );
                     } label: {
                         WorkerRowView(worker: worker);
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Remove Worker") {
-                            self.workerPendingRemoval = worker;
-                        }
-                        .tint(.red);
                     }
                     .contextMenu {
                         Button(role: .destructive) {
