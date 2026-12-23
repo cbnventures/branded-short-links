@@ -2,6 +2,7 @@ package io.cbnventures.brandedshortlinks.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.cbnventures.brandedshortlinks.billing.DebugFullAppAccessOverride
 import io.cbnventures.brandedshortlinks.billing.PlayBillingGateway
 import io.cbnventures.brandedshortlinks.billing.PurchaseHost
 import io.cbnventures.brandedshortlinks.billing.PurchaseState
@@ -226,6 +227,19 @@ public class AppViewModel(
      */
     public val isPurchased: Boolean
         get() = this.purchaseStore.state.value.isUnlocked
+
+    /**
+     * App View Model - Debug Set Override.
+     *
+     * Debug-only developer override for Full App Access.
+     *
+     * @param override - Override.
+     *
+     * @since UNRELEASED
+     */
+    public fun debugSetFullAppAccessOverride(override: DebugFullAppAccessOverride) {
+        this.purchaseStore.debugSetOverride(override)
+    }
 
     /**
      * App View Model - Reader.

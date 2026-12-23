@@ -19,30 +19,36 @@ import Testing;
 internal struct PurchaseStoreTests {
     #if DEBUG
     ///
-    /// Purchase Store Tests - Debug lock.
+    /// Purchase Store Tests - Debug override.
     ///
-    /// The Debug-only developer lock shows Full App Access as locked and lets
-    /// go again, and is remembered across launches.
+    /// The Debug-only override forces Full App Access locked or unlocked, is
+    /// remembered across launches, and Real goes back to StoreKit's answer.
     ///
     /// - Since: UNRELEASED
     ///
     @Test
-    internal func debugLockForcesLocked() async {
+    internal func debugOverrideForcesState() async {
         let store = PurchaseStore();
-        let savedLock = store.debugForcesLocked;
+        let savedOverride = store.debugOverride;
 
         defer {
-            store.debugForcesLocked = savedLock;
+            store.debugOverride = savedOverride;
         }
 
-        await store.debugSetForcesLocked(true);
+        #expect(DebugFullAppAccessOverride.allCases.map(\.rawValue) == ["Real", "Locked", "Unlocked"]);
+
+        await store.debugSetOverride(.unlocked);
+
+        #expect(store.isUnlocked == true);
+        #expect(PurchaseStore().debugOverride == .unlocked);
+
+        await store.debugSetOverride(.locked);
 
         #expect(store.isUnlocked == false);
-        #expect(PurchaseStore().debugForcesLocked == true);
 
-        await store.debugSetForcesLocked(false);
+        await store.debugSetOverride(.real);
 
-        #expect(store.debugForcesLocked == false);
+        #expect(store.debugOverride == .real);
     }
     #endif
 
@@ -154,6 +160,16 @@ internal struct PurchaseStoreTests {
 
         let purchaseStore = PurchaseStore();
 
+        #if DEBUG
+        let savedOverride = purchaseStore.debugOverride;
+
+        purchaseStore.debugOverride = .real;
+
+        defer {
+            purchaseStore.debugOverride = savedOverride;
+        }
+        #endif
+
         await purchaseStore.loadProduct();
 
         let product = try #require(purchaseStore.product);
@@ -199,17 +215,13 @@ internal struct PurchaseStoreTests {
         #expect(purchaseStore.purchaseIssue == nil);
 
         #if DEBUG
-        let savedLock = purchaseStore.debugForcesLocked;
+        await purchaseStore.debugSetOverride(.locked);
 
-        await purchaseStore.debugSetForcesLocked(true);
+        #expect(!purchaseStore.isUnlocked, "The Locked override didn't hide the purchase.");
 
-        #expect(!purchaseStore.isUnlocked, "The developer lock didn't hide the purchase.");
+        await purchaseStore.debugSetOverride(.real);
 
-        await purchaseStore.debugSetForcesLocked(false);
-
-        #expect(purchaseStore.isUnlocked, "Turning off the developer lock didn't show the purchase again.");
-
-        purchaseStore.debugForcesLocked = savedLock;
+        #expect(purchaseStore.isUnlocked, "The Real override didn't show the purchase again.");
         #endif
 
         try testSession.refundTransaction(identifier: UInt(transaction.id));

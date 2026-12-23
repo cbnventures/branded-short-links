@@ -1,5 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui.upgrade
 
+import androidx.annotation.StringRes
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -68,7 +70,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.cbnventures.brandedshortlinks.R
+import io.cbnventures.brandedshortlinks.billing.DebugFullAppAccessOverride
 import io.cbnventures.brandedshortlinks.billing.PurchaseState
+import io.cbnventures.brandedshortlinks.debugtools.DebugFullAppAccessSection
 import io.cbnventures.brandedshortlinks.helpers.ExternalActions
 import io.cbnventures.brandedshortlinks.helpers.ProductLinks
 import io.cbnventures.brandedshortlinks.ui.common.BrandButtonLabel
@@ -101,6 +105,7 @@ public fun FullAppAccessScreen(
     onBuy: () -> Unit,
     onRestore: () -> Unit,
     onBack: () -> Unit,
+    onDebugOverride: (DebugFullAppAccessOverride) -> Unit = {},
 ) {
     val uiState = FullAppAccessUiState.from(purchaseState)
     val databaseModeHintRequester = remember { BringIntoViewRequester() }
@@ -144,16 +149,25 @@ public fun FullAppAccessScreen(
                 .padding(innerPadding),
             contentAlignment = Alignment.TopCenter,
         ) {
-            FullAppAccessContent(
+            Column(
                 modifier = Modifier
                     .widthIn(max = 600.dp)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                uiState = uiState,
-                databaseModeHint = databaseModeHint,
-                databaseModeHintRequester = databaseModeHintRequester,
-            )
+            ) {
+                FullAppAccessContent(
+                    modifier = Modifier.fillMaxWidth(),
+                    uiState = uiState,
+                    databaseModeHint = databaseModeHint,
+                    databaseModeHintRequester = databaseModeHintRequester,
+                )
+
+                DebugFullAppAccessSection(
+                    override = purchaseState.debugOverride,
+                    onSelect = onDebugOverride,
+                )
+            }
         }
     }
 }
@@ -321,31 +335,26 @@ public fun FullAppAccessContent(
         }
 
         if (!isUnlocked) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            Text(
+                modifier = Modifier
+                    .padding(start = 16.dp, top = 4.dp)
+                    .semantics { heading() },
+                text = stringResource(R.string.full_app_access_always_free),
+                color = BrandPalette.accent,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .padding(vertical = 4.dp),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_visibility),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        modifier = Modifier.semantics { heading() },
-                        text = stringResource(R.string.full_app_access_always_free),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-
-                    Text(
-                        text = stringResource(R.string.full_app_access_always_free_items),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                AlwaysFreeRow(iconResource = R.drawable.ic_visibility, titleResource = R.string.full_app_access_free_viewing)
+                AlwaysFreeRow(iconResource = R.drawable.ic_terminal, titleResource = R.string.full_app_access_free_cli)
+                AlwaysFreeRow(iconResource = R.drawable.ic_play_circle, titleResource = R.string.full_app_access_free_demo)
             }
         }
     }
@@ -674,6 +683,48 @@ private fun FeatureRow(feature: FullAppAccessFeature, isUnlocked: Boolean) {
                 tint = BrandPalette.accent,
             )
         }
+    }
+}
+
+/**
+ * Always Free Row.
+ *
+ * One thing that stays free, laid out like the Includes rows.
+ *
+ * @param iconResource - Icon resource.
+ * @param titleResource - Title resource.
+ *
+ * @private
+ * @since UNRELEASED
+ */
+@Composable
+private fun AlwaysFreeRow(@DrawableRes iconResource: Int, @StringRes titleResource: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconResource),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Text(
+            modifier = Modifier.weight(1f),
+            text = stringResource(titleResource),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
 

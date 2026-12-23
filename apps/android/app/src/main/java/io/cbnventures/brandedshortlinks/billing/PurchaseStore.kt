@@ -1,5 +1,6 @@
 package io.cbnventures.brandedshortlinks.billing
 
+import io.cbnventures.brandedshortlinks.debugtools.DebugTools
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,39 @@ public class PurchaseStore(
      * @since UNRELEASED
      */
     public val state: StateFlow<PurchaseState> = this.mutableState.asStateFlow()
+
+    /**
+     * Purchase Store - Is Play Unlocked.
+     *
+     * What Google Play last reported, before the debug override.
+     *
+     * @since UNRELEASED
+     */
+    private var isPlayUnlocked: Boolean = false
+
+    /**
+     * Purchase Store - Debug Set Override.
+     *
+     * Debug-only developer override (only the debug build's Debug section
+     * calls it): Real shows what Google Play reports, Locked and Unlocked
+     * force Full App Access off or on, since the .debug app can't buy.
+     *
+     * @param override - Override.
+     *
+     * @since UNRELEASED
+     */
+    public fun debugSetOverride(override: DebugFullAppAccessOverride) {
+        if (!DebugTools.IS_AVAILABLE) {
+            return
+        }
+
+        this.mutableState.update { currentState ->
+            currentState.copy(
+                debugOverride = override,
+                isUnlocked = override.apply(this.isPlayUnlocked),
+            )
+        }
+    }
 
     /**
      * Purchase Store - Has Started.
@@ -484,9 +518,11 @@ public class PurchaseStore(
         val isUnlocked = productPurchases.any { purchase -> purchase.state == StorePurchaseState.Purchased }
         val isPending = !isUnlocked && productPurchases.any { purchase -> purchase.state == StorePurchaseState.Pending }
 
+        this.isPlayUnlocked = isUnlocked
+
         this.mutableState.update { currentState ->
             currentState.copy(
-                isUnlocked = isUnlocked,
+                isUnlocked = currentState.debugOverride.apply(isUnlocked),
                 isPending = isPending,
             )
         }
@@ -506,6 +542,15 @@ public class PurchaseStore(
  * @since UNRELEASED
  */
 public data class PurchaseState(
+    /**
+     * Purchase State - Debug Override.
+     *
+     * The debug build's developer override; Real outside the debug build.
+     *
+     * @since UNRELEASED
+     */
+    public val debugOverride: DebugFullAppAccessOverride = DebugFullAppAccessOverride.Real,
+
     /**
      * Purchase State - Is Unlocked.
      *
@@ -635,4 +680,67 @@ public enum class PurchaseIssue {
      * @since UNRELEASED
      */
     NothingToRestore,
+}
+
+/**
+ * Debug Full App Access Override.
+ *
+ * Debug-only developer override, in picker order. Only the debug build's
+ * Debug section changes it; release always stays Real.
+ *
+ * @since UNRELEASED
+ */
+public enum class DebugFullAppAccessOverride(
+    /**
+     * Debug Full App Access Override - Label.
+     *
+     * Name shown in the Debug section's picker.
+     *
+     * @since UNRELEASED
+     */
+    public val label: String,
+) {
+    /**
+     * Debug Full App Access Override - Real.
+     *
+     * Shows what Google Play reports.
+     *
+     * @since UNRELEASED
+     */
+    Real("Real"),
+
+    /**
+     * Debug Full App Access Override - Locked.
+     *
+     * Shows Full App Access as locked, even with a purchase.
+     *
+     * @since UNRELEASED
+     */
+    Locked("Locked"),
+
+    /**
+     * Debug Full App Access Override - Unlocked.
+     *
+     * Shows Full App Access as unlocked, even without a purchase.
+     *
+     * @since UNRELEASED
+     */
+    Unlocked("Unlocked");
+
+    /**
+     * Debug Full App Access Override - Apply.
+     *
+     * @param isPlayUnlocked - What Google Play reported.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun apply(isPlayUnlocked: Boolean): Boolean {
+        return when (this) {
+            Real -> isPlayUnlocked
+            Locked -> false
+            Unlocked -> true
+        }
+    }
 }

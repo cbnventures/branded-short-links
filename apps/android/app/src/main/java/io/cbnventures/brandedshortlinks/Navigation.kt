@@ -374,6 +374,7 @@ public fun MainNavigation(
                             }
                         },
                         onRestore = { viewModel.restorePurchase() },
+                        onDebugOverride = { override -> viewModel.debugSetFullAppAccessOverride(override) },
                         onBack = {
                             backStack.remove(FullAppAccessKey)
 

@@ -159,17 +159,22 @@ internal struct iOS_FullAppAccessPanel: View {
 
             #if DEBUG
             Section {
-                Toggle(isOn: Binding(
+                Picker(selection: Binding(
                     get: {
-                        return self.purchaseStore.debugForcesLocked;
+                        return self.purchaseStore.debugOverride;
                     },
-                    set: { isLocked in
+                    set: { override in
                         Task {
-                            await self.purchaseStore.debugSetForcesLocked(isLocked);
+                            await self.purchaseStore.debugSetOverride(override);
                         };
                     }
                 )) {
-                    Text(verbatim: "Debug: Force Locked");
+                    ForEach(DebugFullAppAccessOverride.allCases) { override in
+                        Text(verbatim: override.rawValue)
+                            .tag(override);
+                    }
+                } label: {
+                    Text(verbatim: "Debug: Full App Access");
 
                     Text(verbatim: "StoreKit purchase: \(self.purchaseStore.debugEntitlementEnvironment ?? "none")");
                 };

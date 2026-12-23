@@ -126,8 +126,8 @@ internal final class PurchaseStore: ObservableObject {
                 }
 
                 #if DEBUG
-                if transaction.productID == PurchaseStore.productID, transaction.revocationDate == nil {
-                    self.debugForcesLocked = false;
+                if transaction.productID == PurchaseStore.productID, transaction.revocationDate == nil, self.debugOverride == .locked {
+                    self.debugOverride = .real;
                 }
                 #endif
 
@@ -193,8 +193,18 @@ internal final class PurchaseStore: ObservableObject {
             self.debugEntitlementEnvironment = nil;
         }
 
-        if self.debugForcesLocked {
-            self.isUnlocked = false;
+        switch self.debugOverride {
+            case .real: do {
+                break;
+            }
+
+            case .locked: do {
+                self.isUnlocked = false;
+            }
+
+            case .unlocked: do {
+                self.isUnlocked = true;
+            }
         }
         #endif
 
@@ -289,7 +299,9 @@ internal final class PurchaseStore: ObservableObject {
         await transaction.finish();
 
         #if DEBUG
-        self.debugForcesLocked = false;
+        if self.debugOverride == .locked {
+            self.debugOverride = .real;
+        }
         #endif
 
         await self.refreshEntitlement();
@@ -439,29 +451,29 @@ internal final class PurchaseStore: ObservableObject {
     }
 
     ///
-    /// Purchase Store - Debug forces locked key.
+    /// Purchase Store - Debug override key.
     ///
-    /// Debug-only. User defaults key of the developer lock.
+    /// Debug-only. User defaults key of the developer override.
     ///
     /// - Since: UNRELEASED
     ///
-    private static let debugForcesLockedKey: String = "debug.fullAppAccess.forcesLocked";
+    private static let debugOverrideKey: String = "debug.fullAppAccess.override";
 
     ///
-    /// Purchase Store - Debug forces locked.
+    /// Purchase Store - Debug override.
     ///
-    /// Debug-only. Shows Full App Access as locked even when StoreKit has a
-    /// purchase, so the purchase flow can be tested again. Cleared by the next
-    /// completed purchase.
+    /// Debug-only. Real shows what StoreKit reports; Locked and Unlocked force
+    /// Full App Access off or on. A completed purchase turns Locked back to
+    /// Real, so the purchase flow can be tested again and again.
     ///
     /// - Since: UNRELEASED
     ///
-    internal var debugForcesLocked: Bool {
+    internal var debugOverride: DebugFullAppAccessOverride {
         get {
-            return UserDefaults.standard.bool(forKey: PurchaseStore.debugForcesLockedKey);
+            return DebugFullAppAccessOverride(rawValue: UserDefaults.standard.string(forKey: PurchaseStore.debugOverrideKey) ?? "") ?? .real;
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: PurchaseStore.debugForcesLockedKey);
+            UserDefaults.standard.set(newValue.rawValue, forKey: PurchaseStore.debugOverrideKey);
         }
     }
 
@@ -476,18 +488,18 @@ internal final class PurchaseStore: ObservableObject {
     @Published internal private(set) var debugEntitlementEnvironment: String? = nil;
 
     ///
-    /// Purchase Store - Debug lock.
+    /// Purchase Store - Debug set override.
     ///
-    /// Debug-only. Turns the developer lock on or off and re-reads StoreKit.
+    /// Debug-only. Sets the developer override and re-reads StoreKit.
     ///
-    /// - Parameter isLocked: Is locked.
+    /// - Parameter override: Override.
     ///
     /// - Since: UNRELEASED
     ///
-    internal func debugSetForcesLocked(_ isLocked: Bool) async {
+    internal func debugSetOverride(_ override: DebugFullAppAccessOverride) async {
         self.objectWillChange.send();
 
-        self.debugForcesLocked = isLocked;
+        self.debugOverride = override;
 
         await self.refreshEntitlement();
     }
@@ -547,3 +559,50 @@ internal struct PurchaseEntitlement: Equatable, Sendable {
     ///
     internal let isRevoked: Bool;
 }
+
+#if DEBUG
+///
+/// Debug Full App Access Override.
+///
+/// Debug-only developer override, in picker order.
+///
+/// - Since: UNRELEASED
+///
+internal enum DebugFullAppAccessOverride: String, CaseIterable, Identifiable {
+    ///
+    /// Debug Full App Access Override - Real.
+    ///
+    /// Shows what StoreKit reports.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case real = "Real";
+
+    ///
+    /// Debug Full App Access Override - Locked.
+    ///
+    /// Shows Full App Access as locked, even with a purchase.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case locked = "Locked";
+
+    ///
+    /// Debug Full App Access Override - Unlocked.
+    ///
+    /// Shows Full App Access as unlocked, even without a purchase.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case unlocked = "Unlocked";
+
+    ///
+    /// Debug Full App Access Override - ID.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var id: String {
+        return self.rawValue;
+    }
+}
+#endif

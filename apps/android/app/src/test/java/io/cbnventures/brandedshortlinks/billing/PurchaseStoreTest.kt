@@ -30,6 +30,41 @@ public class PurchaseStoreTest {
     private val gateway: FakeBillingGateway = FakeBillingGateway()
 
     /**
+     * Purchase Store Test - Debug Override.
+     *
+     * Locked and Unlocked force the state, survive a Play re-query, and Real
+     * returns to what Play reported.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun debugOverride() = runTest(UnconfinedTestDispatcher()) {
+        val store = PurchaseStore(this@PurchaseStoreTest.gateway, this)
+
+        assertEquals(listOf("Real", "Locked", "Unlocked"), DebugFullAppAccessOverride.entries.map { option -> option.label })
+
+        this@PurchaseStoreTest.gateway.purchases = emptyList()
+
+        store.refresh()
+        assertFalse(store.state.value.isUnlocked)
+
+        store.debugSetOverride(DebugFullAppAccessOverride.Unlocked)
+        assertTrue(store.state.value.isUnlocked)
+
+        store.refresh()
+        assertTrue(store.state.value.isUnlocked)
+
+        this@PurchaseStoreTest.gateway.purchases = listOf(samplePurchase(StorePurchaseState.Purchased, isAcknowledged = true))
+
+        store.debugSetOverride(DebugFullAppAccessOverride.Locked)
+        store.refresh()
+        assertFalse(store.state.value.isUnlocked)
+
+        store.debugSetOverride(DebugFullAppAccessOverride.Real)
+        assertTrue(store.state.value.isUnlocked)
+    }
+
+    /**
      * Purchase Store Test - Unlocks Only When Purchased.
      *
      * @since UNRELEASED
