@@ -312,6 +312,11 @@ function printAccessTokenList(configPath: Cli_Commands_KeyOutput_PrintAccessToke
     notes.push(`This Worker's database doesn't save key endings yet. Run "${getCommandHint(configPath, 'deploy')}" to update it.`);
   } else if (list['rows'].some((row) => row['keyHint'] === undefined && row['shortKey'] === false) === true) {
     notes.push(`— means this key was made before key endings were saved. To see its ending, give it a new key with "${getCommandHint(configPath, 'access rotate <username>')}". Devices using the old key lose access until they scan the new QR code.`);
+
+    // Terminal tokens have no QR code, so the computer that signs in with one has to rotate it.
+    if (list['rows'].some((row) => row['keyHint'] === undefined && row['owner'] === 'another-computer') === true) {
+      notes.push('For a token marked (another computer), run that command on that computer.');
+    }
   }
 
   if (list['rows'].some((row) => row['shortKey'] === true) === true) {

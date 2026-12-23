@@ -580,6 +580,41 @@ describe('printAccessTokenList', () => {
       `office-mac (another computer)  ${'admin'.padEnd(6)}  —`,
       '',
       '— means this key was made before key endings were saved. To see its ending, give it a new key with "npx branded-short-links access rotate <username>". Devices using the old key lose access until they scan the new QR code.',
+      'For a token marked (another computer), run that command on that computer.',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('leaves out the other computer line when only tokens from this side show no key ending', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [
+        {
+          username: 'office-mac',
+          role: 'admin',
+          owner: 'another-computer',
+          keyHint: 'Ab3d',
+          shortKey: false,
+        },
+        {
+          username: 'sam-test',
+          role: 'editor',
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: false,
+        },
+      ],
+    });
+
+    expect(output.join('')).toBe([
+      `${'Username'.padEnd(29)}  Role    Key`,
+      'office-mac (another computer)  admin   bsl_…Ab3d',
+      `${'sam-test'.padEnd(29)}  editor  —`,
+      '',
+      '— means this key was made before key endings were saved. To see its ending, give it a new key with "npx branded-short-links access rotate <username>". Devices using the old key lose access until they scan the new QR code.',
       '',
     ].join('\n'));
 
@@ -599,6 +634,13 @@ describe('printAccessTokenList', () => {
           shortKey: false,
         },
         {
+          username: 'office-mac',
+          role: 'admin',
+          owner: 'another-computer',
+          keyHint: undefined,
+          shortKey: false,
+        },
+        {
           username: 'sam-test',
           role: 'editor',
           owner: undefined,
@@ -609,9 +651,10 @@ describe('printAccessTokenList', () => {
     });
 
     expect(output.join('')).toBe([
-      `${'Username'.padEnd(25)}  Role    Key`,
-      'build-box (this computer)  admin   bsl_…k2Pz',
-      `${'sam-test'.padEnd(25)}  editor  —`,
+      `${'Username'.padEnd(29)}  Role    Key`,
+      `${'build-box (this computer)'.padEnd(29)}  admin   bsl_…k2Pz`,
+      'office-mac (another computer)  admin   —',
+      `${'sam-test'.padEnd(29)}  editor  —`,
       '',
       'This Worker\'s database doesn\'t save key endings yet. Run "npx branded-short-links deploy" to update it.',
       '',
