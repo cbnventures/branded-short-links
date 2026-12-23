@@ -129,6 +129,7 @@ internal struct DatabaseModeHintTests {
     @Test
     internal func approvedCopy() {
         #expect(DatabaseModeHintCopy.title == "Editing Needs Database Mode");
+        #expect(DatabaseModeHintCopy.purchaseReminder == "Database Mode Required, Redeploy before Purchase");
         #expect(DatabaseModeHint.beforePurchase.message == "This Worker uses Config mode, so it can't be edited in the app. Turn on Database mode from your terminal:");
         #expect(DatabaseModeHint.afterPurchase.message == "Editing is unlocked, but this Worker uses Config mode. Turn on Database mode from your terminal to edit it here:");
         #expect(DatabaseModeHintCopy.command == "npx branded-short-links database enable");

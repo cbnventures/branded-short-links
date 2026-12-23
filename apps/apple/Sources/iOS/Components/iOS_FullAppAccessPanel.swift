@@ -211,7 +211,7 @@ internal struct iOS_FullAppAccessPanel: View {
     ///
     /// Buy and Restore Purchase with 16 points between them, then Terms of
     /// Use and Privacy Policy. Once unlocked, only the legal links stay. On a
-    /// Config-mode Worker, the note's title sits above Buy and scrolls to
+    /// Config-mode Worker, a short reminder sits above Buy and scrolls to
     /// the note, so it's seen before buying even when the note is below the
     /// fold.
     ///
@@ -229,7 +229,7 @@ internal struct iOS_FullAppAccessPanel: View {
                         scrollProxy.scrollTo(iOS_FullAppAccessPanel.databaseModeHintID, anchor: .center);
                     }
                 } label: {
-                    Label(DatabaseModeHintCopy.title, systemImage: "cylinder.split.1x2")
+                    Label(DatabaseModeHintCopy.purchaseReminder, systemImage: "cylinder.split.1x2")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(BrandPalette.amber)
                         .multilineTextAlignment(.center)

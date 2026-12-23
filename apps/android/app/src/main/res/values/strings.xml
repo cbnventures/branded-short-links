@@ -212,6 +212,7 @@
 
     <!-- Full App Access: note for a Worker in Config mode, on the Full App Access screen and above the links. -->
     <string name="database_mode_hint_title">Editing Needs Database Mode</string>
+    <string name="database_mode_hint_purchase_reminder">Database Mode Required, Redeploy before Purchase</string>
     <string name="database_mode_hint_before_purchase">This Worker uses Config mode, so it can\'t be edited in the app. Turn on Database mode from your terminal:</string>
     <string name="database_mode_hint_after_purchase">Editing is unlocked, but this Worker uses Config mode. Turn on Database mode from your terminal to edit it here:</string>
     <string name="database_mode_hint_docs_link">Learn About Database Mode</string>

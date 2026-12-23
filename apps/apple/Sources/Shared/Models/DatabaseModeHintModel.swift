@@ -138,6 +138,15 @@ internal enum DatabaseModeHintCopy {
     internal static let title: String = String(localized: "database_mode_hint.title", defaultValue: "Editing Needs Database Mode", comment: DatabaseModeHintCopy.approved);
 
     ///
+    /// Database Mode Hint Copy - Purchase reminder.
+    ///
+    /// The short line above Buy that scrolls to the note.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static let purchaseReminder: String = String(localized: "database_mode_hint.purchase_reminder", defaultValue: "Database Mode Required, Redeploy before Purchase", comment: DatabaseModeHintCopy.approved);
+
+    ///
     /// Database Mode Hint Copy - Before purchase message.
     ///
     /// - Since: UNRELEASED

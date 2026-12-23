@@ -356,7 +356,7 @@ public fun FullAppAccessContent(
  *
  * Buy with Google Play's price, an outlined Restore Purchase 12dp below,
  * then Terms of Use and Privacy Policy. Once unlocked, only the legal links
- * stay. On a Config-mode Worker, the note's title sits above Buy and
+ * stay. On a Config-mode Worker, a short reminder sits above Buy and
  * scrolls to the note, so it's seen before buying even below the fold.
  *
  * @param uiState - UI state.
@@ -407,8 +407,9 @@ public fun FullAppAccessActions(
 
                 Text(
                     modifier = Modifier.padding(start = 8.dp),
-                    text = stringResource(R.string.database_mode_hint_title),
+                    text = stringResource(R.string.database_mode_hint_purchase_reminder),
                     fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
