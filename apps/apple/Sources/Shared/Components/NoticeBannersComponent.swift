@@ -371,12 +371,12 @@ internal struct DatabaseModeHintCard: View {
                         self.commandText
                             .padding(.top, 10);
 
-                        self.copyButton;
+                        self.copyButton(alignment: .leading);
                     }
                 } else {
                     HStack(alignment: .center, spacing: 8) {
                         self.commandText;
-                        self.copyButton;
+                        self.copyButton(alignment: .center);
                     }
                 }
             }
@@ -425,18 +425,22 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Database Mode Hint Card - Copy button.
     ///
-    /// Copies the command; reads "Copied" for a moment after.
+    /// Copies the command; reads "Copied" for a moment after, at the same
+    /// size so the command beside it never rewraps.
+    ///
+    /// - Parameter alignment: Where the label sits in its reserved width.
+    ///
+    /// - Returns: The Copy button.
     ///
     /// - Since: UNRELEASED
     ///
-    private var copyButton: some View {
+    private func copyButton(alignment: Alignment) -> some View {
         return Button {
             self.copyCommand();
         } label: {
-            Label((self.isCopied) ? "Copied" : "Copy", systemImage: (self.isCopied) ? "checkmark" : "doc.on.doc")
+            CopyButtonLabel(isCopied: self.isCopied, alignment: alignment)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(BrandPalette.accent)
-                .contentTransition(.symbolEffect(.replace))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle());
         }

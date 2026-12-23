@@ -709,6 +709,16 @@ private struct MacOS_CreatedAccessTokenView: View {
     @State private var isCopied: Bool = false;
 
     ///
+    /// macOS Created Access Token View - Copy count.
+    ///
+    /// Counts copies, so each one plays the haptic and only the latest one
+    /// resets Copied.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var copyCount: Int = 0;
+
+    ///
     /// macOS Created Access Token View - Body.
     ///
     /// The warning line, the key, the buttons, and the QR code.
@@ -764,7 +774,7 @@ private struct MacOS_CreatedAccessTokenView: View {
         }
         .background(BrandSurfaces.pageBackground.ignoresSafeArea())
         .navigationTitle(Text(verbatim: self.createdToken.token.name))
-        .sensoryFeedback(.success, trigger: self.isCopied);
+        .sensoryFeedback(.success, trigger: self.copyCount);
     }
 
     ///
@@ -812,15 +822,44 @@ private struct MacOS_CreatedAccessTokenView: View {
     ///
     private func copyButton(singleLine: Bool) -> some View {
         return Button {
-            PlatformClipboard.copy(self.createdToken.key);
-            self.isCopied = true;
+            self.copyKey();
         } label: {
-            Label((self.isCopied) ? "Copied" : "Copy", systemImage: (self.isCopied) ? "checkmark" : "doc.on.doc")
-                .contentTransition(.symbolEffect(.replace))
+            CopyButtonLabel(isCopied: self.isCopied)
                 .padding(.horizontal, 16)
                 .fixedSize(horizontal: singleLine, vertical: false);
         }
         .buttonStyle(BrandTonalButtonStyle());
+    }
+
+    ///
+    /// macOS Created Access Token View - Copy key.
+    ///
+    /// Puts the access key on the pasteboard, announces it, and resets Copy
+    /// after a short delay.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func copyKey() {
+        PlatformClipboard.copy(self.createdToken.key);
+
+        self.isCopied = true;
+        self.copyCount += 1;
+
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post();
+
+        let currentCopyCount = self.copyCount;
+
+        Task {
+            do {
+                try await Task.sleep(for: .seconds(1.5));
+            } catch {
+                return;
+            }
+
+            if self.copyCount == currentCopyCount {
+                self.isCopied = false;
+            }
+        };
     }
 
     ///
