@@ -1,3 +1,4 @@
+import { getKeyHint } from '../lib/key-hint.js';
 import { getPublicHost } from '../lib/public-host.js';
 import { appAccessUsernamePattern, reservedAppPathPattern } from '../lib/regex.js';
 import { linkItemSchema, linksSchema, trackerSchema } from '../lib/schema.js';
@@ -1369,6 +1370,7 @@ async function handleTokens(context: Worker_DatabaseAppApiV2_HandleTokens_Contex
     name,
     role,
     keyHash: await hashAccessKey(context['bindings']['pepper'], key),
+    keyHint: getKeyHint(key) ?? null,
     now: context['now'],
     callerId: context['token']['id'],
     pepperCheck: await hashAccessKey(context['bindings']['pepper'], pepperCheckLabel),

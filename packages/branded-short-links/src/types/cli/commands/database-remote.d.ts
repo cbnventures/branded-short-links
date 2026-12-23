@@ -4,6 +4,7 @@ import type { Lib_Schema_LinkItemConfig_HttpResponse, Lib_Schema_LinksConfig, Li
 import type {
   Shared_CloudflareD1Result,
   Shared_CloudflareD1Result_Results,
+  Shared_CloudflareD1Result_Row,
   Shared_CloudflareD1Statement,
   Shared_ContentSnapshot,
   Shared_DatabaseRemote,
@@ -11,6 +12,20 @@ import type {
   Shared_DatabaseToken,
   Shared_FencedRead,
 } from '../../shared.d.ts';
+
+/**
+ * CLI - Commands - Database Remote - Database Update Message.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_DatabaseRemote_DatabaseUpdateMessage = string;
+
+/**
+ * CLI - Commands - Database Remote - Key Hint Schema Version.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_DatabaseRemote_KeyHintSchemaVersion = number;
 
 /**
  * CLI - Commands - Database Remote - Lock Seconds.
@@ -46,9 +61,12 @@ export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_Name = str
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_KeyHash = string;
 
+export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_KeyHint = string;
+
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer = {
   name: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_Name;
   keyHash: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_KeyHash;
+  keyHint: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer_KeyHint;
 };
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewers = Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Viewer[];
@@ -70,10 +88,13 @@ export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_Name = stri
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_KeyHash = string;
 
+export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_KeyHint = string;
+
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin = {
   id: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_Id;
   name: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_Name;
   keyHash: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_KeyHash;
+  keyHint: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Admin_KeyHint;
 } | undefined;
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_Id = string;
@@ -82,10 +103,13 @@ export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_Name = string
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_KeyHash = string;
 
+export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_KeyHint = string;
+
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli = {
   id: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_Id;
   name: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_Name;
   keyHash: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_KeyHash;
+  keyHint: Cli_Commands_DatabaseRemote_BuildAuthImport_Values_Cli_KeyHint;
 };
 
 export type Cli_Commands_DatabaseRemote_BuildAuthImport_Values_KeepTokenId = string | undefined;
@@ -217,6 +241,15 @@ export type Cli_Commands_DatabaseRemote_HashWithPepper_Value = string;
 export type Cli_Commands_DatabaseRemote_HashWithPepper_Returns = string;
 
 /**
+ * CLI - Commands - Database Remote - Is Database Update Error.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error = unknown;
+
+export type Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns = boolean;
+
+/**
  * CLI - Commands - Database Remote - Is Owned Database.
  *
  * @since UNRELEASED
@@ -311,6 +344,49 @@ export type Cli_Commands_DatabaseRemote_ReadDatabaseState_Tables = string[];
 export type Cli_Commands_DatabaseRemote_ReadDatabaseState_Meta = Record<string, string>;
 
 export type Cli_Commands_DatabaseRemote_ReadDatabaseState_MetaResults = Shared_CloudflareD1Result[];
+
+/**
+ * CLI - Commands - Database Remote - Read Token List.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Remote = Shared_DatabaseRemote & {};
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_AuthId = string;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_KeyHintsSaved = boolean;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Name = string;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Role = string;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Kind = 'app' | 'cli';
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_KeyHint = string | undefined;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token = {
+  name: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Name;
+  role: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Role;
+  kind: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_Kind;
+  keyHint: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token_KeyHint;
+};
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Tokens = Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Token[];
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_Returns = Promise<{
+  keyHintsSaved: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_KeyHintsSaved;
+  tokens: Cli_Commands_DatabaseRemote_ReadTokenList_Returns_Tokens;
+}>;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_MetaResults = Shared_CloudflareD1Result[];
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersionRow = Shared_CloudflareD1Result_Row | undefined;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersion = number;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_KeyHintsSaved = boolean;
+
+export type Cli_Commands_DatabaseRemote_ReadTokenList_TokenResults = Shared_CloudflareD1Result[];
 
 /**
  * CLI - Commands - Database Remote - Release Lock.

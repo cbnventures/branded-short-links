@@ -21,9 +21,11 @@ import {
 } from 'vitest';
 
 import { createWorkerFolder, resetTrackedWorkerEnv } from '../../cli/commands/config-io.js';
+import { listDatabaseTokens } from '../../cli/commands/database-access.js';
 import { createProgram, main } from '../../cli/index.js';
 
 import type {
+  Tests_Cli_Index_CliCommandsDatabaseAccessJs_Actual,
   Tests_Cli_Index_CliIndex_AddsTheWorkerFlagToDeployHints_InfoSpy,
   Tests_Cli_Index_CliIndex_CreatesValidatesAndGenerates_GeneratedTomlPath,
   Tests_Cli_Index_CliIndex_CreatesValidatesAndGenerates_WorkerConfigPath,
@@ -34,6 +36,8 @@ import type {
   Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_RootXdgDir,
   Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_TargetDir,
   Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_WarnSpy,
+  Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_ConfigPath,
+  Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_StdoutSpy,
   Tests_Cli_Index_CliIndex_ListsWorkerFoldersWithNamesAndTheCurrentOne_AlphaConfigPath,
   Tests_Cli_Index_CliIndex_ListsWorkerFoldersWithNamesAndTheCurrentOne_BetaConfigPath,
   Tests_Cli_Index_CliIndex_ListsWorkerFoldersWithNamesAndTheCurrentOne_StdoutSpy,
@@ -57,6 +61,15 @@ import type {
   Tests_Cli_Index_WorkDir,
   Tests_Cli_Index_XdgDir,
 } from '../../types/tests/cli/index.test.d.ts';
+
+vi.mock('../../cli/commands/database-access.js', async (importOriginal) => {
+  const actual: Tests_Cli_Index_CliCommandsDatabaseAccessJs_Actual = await importOriginal();
+
+  return {
+    ...actual,
+    listDatabaseTokens: vi.fn(),
+  };
+});
 
 describe('cliIndex', () => {
   let tempRoot: Tests_Cli_Index_TempRoot = '';
@@ -591,6 +604,52 @@ describe('cliIndex', () => {
     return;
   });
 
+  it('lists access tokens from the auth database in Database mode', async () => {
+    const configPath: Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_ConfigPath = join(tempRoot, 'work', 'config.json');
+    const stdoutSpy: Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_StdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+    writeFileSync(configPath, JSON.stringify({
+      notifiers: [],
+      settings: {
+        worker_name: 'branded-short-links',
+        base_domain: 'go.example.com',
+        show_response_output: false,
+        mode: 'database',
+      },
+    }));
+
+    vi.mocked(listDatabaseTokens).mockResolvedValueOnce({
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [{
+        username: 'build-box',
+        role: 'admin',
+        owner: 'this-computer',
+        keyHint: 'k2Pz',
+        shortKey: false,
+      }],
+    });
+
+    await main([
+      'node',
+      'branded-short-links',
+      'access',
+      'list',
+      '--config',
+      configPath,
+    ]);
+
+    expect(listDatabaseTokens).toHaveBeenCalledWith(configPath);
+
+    expect(stdoutSpy).toHaveBeenCalledWith([
+      `${'Username'.padEnd(25)}  Role   Key`,
+      'build-box (this computer)  admin  bsl_…k2Pz',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
   it('describes worker options in plain words', () => {
     const program: Tests_Cli_Index_CliIndex_DescribesWorkerOptionsInPlainWords_Program = createProgram();
     const texts: Tests_Cli_Index_CliIndex_DescribesWorkerOptionsInPlainWords_Texts = [];
@@ -611,6 +670,8 @@ describe('cliIndex', () => {
     expect(texts.filter((text) => text.includes('XDG') || text.toLowerCase().includes('legacy'))).toEqual([]);
 
     expect(texts).toContain('Worker folder to use');
+
+    expect(texts).toContain('List app access users and the last 4 characters of each key');
 
     expect(texts).toContain('Move old config files into a worker folder (default: "default")');
 

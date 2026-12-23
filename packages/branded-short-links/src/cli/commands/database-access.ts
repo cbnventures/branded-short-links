@@ -1,5 +1,6 @@
 import { Logger } from '@cbnventures/nova/toolkit';
 
+import { getKeyHint } from '../../lib/key-hint.js';
 import { buildAddWorkerUrl, generateAccessKey, normalizeAccessUsername } from './access.js';
 import { getCommandHint, restoreConfigBackup } from './config-io.js';
 import {
@@ -18,6 +19,7 @@ import {
   lockFence,
   readActiveTokens,
   readDatabaseState,
+  readTokenList,
   releaseLock,
   renewLock,
   runStatements,
@@ -60,6 +62,14 @@ import type {
   Cli_Commands_DatabaseAccess_IssueCliToken_Lock,
   Cli_Commands_DatabaseAccess_IssueCliToken_Returns,
   Cli_Commands_DatabaseAccess_IssueCliToken_Stored,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_CliAccess,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_KeyHint,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_Opened,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_Own,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_Owner,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns,
+  Cli_Commands_DatabaseAccess_ListDatabaseTokens_TokenList,
   Cli_Commands_DatabaseAccess_LockTokens_AuthState,
   Cli_Commands_DatabaseAccess_LockTokens_ConfigPath,
   Cli_Commands_DatabaseAccess_LockTokens_Interactive,
@@ -154,7 +164,7 @@ async function addDatabaseToken(configPath: Cli_Commands_DatabaseAccess_AddDatab
   try {
     const key: Cli_Commands_DatabaseAccess_AddDatabaseToken_Key = generateAccessKey();
     const results: Cli_Commands_DatabaseAccess_AddDatabaseToken_Results = await runStatements(lock['opened']['connection']['remote'], lock['opened']['auth']['id'], [{
-      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at) SELECT ?2, ?3, ?4, ?5, ?6 WHERE ${lockFence(1)} AND NOT EXISTS (SELECT 1 FROM tokens WHERE name = ?3 AND revoked_at IS NULL)`,
+      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) SELECT ?2, ?3, ?4, ?5, ?6, NULLIF(?7, '') WHERE ${lockFence(1)} AND NOT EXISTS (SELECT 1 FROM tokens WHERE name = ?3 AND revoked_at IS NULL)`,
       params: [
         lock['operationId'],
         createRandomId(),
@@ -162,6 +172,7 @@ async function addDatabaseToken(configPath: Cli_Commands_DatabaseAccess_AddDatab
         normalizedRole,
         hashWithPepper(lock['pepper'], key),
         new Date().toISOString(),
+        getKeyHint(key) ?? '',
       ],
     }]);
 
@@ -214,13 +225,14 @@ async function issueCliToken(configPath: Cli_Commands_DatabaseAccess_IssueCliTok
 
     try {
       changes = await runKeyChange(lock, cliAccess['name'], keyHash, {
-        sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind) SELECT ?2, ?3, 'admin', ?4, ?5, 'cli' WHERE ${lockFence(1)} AND NOT EXISTS (SELECT 1 FROM tokens WHERE name = ?3 AND revoked_at IS NULL)`,
+        sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind, key_hint) SELECT ?2, ?3, 'admin', ?4, ?5, 'cli', NULLIF(?6, '') WHERE ${lockFence(1)} AND NOT EXISTS (SELECT 1 FROM tokens WHERE name = ?3 AND revoked_at IS NULL)`,
         params: [
           lock['operationId'],
           createRandomId(),
           cliAccess['name'],
           keyHash,
           new Date().toISOString(),
+          getKeyHint(cliAccess['key']) ?? '',
         ],
       });
     } catch (error) {
@@ -288,6 +300,61 @@ function isOwnCliToken(configPath: Cli_Commands_DatabaseAccess_IsOwnCliToken_Con
     && token['kind'] === 'cli'
     && isCliTokenName(configPath, token['name']) === true
   );
+}
+
+/**
+ * CLI - Commands - Database Access - List Database Tokens.
+ *
+ * Reads the active access tokens from the auth database with their roles and the last 4
+ * characters of each key. It only reads, so it takes no Worker lock and needs no pepper.
+ * This computer's own token gets its ending from config.json when the database has none.
+ *
+ * @param {Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns}
+ *
+ * @since UNRELEASED
+ */
+async function listDatabaseTokens(configPath: Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath): Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns {
+  const opened: Cli_Commands_DatabaseAccess_ListDatabaseTokens_Opened = await openDatabaseMode(configPath, isInteractiveTerminal(), false);
+  const tokenList: Cli_Commands_DatabaseAccess_ListDatabaseTokens_TokenList = await readTokenList(opened['connection']['remote'], opened['auth']['id']);
+  const cliAccess: Cli_Commands_DatabaseAccess_ListDatabaseTokens_CliAccess = readCliAccess(configPath);
+
+  return {
+    mode: 'database',
+    keyHintsSaved: tokenList['keyHintsSaved'],
+    rows: tokenList['tokens'].map((token) => {
+      const own: Cli_Commands_DatabaseAccess_ListDatabaseTokens_Own = (
+        token['kind'] === 'cli'
+        && cliAccess !== undefined
+        && cliAccess['name'] === token['name']
+      );
+      let owner: Cli_Commands_DatabaseAccess_ListDatabaseTokens_Owner = undefined;
+      let keyHint: Cli_Commands_DatabaseAccess_ListDatabaseTokens_KeyHint = token['keyHint'];
+
+      if (own === true) {
+        owner = 'this-computer';
+      } else if (token['kind'] === 'cli') {
+        owner = 'another-computer';
+      }
+
+      if (
+        keyHint === undefined
+        && own === true
+        && cliAccess !== undefined
+      ) {
+        keyHint = getKeyHint(cliAccess['key']);
+      }
+
+      return {
+        username: token['name'],
+        role: token['role'],
+        owner,
+        keyHint,
+        shortKey: false,
+      };
+    }),
+  };
 }
 
 /**
@@ -437,11 +504,12 @@ async function replaceCliKey(configPath: Cli_Commands_DatabaseAccess_ReplaceCliK
 
   try {
     changes = await runKeyChange(lock, name, keyHash, {
-      sql: `UPDATE tokens SET key_hash = ?2 WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
+      sql: `UPDATE tokens SET key_hash = ?2, key_hint = NULLIF(?4, '') WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
       params: [
         lock['operationId'],
         keyHash,
         name,
+        getKeyHint(key) ?? '',
       ],
     });
   } catch (error) {
@@ -485,11 +553,12 @@ async function replaceKey(lock: Cli_Commands_DatabaseAccess_ReplaceKey_Lock, nam
   const keyHash: Cli_Commands_DatabaseAccess_ReplaceKey_KeyHash = hashWithPepper(lock['pepper'], key);
   const url: Cli_Commands_DatabaseAccess_ReplaceKey_Url = buildAddWorkerUrl(requirePublicHost(lock['opened']['connection']['target']), name, key);
   const changes: Cli_Commands_DatabaseAccess_ReplaceKey_Changes = await runKeyChange(lock, name, keyHash, {
-    sql: `UPDATE tokens SET key_hash = ?2 WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
+    sql: `UPDATE tokens SET key_hash = ?2, key_hint = NULLIF(?4, '') WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
     params: [
       lock['operationId'],
       keyHash,
       name,
+      getKeyHint(key) ?? '',
     ],
   });
 
@@ -658,6 +727,7 @@ async function showDatabaseTokenQr(configPath: Cli_Commands_DatabaseAccess_ShowD
 export {
   addDatabaseToken,
   issueCliToken,
+  listDatabaseTokens,
   removeDatabaseToken,
   rotateDatabaseToken,
   showDatabaseTokenQr,

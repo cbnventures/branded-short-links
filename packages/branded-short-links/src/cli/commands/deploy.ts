@@ -8,7 +8,7 @@ import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
 import { Runner as PublicDnsUnreachableError } from '../../lib/public-dns-unreachable-error.js';
 import { Runner as PublicDnsAdapter } from '../../lib/public-dns.js';
 import { getCustomDomain, getWorkersDevHost } from '../../lib/public-host.js';
-import { cloudflareAccountIdPattern, controlCharacterPattern, randomAccessKeyPattern } from '../../lib/regex.js';
+import { cloudflareAccountIdPattern, randomAccessKeyPattern } from '../../lib/regex.js';
 import { configSchema } from '../../lib/schema.js';
 import { Runner as WranglerAdapter } from '../../lib/wrangler.js';
 import { buildAddWorkerUrl, generateAccessKey } from './access.js';
@@ -28,7 +28,12 @@ import {
   getWranglerTomlPath,
   isDatabaseModeConfig,
 } from './generate.js';
-import { getKeyChangeWarningLines, isInteractiveTerminal, printActionNeeded } from './key-output.js';
+import {
+  getKeyChangeWarningLines,
+  isInteractiveTerminal,
+  printActionNeeded,
+  removeControlCharacters,
+} from './key-output.js';
 import { getFallbackUrl, listLinks } from './links.js';
 import { getSettings } from './settings.js';
 import { listTrackers } from './trackers.js';
@@ -117,8 +122,6 @@ import type {
   Cli_Commands_Deploy_PublishWorker_Token,
   Cli_Commands_Deploy_PublishWorker_WorkerName,
   Cli_Commands_Deploy_PublishWorker_WranglerTomlPath,
-  Cli_Commands_Deploy_RemoveControlCharacters_Returns,
-  Cli_Commands_Deploy_RemoveControlCharacters_Text,
   Cli_Commands_Deploy_ReplacedKeyDays,
   Cli_Commands_Deploy_ReplaceShortKeys_BackupPath,
   Cli_Commands_Deploy_ReplaceShortKeys_Changed,
@@ -837,22 +840,6 @@ function replaceShortKeys(configPath: Cli_Commands_Deploy_ReplaceShortKeys_Confi
     backupPath,
     newKeys,
   };
-}
-
-/**
- * CLI - Commands - Deploy - Remove Control Characters.
- *
- * Drops control characters from text Cloudflare returns, such as account names, before
- * the terminal shows it.
- *
- * @param {Cli_Commands_Deploy_RemoveControlCharacters_Text} text - Text.
- *
- * @returns {Cli_Commands_Deploy_RemoveControlCharacters_Returns}
- *
- * @since UNRELEASED
- */
-function removeControlCharacters(text: Cli_Commands_Deploy_RemoveControlCharacters_Text): Cli_Commands_Deploy_RemoveControlCharacters_Returns {
-  return Array.from(text).filter((character) => controlCharacterPattern.test(character) === false).join('');
 }
 
 /**

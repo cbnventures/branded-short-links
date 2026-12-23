@@ -1,3 +1,5 @@
+import type { Shared_AccessTokenList } from '../../shared.d.ts';
+
 /**
  * CLI - Commands - Key Output - Box Width.
  *
@@ -90,6 +92,35 @@ export type Cli_Commands_KeyOutput_GetKeyChangeWarningLines_Returns = string[];
 export type Cli_Commands_KeyOutput_IsInteractiveTerminal_Returns = boolean;
 
 /**
+ * CLI - Commands - Key Output - Print Access Token List.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath = string;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_List = Shared_AccessTokenList;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Returns = void;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_WithRoles = boolean;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_EmptyMessage = string;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Table_Cells = string[];
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Table = Cli_Commands_KeyOutput_PrintAccessTokenList_Table_Cells[];
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Owner = string;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Key = string;
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Widths = number[];
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Lines = string[];
+
+export type Cli_Commands_KeyOutput_PrintAccessTokenList_Notes = string[];
+
+/**
  * CLI - Commands - Key Output - Print Action Needed.
  *
  * @since UNRELEASED
@@ -145,6 +176,15 @@ export type Cli_Commands_KeyOutput_PrintScanBlock_Name = string;
 export type Cli_Commands_KeyOutput_PrintScanBlock_AddWorkerUrl = string;
 
 export type Cli_Commands_KeyOutput_PrintScanBlock_Returns = void;
+
+/**
+ * CLI - Commands - Key Output - Remove Control Characters.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_KeyOutput_RemoveControlCharacters_Text = string;
+
+export type Cli_Commands_KeyOutput_RemoveControlCharacters_Returns = string;
 
 /**
  * CLI - Commands - Key Output - Render Box.

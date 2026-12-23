@@ -6,6 +6,7 @@ import type {
   Lib_Schema_AppAccessUserConfig,
   Lib_Schema_Config,
 } from '../../lib/schema.d.ts';
+import type { Shared_AccessTokenList } from '../../shared.d.ts';
 
 /**
  * CLI - Commands - Access - Add Access User.
@@ -106,6 +107,21 @@ export type Cli_Commands_Access_GetAddWorkerUrl_Users = Lib_Schema_AppAccessUser
 export type Cli_Commands_Access_GetAddWorkerUrl_User = Lib_Schema_AppAccessUserConfig | undefined;
 
 export type Cli_Commands_Access_GetAddWorkerUrl_PublicHost = string;
+
+/**
+ * CLI - Commands - Access - List Access Users.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_Access_ListAccessUsers_ConfigPath = string;
+
+export type Cli_Commands_Access_ListAccessUsers_Returns = Shared_AccessTokenList;
+
+export type Cli_Commands_Access_ListAccessUsers_Config = Lib_Schema_Config & {};
+
+export type Cli_Commands_Access_ListAccessUsers_Users = Lib_Schema_AppAccessUserConfig[] & {};
+
+export type Cli_Commands_Access_ListAccessUsers_KeyHint = string | undefined;
 
 /**
  * CLI - Commands - Access - Normalize Access Username.

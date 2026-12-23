@@ -97,6 +97,8 @@ export type Cli_Index_CreateProgram_AddedUser = {
 
 export type Cli_Index_CreateProgram_AddWorkerUrl = string;
 
+export type Cli_Index_CreateProgram_ListConfigPath = string;
+
 export type Cli_Index_CreateProgram_RotateUsername = string;
 
 export type Cli_Index_CreateProgram_RotateOptions_Config = string | undefined;

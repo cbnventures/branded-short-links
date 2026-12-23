@@ -11,18 +11,18 @@ import {
 } from 'vitest';
 
 import {
-  addAccessUser, getAddWorkerUrl, printAddWorkerQrCode, removeAccessUser, rotateAccessKey,
+  addAccessUser, getAddWorkerUrl, listAccessUsers, printAddWorkerQrCode, removeAccessUser, rotateAccessKey,
 } from '../../../cli/commands/access.js';
 import { resetTrackedWorkerEnv } from '../../../cli/commands/config-io.js';
 import {
-  addDatabaseToken, removeDatabaseToken, rotateDatabaseToken, showDatabaseTokenQr,
+  addDatabaseToken, listDatabaseTokens, removeDatabaseToken, rotateDatabaseToken, showDatabaseTokenQr,
 } from '../../../cli/commands/database-access.js';
 import { rotateDatabasePepper } from '../../../cli/commands/database-pepper.js';
 import { restoreDatabase } from '../../../cli/commands/database-restore.js';
 import {
   deleteDatabases, disableDatabase, enableDatabase, exportDatabase,
 } from '../../../cli/commands/database.js';
-import { printPurchaseNote, printScanBlock } from '../../../cli/commands/key-output.js';
+import { printAccessTokenList, printPurchaseNote, printScanBlock } from '../../../cli/commands/key-output.js';
 import {
   accessMenu, chooseLinkStorage, databaseMenu, switchLinkStorage,
 } from '../../../cli/menu/database.js';
@@ -37,6 +37,7 @@ import type {
   Tests_Cli_Menu_Database_ChooseLinkStorage_PrintsThePurchaseNoteAboveTheChoice_Storage,
   Tests_Cli_Menu_Database_CliCommandsAccessJs_Actual,
   Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_AddDatabaseTokenMock,
+  Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_ListDatabaseTokensMock,
   Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_RemoveDatabaseTokenMock,
   Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_RotateDatabaseTokenMock,
   Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_ShowDatabaseTokenQrMock,
@@ -81,6 +82,11 @@ vi.mock('../../../cli/commands/access.js', async (importOriginal) => {
     })),
     getAddWorkerHost: vi.fn(async () => 'go.example.com'),
     getAddWorkerUrl: vi.fn(() => 'bsl://add-worker?example'),
+    listAccessUsers: vi.fn(() => ({
+      mode: 'config',
+      keyHintsSaved: true,
+      rows: [],
+    })),
     printAddWorkerQrCode: vi.fn(),
     removeAccessUser: vi.fn(),
     rotateAccessKey: vi.fn(() => ({
@@ -92,12 +98,18 @@ vi.mock('../../../cli/commands/access.js', async (importOriginal) => {
 
 vi.mock('../../../cli/commands/database-access.js', () => {
   const addDatabaseTokenMock: Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_AddDatabaseTokenMock = vi.fn();
+  const listDatabaseTokensMock: Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_ListDatabaseTokensMock = vi.fn(async () => ({
+    mode: 'database',
+    keyHintsSaved: true,
+    rows: [],
+  }));
   const removeDatabaseTokenMock: Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_RemoveDatabaseTokenMock = vi.fn();
   const rotateDatabaseTokenMock: Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_RotateDatabaseTokenMock = vi.fn();
   const showDatabaseTokenQrMock: Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_ShowDatabaseTokenQrMock = vi.fn();
 
   return {
     addDatabaseToken: addDatabaseTokenMock,
+    listDatabaseTokens: listDatabaseTokensMock,
     removeDatabaseToken: removeDatabaseTokenMock,
     rotateDatabaseToken: rotateDatabaseTokenMock,
     showDatabaseTokenQr: showDatabaseTokenQrMock,
@@ -139,6 +151,7 @@ vi.mock('../../../cli/commands/key-output.js', async (importOriginal) => {
 
   return {
     ...actual,
+    printAccessTokenList: vi.fn(),
     printPurchaseNote: vi.fn(),
     printScanBlock: vi.fn(),
   };
@@ -315,6 +328,57 @@ describe('accessMenu', () => {
     expect(removeDatabaseToken).toHaveBeenCalledWith(configPath, 'tablet');
 
     expect(addAccessUser).not.toHaveBeenCalled();
+
+    return;
+  });
+
+  it('lists access tokens without asking for a name in either mode', async () => {
+    writeConfig('config');
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce({ action: 'list' })
+      .mockResolvedValueOnce({ action: 'back' });
+
+    await accessMenu(configPath);
+
+    expect(promptTitles(0)).toEqual([
+      'Add',
+      'List',
+      'Rotate Key',
+      'Show QR Code',
+      'Remove',
+      'Go back',
+    ]);
+
+    expect(prompts).toHaveBeenCalledTimes(2);
+
+    expect(listAccessUsers).toHaveBeenCalledWith(configPath);
+
+    expect(printAccessTokenList).toHaveBeenCalledWith(configPath, {
+      mode: 'config',
+      keyHintsSaved: true,
+      rows: [],
+    });
+
+    expect(listDatabaseTokens).not.toHaveBeenCalled();
+
+    writeConfig('database');
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce({ action: 'list' })
+      .mockResolvedValueOnce({ action: 'back' });
+
+    await accessMenu(configPath);
+
+    expect(listDatabaseTokens).toHaveBeenCalledWith(configPath);
+
+    expect(printAccessTokenList).toHaveBeenLastCalledWith(configPath, {
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [],
+    });
+
+    expect(prompts).toHaveBeenCalledTimes(4);
 
     return;
   });

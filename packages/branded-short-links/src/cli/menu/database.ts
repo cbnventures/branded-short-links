@@ -6,6 +6,7 @@ import {
   addAccessUser,
   getAddWorkerHost,
   getAddWorkerUrl,
+  listAccessUsers,
   printAddWorkerQrCode,
   removeAccessUser,
   rotateAccessKey,
@@ -13,6 +14,7 @@ import {
 import { getDeployHint, loadConfig } from '../commands/config-io.js';
 import {
   addDatabaseToken,
+  listDatabaseTokens,
   removeDatabaseToken,
   rotateDatabaseToken,
   showDatabaseTokenQr,
@@ -26,7 +28,7 @@ import {
   exportDatabase,
 } from '../commands/database.js';
 import { isDatabaseModeConfig } from '../commands/generate.js';
-import { printPurchaseNote, printScanBlock } from '../commands/key-output.js';
+import { printAccessTokenList, printPurchaseNote, printScanBlock } from '../commands/key-output.js';
 
 import type {
   Cli_Menu_Database_AccessMenu_Action,
@@ -111,7 +113,7 @@ async function runMenuAction(action: Cli_Menu_Database_RunMenuAction_Action): Cl
 /**
  * CLI - Menu - Database - Access Menu.
  *
- * Adds, rotates, shows and removes access tokens. Config mode changes config.json;
+ * Adds, lists, rotates, shows and removes access tokens. Config mode changes config.json;
  * Database mode changes the auth database and also asks for a role.
  *
  * @param {Cli_Menu_Database_AccessMenu_ConfigPath} configPath - Config path.
@@ -132,6 +134,10 @@ async function accessMenu(configPath: Cli_Menu_Database_AccessMenu_ConfigPath): 
         {
           title: 'Add',
           value: 'add',
+        },
+        {
+          title: 'List',
+          value: 'list',
         },
         {
           title: 'Rotate Key',
@@ -157,6 +163,13 @@ async function accessMenu(configPath: Cli_Menu_Database_AccessMenu_ConfigPath): 
     if (action === undefined || action === 'back') {
       inMenu = false;
       break;
+    }
+
+    // Listing needs no name, so it runs before the name question.
+    if (action === 'list') {
+      await runMenuAction(async () => printAccessTokenList(configPath, (readLinkStorage(configPath) === 'database') ? await listDatabaseTokens(configPath) : listAccessUsers(configPath)));
+
+      continue;
     }
 
     const nameResponse: Cli_Menu_Database_AccessMenu_NameResponse = await prompts({

@@ -5,6 +5,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { Logger } from '@cbnventures/nova/toolkit';
 import chalk from 'chalk';
 import {
   afterEach, beforeEach, describe, expect, it, vi,
@@ -16,12 +17,14 @@ import {
   checkAccessKeyFormat,
   generateAccessKey,
   getAddWorkerUrl,
+  listAccessUsers,
   removeAccessUser,
   renderAddWorkerQrCode,
   rotateAccessKey,
 } from '../../../cli/commands/access.js';
 import { loadConfig } from '../../../cli/commands/config-io.js';
 import { generateWranglerToml } from '../../../cli/commands/generate.js';
+import { printAccessTokenList } from '../../../cli/commands/key-output.js';
 import { validateConfig } from '../../../cli/commands/validate.js';
 import { Runner as CloudflareClient } from '../../../lib/cloudflare.js';
 import {
@@ -38,6 +41,10 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_ConfigPath,
   Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_FirstKey,
   Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_SecondKey,
+  Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Jacky,
+  Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Result,
+  Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig,
+  Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Zoe,
   Tests_Cli_Commands_Access_AccessCommands_OsTmpDir,
   Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_AddWorkerUrl,
   Tests_Cli_Commands_Access_AccessCommands_PointsTheAddWorkerUrlAtTheWorkersDevHostWithoutABaseDomain_SubdomainSpy,
@@ -56,6 +63,7 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_InitialUser,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedUser,
   Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_SavedConfig,
+  Tests_Cli_Commands_Access_AccessCommands_SaysHowToAddAUserWhenNobodyHasAppAccess_Result,
   Tests_Cli_Commands_Access_AccessCommands_TempDir,
   Tests_Cli_Commands_Access_AccessCommands_TempDirPath,
   Tests_Cli_Commands_Access_AccessCommands_ValidatesDuplicateUsersAndTheReservedShortcode_ConfigContent,
@@ -66,6 +74,7 @@ import type {
   Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_Output,
   Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_OutputPath,
   Tests_Cli_Commands_Access_BaseConfig,
+  Tests_Cli_Commands_Access_PrintAccessTokenList_Output,
   Tests_Cli_Commands_Access_TsxLoader,
 } from '../../../types/tests/cli/commands/access.test.d.ts';
 
@@ -361,6 +370,305 @@ describe('access commands', () => {
     expect(result['errors']).toContain('Shortcodes can\'t start with /__bsl/. That path is reserved for the app. Rename "/__bsl/links".');
 
     expect(result['errors']).toContain('Duplicate app access username "jacky" found.');
+
+    return;
+  });
+
+  it('lists each user with the last 4 characters of its key and never the key', () => {
+    const zoe: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Zoe = addAccessUser(configPath!, 'zoe');
+    const jacky: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Jacky = addAccessUser(configPath!, 'jacky');
+    const savedConfig: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig = JSON.parse(readFileSync(configPath!, 'utf-8'));
+
+    savedConfig['app_access']['users'].push({
+      username: 'amy',
+      access_key: 'alpha-bravo-charlie-delta-echo',
+    });
+
+    writeFileSync(configPath!, JSON.stringify(savedConfig, null, 2));
+
+    expect(listAccessUsers(configPath!)).toEqual({
+      mode: 'config',
+      keyHintsSaved: true,
+      rows: [
+        {
+          username: 'amy',
+          role: undefined,
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: true,
+        },
+        {
+          username: 'jacky',
+          role: undefined,
+          owner: undefined,
+          keyHint: jacky['access_key'].slice(-4),
+          shortKey: false,
+        },
+        {
+          username: 'zoe',
+          role: undefined,
+          owner: undefined,
+          keyHint: zoe['access_key'].slice(-4),
+          shortKey: false,
+        },
+      ],
+    });
+
+    const result: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Result = spawnSync(process.execPath, [
+      '--import',
+      tsxLoader,
+      resolve('src/cli/index.ts'),
+      'access',
+      'list',
+    ], {
+      cwd: tempDir!,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        NO_COLOR: '1',
+        FORCE_COLOR: '0',
+        XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
+      },
+    });
+
+    expect(result['status']).toBe(0);
+
+    // The table goes to stdout and the note to stderr, so a pipe gets only the table.
+    expect(result['stdout']).toBe([
+      'Username  Key',
+      'amy       old short key',
+      `jacky     bsl_…${jacky['access_key'].slice(-4)}`,
+      `zoe       bsl_…${zoe['access_key'].slice(-4)}`,
+      '',
+    ].join('\n'));
+
+    expect(result['stderr']).toContain([
+      '',
+      'Old short keys get a new bsl_ key on the next deploy.',
+      '',
+    ].join('\n'));
+
+    expect(result['stdout']).not.toContain(jacky['access_key']);
+
+    expect(result['stdout']).not.toContain(zoe['access_key']);
+
+    expect(result['stdout']).not.toContain('alpha-bravo');
+
+    return;
+  });
+
+  it('lists users in code-point order like the database does', () => {
+    for (const username of [
+      'a_b',
+      'a.b',
+      'a-b',
+      'a0',
+    ]) {
+      addAccessUser(configPath!, username);
+    }
+
+    expect(listAccessUsers(configPath!)['rows'].map((row) => row['username'])).toEqual([
+      'a-b',
+      'a.b',
+      'a0',
+      'a_b',
+    ]);
+
+    return;
+  });
+
+  it('says how to add a user when nobody has app access', () => {
+    const result: Tests_Cli_Commands_Access_AccessCommands_SaysHowToAddAUserWhenNobodyHasAppAccess_Result = spawnSync(process.execPath, [
+      '--import',
+      tsxLoader,
+      resolve('src/cli/index.ts'),
+      'access',
+      'list',
+    ], {
+      cwd: tempDir!,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        NO_COLOR: '1',
+        FORCE_COLOR: '0',
+        XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
+      },
+    });
+
+    expect(result['status']).toBe(0);
+
+    expect(`${result['stdout']}${result['stderr']}`).toContain('No app access users found. Run "npx branded-short-links access add <username>" to add one.');
+
+    expect(result['stdout']).not.toContain('Username');
+
+    return;
+  });
+
+  return;
+});
+
+describe('printAccessTokenList', () => {
+  let output: Tests_Cli_Commands_Access_PrintAccessTokenList_Output = [];
+
+  beforeEach(() => {
+    output = [];
+
+    vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      output.push(String(chunk));
+
+      return true;
+    });
+
+    // Notes go to stderr; they are recorded in the same order as they are written.
+    vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+      output.push(String(chunk));
+
+      return true;
+    });
+
+    vi.spyOn(Logger, 'info').mockImplementation((message) => {
+      output.push(`[info] ${String(message)}\n`);
+
+      return;
+    });
+
+    return;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('shows the role, whose terminal a token is, and the key ending in Database mode', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [
+        {
+          username: 'alex.demo',
+          role: 'viewer',
+          owner: undefined,
+          keyHint: 'Xy7Q',
+          shortKey: false,
+        },
+        {
+          username: 'build-box',
+          role: 'admin',
+          owner: 'this-computer',
+          keyHint: 'k2Pz',
+          shortKey: false,
+        },
+        {
+          username: 'office-mac',
+          role: 'admin',
+          owner: 'another-computer',
+          keyHint: undefined,
+          shortKey: false,
+        },
+      ],
+    });
+
+    expect(output.join('')).toBe([
+      `${'Username'.padEnd(29)}  ${'Role'.padEnd(6)}  Key`,
+      `${'alex.demo'.padEnd(29)}  ${'viewer'.padEnd(6)}  bsl_…Xy7Q`,
+      `${'build-box (this computer)'.padEnd(29)}  ${'admin'.padEnd(6)}  bsl_…k2Pz`,
+      `office-mac (another computer)  ${'admin'.padEnd(6)}  —`,
+      '',
+      '— means this key was made before key endings were saved. To see its ending, give it a new key with "npx branded-short-links access rotate <username>". Devices using the old key lose access until they scan the new QR code.',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('asks for a deploy instead of a new key when the database saves no key endings yet', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'database',
+      keyHintsSaved: false,
+      rows: [
+        {
+          username: 'build-box',
+          role: 'admin',
+          owner: 'this-computer',
+          keyHint: 'k2Pz',
+          shortKey: false,
+        },
+        {
+          username: 'sam-test',
+          role: 'editor',
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: false,
+        },
+      ],
+    });
+
+    expect(output.join('')).toBe([
+      `${'Username'.padEnd(25)}  Role    Key`,
+      'build-box (this computer)  admin   bsl_…k2Pz',
+      `${'sam-test'.padEnd(25)}  editor  —`,
+      '',
+      'This Worker\'s database doesn\'t save key endings yet. Run "npx branded-short-links deploy" to update it.',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('prints only the table when every key ending is known', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'config',
+      keyHintsSaved: true,
+      rows: [{
+        username: 'a',
+        role: undefined,
+        owner: undefined,
+        keyHint: 'abcd',
+        shortKey: false,
+      }],
+    });
+
+    expect(output.join('')).toBe([
+      'Username  Key',
+      'a         bsl_…abcd',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('drops control characters from names and roles read back from the database', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [{
+        username: 'odd\u001b[2Jname',
+        role: 'viewer\u0007',
+        owner: undefined,
+        keyHint: 'abcd',
+        shortKey: false,
+      }],
+    });
+
+    expect(output.join('')).toBe([
+      `${'Username'.padEnd(10)}  Role    Key`,
+      'odd[2Jname  viewer  bsl_…abcd',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('says how to add a token when Database mode has none', () => {
+    printAccessTokenList('/tmp/bsl-list/config.json', {
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [],
+    });
+
+    expect(output.join('')).toBe('[info] No access tokens found. Run "npx branded-short-links access add <username>" to add one.\n');
 
     return;
   });

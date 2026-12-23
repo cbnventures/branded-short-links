@@ -287,15 +287,6 @@ export type Cli_Commands_Deploy_PublishWorker_After = {
 export type Cli_Commands_Deploy_PublishWorker_ExitedCleanly = boolean;
 
 /**
- * CLI - Commands - Deploy - Remove Control Characters.
- *
- * @since UNRELEASED
- */
-export type Cli_Commands_Deploy_RemoveControlCharacters_Text = string;
-
-export type Cli_Commands_Deploy_RemoveControlCharacters_Returns = string;
-
-/**
  * CLI - Commands - Deploy - Replace Short Keys.
  *
  * @since UNRELEASED

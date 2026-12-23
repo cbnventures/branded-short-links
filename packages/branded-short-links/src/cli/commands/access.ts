@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import chalk from 'chalk';
 import { encode, renderUnicode } from 'uqr';
 
+import { getKeyHint } from '../../lib/key-hint.js';
 import { appAccessUsernamePattern } from '../../lib/regex.js';
 import { configSchema } from '../../lib/schema.js';
 import { loadConfig, saveConfig } from './config-io.js';
@@ -42,6 +43,11 @@ import type {
   Cli_Commands_Access_GetAddWorkerUrl_User,
   Cli_Commands_Access_GetAddWorkerUrl_Username,
   Cli_Commands_Access_GetAddWorkerUrl_Users,
+  Cli_Commands_Access_ListAccessUsers_Config,
+  Cli_Commands_Access_ListAccessUsers_ConfigPath,
+  Cli_Commands_Access_ListAccessUsers_KeyHint,
+  Cli_Commands_Access_ListAccessUsers_Returns,
+  Cli_Commands_Access_ListAccessUsers_Users,
   Cli_Commands_Access_NormalizeAccessUsername_NormalizedUsername,
   Cli_Commands_Access_NormalizeAccessUsername_Returns,
   Cli_Commands_Access_NormalizeAccessUsername_Username,
@@ -242,6 +248,42 @@ function removeAccessUser(configPath: Cli_Commands_Access_RemoveAccessUser_Confi
 }
 
 /**
+ * CLI - Commands - Access - List Access Users.
+ *
+ * Reads the Config-mode users from config.json, sorted by username, with the last 4
+ * characters of each bsl_ key. Old short keys get no ending; deploy replaces them.
+ *
+ * @param {Cli_Commands_Access_ListAccessUsers_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_Access_ListAccessUsers_Returns}
+ *
+ * @since UNRELEASED
+ */
+function listAccessUsers(configPath: Cli_Commands_Access_ListAccessUsers_ConfigPath): Cli_Commands_Access_ListAccessUsers_Returns {
+  const config: Cli_Commands_Access_ListAccessUsers_Config = configSchema.parse(loadConfig(configPath));
+  const users: Cli_Commands_Access_ListAccessUsers_Users = (config['app_access'] === undefined) ? [] : [...config['app_access']['users']];
+
+  // Code-point order, the same order Database mode's ORDER BY name gives.
+  users.sort((left, right) => ((left['username'] < right['username']) ? -1 : 1));
+
+  return {
+    mode: 'config',
+    keyHintsSaved: true,
+    rows: users.map((user) => {
+      const keyHint: Cli_Commands_Access_ListAccessUsers_KeyHint = getKeyHint(user['access_key']);
+
+      return {
+        username: user['username'],
+        role: undefined,
+        owner: undefined,
+        keyHint,
+        shortKey: keyHint === undefined,
+      };
+    }),
+  };
+}
+
+/**
  * CLI - Commands - Access - Build Add Worker URL.
  *
  * Builds the bsl://add-worker link the native apps open to fill in Add Worker
@@ -387,6 +429,7 @@ export {
   generateAccessKey,
   getAddWorkerHost,
   getAddWorkerUrl,
+  listAccessUsers,
   normalizeAccessUsername,
   printAddWorkerQrCode,
   removeAccessUser,

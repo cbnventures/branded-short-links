@@ -586,6 +586,11 @@ describe('v2 tokens', () => {
 
     expect(sessionJson['role']).toBe('editor');
 
+    // The auth database keeps only the last 4 characters of the new key; the API never returns them.
+    expect(harness['auth']['sqlite'].prepare('SELECT key_hint FROM tokens WHERE id = ?').all(String(createdJson['token']['id']))).toEqual([{ key_hint: String(createdJson['key']).slice(-4) }]);
+
+    expect(Object.keys(createdJson['token']).includes('key_hint')).toBe(false);
+
     expect(listJson['tokens'].map((token) => token['name'])).toEqual([
       'admin-phone',
       'editor-phone',

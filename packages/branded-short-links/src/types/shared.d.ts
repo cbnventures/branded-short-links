@@ -419,6 +419,41 @@ export type Shared_DatabaseToken = {
 };
 
 /**
+ * Shared - Access Token List.
+ *
+ * @since UNRELEASED
+ */
+export type Shared_AccessTokenList_Mode = 'config' | 'database';
+
+export type Shared_AccessTokenList_Row_Username = string;
+
+export type Shared_AccessTokenList_Row_Role = string | undefined;
+
+export type Shared_AccessTokenList_Row_Owner = 'this-computer' | 'another-computer' | undefined;
+
+export type Shared_AccessTokenList_Row_KeyHint = string | undefined;
+
+export type Shared_AccessTokenList_Row_ShortKey = boolean;
+
+export type Shared_AccessTokenList_Row = {
+  username: Shared_AccessTokenList_Row_Username;
+  role: Shared_AccessTokenList_Row_Role;
+  owner: Shared_AccessTokenList_Row_Owner;
+  keyHint: Shared_AccessTokenList_Row_KeyHint;
+  shortKey: Shared_AccessTokenList_Row_ShortKey;
+};
+
+export type Shared_AccessTokenList_Rows = Shared_AccessTokenList_Row[];
+
+export type Shared_AccessTokenList_KeyHintsSaved = boolean;
+
+export type Shared_AccessTokenList = {
+  mode: Shared_AccessTokenList_Mode;
+  rows: Shared_AccessTokenList_Rows;
+  keyHintsSaved: Shared_AccessTokenList_KeyHintsSaved;
+};
+
+/**
  * Shared - Content Snapshot.
  *
  * @since UNRELEASED

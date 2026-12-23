@@ -9,7 +9,9 @@ import type {
   runTrackersRemove,
 } from '../../../../cli/commands/content-commands.js';
 import type {
+  addDatabaseToken,
   issueCliToken,
+  listDatabaseTokens,
   removeDatabaseToken,
   rotateDatabaseToken,
   showDatabaseTokenQr,
@@ -36,6 +38,7 @@ import type {
 import type { Runner } from '../../../../lib/worker-api.js';
 import type { Lib_Schema_Config, Lib_Schema_DatabaseConfig } from '../../../lib/schema.d.ts';
 import type {
+  Shared_AccessTokenList,
   Shared_CliAccessToken,
   Shared_DatabaseLink,
   Shared_DatabaseTracker,
@@ -60,6 +63,8 @@ export type Tests_Cli_Commands_DatabaseTerminal_AuthName = string;
 
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseLink = typeof addDatabaseLink;
 
+export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseToken = typeof addDatabaseToken;
+
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseTracker = typeof addDatabaseTracker;
 
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_BuildAdminNameQuestion = typeof buildAdminNameQuestion;
@@ -79,6 +84,8 @@ export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_IsKeptValue = typ
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_IssueCliToken = typeof issueCliToken;
 
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseLinks = typeof listDatabaseLinks;
+
+export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseTokens = typeof listDatabaseTokens;
 
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseTrackers = typeof listDatabaseTrackers;
 
@@ -110,6 +117,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule_StartWorkerComman
 
 export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule = {
   addDatabaseLink: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseLink;
+  addDatabaseToken: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseToken;
   addDatabaseTracker: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_AddDatabaseTracker;
   buildAdminNameQuestion: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_BuildAdminNameQuestion;
   describeWorkerError: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_DescribeWorkerError;
@@ -120,6 +128,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_CommandsModule = {
   isKeptValue: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_IsKeptValue;
   issueCliToken: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_IssueCliToken;
   listDatabaseLinks: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseLinks;
+  listDatabaseTokens: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseTokens;
   listDatabaseTrackers: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_ListDatabaseTrackers;
   pickCliTokenName: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_PickCliTokenName;
   removeDatabaseLink: Tests_Cli_Commands_DatabaseTerminal_CommandsModule_RemoveDatabaseLink;
@@ -151,6 +160,24 @@ export type Tests_Cli_Commands_DatabaseTerminal_ReadOutput = () => string;
 export type Tests_Cli_Commands_DatabaseTerminal_StdinTty = boolean | undefined;
 
 export type Tests_Cli_Commands_DatabaseTerminal_StdoutTty = boolean | undefined;
+
+/**
+ * Tests - CLI - Commands - Database Terminal - Access List - Lists Every Active Token With Its Role Owner And Key Ending Without The Lock Or The Pepper.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Second = Shared_CliAccessToken & {};
+
+export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_List = Shared_AccessTokenList & {};
+
+export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Statements = string[];
+
+/**
+ * Tests - CLI - Commands - Database Terminal - Access List - Shows Only This Computer S Key Ending While The Database Saves None Yet.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_DatabaseTerminal_AccessList_ShowsOnlyThisComputerSKeyEndingWhileTheDatabaseSavesNoneYet_List = Shared_AccessTokenList & {};
 
 /**
  * Tests - CLI - Commands - Database Terminal - Add Second Computer.
@@ -201,6 +228,8 @@ export type Tests_Cli_Commands_DatabaseTerminal_GetFake_Returns = Tests_Cli_Comm
  */
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseLink = typeof addDatabaseLink;
 
+export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseToken = typeof addDatabaseToken;
+
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseTracker = typeof addDatabaseTracker;
 
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_BuildAdminNameQuestion = typeof buildAdminNameQuestion;
@@ -220,6 +249,8 @@ export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_IsKeptValue = 
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_IssueCliToken = typeof issueCliToken;
 
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseLinks = typeof listDatabaseLinks;
+
+export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseTokens = typeof listDatabaseTokens;
 
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseTrackers = typeof listDatabaseTrackers;
 
@@ -251,6 +282,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_StartWorkerCom
 
 export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns = {
   addDatabaseLink: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseLink;
+  addDatabaseToken: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseToken;
   addDatabaseTracker: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_AddDatabaseTracker;
   buildAdminNameQuestion: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_BuildAdminNameQuestion;
   describeWorkerError: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_DescribeWorkerError;
@@ -261,6 +293,7 @@ export type Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns = {
   isKeptValue: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_IsKeptValue;
   issueCliToken: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_IssueCliToken;
   listDatabaseLinks: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseLinks;
+  listDatabaseTokens: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseTokens;
   listDatabaseTrackers: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_ListDatabaseTrackers;
   pickCliTokenName: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_PickCliTokenName;
   removeDatabaseLink: Tests_Cli_Commands_DatabaseTerminal_GetModule_Returns_RemoveDatabaseLink;

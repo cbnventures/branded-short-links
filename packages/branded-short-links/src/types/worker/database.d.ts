@@ -114,6 +114,8 @@ export type Worker_Database_CreateToken_Values_Role = 'admin' | 'editor' | 'view
 
 export type Worker_Database_CreateToken_Values_KeyHash = string;
 
+export type Worker_Database_CreateToken_Values_KeyHint = string | null;
+
 export type Worker_Database_CreateToken_Values_Now = number;
 
 export type Worker_Database_CreateToken_Values_CallerId = string;
@@ -125,6 +127,7 @@ export type Worker_Database_CreateToken_Values = {
   name: Worker_Database_CreateToken_Values_Name;
   role: Worker_Database_CreateToken_Values_Role;
   keyHash: Worker_Database_CreateToken_Values_KeyHash;
+  keyHint: Worker_Database_CreateToken_Values_KeyHint;
   now: Worker_Database_CreateToken_Values_Now;
   callerId: Worker_Database_CreateToken_Values_CallerId;
   pepperCheck: Worker_Database_CreateToken_Values_PepperCheck;

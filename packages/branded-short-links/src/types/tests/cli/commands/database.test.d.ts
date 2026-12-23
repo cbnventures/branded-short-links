@@ -739,6 +739,17 @@ export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedW
 export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedWhenTheTokenBatchFails_OldPepper = string;
 
 /**
+ * Tests - CLI - Commands - Database - Rotate Database Pepper - Says To Deploy First When The Auth Database Has No Key Hint Column Yet.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_PhoneKey = string;
+
+export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_OldPepper = string;
+
+export type Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_ConfigBefore = string;
+
+/**
  * Tests - CLI - Commands - Database - Rotate Database Pepper - Stops When Another Change Took Over During The Upload.
  *
  * @since UNRELEASED

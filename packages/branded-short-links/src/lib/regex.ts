@@ -101,6 +101,17 @@ const reservedAppPathPattern = /^\/__bsl(?:\/|$)/;
 const d1DailyLimitErrorPattern = /daily d1 free tier row (?:read|write) limit|d1['’]s free tier daily row (?:read|write) limit/;
 
 /**
+ * Lib - Regex - Auth Update Error Pattern.
+ *
+ * Matches the SQLite errors for a tokens column that a later auth migration adds (kind,
+ * key_hint), read or written, so the CLI can say the database needs bsl deploy. Callers
+ * lowercase the message before matching.
+ *
+ * @since UNRELEASED
+ */
+const authUpdateErrorPattern = /no such column: (?:kind|key_hint)\b|has no column named (?:kind|key_hint)\b/;
+
+/**
  * Lib - Regex - D1 Database Limit Error Pattern.
  *
  * Matches Cloudflare's refusal to create a D1 database because the account has
@@ -204,8 +215,8 @@ const cloudflareAccountIdPattern = /^[0-9a-fA-F]{32}$/;
 /**
  * Lib - Regex - Control Character Pattern.
  *
- * Matches one control character, removed from Cloudflare account names before the
- * account picker shows them in the terminal.
+ * Matches one control character, removed from outside text such as Cloudflare account
+ * names and token names before the terminal shows it.
  *
  * @since UNRELEASED
  */
@@ -270,6 +281,16 @@ const compactAccessKeyPattern = /^[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}
  * @since 2.1.0
  */
 const randomAccessKeyPattern = /^bsl_[A-Za-z0-9_-]{43}$/;
+
+/**
+ * Lib - Regex - Key Hint Pattern.
+ *
+ * Matches the stored last 4 characters of a bsl_ key, so a value that isn't one is
+ * never printed from the auth database.
+ *
+ * @since UNRELEASED
+ */
+const keyHintPattern = /^[A-Za-z0-9_-]{4}$/;
 
 /**
  * Lib - Regex - Qr Code Block Character Pattern.
@@ -375,6 +396,7 @@ export {
   apiRouteIdPattern,
   appAccessUsernamePattern,
   atomicWriteTempFilePattern,
+  authUpdateErrorPattern,
   baseDomainPattern,
   cloudflareAccountIdPattern,
   compactAccessKeyPattern,
@@ -391,6 +413,7 @@ export {
   htmlGreaterThanPattern,
   htmlLessThanPattern,
   htmlSingleQuotePattern,
+  keyHintPattern,
   leadingNamePunctuationPattern,
   lineBreakPattern,
   localNetworkSuffixPattern,

@@ -1,4 +1,6 @@
 import type {
+  Shared_AccessTokenList,
+  Shared_AccessTokenList_Row_Owner,
   Shared_CliAccessToken,
   Shared_CloudflareD1Result,
   Shared_CloudflareD1Result_Results,
@@ -10,6 +12,7 @@ import type {
   Shared_FencedRead,
   Shared_OpenedDatabaseMode,
 } from '../../shared.d.ts';
+import type { Cli_Commands_DatabaseRemote_ReadTokenList_Returns } from './database-remote.d.ts';
 
 /**
  * CLI - Commands - Database Access - Token Roles.
@@ -89,6 +92,27 @@ export type Cli_Commands_DatabaseAccess_IssueCliToken_KeyHash = string;
 export type Cli_Commands_DatabaseAccess_IssueCliToken_BackupPath = string;
 
 export type Cli_Commands_DatabaseAccess_IssueCliToken_Changes = number | undefined;
+
+/**
+ * CLI - Commands - Database Access - List Database Tokens.
+ *
+ * @since UNRELEASED
+ */
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_ConfigPath = string;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_Returns = Promise<Shared_AccessTokenList>;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_Opened = Shared_OpenedDatabaseMode & {};
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_TokenList = Awaited<Cli_Commands_DatabaseRemote_ReadTokenList_Returns>;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_CliAccess = Shared_CliAccessToken | undefined;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_Own = boolean;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_Owner = Shared_AccessTokenList_Row_Owner;
+
+export type Cli_Commands_DatabaseAccess_ListDatabaseTokens_KeyHint = string | undefined;
 
 /**
  * CLI - Commands - Database Access - Lock Tokens.

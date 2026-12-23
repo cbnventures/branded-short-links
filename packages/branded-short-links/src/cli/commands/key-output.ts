@@ -1,5 +1,9 @@
+import { Logger } from '@cbnventures/nova/toolkit';
+
+import { formatKeyHint } from '../../lib/key-hint.js';
 import {
   appAccessUsernamePattern,
+  controlCharacterPattern,
   hostNameInvalidCharacterPattern,
   leadingNamePunctuationPattern,
   localNetworkSuffixPattern,
@@ -25,6 +29,17 @@ import type {
   Cli_Commands_KeyOutput_HostNameInvalidCharacterRegex,
   Cli_Commands_KeyOutput_IsInteractiveTerminal_Returns,
   Cli_Commands_KeyOutput_LocalNetworkSuffixRegex,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_EmptyMessage,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Key,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Lines,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_List,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Notes,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Owner,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Returns,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Table,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_Widths,
+  Cli_Commands_KeyOutput_PrintAccessTokenList_WithRoles,
   Cli_Commands_KeyOutput_PrintActionNeeded_Box,
   Cli_Commands_KeyOutput_PrintActionNeeded_ConfigPath,
   Cli_Commands_KeyOutput_PrintActionNeeded_Entries,
@@ -40,6 +55,8 @@ import type {
   Cli_Commands_KeyOutput_PrintScanBlock_Name,
   Cli_Commands_KeyOutput_PrintScanBlock_Returns,
   Cli_Commands_KeyOutput_PurchaseNoteLines,
+  Cli_Commands_KeyOutput_RemoveControlCharacters_Returns,
+  Cli_Commands_KeyOutput_RemoveControlCharacters_Text,
   Cli_Commands_KeyOutput_RenderBox_Bottom,
   Cli_Commands_KeyOutput_RenderBox_InnerWidth,
   Cli_Commands_KeyOutput_RenderBox_Lines,
@@ -226,6 +243,92 @@ function isInteractiveTerminal(): Cli_Commands_KeyOutput_IsInteractiveTerminal_R
 }
 
 /**
+ * CLI - Commands - Key Output - Print Access Token List.
+ *
+ * Prints access tokens as a table with the last 4 characters of each key, never a full
+ * key, and a note for each kind of missing ending. Database mode adds the Role column
+ * and marks terminal tokens; an empty list says how to add one.
+ *
+ * @param {Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath} configPath - Config path.
+ * @param {Cli_Commands_KeyOutput_PrintAccessTokenList_List}       list       - List.
+ *
+ * @returns {Cli_Commands_KeyOutput_PrintAccessTokenList_Returns}
+ *
+ * @since UNRELEASED
+ */
+function printAccessTokenList(configPath: Cli_Commands_KeyOutput_PrintAccessTokenList_ConfigPath, list: Cli_Commands_KeyOutput_PrintAccessTokenList_List): Cli_Commands_KeyOutput_PrintAccessTokenList_Returns {
+  const withRoles: Cli_Commands_KeyOutput_PrintAccessTokenList_WithRoles = list['mode'] === 'database';
+
+  if (list['rows']['length'] === 0) {
+    const emptyMessage: Cli_Commands_KeyOutput_PrintAccessTokenList_EmptyMessage = (withRoles === true) ? 'No access tokens found.' : 'No app access users found.';
+
+    Logger.info(`${emptyMessage} Run "${getCommandHint(configPath, 'access add <username>')}" to add one.`);
+
+    return;
+  }
+
+  const table: Cli_Commands_KeyOutput_PrintAccessTokenList_Table = [
+    [
+      'Username',
+      ...((withRoles === true) ? ['Role'] : []),
+      'Key',
+    ],
+    ...list['rows'].map((row) => {
+      let owner: Cli_Commands_KeyOutput_PrintAccessTokenList_Owner = '';
+      let key: Cli_Commands_KeyOutput_PrintAccessTokenList_Key = '—';
+
+      if (row['owner'] === 'this-computer') {
+        owner = ' (this computer)';
+      } else if (row['owner'] === 'another-computer') {
+        owner = ' (another computer)';
+      }
+
+      if (row['keyHint'] !== undefined) {
+        key = formatKeyHint(row['keyHint']);
+      } else if (row['shortKey'] === true) {
+        key = 'old short key';
+      }
+
+      // Names and roles come back from the database, so control characters never reach the terminal.
+      return [
+        `${removeControlCharacters(row['username'])}${owner}`,
+        ...((withRoles === true) ? [removeControlCharacters(row['role'] ?? '')] : []),
+        key,
+      ];
+    }),
+  ];
+  const widths: Cli_Commands_KeyOutput_PrintAccessTokenList_Widths = (table[0] ?? []).map((_cell, column) => Math.max(...table.map((cells) => getDisplayWidth(cells[column] ?? ''))));
+  const lines: Cli_Commands_KeyOutput_PrintAccessTokenList_Lines = table.map((cells) => cells.map((cell, column) => {
+    // The last column is never padded, so no line ends in spaces.
+    if (column === cells['length'] - 1) {
+      return cell;
+    }
+
+    return `${cell}${' '.repeat((widths[column] ?? 0) - getDisplayWidth(cell))}`;
+  }).join('  '));
+  const notes: Cli_Commands_KeyOutput_PrintAccessTokenList_Notes = [];
+
+  if (list['keyHintsSaved'] === false) {
+    notes.push(`This Worker's database doesn't save key endings yet. Run "${getCommandHint(configPath, 'deploy')}" to update it.`);
+  } else if (list['rows'].some((row) => row['keyHint'] === undefined && row['shortKey'] === false) === true) {
+    notes.push(`— means this key was made before key endings were saved. To see its ending, give it a new key with "${getCommandHint(configPath, 'access rotate <username>')}". Devices using the old key lose access until they scan the new QR code.`);
+  }
+
+  if (list['rows'].some((row) => row['shortKey'] === true) === true) {
+    notes.push('Old short keys get a new bsl_ key on the next deploy.');
+  }
+
+  process.stdout.write(`${lines.join('\n')}\n`);
+
+  // The notes go to stderr, so a pipe gets only the table.
+  if (notes['length'] > 0) {
+    process.stderr.write(`\n${notes.join('\n')}\n`);
+  }
+
+  return;
+}
+
+/**
  * CLI - Commands - Key Output - Print Action Needed.
  *
  * Prints the boxed warning, then each access token's scan line and QR code, then
@@ -319,6 +422,22 @@ function printScanBlock(name: Cli_Commands_KeyOutput_PrintScanBlock_Name, addWor
 }
 
 /**
+ * CLI - Commands - Key Output - Remove Control Characters.
+ *
+ * Drops control characters from text that comes from outside, such as Cloudflare account
+ * names or token names read back from the auth database, before the terminal shows it.
+ *
+ * @param {Cli_Commands_KeyOutput_RemoveControlCharacters_Text} text - Text.
+ *
+ * @returns {Cli_Commands_KeyOutput_RemoveControlCharacters_Returns}
+ *
+ * @since UNRELEASED
+ */
+function removeControlCharacters(text: Cli_Commands_KeyOutput_RemoveControlCharacters_Text): Cli_Commands_KeyOutput_RemoveControlCharacters_Returns {
+  return Array.from(text).filter((character) => controlCharacterPattern.test(character) === false).join('');
+}
+
+/**
  * CLI - Commands - Key Output - Render Box.
  *
  * Draws a title and wrapped text in a light box. Every line is measured by display
@@ -388,11 +507,13 @@ export {
   getHostTokenName,
   getKeyChangeWarningLines,
   isInteractiveTerminal,
+  printAccessTokenList,
   printActionNeeded,
   printFreshStartBlock,
   printPurchaseNote,
   printScanBlock,
   purchaseNoteLines,
+  removeControlCharacters,
   renderBox,
   wrapText,
 };

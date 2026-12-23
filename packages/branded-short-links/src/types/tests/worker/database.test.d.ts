@@ -42,6 +42,15 @@ export type Tests_Worker_Database_Migrations_CreateSeparateContentAndAuthSchemas
 export type Tests_Worker_Database_Migrations_CreateSeparateContentAndAuthSchemas_AuthTables = Record<string, unknown>[];
 
 /**
+ * Tests - Worker - Database - Migrations - Keep A Key Hint Only While The Key It Came From Is Stored.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_Auth = Tests_Worker_LocalD1_CreateLocalD1_Returns & {};
+
+export type Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_ReadHintSql = string;
+
+/**
  * Tests - Worker - Database - Migrations - Keep Token Names Unique Among Active Tokens Only.
  *
  * @since UNRELEASED

@@ -19,6 +19,13 @@ export type Tests_Cli_Index_XdgDir = string;
 export type Tests_Cli_Index_WorkDir = string;
 
 /**
+ * Tests - CLI - Index - Cli Commands Database Access Js.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Index_CliCommandsDatabaseAccessJs_Actual = Record<string, unknown>;
+
+/**
  * Tests - CLI - Index - Adds The Worker Flag To Deploy Hints.
  *
  * @since UNRELEASED
@@ -57,6 +64,15 @@ export type Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHas
 export type Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_TargetDir = string;
 
 export type Tests_Cli_Index_CliIndex_LeavesEveryOldFileAtTheRootWhenTheTargetHasAConfig_WarnSpy = MockInstance;
+
+/**
+ * Tests - CLI - Index - Lists Access Tokens From The Auth Database In Database Mode.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_ConfigPath = string;
+
+export type Tests_Cli_Index_CliIndex_ListsAccessTokensFromTheAuthDatabaseInDatabaseMode_StdoutSpy = MockInstance;
 
 /**
  * Tests - CLI - Index - Lists Worker Folders With Names And The Current One.

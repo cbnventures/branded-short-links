@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import {
-  mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync,
+  mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -12,12 +12,17 @@ import {
 } from 'vitest';
 
 import { resetTrackedWorkerEnv } from '../../../cli/commands/config-io.js';
+import { Runner as CloudflareClient } from '../../../lib/cloudflare.js';
 import { APP_NAME } from '../../../lib/item.js';
 import { randomAccessKeyPattern } from '../../../lib/regex.js';
 import { Runner as WorkerApiClient } from '../../../lib/worker-api.js';
 import { createCloudflareFake, silenceOutput, writeJson } from './database-fake.js';
 
 import type {
+  Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_List,
+  Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Second,
+  Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Statements,
+  Tests_Cli_Commands_DatabaseTerminal_AccessList_ShowsOnlyThisComputerSKeyEndingWhileTheDatabaseSavesNoneYet_List,
   Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Config,
   Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_Returns,
   Tests_Cli_Commands_DatabaseTerminal_AddSecondComputer_SecondConfigPath,
@@ -701,6 +706,9 @@ describe('terminal access token', () => {
 
     expect(await signIn(second['name'], second['key'])).toMatchObject({ status: 200 });
 
+    // A terminal token issued on its own keeps the last 4 characters of its key too.
+    expect(query(authName, `SELECT key_hint FROM tokens WHERE name = '${second['name']}' AND revoked_at IS NULL`)).toEqual([{ key_hint: second['key'].slice(-4) }]);
+
     return;
   });
 
@@ -791,7 +799,7 @@ describe('terminal access token', () => {
     await getModule().removeDatabaseToken(configPath, 'build-box');
 
     // The insert gets no answer now and reaches D1 only after the read-back.
-    getFake()['delayedWrites'].add('\'cli\' WHERE');
+    getFake()['delayedWrites'].add('\'cli\', NULLIF(?6, \'\') WHERE');
 
     const run: Tests_Cli_Commands_DatabaseTerminal_TerminalAccessToken_DoesNotCreateTheTerminalTokenWhenItsLostInsertLandsAfterTheReadBack_Run = getModule().issueCliToken(configPath, true);
 
@@ -894,6 +902,8 @@ describe('terminal access token', () => {
     expect(after['key']).not.toBe(before['key']);
 
     expect(await signIn(after['name'], after['key'])).toMatchObject({ status: 200 });
+
+    expect(query(authName, 'SELECT key_hint FROM tokens WHERE name = \'build-box\' AND revoked_at IS NULL')).toEqual([{ key_hint: after['key'].slice(-4) }]);
 
     expect(readPrintedNames()).toEqual(['laptop']);
 
@@ -1710,6 +1720,129 @@ describe('link and tracker subcommands', () => {
     });
 
     expect(JSON.parse(readFileSync(configPath, 'utf-8'))['trackers'][0]['token']).toBe('tracker-secret');
+
+    return;
+  });
+
+  return;
+});
+
+describe('access list', () => {
+  it('lists every active token with its role, owner and key ending, without the lock or the pepper', async () => {
+    await runEnable();
+
+    const second: Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Second = await addSecondComputer();
+
+    await getModule().addDatabaseToken(configPath, 'tablet', 'editor');
+
+    await getModule().addDatabaseToken(configPath, 'gone', 'viewer');
+
+    await getModule().removeDatabaseToken(configPath, 'gone');
+
+    // A token from before key endings were saved, and one whose stored ending isn't one a key can have.
+    query(authName, 'INSERT INTO tokens (id, name, role, key_hash, created_at) VALUES (\'old\', \'old-phone\', \'viewer\', \'old-hash\', 0)');
+
+    query(authName, 'INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) VALUES (\'odd\', \'odd-hint\', \'viewer\', \'odd-hash\', 0, char(27) || \'[2J\')');
+
+    // Listing reads only names, roles and endings, so it needs neither the pepper nor the lock.
+    writeFileSync(join(tempDir, '.env'), '');
+
+    Reflect.deleteProperty(process.env, 'BSL_TOKEN_PEPPER');
+
+    vi.mocked(CloudflareClient['runD1Batch']).mockClear();
+
+    const list: Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_List = await getModule().listDatabaseTokens(configPath);
+    const statements: Tests_Cli_Commands_DatabaseTerminal_AccessList_ListsEveryActiveTokenWithItsRoleOwnerAndKeyEndingWithoutTheLockOrThePepper_Statements = vi.mocked(CloudflareClient['runD1Batch']).mock.calls.flatMap((call) => call[3].map((statement) => statement['sql']));
+
+    expect(list).toEqual({
+      mode: 'database',
+      keyHintsSaved: true,
+      rows: [
+        {
+          username: 'build-box',
+          role: 'admin',
+          owner: 'this-computer',
+          keyHint: readCliAccess()['key'].slice(-4),
+          shortKey: false,
+        },
+        {
+          username: second['name'],
+          role: 'admin',
+          owner: 'another-computer',
+          keyHint: second['key'].slice(-4),
+          shortKey: false,
+        },
+        {
+          username: 'laptop',
+          role: 'admin',
+          owner: undefined,
+          keyHint: expect.any(String),
+          shortKey: false,
+        },
+        {
+          username: 'odd-hint',
+          role: 'viewer',
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: false,
+        },
+        {
+          username: 'old-phone',
+          role: 'viewer',
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: false,
+        },
+        {
+          username: 'tablet',
+          role: 'editor',
+          owner: undefined,
+          keyHint: expect.any(String),
+          shortKey: false,
+        },
+      ],
+    });
+
+    // Every ending shown is the one the auth database keeps, 4 characters long.
+    expect(list['rows'].filter((row) => row['username'] !== 'odd-hint').map((row) => row['keyHint'])).toEqual(query(authName, 'SELECT key_hint FROM tokens WHERE revoked_at IS NULL AND name <> \'odd-hint\' ORDER BY name').map((row) => row['key_hint'] ?? undefined));
+
+    expect(list['rows'].every((row) => row['keyHint'] === undefined || row['keyHint']['length'] === 4)).toBe(true);
+
+    expect(statements.some((sql) => sql.includes('locks') === true || sql.includes('key_hash') === true)).toBe(false);
+
+    expect(query(authName, 'SELECT name FROM locks')).toEqual([]);
+
+    return;
+  });
+
+  it('shows only this computer\'s key ending while the database saves none yet', async () => {
+    await runEnable();
+
+    // A database that bsl deploy has not updated yet is still at auth version 2.
+    query(authName, 'UPDATE meta SET value = \'2\' WHERE key = \'schema_version\'');
+
+    const list: Tests_Cli_Commands_DatabaseTerminal_AccessList_ShowsOnlyThisComputerSKeyEndingWhileTheDatabaseSavesNoneYet_List = await getModule().listDatabaseTokens(configPath);
+
+    expect(list).toEqual({
+      mode: 'database',
+      keyHintsSaved: false,
+      rows: [
+        {
+          username: 'build-box',
+          role: 'admin',
+          owner: 'this-computer',
+          keyHint: readCliAccess()['key'].slice(-4),
+          shortKey: false,
+        },
+        {
+          username: 'laptop',
+          role: 'admin',
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: false,
+        },
+      ],
+    });
 
     return;
   });

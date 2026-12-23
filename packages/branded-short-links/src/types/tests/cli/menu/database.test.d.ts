@@ -23,6 +23,13 @@ export type Tests_Cli_Menu_Database_AccessMenu_AddsAConfigModeUserAndPrintsItsQR
 export type Tests_Cli_Menu_Database_AccessMenu_AsksForARoleInDatabaseMode_RoleQuestion = object;
 
 /**
+ * Tests - CLI - Menu - Database - Access Menu - Lists Access Tokens Without Asking For A Name In Either Mode.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Menu_Database_AccessMenu_ListsAccessTokensWithoutAskingForANameInEitherMode_Returns = void;
+
+/**
  * Tests - CLI - Menu - Database - Access Menu - Rotates Shows And Removes Config Mode Users From The File.
  *
  * @since UNRELEASED
@@ -60,6 +67,8 @@ export type Tests_Cli_Menu_Database_CliCommandsAccessJs_Actual = Record<string, 
  * @since UNRELEASED
  */
 export type Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_AddDatabaseTokenMock = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_ListDatabaseTokensMock = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Database_CliCommandsDatabaseAccessJs_RemoveDatabaseTokenMock = ReturnType<typeof vi['fn']>;
 

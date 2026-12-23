@@ -1367,8 +1367,9 @@ async function listActiveTokens(authDb: Worker_Database_ListActiveTokens_AuthDb)
 /**
  * Worker - Database - Create Token.
  *
- * Inserts an access token with its hashed key, behind the token write fence. A name
- * already used by an active token changes nothing and comes back as a conflict.
+ * Inserts an access token with its hashed key and the last 4 characters of the key,
+ * behind the token write fence. A name already used by an active token changes nothing
+ * and comes back as a conflict.
  *
  * @param {Worker_Database_CreateToken_AuthDb} authDb - Auth db.
  * @param {Worker_Database_CreateToken_Values} values - Values.
@@ -1380,10 +1381,10 @@ async function listActiveTokens(authDb: Worker_Database_ListActiveTokens_AuthDb)
 async function createToken(authDb: Worker_Database_CreateToken_AuthDb, values: Worker_Database_CreateToken_Values): Worker_Database_CreateToken_Returns {
   const results: Worker_Database_CreateToken_Results = await authDb.batch([
     authDb.prepare([
-      'INSERT INTO tokens (id, name, role, key_hash, created_at)',
-      `SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${tokenWriteFence(6, 7)}`,
+      'INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint)',
+      `SELECT ?1, ?2, ?3, ?4, ?5, ?8 WHERE ${tokenWriteFence(6, 7)}`,
       'ON CONFLICT DO NOTHING',
-    ].join(' ')).bind(values['id'], values['name'], values['role'], values['keyHash'], values['now'], values['callerId'], values['pepperCheck']),
+    ].join(' ')).bind(values['id'], values['name'], values['role'], values['keyHash'], values['now'], values['callerId'], values['pepperCheck'], values['keyHint']),
     tokenFenceState(authDb, values['callerId'], values['pepperCheck']),
   ]);
   const changes: Worker_Database_CreateToken_Changes = (results[0] === undefined) ? 0 : results[0]['meta']['changes'];

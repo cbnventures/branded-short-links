@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
-import { d1DailyLimitErrorPattern } from '../../lib/regex.js';
+import { authUpdateErrorPattern, d1DailyLimitErrorPattern, keyHintPattern } from '../../lib/regex.js';
 import { trackerSchema } from '../../lib/schema.js';
 import { getCommandHint } from './config-io.js';
 
@@ -20,6 +20,7 @@ import type {
   Cli_Commands_DatabaseRemote_CreatePepper_Returns,
   Cli_Commands_DatabaseRemote_CreateRandomId_Alphabet,
   Cli_Commands_DatabaseRemote_CreateRandomId_Returns,
+  Cli_Commands_DatabaseRemote_DatabaseUpdateMessage,
   Cli_Commands_DatabaseRemote_FenceLostWrite_AuthId,
   Cli_Commands_DatabaseRemote_FenceLostWrite_NextOperationId,
   Cli_Commands_DatabaseRemote_FenceLostWrite_OperationId,
@@ -40,10 +41,13 @@ import type {
   Cli_Commands_DatabaseRemote_HashWithPepper_Pepper,
   Cli_Commands_DatabaseRemote_HashWithPepper_Returns,
   Cli_Commands_DatabaseRemote_HashWithPepper_Value,
+  Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error,
+  Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns,
   Cli_Commands_DatabaseRemote_IsOwnedDatabase_Meta,
   Cli_Commands_DatabaseRemote_IsOwnedDatabase_Returns,
   Cli_Commands_DatabaseRemote_IsOwnedDatabase_Role,
   Cli_Commands_DatabaseRemote_IsOwnedDatabase_WorkerName,
+  Cli_Commands_DatabaseRemote_KeyHintSchemaVersion,
   Cli_Commands_DatabaseRemote_LockFence_Parameter,
   Cli_Commands_DatabaseRemote_LockFence_Returns,
   Cli_Commands_DatabaseRemote_LockSeconds,
@@ -75,6 +79,14 @@ import type {
   Cli_Commands_DatabaseRemote_ReadDatabaseState_Returns,
   Cli_Commands_DatabaseRemote_ReadDatabaseState_TableResults,
   Cli_Commands_DatabaseRemote_ReadDatabaseState_Tables,
+  Cli_Commands_DatabaseRemote_ReadTokenList_AuthId,
+  Cli_Commands_DatabaseRemote_ReadTokenList_KeyHintsSaved,
+  Cli_Commands_DatabaseRemote_ReadTokenList_MetaResults,
+  Cli_Commands_DatabaseRemote_ReadTokenList_Remote,
+  Cli_Commands_DatabaseRemote_ReadTokenList_Returns,
+  Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersion,
+  Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersionRow,
+  Cli_Commands_DatabaseRemote_ReadTokenList_TokenResults,
   Cli_Commands_DatabaseRemote_ReleaseLock_AuthId,
   Cli_Commands_DatabaseRemote_ReleaseLock_OperationId,
   Cli_Commands_DatabaseRemote_ReleaseLock_Remote,
@@ -117,6 +129,26 @@ import type {
   Cli_Commands_DatabaseRemote_WriteMarkers_Role,
   Cli_Commands_DatabaseRemote_WriteMarkers_WorkerName,
 } from '../../types/cli/commands/database-remote.d.ts';
+
+/**
+ * CLI - Commands - Database Remote - Database Update Message.
+ *
+ * Starts the error for an auth database that a later migration hasn't reached yet, so
+ * callers that catch a failed batch can still pass the "run deploy" advice on.
+ *
+ * @since UNRELEASED
+ */
+const databaseUpdateMessage: Cli_Commands_DatabaseRemote_DatabaseUpdateMessage = 'This Worker\'s database needs an update.';
+
+/**
+ * CLI - Commands - Database Remote - Key Hint Schema Version.
+ *
+ * The auth schema version from which tokens keep the last 4 characters of their key
+ * (auth migration 3). An older database has nothing to list there.
+ *
+ * @since UNRELEASED
+ */
+const keyHintSchemaVersion: Cli_Commands_DatabaseRemote_KeyHintSchemaVersion = 3;
 
 /**
  * CLI - Commands - Database Remote - Lock Seconds.
@@ -176,13 +208,14 @@ function buildAuthImport(values: Cli_Commands_DatabaseRemote_BuildAuthImport_Val
 
   for (const viewer of values['viewers']) {
     statements.push({
-      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at) SELECT ?2, ?3, 'viewer', ?4, CAST(?5 AS INTEGER) WHERE ${lockFence(1)} ON CONFLICT (name) WHERE revoked_at IS NULL DO UPDATE SET key_hash = excluded.key_hash, role = excluded.role`,
+      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) SELECT ?2, ?3, 'viewer', ?4, CAST(?5 AS INTEGER), NULLIF(?6, '') WHERE ${lockFence(1)} ON CONFLICT (name) WHERE revoked_at IS NULL DO UPDATE SET key_hash = excluded.key_hash, key_hint = excluded.key_hint, role = excluded.role`,
       params: [
         operationId,
         createRandomId(),
         viewer['name'],
         viewer['keyHash'],
         String(now),
+        viewer['keyHint'],
       ],
     });
   }
@@ -202,13 +235,14 @@ function buildAuthImport(values: Cli_Commands_DatabaseRemote_BuildAuthImport_Val
 
   if (values['admin'] !== undefined) {
     statements.push({
-      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at) SELECT ?2, ?3, 'admin', ?4, CAST(?5 AS INTEGER) WHERE ${lockFence(1)}`,
+      sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) SELECT ?2, ?3, 'admin', ?4, CAST(?5 AS INTEGER), NULLIF(?6, '') WHERE ${lockFence(1)}`,
       params: [
         operationId,
         values['admin']['id'],
         values['admin']['name'],
         values['admin']['keyHash'],
         String(now),
+        values['admin']['keyHint'],
       ],
     }, {
       sql: `INSERT INTO meta (key, value) SELECT 'enable_admin', ?2 WHERE ${lockFence(1)} ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
@@ -221,13 +255,14 @@ function buildAuthImport(values: Cli_Commands_DatabaseRemote_BuildAuthImport_Val
 
   // The terminal's own Admin token, marked as one. The revoke above already took any earlier one.
   statements.push({
-    sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind) SELECT ?2, ?3, 'admin', ?4, CAST(?5 AS INTEGER), 'cli' WHERE ${lockFence(1)}`,
+    sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind, key_hint) SELECT ?2, ?3, 'admin', ?4, CAST(?5 AS INTEGER), 'cli', NULLIF(?6, '') WHERE ${lockFence(1)}`,
     params: [
       operationId,
       values['cli']['id'],
       values['cli']['name'],
       values['cli']['keyHash'],
       String(now),
+      values['cli']['keyHint'],
     ],
   });
 
@@ -464,6 +499,22 @@ function hashWithPepper(pepper: Cli_Commands_DatabaseRemote_HashWithPepper_Peppe
 }
 
 /**
+ * CLI - Commands - Database Remote - Is Database Update Error.
+ *
+ * Tells whether an error is the one runStatements throws for an auth database that bsl
+ * deploy hasn't updated yet, which retrying can never fix.
+ *
+ * @param {Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error} error - Error.
+ *
+ * @returns {Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns}
+ *
+ * @since UNRELEASED
+ */
+function isDatabaseUpdateError(error: Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Error): Cli_Commands_DatabaseRemote_IsDatabaseUpdateError_Returns {
+  return error instanceof Error && error['message'].startsWith(databaseUpdateMessage) === true;
+}
+
+/**
  * CLI - Commands - Database Remote - Is Owned Database.
  *
  * Tells whether a database's ownership marker names this Worker and role, so a
@@ -523,6 +574,44 @@ async function readActiveTokens(remote: Cli_Commands_DatabaseRemote_ReadActiveTo
     keyHash: String(row['key_hash']),
     kind: (row['kind'] === 'cli') ? 'cli' : 'app',
   }));
+}
+
+/**
+ * CLI - Commands - Database Remote - Read Token List.
+ *
+ * Reads the active tokens' names, roles, kinds and key endings, ordered by name, for
+ * access list. It never reads key hashes and takes no lock. Before auth migration 3
+ * there are no key endings to read, which keyHintsSaved reports.
+ *
+ * @param {Cli_Commands_DatabaseRemote_ReadTokenList_Remote} remote - Remote.
+ * @param {Cli_Commands_DatabaseRemote_ReadTokenList_AuthId} authId - Auth id.
+ *
+ * @returns {Cli_Commands_DatabaseRemote_ReadTokenList_Returns}
+ *
+ * @since UNRELEASED
+ */
+async function readTokenList(remote: Cli_Commands_DatabaseRemote_ReadTokenList_Remote, authId: Cli_Commands_DatabaseRemote_ReadTokenList_AuthId): Cli_Commands_DatabaseRemote_ReadTokenList_Returns {
+  const metaResults: Cli_Commands_DatabaseRemote_ReadTokenList_MetaResults = await runStatements(remote, authId, [{
+    sql: 'SELECT value FROM meta WHERE key = \'schema_version\'',
+    params: [],
+  }]);
+  const schemaVersionRow: Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersionRow = getRows(metaResults, 0)[0];
+  const schemaVersion: Cli_Commands_DatabaseRemote_ReadTokenList_SchemaVersion = (schemaVersionRow === undefined) ? 0 : Number(schemaVersionRow['value']);
+  const keyHintsSaved: Cli_Commands_DatabaseRemote_ReadTokenList_KeyHintsSaved = Number.isInteger(schemaVersion) === true && schemaVersion >= keyHintSchemaVersion;
+  const tokenResults: Cli_Commands_DatabaseRemote_ReadTokenList_TokenResults = await runStatements(remote, authId, [{
+    sql: (keyHintsSaved === true) ? 'SELECT name, role, kind, key_hint FROM tokens WHERE revoked_at IS NULL ORDER BY name' : 'SELECT name, role, kind FROM tokens WHERE revoked_at IS NULL ORDER BY name',
+    params: [],
+  }]);
+
+  return {
+    keyHintsSaved,
+    tokens: getRows(tokenResults, 0).map((row) => ({
+      name: String(row['name']),
+      role: String(row['role']),
+      kind: (row['kind'] === 'cli') ? 'cli' : 'app',
+      keyHint: (typeof row['key_hint'] === 'string' && keyHintPattern.test(row['key_hint']) === true) ? row['key_hint'] : undefined,
+    })),
+  };
 }
 
 /**
@@ -725,9 +814,9 @@ async function runStatements(remote: Cli_Commands_DatabaseRemote_RunStatements_R
   } catch (error) {
     const message: Cli_Commands_DatabaseRemote_RunStatements_Message = (error instanceof Error) ? error['message'] : String(error);
 
-    // Auth migration 2 adds tokens.kind; until bsl deploy applies it, the column is missing.
-    if (message.toLowerCase().includes('no such column: kind') === true) {
-      throw new Error(`This Worker's database needs an update. Run "${getCommandHint(remote['configPath'], 'deploy')}".`);
+    // Auth migrations 2 and 3 add tokens.kind and tokens.key_hint; until bsl deploy applies them, the columns are missing.
+    if (authUpdateErrorPattern.test(message.toLowerCase()) === true) {
+      throw new Error(`${databaseUpdateMessage} Run "${getCommandHint(remote['configPath'], 'deploy')}".`);
     }
 
     if (d1DailyLimitErrorPattern.test(message.toLowerCase()) === true) {
@@ -888,6 +977,7 @@ export {
   fenceLostWrite,
   formatLocalTime,
   hashWithPepper,
+  isDatabaseUpdateError,
   isOwnedDatabase,
   lockFence,
   pepperCheckLabel,
@@ -895,6 +985,7 @@ export {
   readContentSnapshot,
   readDatabaseClock,
   readDatabaseState,
+  readTokenList,
   releaseLock,
   renewLock,
   runStatements,

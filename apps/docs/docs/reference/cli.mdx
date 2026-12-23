@@ -66,7 +66,7 @@ The interactive menu provides a guided experience for managing your entire confi
 - **Manage Links** — Sub-menu with: Add, Edit, Remove, Set <Terminology title="Where unknown short links go instead of a dead end" to="/docs/reference/terminology#links-and-routing">Fallback URL</Terminology>, Set Root Page, Back.
 - **Manage <Terminology title="Logs each click in the background; never slows the redirect" to="/docs/reference/terminology#trackers">Trackers</Terminology>** — Sub-menu with: Add, Edit, Remove, Back.
 - **Manage Notifiers** — Sub-menu with: Add, Edit, List, Remove, Send Test, Back. Add and edit include an event multiselect with all events selected by default.
-- **Manage Access Tokens** — Sub-menu with: Add, Rotate Key, Show QR Code, Remove, Back. In [Database mode](/docs/deployment/database-mode/), Add also asks for a role.
+- **Manage Access Tokens** — Sub-menu with: Add, List, Rotate Key, Show QR Code, Remove, Back. In [Database mode](/docs/deployment/database-mode/), Add also asks for a role.
 - **Database Mode** — In Config mode: Switch to Database Mode, Delete Databases. In Database mode: Export to a Config File, Restore to an Earlier Time, Cancel an Unfinished Restore, Rotate Token Pepper, Switch to Config Mode, Delete Databases. See [Database Mode](/docs/deployment/database-mode/).
 - **Settings** — Update <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">worker</Terminology> name, <Terminology title="The domain your short links live on, like go.example.com" to="/docs/reference/terminology#links-and-routing">base domain</Terminology>, debug output toggle, and "Where should your links live?" (Config file or Database). A new answer to the last question runs `npx branded-short-links database enable` or `disable`, which ask before they change anything. In Database mode the worker name stays as it is, because the databases are named after it.
 - **Deploy** — Run the full deployment pipeline to <Terminology title="The code on Cloudflare that answers every short link" to="/docs/reference/terminology#cloudflare-and-deploy">Cloudflare Workers</Terminology> (with interactive <Terminology title="The key that lets the CLI deploy to your Cloudflare account" to="/docs/reference/terminology#cloudflare-and-deploy">token</Terminology> prompting if needed). See [Deployment](/docs/deployment/cloudflare/).
@@ -133,6 +133,18 @@ npx branded-short-links access add jane --role editor
 New keys always use the `bsl_` format: `bsl_` plus 43 random characters. The older five-word and compact formats were removed; `--format random` is still accepted, and any other `--format` stops with an error before anything changes. In Config mode the CLI writes the username and key to `config.json`; in [Database mode](/docs/deployment/database-mode/) it adds the token to the auth database with its role.
 
 The CLI then prints a QR code with the line "Scan with the Branded Short Links app, or the Camera app." Scanning it opens Add Worker in the app with your `base_domain`, the username, and the key already filled in, so you only tap **Add Worker**. The `bsl://add-worker` link follows on its own line for **Paste Link** in the Mac app.
+
+### `npx branded-short-links access list`
+
+List every app access user with the last 4 characters of their key, such as `bsl_…abcd`, so you can tell keys apart. Full keys are never printed.
+
+```bash
+npx branded-short-links access list
+```
+
+In Config mode the list comes from `config.json`. Old short keys show "old short key" until the next deploy gives them a `bsl_` key. In [Database mode](/docs/deployment/database-mode/) the list also shows each token's role and marks the tokens that terminals sign in with "(this computer)" or "(another computer)". It only reads, so it works while another command is changing the Worker and doesn't need `BSL_TOKEN_PEPPER`. The table goes to standard output and any notes to standard error, so a piped list isn't mixed with notes.
+
+In Database mode, a key made before key endings were saved shows `—` until it gets a new key from `npx branded-short-links access rotate <username>`. Devices using the old key lose access until they scan the new QR code. For a token marked "(another computer)", run that command on that computer instead; terminal tokens have no QR code. If the list says the Worker's database doesn't save key endings yet, run `npx branded-short-links deploy` first.
 
 ### `npx branded-short-links access rotate <username>`
 

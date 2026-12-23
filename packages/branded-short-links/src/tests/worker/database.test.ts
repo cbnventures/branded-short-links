@@ -21,6 +21,8 @@ import type {
   Tests_Worker_Database_Migrations_CreateSeparateContentAndAuthSchemas_AuthTables,
   Tests_Worker_Database_Migrations_CreateSeparateContentAndAuthSchemas_Content,
   Tests_Worker_Database_Migrations_CreateSeparateContentAndAuthSchemas_ContentTables,
+  Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_Auth,
+  Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_ReadHintSql,
   Tests_Worker_Database_Migrations_KeepTokenNamesUniqueAmongActiveTokensOnly_Auth,
   Tests_Worker_Database_Migrations_KeepTokenNamesUniqueAmongActiveTokensOnly_InsertToken,
   Tests_Worker_Database_Migrations_RejectUnknownSettingKeys_Content,
@@ -65,8 +67,8 @@ describe('migrations', () => {
 
     expect(content['sqlite'].prepare('SELECT value FROM meta WHERE key = ?').all('schema_version')).toEqual([{ value: '1' }]);
 
-    // Auth migration 2 marks terminal tokens, so the auth database is at version 2.
-    expect(auth['sqlite'].prepare('SELECT value FROM meta WHERE key = ?').all('schema_version')).toEqual([{ value: '2' }]);
+    // Auth migration 3 keeps the last 4 characters of each key, so the auth database is at version 3.
+    expect(auth['sqlite'].prepare('SELECT value FROM meta WHERE key = ?').all('schema_version')).toEqual([{ value: '3' }]);
 
     return;
   });
@@ -82,6 +84,39 @@ describe('migrations', () => {
     expect(() => insertToken.run('duplicate', 'jane-phone', 'admin', 'c', null)).toThrow();
 
     expect(() => insertToken.run('bad-role', 'other', 'owner', 'd', null)).toThrow();
+
+    return;
+  });
+
+  it('keep a key hint only while the key it came from is stored', () => {
+    const auth: Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_Auth = createLocalD1('auth');
+    const readHintSql: Tests_Worker_Database_Migrations_KeepAKeyHintOnlyWhileTheKeyItCameFromIsStored_ReadHintSql = 'SELECT key_hint FROM tokens WHERE id = ?';
+
+    auth['sqlite'].prepare('INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) VALUES (?, ?, ?, ?, 0, ?)').run('phone', 'jane-phone', 'viewer', 'hash-1', 'abcd');
+
+    // A writer that stores the new ending with the new hash keeps it.
+    auth['sqlite'].prepare('UPDATE tokens SET key_hash = ?, key_hint = ? WHERE id = ?').run('hash-2', 'wxyz', 'phone');
+
+    expect(auth['sqlite'].prepare(readHintSql).all('phone')).toEqual([{ key_hint: 'wxyz' }]);
+
+    // An older writer that changes only the hash clears the ending, so a stale one is never shown.
+    auth['sqlite'].prepare('UPDATE tokens SET key_hash = ? WHERE id = ?').run('hash-3', 'phone');
+
+    expect(auth['sqlite'].prepare(readHintSql).all('phone')).toEqual([{ key_hint: null }]);
+
+    // Other changes leave the ending alone.
+    auth['sqlite'].prepare('UPDATE tokens SET key_hash = ?, key_hint = ? WHERE id = ?').run('hash-4', 'efgh', 'phone');
+
+    auth['sqlite'].prepare('UPDATE tokens SET last_used_on = ?, role = ? WHERE id = ?').run('2026-12-23', 'editor', 'phone');
+
+    expect(auth['sqlite'].prepare(readHintSql).all('phone')).toEqual([{ key_hint: 'efgh' }]);
+
+    // An older writer that inserts without the column leaves no ending.
+    auth['sqlite'].prepare('INSERT INTO tokens (id, name, role, key_hash, created_at) VALUES (?, ?, ?, ?, 0)').run('tablet', 'jane-tablet', 'viewer', 'hash-5');
+
+    expect(auth['sqlite'].prepare(readHintSql).all('tablet')).toEqual([{ key_hint: null }]);
+
+    expect(() => auth['sqlite'].prepare('UPDATE tokens SET key_hint = ? WHERE id = ?').run('abcde', 'tablet')).toThrow();
 
     return;
   });

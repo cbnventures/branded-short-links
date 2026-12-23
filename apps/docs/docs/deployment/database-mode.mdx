@@ -94,6 +94,8 @@ If every Admin key is lost, `npx branded-short-links access add <name> --role ad
 
 New keys always use the `bsl_` format. Keys aren't stored in Database mode, only their hashes, so `npx branded-short-links access qr <name>` asks before it gives the token a new key to show.
 
+The auth database also keeps the last 4 characters of each key, so `npx branded-short-links access list` can show every token's name, role and key ending, such as `bsl_…abcd`. Those 4 characters give away 22 of the key's 256 random bits, so they can't be used to guess it. The Worker never returns them to the apps. Tokens whose keys were made before `npx branded-short-links deploy` updated the database show `—` until they get a new key, except this computer's own token, whose ending comes from `config.json`.
+
 ### Keys That Change on Their Own
 
 Older short keys (five words, or five four-character chunks) are replaced with `bsl_` keys the next time you run `npx branded-short-links deploy` or `npx branded-short-links database enable` on your computer. Before anything changes, the CLI lists the tokens and asks to continue. After the deploy it prints a box, **ACTION NEEDED: SCAN THESE QR CODES NOW**, with one QR code per token.

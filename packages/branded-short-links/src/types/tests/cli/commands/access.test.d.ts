@@ -64,6 +64,34 @@ export type Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_FirstK
 export type Tests_Cli_Commands_Access_AccessCommands_GeneratesOnlyBslKeys_SecondKey = string;
 
 /**
+ * Tests - CLI - Commands - Access - Access Commands - Lists Each User With The Last 4 Characters Of Its Key And Never The Key.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Zoe = Lib_Schema_AppAccessUserConfig & {};
+
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Jacky = Lib_Schema_AppAccessUserConfig & {};
+
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig_AppAccess_Users = Lib_Schema_AppAccessUserConfig[];
+
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig_AppAccess = {
+  users: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig_AppAccess_Users;
+};
+
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig = {
+  app_access: Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_SavedConfig_AppAccess;
+};
+
+export type Tests_Cli_Commands_Access_AccessCommands_ListsEachUserWithTheLast4CharactersOfItsKeyAndNeverTheKey_Result = SpawnSyncReturns<string>;
+
+/**
+ * Tests - CLI - Commands - Access - Access Commands - Lists Users In Code Point Order Like The Database Does.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_ListsUsersInCodePointOrderLikeTheDatabaseDoes_Returns = void;
+
+/**
  * Tests - CLI - Commands - Access - Access Commands - Points The Add Worker Url At The Workers Dev Host Without A Base Domain.
  *
  * @since UNRELEASED
@@ -142,6 +170,13 @@ export type Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_RotatedU
 export type Tests_Cli_Commands_Access_AccessCommands_RotatesAnAccessKey_SavedConfig = Lib_Schema_Config & {};
 
 /**
+ * Tests - CLI - Commands - Access - Access Commands - Says How To Add A User When Nobody Has App Access.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_AccessCommands_SaysHowToAddAUserWhenNobodyHasAppAccess_Result = SpawnSyncReturns<string>;
+
+/**
  * Tests - CLI - Commands - Access - Access Commands - Validates Duplicate Users And The Reserved Shortcode.
  *
  * @since 2.1.0
@@ -164,3 +199,45 @@ export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundled
 export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundleConfigPath = string;
 
 export type Tests_Cli_Commands_Access_AccessCommands_WritesAppAccessToTheBundledConfig_BundledConfig = string;
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_Output = string[];
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List - Asks For A Deploy Instead Of A New Key When The Database Saves No Key Endings Yet.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_AsksForADeployInsteadOfANewKeyWhenTheDatabaseSavesNoKeyEndingsYet_Returns = void;
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List - Drops Control Characters From Names And Roles Read Back From The Database.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_DropsControlCharactersFromNamesAndRolesReadBackFromTheDatabase_Returns = void;
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List - Prints Only The Table When Every Key Ending Is Known.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_PrintsOnlyTheTableWhenEveryKeyEndingIsKnown_Returns = void;
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List - Says How To Add A Token When Database Mode Has None.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_SaysHowToAddATokenWhenDatabaseModeHasNone_Returns = void;
+
+/**
+ * Tests - CLI - Commands - Access - Print Access Token List - Shows The Role Whose Terminal A Token Is And The Key Ending In Database Mode.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_ShowsTheRoleWhoseTerminalATokenIsAndTheKeyEndingInDatabaseMode_Returns = void;

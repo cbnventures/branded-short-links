@@ -139,6 +139,9 @@ import type {
   Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNoKeyWorksWhenTheNewPepperCannotBeUploaded_Run,
   Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedWhenTheTokenBatchFails_OldPepper,
   Tests_Cli_Commands_Database_RotateDatabasePepper_SaysNothingChangedWhenTheTokenBatchFails_PhoneKey,
+  Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_ConfigBefore,
+  Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_OldPepper,
+  Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_PhoneKey,
   Tests_Cli_Commands_Database_RotateDatabasePepper_StopsWhenAnotherChangeTookOverDuringTheUpload_Run,
   Tests_Cli_Commands_Database_RoundTrip_KeepsLinksTrackersAndSettingsIdenticalFromConfigToTheDatabasesAndBack_Config,
   Tests_Cli_Commands_Database_RoundTrip_KeepsLinksTrackersAndSettingsIdenticalFromConfigToTheDatabasesAndBack_Original,
@@ -616,6 +619,22 @@ describe('enableDatabase', () => {
       status: 200,
       body: { role: 'admin' },
     });
+
+    // Each imported, new and terminal token keeps only the last 4 characters of its key.
+    expect(query(authName, 'SELECT name, key_hint FROM tokens WHERE revoked_at IS NULL ORDER BY name')).toEqual([
+      {
+        name: 'build-box',
+        key_hint: String(JSON.parse(readConfig())['cli_access']['key']).slice(-4),
+      },
+      {
+        name: 'laptop',
+        key_hint: (printedKeys.get('laptop') ?? '').slice(-4),
+      },
+      {
+        name: 'phone',
+        key_hint: phoneKey.slice(-4),
+      },
+    ]);
 
     expect(query(authName, 'SELECT key FROM meta WHERE key = \'enable_done\'')).toHaveLength(1);
 
@@ -1370,6 +1389,8 @@ describe('deployDatabaseMode', () => {
 
     expect(await signIn('phone', phoneKey)).toMatchObject({ status: 401 });
 
+    expect(query(authName, 'SELECT key_hint FROM tokens WHERE name = \'phone\' AND revoked_at IS NULL')).toEqual([{ key_hint: newKey.slice(-4) }]);
+
     expect(query(authName, 'SELECT key FROM meta WHERE key = \'enable_pending_qr\'')).toEqual([]);
 
     expect(query(authName, 'SELECT key FROM meta WHERE key = \'enable_done\'')).toEqual([{ key: 'enable_done' }]);
@@ -2120,6 +2141,17 @@ describe('rotateDatabasePepper', () => {
 
     expect(await signIn('desk', readPrintedKeys().get('desk') ?? '')).toMatchObject({ status: 200 });
 
+    expect(query(authName, 'SELECT name, key_hint FROM tokens ORDER BY name')).toEqual([
+      {
+        name: 'build-box',
+        key_hint: String(JSON.parse(readConfig())['cli_access']['key']).slice(-4),
+      },
+      {
+        name: 'desk',
+        key_hint: (readPrintedKeys().get('desk') ?? '').slice(-4),
+      },
+    ]);
+
     expect(await signIn('phone', phoneKey)).toMatchObject({
       status: 401,
       body: { reason: 'invalid_credentials' },
@@ -2286,6 +2318,43 @@ describe('rotateDatabasePepper', () => {
     return;
   });
 
+  it('says to deploy first when the auth database has no key_hint column yet', async () => {
+    const phoneKey: Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_PhoneKey = generateAccessKey();
+
+    writeJson(configPath, baseConfig([{
+      username: 'phone',
+      access_key: phoneKey,
+    }]));
+
+    await runEnable([
+      true,
+      'laptop',
+    ]);
+
+    const oldPepper: Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_OldPepper = process.env['BSL_TOKEN_PEPPER'] ?? '';
+    const configBefore: Tests_Cli_Commands_Database_RotateDatabasePepper_SaysToDeployFirstWhenTheAuthDatabaseHasNoKeyHintColumnYet_ConfigBefore = readConfig();
+
+    // A database that bsl deploy has not updated rejects the new column, so the whole batch fails.
+    getFake()['failures'].set('NULLIF(?6, \'\')', 'D1_ERROR: table tokens has no column named key_hint: SQLITE_ERROR');
+
+    prompts.inject([
+      true,
+      'desk',
+    ]);
+
+    await expect(getModule().rotateDatabasePepper(configPath)).rejects.toThrow('This Worker\'s database needs an update. Run "npx branded-short-links deploy".');
+
+    getFake()['failures'].clear();
+
+    expect(process.env['BSL_TOKEN_PEPPER']).toBe(oldPepper);
+
+    expect(readConfig()).toBe(configBefore);
+
+    expect(await signIn('phone', phoneKey)).toMatchObject({ status: 200 });
+
+    return;
+  });
+
   it('says no key works when the new pepper cannot be uploaded', async () => {
     writeJson(configPath, baseConfig([]));
 
@@ -2355,6 +2424,8 @@ describe('database access tokens', () => {
       body: { role: 'editor' },
     });
 
+    expect(query(authName, 'SELECT key_hint FROM tokens WHERE name = \'tablet\'')).toEqual([{ key_hint: tabletKey.slice(-4) }]);
+
     expect(readOutput()).toContain('Open Branded Short Links on every device that uses tablet and scan this QR code.');
 
     expect(readOutput()).not.toContain('ACTION NEEDED');
@@ -2398,6 +2469,8 @@ describe('database access tokens', () => {
       status: 200,
       body: { role: 'viewer' },
     });
+
+    expect(query(authName, 'SELECT key_hint FROM tokens WHERE name = \'phone\' AND revoked_at IS NULL')).toEqual([{ key_hint: (readPrintedKeys().get('phone') ?? '').slice(-4) }]);
 
     expect(await signIn('phone', phoneKey)).toMatchObject({
       status: 401,
@@ -2727,6 +2800,23 @@ describe('worker folder hints', () => {
     }, 'auth-id', []);
 
     await expect(run).rejects.toThrow('This Worker\'s database needs an update. Run "npx branded-short-links deploy --worker client-a".');
+
+    // Auth migration 3 adds tokens.key_hint, which a key change from this CLI writes.
+    vi.spyOn(CloudflareClient, 'runD1Batch').mockRejectedValueOnce(new Error('D1_ERROR: table tokens has no column named key_hint: SQLITE_ERROR'));
+
+    await expect(getModule().runStatements({
+      token: 'test-token',
+      accountId: 'account-id',
+      configPath,
+    }, 'auth-id', [])).rejects.toThrow('This Worker\'s database needs an update. Run "npx branded-short-links deploy --worker client-a".');
+
+    vi.spyOn(CloudflareClient, 'runD1Batch').mockRejectedValueOnce(new Error('D1_ERROR: no such column: key_hint'));
+
+    await expect(getModule().runStatements({
+      token: 'test-token',
+      accountId: 'account-id',
+      configPath,
+    }, 'auth-id', [])).rejects.toThrow('This Worker\'s database needs an update. Run "npx branded-short-links deploy --worker client-a".');
 
     return;
   });

@@ -14,6 +14,7 @@ import {
   checkAccessKeyFormat,
   getAddWorkerHost,
   getAddWorkerUrl,
+  listAccessUsers,
   printAddWorkerQrCode,
   removeAccessUser,
   rotateAccessKey,
@@ -45,6 +46,7 @@ import {
 } from './commands/content-commands.js';
 import {
   addDatabaseToken,
+  listDatabaseTokens,
   removeDatabaseToken,
   rotateDatabaseToken,
   showDatabaseTokenQr,
@@ -60,7 +62,7 @@ import {
 } from './commands/database.js';
 import { deploy } from './commands/deploy.js';
 import { generateWranglerToml, getWranglerTomlPath, isDatabaseModeConfig } from './commands/generate.js';
-import { isInteractiveTerminal, printScanBlock } from './commands/key-output.js';
+import { isInteractiveTerminal, printAccessTokenList, printScanBlock } from './commands/key-output.js';
 import { createNotifierCommand } from './commands/notifier-command.js';
 import { getShortKeyWarnings, validateConfig } from './commands/validate.js';
 import { interactiveMenu } from './menu/interactive.js';
@@ -97,6 +99,7 @@ import type {
   Cli_Index_CreateProgram_InUse,
   Cli_Index_CreateProgram_LinksCommand,
   Cli_Index_CreateProgram_ListActiveDir,
+  Cli_Index_CreateProgram_ListConfigPath,
   Cli_Index_CreateProgram_MigrateResult,
   Cli_Index_CreateProgram_MigrateTarget,
   Cli_Index_CreateProgram_NewDir,
@@ -447,6 +450,25 @@ function createProgram(): Cli_Index_CreateProgram_Returns {
       const addWorkerUrl: Cli_Index_CreateProgram_AddWorkerUrl = await getAddWorkerUrl(addConfigPath, addedUser['username'], isInteractiveTerminal());
 
       printScanBlock(addedUser['username'], addWorkerUrl);
+
+      return;
+    });
+
+  accessCommand
+    .command('list')
+    .description('List app access users and the last 4 characters of each key')
+    .option('-c, --config <path>', 'Path to config.json')
+    .option('-w, --worker <name>', 'Worker folder to use')
+    .action(async (options) => {
+      const listConfigPath: Cli_Index_CreateProgram_ListConfigPath = resolveCommandConfig(options);
+
+      if (isDatabaseMode(listConfigPath) === true) {
+        await runAction(async () => printAccessTokenList(listConfigPath, await listDatabaseTokens(listConfigPath)));
+
+        return;
+      }
+
+      printAccessTokenList(listConfigPath, listAccessUsers(listConfigPath));
 
       return;
     });

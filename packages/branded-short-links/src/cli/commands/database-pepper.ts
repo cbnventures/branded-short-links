@@ -4,6 +4,7 @@ import { Logger } from '@cbnventures/nova/toolkit';
 import prompts from 'prompts';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
+import { getKeyHint } from '../../lib/key-hint.js';
 import { Runner as WorkerSessionClient } from '../../lib/worker-session.js';
 import { buildAddWorkerUrl, generateAccessKey, normalizeAccessUsername } from './access.js';
 import { restoreConfigBackup } from './config-io.js';
@@ -20,6 +21,7 @@ import {
   getChanges,
   getRows,
   hashWithPepper,
+  isDatabaseUpdateError,
   lockFence,
   pepperCheckLabel,
   releaseLock,
@@ -161,23 +163,25 @@ async function rotateDatabasePepper(configPath: Cli_Commands_DatabasePepper_Rota
           params: [operationId],
         },
         {
-          sql: `INSERT INTO tokens (id, name, role, key_hash, created_at) SELECT ?2, ?3, 'admin', ?4, ?5 WHERE ${lockFence(1)}`,
+          sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, key_hint) SELECT ?2, ?3, 'admin', ?4, ?5, NULLIF(?6, '') WHERE ${lockFence(1)}`,
           params: [
             operationId,
             admin['id'],
             admin['name'],
             hashWithPepper(pepper, admin['key']),
             now,
+            getKeyHint(admin['key']) ?? '',
           ],
         },
         {
-          sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind) SELECT ?2, ?3, 'admin', ?4, ?5, 'cli' WHERE ${lockFence(1)}`,
+          sql: `INSERT INTO tokens (id, name, role, key_hash, created_at, kind, key_hint) SELECT ?2, ?3, 'admin', ?4, ?5, 'cli', NULLIF(?6, '') WHERE ${lockFence(1)}`,
           params: [
             operationId,
             cliToken['id'],
             cliToken['name'],
             hashWithPepper(pepper, cliToken['key']),
             now,
+            getKeyHint(cliToken['key']) ?? '',
           ],
         },
         {
@@ -231,6 +235,11 @@ async function rotateDatabasePepper(configPath: Cli_Commands_DatabasePepper_Rota
       if (batchError === undefined) {
         // Nothing ran because the fence failed: the lock was lost to another run.
         throw new Error('Another change took over. Run the command again.');
+      }
+
+      // A database that bsl deploy hasn't updated refuses the batch every time, so say so.
+      if (batchError instanceof Error && isDatabaseUpdateError(batchError) === true) {
+        throw batchError;
       }
 
       throw new Error('The pepper change didn\'t finish, and nothing changed on the Worker. Old access keys still work.');

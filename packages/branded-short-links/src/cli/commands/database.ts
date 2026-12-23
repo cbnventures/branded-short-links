@@ -6,6 +6,7 @@ import { Logger } from '@cbnventures/nova/toolkit';
 import prompts from 'prompts';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
+import { getKeyHint } from '../../lib/key-hint.js';
 import { getMigrationsDir } from '../../lib/package-runtime.js';
 import { randomAccessKeyPattern } from '../../lib/regex.js';
 import { configSchema, databaseConfigSchema } from '../../lib/schema.js';
@@ -942,6 +943,7 @@ async function enableDatabase(configPath: Cli_Commands_Database_EnableDatabase_C
         viewers: importedUsers.map((user) => ({
           name: user['username'],
           keyHash: hashWithPepper(pepper, user['access_key']),
+          keyHint: getKeyHint(user['access_key']) ?? '',
         })),
         replacements: replacedUsers.map((user) => ({
           name: user['username'],
@@ -951,11 +953,13 @@ async function enableDatabase(configPath: Cli_Commands_Database_EnableDatabase_C
           id: admin['id'],
           name: admin['name'],
           keyHash: hashWithPepper(pepper, admin['key']),
+          keyHint: getKeyHint(admin['key']) ?? '',
         },
         cli: {
           id: cliToken['id'],
           name: cliToken['name'],
           keyHash: hashWithPepper(pepper, cliToken['key']),
+          keyHint: getKeyHint(cliToken['key']) ?? '',
         },
         keepTokenId,
       }),
@@ -1481,11 +1485,12 @@ async function reissuePendingQrCodes(configPath: Cli_Commands_Database_ReissuePe
 
   const pendingNames: Cli_Commands_Database_ReissuePendingQrCodes_PendingNames = [...newKeys.keys()];
   const results: Cli_Commands_Database_ReissuePendingQrCodes_Results = await runStatements(remote, auth['id'], pendingNames.map((name) => ({
-    sql: `UPDATE tokens SET key_hash = ?2 WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
+    sql: `UPDATE tokens SET key_hash = ?2, key_hint = NULLIF(?4, '') WHERE name = ?3 AND revoked_at IS NULL AND ${lockFence(1)}`,
     params: [
       operationId,
       hashWithPepper(pepper, newKeys.get(name) ?? ''),
       name,
+      getKeyHint(newKeys.get(name) ?? '') ?? '',
     ],
   })));
 
