@@ -152,7 +152,8 @@ public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: 
  * The notices above the links in Database mode: the unlock card, the
  * offline and key-changed warnings, why changes can't be saved, and the
  * demo note. In Config mode, once editing is unlocked, the "Editing Needs
- * Database Mode" card.
+ * Database Mode" card. Before any session is verified, a warning when the
+ * Worker answered with an editing notice, such as a blocked session check.
  *
  * @param deploymentState - Deployment state.
  * @param purchaseState - Purchase state.
@@ -192,6 +193,21 @@ public fun DatabaseNotices(
             message = stringResource(R.string.issue_key_changed),
             actionLabel = stringResource(R.string.action_scan_qr_code),
             onAction = { QrCodeScanner.scan(context, onScannedCode) },
+        )
+
+        return
+    }
+
+    val sessionlessEditingNotice = deploymentState.sessionlessEditingNotice
+
+    if (sessionlessEditingNotice != null) {
+        EditingNoticeCard(
+            modifier = modifier,
+            iconResource = R.drawable.ic_warning,
+            tint = BrandPalette.amber,
+            tintFill = BrandPalette.amberFill,
+            title = null,
+            message = editingIssueMessage(sessionlessEditingNotice),
         )
 
         return
@@ -399,8 +415,8 @@ public fun CloseIconButton(onClick: () -> Unit) {
  * @param tintFill - Tint fill.
  * @param title - Title, or null for a message-only card.
  * @param message - Message.
- * @param actionLabel - Action label.
- * @param onAction - On action.
+ * @param actionLabel - Action label, or null for no action button.
+ * @param onAction - On action, or null for no action button.
  * @param onDismiss - On dismiss; shows a close button when set.
  *
  * @private
@@ -414,8 +430,8 @@ private fun EditingNoticeCard(
     tintFill: Color,
     title: String?,
     message: String,
-    actionLabel: String,
-    onAction: () -> Unit,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
     Column(
@@ -461,8 +477,10 @@ private fun EditingNoticeCard(
             }
         }
 
-        TextButton(modifier = Modifier.align(Alignment.End), onClick = onAction) {
-            Text(text = actionLabel)
+        if (actionLabel != null && onAction != null) {
+            TextButton(modifier = Modifier.align(Alignment.End), onClick = onAction) {
+                Text(text = actionLabel)
+            }
         }
     }
 }

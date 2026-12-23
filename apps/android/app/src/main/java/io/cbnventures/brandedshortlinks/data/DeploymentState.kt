@@ -341,6 +341,25 @@ public data class DeploymentState(
         get() = this.isDatabaseMode && !this.isOffline && !this.isKeyChanged && this.editingNotice == null
 
     /**
+     * Deployment State - Sessionless Editing Notice.
+     *
+     * Returns the editing notice when no session could be verified, such as a
+     * Cloudflare security rule blocking the session check, so the links list
+     * can warn like the Apple app. The key-changed card and the demo come
+     * first, and a failed refresh already shows its own banner.
+     *
+     * @since 2.3.0
+     */
+    public val sessionlessEditingNotice: EditingIssue?
+        get() {
+            if (this.isDemo || this.isKeyChanged || this.isDatabaseMode || this.refreshIssue != null) {
+                return null
+            }
+
+            return this.editingNotice
+        }
+
+    /**
      * Deployment State - Is Config Mode.
      *
      * Reports whether the open Worker is known to be in Config mode, where
