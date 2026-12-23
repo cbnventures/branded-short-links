@@ -1,7 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui.upgrade
 
-import androidx.annotation.StringRes
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -241,8 +241,8 @@ public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -
  * Full App Access Content.
  *
  * The round icon, title, chip and description, one pending or error card,
- * the feature list, and the "Always free" note. Shared by the full screen
- * and the bottom sheet that locked actions open.
+ * the Includes and "Always free" sections. Shared by the full screen and
+ * the bottom sheet that locked actions open.
  *
  * @param uiState - UI state.
  * @param modifier - Modifier.
