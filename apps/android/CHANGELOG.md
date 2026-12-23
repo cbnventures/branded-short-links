@@ -2,6 +2,9 @@
 
 ## 2.3.0 (21) - 2026-12-23
 
+### UPDATED
+- Android Gradle Plugin 9.1.1, Gradle 9.3.1 and compile SDK 37.
+
 ### ADDED
 - The links list warns when Cloudflare's security rules block the session check before it reaches the Worker, like the Apple app does.
 - The link page shows Clicks after the short link card, with the key changed card on top, like the Apple app does.
