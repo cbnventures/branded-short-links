@@ -320,7 +320,7 @@ function printAccessTokenList(configPath: Cli_Commands_KeyOutput_PrintAccessToke
   }
 
   if (list['rows'].some((row) => row['shortKey'] === true) === true) {
-    notes.push('Old short keys get a new bsl_ key on the next deploy.');
+    notes.push(`Old short keys get a new bsl_ key the next time you run "${getCommandHint(configPath, 'deploy')}". Devices using them then need to scan the new QR code.`);
   }
 
   process.stdout.write(`${lines.join('\n')}\n`);

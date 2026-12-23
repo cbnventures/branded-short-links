@@ -222,6 +222,13 @@ export type Tests_Cli_Commands_Access_PrintAccessTokenList_AsksForADeployInstead
 export type Tests_Cli_Commands_Access_PrintAccessTokenList_DropsControlCharactersFromNamesAndRolesReadBackFromTheDatabase_Returns = void;
 
 /**
+ * Tests - CLI - Commands - Access - Print Access Token List - Keeps The Worker Folder In The Deploy Command Of The Old Short Key Note.
+ *
+ * @since UNRELEASED
+ */
+export type Tests_Cli_Commands_Access_PrintAccessTokenList_KeepsTheWorkerFolderInTheDeployCommandOfTheOldShortKeyNote_Returns = void;
+
+/**
  * Tests - CLI - Commands - Access - Print Access Token List - Leaves Out The Other Computer Line When Only Tokens From This Side Show No Key Ending.
  *
  * @since UNRELEASED

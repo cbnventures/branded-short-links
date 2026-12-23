@@ -446,7 +446,7 @@ describe('access commands', () => {
 
     expect(result['stderr']).toContain([
       '',
-      'Old short keys get a new bsl_ key on the next deploy.',
+      'Old short keys get a new bsl_ key the next time you run "npx branded-short-links deploy". Devices using them then need to scan the new QR code.',
       '',
     ].join('\n'));
 
@@ -657,6 +657,36 @@ describe('printAccessTokenList', () => {
       `${'sam-test'.padEnd(29)}  editor  —`,
       '',
       'This Worker\'s database doesn\'t save key endings yet. Run "npx branded-short-links deploy" to update it.',
+      '',
+    ].join('\n'));
+
+    return;
+  });
+
+  it('keeps the worker folder in the deploy command of the old short key note', () => {
+    vi.stubEnv('XDG_CONFIG_HOME', '/tmp/bsl-list-xdg');
+
+    try {
+      printAccessTokenList('/tmp/bsl-list-xdg/branded-short-links/office/config.json', {
+        mode: 'config',
+        keyHintsSaved: true,
+        rows: [{
+          username: 'amy',
+          role: undefined,
+          owner: undefined,
+          keyHint: undefined,
+          shortKey: true,
+        }],
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(output.join('')).toBe([
+      'Username  Key',
+      'amy       old short key',
+      '',
+      'Old short keys get a new bsl_ key the next time you run "npx branded-short-links deploy --worker office". Devices using them then need to scan the new QR code.',
       '',
     ].join('\n'));
 
