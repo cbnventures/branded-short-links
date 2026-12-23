@@ -44,6 +44,52 @@ internal struct iOS_SettingsView: View {
     @State private var isShowingAddWorker: Bool = false;
 
     ///
+    /// Settings View - Worker pending removal.
+    ///
+    /// Worker a row's Remove Worker swipe asks about. Nothing is removed
+    /// until the person confirms.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var workerPendingRemoval: DeploymentCredentials? = nil;
+
+    ///
+    /// Settings View - Removal confirmation binding.
+    ///
+    /// Presents the removal confirmation while a Worker is pending and clears
+    /// it when the confirmation closes.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var removalConfirmationBinding: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.workerPendingRemoval != nil;
+            },
+            set: { isPresented in
+                if !isPresented {
+                    self.workerPendingRemoval = nil;
+                }
+            }
+        );
+    }
+
+    ///
+    /// Settings View - Removal confirmation title.
+    ///
+    /// "Remove links.example.com?"
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var removalConfirmationTitle: String {
+        guard let workerPendingRemoval = self.workerPendingRemoval else {
+            return "Remove Worker?";
+        }
+
+        return "Remove \(workerPendingRemoval.deploymentHost)?";
+    }
+
+    ///
     /// Settings View - Boot particles.
     ///
     /// Emoji particles bursting from the branding mark after it is tapped.
@@ -173,14 +219,24 @@ internal struct iOS_SettingsView: View {
         .sheet(isPresented: self.$isShowingAddWorker) {
             iOS_AddWorkerView(isFirstWorker: false)
                 .environmentObject(self.deploymentStore);
+        }
+        .confirmationDialog(self.removalConfirmationTitle, isPresented: self.removalConfirmationBinding, titleVisibility: .visible, presenting: self.workerPendingRemoval) { worker in
+            Button("Remove Worker", role: .destructive) {
+                self.removeWorker(worker);
+            };
+
+            Button("Cancel", role: .cancel) {};
+        } message: { _ in
+            Text("Its access key will be deleted from iCloud Keychain on all your Apple devices. Your Worker and short links won't be affected.");
         };
     }
 
     ///
     /// Settings View - Workers section.
     ///
-    /// Each added Worker, opening its Worker page, followed by Add Worker,
-    /// or the demo followed by Exit Demo.
+    /// Each added Worker, opening its Worker page and removable with a swipe
+    /// or long press after a confirmation, followed by Add Worker, or the
+    /// demo followed by Exit Demo.
     ///
     /// - Since: 2.2.0
     ///
@@ -216,6 +272,19 @@ internal struct iOS_SettingsView: View {
                         );
                     } label: {
                         WorkerRowView(worker: worker);
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Remove Worker") {
+                            self.workerPendingRemoval = worker;
+                        }
+                        .tint(.red);
+                    }
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            self.workerPendingRemoval = worker;
+                        } label: {
+                            Label("Remove Worker", systemImage: "trash");
+                        };
                     };
                 }
 

@@ -55,6 +55,91 @@ internal struct iOS_TrackersView: View {
     @State private var editorTarget: TrackerEditorTarget? = nil;
 
     ///
+    /// iOS Trackers View - Tracker pending deletion.
+    ///
+    /// Tracker a row's Delete swipe asks about. Nothing is deleted until the
+    /// person confirms.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var trackerPendingDeletion: DeploymentTracker? = nil;
+
+    ///
+    /// iOS Trackers View - Deletion session ID.
+    ///
+    /// Session the pending deletion was asked in, so a Worker switch while
+    /// the confirmation is open never deletes on the new Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var deletionSessionID: DeploymentSessionID? = nil;
+
+    ///
+    /// iOS Trackers View - Is deletion allowed.
+    ///
+    /// Whether the pending deletion's session still allows managing the
+    /// Worker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var isDeletionAllowed: Bool {
+        guard let deletionSessionID = self.deletionSessionID else {
+            return true;
+        }
+
+        return self.deploymentStore.allowsEditing(for: deletionSessionID, isPurchased: self.purchaseStore.isUnlocked, permission: .manageWorker);
+    }
+
+    ///
+    /// iOS Trackers View - Deletion binding.
+    ///
+    /// Presents the delete confirmation while a tracker is pending and
+    /// clears it when the confirmation closes.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var deletionBinding: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.trackerPendingDeletion != nil;
+            },
+            set: { isPresented in
+                if !isPresented {
+                    self.trackerPendingDeletion = nil;
+                }
+            }
+        );
+    }
+
+    ///
+    /// iOS Trackers View - Deletion title.
+    ///
+    /// "Delete Site analytics?"
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var deletionTitle: String {
+        guard let trackerPendingDeletion = self.trackerPendingDeletion else {
+            return "Delete Tracker";
+        }
+
+        return "Delete \(trackerPendingDeletion.name)?";
+    }
+
+    ///
+    /// iOS Trackers View - Can delete.
+    ///
+    /// Whether a row offers the Delete swipe: Admins on a Worker the app can
+    /// reach, like the editor's Delete Tracker. The list only shows once
+    /// editing is unlocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var canDelete: Bool {
+        return self.deploymentStore.canManageWorker && self.deploymentStore.editingUnreachableReason == nil;
+    }
+
+    ///
     /// iOS Trackers View - Is unlocked.
     ///
     /// Whether editing is unlocked, or the demo is open. Checked while
@@ -105,7 +190,24 @@ internal struct iOS_TrackersView: View {
                             iOS_TrackerRow(tracker: tracker);
                         }
                         .buttonStyle(.plain)
-                        .disabled(!self.deploymentStore.canManageWorker);
+                        .disabled(!self.deploymentStore.canManageWorker)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if self.canDelete {
+                                Button("Delete") {
+                                    self.askToDelete(tracker);
+                                }
+                                .tint(.red);
+                            }
+                        }
+                        .contextMenu {
+                            if self.canDelete {
+                                Button(role: .destructive) {
+                                    self.askToDelete(tracker);
+                                } label: {
+                                    Label("Delete Tracker", systemImage: "trash");
+                                };
+                            }
+                        };
                     };
                 } else if self.issue == nil {
                     ProgressView()
@@ -133,6 +235,21 @@ internal struct iOS_TrackersView: View {
             self.trackers = nil;
 
             await self.load();
+        }
+        .confirmationDialog(self.deletionTitle, isPresented: self.deletionBinding, titleVisibility: .visible, presenting: self.trackerPendingDeletion) { tracker in
+            Button("Delete Tracker", role: .destructive) {
+                self.delete(tracker);
+            };
+
+            Button("Cancel", role: .cancel) {};
+        } message: { _ in
+            Text("This tracker stops firing right away.");
+        }
+        .onChange(of: self.isDeletionAllowed) { _, isDeletionAllowed in
+            if !isDeletionAllowed {
+                self.trackerPendingDeletion = nil;
+                self.deletionSessionID = nil;
+            }
         }
         .sheet(item: self.$editorTarget) { editorTarget in
             iOS_TrackerEditorView(target: editorTarget) {
@@ -165,6 +282,64 @@ internal struct iOS_TrackersView: View {
         } catch {
             self.issue = await self.deploymentStore.handleEditingError(error).errorDescription;
         }
+    }
+
+    ///
+    /// iOS Trackers View - Ask to delete.
+    ///
+    /// Opens the delete confirmation for a tracker, tied to the session it
+    /// was shown in.
+    ///
+    /// - Parameter tracker: Tracker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func askToDelete(_ tracker: DeploymentTracker) {
+        self.deletionSessionID = self.deploymentStore.sessionID;
+        self.trackerPendingDeletion = tracker;
+    }
+
+    ///
+    /// iOS Trackers View - Delete.
+    ///
+    /// Deletes the confirmed tracker at the version listed, then reloads the
+    /// list. A tracker that changed shows why, and the reload shows its
+    /// latest state.
+    ///
+    /// - Parameter tracker: Tracker.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func delete(_ tracker: DeploymentTracker) {
+        guard let sessionID = self.deletionSessionID else {
+            return;
+        }
+
+        let isPurchased = self.purchaseStore.isUnlocked;
+
+        Task {
+            var deletionIssue: String? = nil;
+
+            do {
+                try await self.deploymentStore.deleteTracker(tracker, sessionID: sessionID, isPurchased: isPurchased);
+            } catch DeploymentEditingError.sessionChanged {
+                return;
+            } catch {
+                let editingError = DeploymentEditingError.from(error);
+
+                if case .conflict = editingError {
+                    deletionIssue = "This tracker changed since you opened it. Review the latest version, then delete it again.";
+                } else {
+                    deletionIssue = editingError.errorDescription;
+                }
+            }
+
+            await self.load();
+
+            if let deletionIssue {
+                self.issue = deletionIssue;
+            }
+        };
     }
 }
 
