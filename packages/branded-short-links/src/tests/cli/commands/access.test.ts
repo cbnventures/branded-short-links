@@ -319,6 +319,7 @@ describe('access commands', () => {
       encoding: 'utf-8',
       env: {
         ...process.env,
+        LOG_LEVEL: 'info',
         NO_COLOR: '1',
         FORCE_COLOR: '0',
         XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
@@ -425,6 +426,7 @@ describe('access commands', () => {
       encoding: 'utf-8',
       env: {
         ...process.env,
+        LOG_LEVEL: 'info',
         NO_COLOR: '1',
         FORCE_COLOR: '0',
         XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
@@ -489,6 +491,7 @@ describe('access commands', () => {
       encoding: 'utf-8',
       env: {
         ...process.env,
+        LOG_LEVEL: 'info',
         NO_COLOR: '1',
         FORCE_COLOR: '0',
         XDG_CONFIG_HOME: join(tempDir!, '.xdg-config'),
