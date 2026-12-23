@@ -65,15 +65,18 @@ import io.cbnventures.brandedshortlinks.ui.links.redirectPermanenceTitle
  * Link Detail Screen.
  *
  * Shows one short link as a hero card (shortcode, badge, full URL, Copy
- * Short Link, Share, Open) above a labeled card with the destination, the
- * redirect, and the Worker, mirroring the Apple link detail sections.
+ * Short Link, Share, Open), then the Clicks card when there is one, then a
+ * labeled card with the destination, the redirect, and the Worker,
+ * mirroring the Apple link detail sections. A notice, such as the
+ * key-changed card, goes above the hero card.
  *
  * @param link - Link.
  * @param isDemo - Is demo.
  * @param workerHost - Worker host.
  * @param onBack - On back.
  * @param topBarActions - Top bar actions, such as Edit and Delete.
- * @param extraContent - Cards below the details, such as Clicks.
+ * @param noticeContent - Notice above the hero card, such as the key-changed card.
+ * @param clicksContent - Clicks card between the hero card and the details.
  *
  * @since 2.2.0
  */
@@ -85,7 +88,8 @@ public fun LinkDetailScreen(
     workerHost: String,
     onBack: () -> Unit,
     topBarActions: @Composable RowScope.() -> Unit = {},
-    extraContent: @Composable () -> Unit = {},
+    noticeContent: @Composable () -> Unit = {},
+    clicksContent: @Composable () -> Unit = {},
 ) {
     val copyFeedbackState = rememberCopyFeedbackState()
     val pageBackground = BrandSurfaces.pageBackground
@@ -125,11 +129,13 @@ public fun LinkDetailScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                noticeContent()
+
                 LinkHeroCard(link = link, isDemo = isDemo, copyFeedbackState = copyFeedbackState)
 
-                LinkInfoCard(link = link, workerHost = workerHost, copyFeedbackState = copyFeedbackState)
+                clicksContent()
 
-                extraContent()
+                LinkInfoCard(link = link, workerHost = workerHost, copyFeedbackState = copyFeedbackState)
             }
         }
     }

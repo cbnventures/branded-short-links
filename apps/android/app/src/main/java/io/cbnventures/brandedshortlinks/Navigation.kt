@@ -49,6 +49,7 @@ import io.cbnventures.brandedshortlinks.ui.editing.ClicksCard
 import io.cbnventures.brandedshortlinks.ui.editing.DatabaseNotices
 import io.cbnventures.brandedshortlinks.ui.editing.DestructiveConfirmDialog
 import io.cbnventures.brandedshortlinks.ui.editing.EditingIssueDialog
+import io.cbnventures.brandedshortlinks.ui.editing.KeyChangedCard
 import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorDialog
 import io.cbnventures.brandedshortlinks.ui.editing.TrackersScreen
 import io.cbnventures.brandedshortlinks.ui.editing.UnlockEditingSheet
@@ -274,8 +275,13 @@ public fun MainNavigation(
                                     }
                                 }
                             },
-                            extraContent = {
-                                if (deploymentState.isDatabaseMode && link.databaseId != null) {
+                            noticeContent = {
+                                if (deploymentState.isKeyChanged && !deploymentState.isDemo) {
+                                    KeyChangedCard(onScannedCode = { scannedText -> viewModel.rescanAccessKey(scannedText) })
+                                }
+                            },
+                            clicksContent = {
+                                if (deploymentState.showsLinkClicks(link)) {
                                     ClicksCard(
                                         viewModel = viewModel,
                                         link = link,

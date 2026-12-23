@@ -147,6 +147,33 @@ public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: 
 }
 
 /**
+ * Key Changed Card.
+ *
+ * Warns that the access key changed on the Worker, with Scan QR Code to
+ * sign in again.
+ *
+ * @param onScannedCode - On scanned code.
+ * @param modifier - Modifier.
+ *
+ * @since 2.3.0
+ */
+@Composable
+public fun KeyChangedCard(onScannedCode: (String) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+
+    EditingNoticeCard(
+        modifier = modifier,
+        iconResource = R.drawable.ic_key,
+        tint = BrandPalette.amber,
+        tintFill = BrandPalette.amberFill,
+        title = null,
+        message = stringResource(R.string.issue_key_changed),
+        actionLabel = stringResource(R.string.action_scan_qr_code),
+        onAction = { QrCodeScanner.scan(context, onScannedCode) },
+    )
+}
+
+/**
  * Database Notices.
  *
  * The notices above the links in Database mode: the unlock card, the
@@ -179,21 +206,11 @@ public fun DatabaseNotices(
     isConfigModeDismissed: Boolean,
     onDismissConfigMode: () -> Unit,
 ) {
-    val context = LocalContext.current
     val unreachableReason = deploymentState.editingUnreachableReason
     val modifier = Modifier.padding(bottom = 12.dp)
 
     if (deploymentState.isKeyChanged && !deploymentState.isDemo) {
-        EditingNoticeCard(
-            modifier = modifier,
-            iconResource = R.drawable.ic_key,
-            tint = BrandPalette.amber,
-            tintFill = BrandPalette.amberFill,
-            title = null,
-            message = stringResource(R.string.issue_key_changed),
-            actionLabel = stringResource(R.string.action_scan_qr_code),
-            onAction = { QrCodeScanner.scan(context, onScannedCode) },
-        )
+        KeyChangedCard(onScannedCode = onScannedCode, modifier = modifier)
 
         return
     }

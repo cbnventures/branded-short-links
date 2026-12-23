@@ -360,6 +360,22 @@ public data class DeploymentState(
         }
 
     /**
+     * Deployment State - Shows Link Clicks.
+     *
+     * Reports whether the link detail page shows the Clicks card, matching
+     * the Apple app: Database mode, a database link, and no editing notice.
+     *
+     * @param link - Link.
+     *
+     * @return Boolean
+     *
+     * @since 2.3.0
+     */
+    public fun showsLinkClicks(link: DeploymentLink): Boolean {
+        return this.isDatabaseMode && link.databaseId != null && this.editingNotice == null
+    }
+
+    /**
      * Deployment State - Is Config Mode.
      *
      * Reports whether the open Worker is known to be in Config mode, where
