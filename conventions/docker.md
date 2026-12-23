@@ -68,17 +68,21 @@ COPY . .
 
 ### HEALTHCHECK Directive
 
-Always include a `HEALTHCHECK` instruction for services that accept connections.
+Always include a `HEALTHCHECK` instruction for services that accept connections. Use a 15-minute startup budget (`--interval=30s --timeout=10s --start-period=810s --retries=3`, giving 810s of start period plus three 30s retries).
+
+Keep HTTP `/health` endpoints lightweight and bind the HTTP listener before slow database, migration, or network startup work so probes respond promptly during boot.
 
 ```dockerfile
-# GOOD — explicit health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+# GOOD — explicit health check with 15-minute startup budget
+HEALTHCHECK --interval=30s --timeout=10s --start-period=810s --retries=3 \
   CMD ["wget", "--spider", "--quiet", "http://localhost:3000/health"]
 ```
 
 ### Non-Root User
 
-Always switch to a non-root user before `CMD`/`ENTRYPOINT`. Create the user if the base image doesn't provide one.
+Images built with Nova's s6 packaging start as root so init scripts can prepare the container, then run every service as the `PUID`/`PGID` user. Both default to `1000` when unset or empty, and must be whole numbers from 1 to 60000. Do not add a `USER` instruction to these images.
+
+All other images switch to a non-root user before `CMD`/`ENTRYPOINT`. Create the user if the base image doesn't provide one.
 
 ```dockerfile
 # GOOD — official Node image includes "node" user

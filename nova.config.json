@@ -324,7 +324,7 @@
         "tag-push"
       ],
       "runsOn": "ubuntu-24.04",
-      "timeoutMinutes": 30,
+      "timeoutMinutes": 60,
       "build": [
         "./packages/branded-short-links",
         "./apps/docs"
@@ -443,16 +443,32 @@
         "nova"
       ],
       "patterns": [
-        "!worker-configuration.d.ts",
         "wrangler.toml",
         "config.json",
-        "tail-logs.jsonl"
+        "config.backup-*.json",
+        "tail-logs.jsonl",
+        "apps/apple/Apple.xcodeproj/",
+        "/assets/app-store-connect/apple/creative-assets/*",
+        "!/assets/app-store-connect/apple/creative-assets/.gitkeep",
+        "/assets/app-store-connect/apple/raw-screenshots/*",
+        "!/assets/app-store-connect/apple/raw-screenshots/.gitkeep",
+        "/assets/app-store-connect/apple/screenshots/*",
+        "!/assets/app-store-connect/apple/screenshots/.gitkeep",
+        "/assets/google-play-console/android/graphic-assets/*",
+        "!/assets/google-play-console/android/graphic-assets/.gitkeep",
+        "!/assets/google-play-console/android/graphic-assets/README.md",
+        "/assets/google-play-console/android/raw-screenshots/*",
+        "!/assets/google-play-console/android/raw-screenshots/.gitkeep",
+        "/assets/google-play-console/android/screenshots/*",
+        "!/assets/google-play-console/android/screenshots/.gitkeep",
+        "!/assets/google-play-console/android/screenshots/README.md"
       ]
     }
   },
   "agents": [
     "claude-code",
-    "codex"
+    "codex",
+    "gemini"
   ],
   "recipes": {
     "docker": {
@@ -519,6 +535,9 @@
             "thumbnailDatabase": true
           }
         }
+      },
+      "sync-versions": {
+        "enabled": true
       }
     },
     "nova-config": {
@@ -783,6 +802,10 @@
         "variables": [
           {
             "key": "CLOUDFLARE_API_TOKEN",
+            "reach": "local"
+          },
+          {
+            "key": "CLOUDFLARE_ACCOUNT_ID",
             "reach": "local"
           }
         ]
