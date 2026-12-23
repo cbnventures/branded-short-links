@@ -208,7 +208,9 @@
     <string name="full_app_access_pending_message">Editing unlocks once Google Play confirms the payment.</string>
     <string name="full_app_access_unlocked_message">Thanks for your support. Editing is on for all your Workers.</string>
     <string name="full_app_access_unlocked">Unlocked</string>
-    <string name="full_app_access_always_free_items">Viewing links and clicks, the CLI and the demo stay free.</string>
+    <string name="full_app_access_free_viewing">Viewing links and clicks</string>
+    <string name="full_app_access_free_cli">The CLI</string>
+    <string name="full_app_access_free_demo">The demo</string>
 
     <!-- Full App Access: note for a Worker in Config mode, on the Full App Access screen and above the links. -->
     <string name="database_mode_hint_title">Editing Needs Database Mode</string>
