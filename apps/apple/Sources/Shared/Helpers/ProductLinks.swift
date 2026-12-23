@@ -30,6 +30,16 @@ internal enum ProductLinks {
     internal static let appAccessGuideURL: URL? = URL(string: "https://bsl.cbnventures.io/docs/configuration/settings#app-access");
 
     ///
+    /// Product Links - Database mode guide URL.
+    ///
+    /// Deployment docs page that explains how to turn on Database mode,
+    /// linked from the "Editing Needs Database Mode" note.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static let databaseModeGuideURL: URL? = URL(string: "https://bsl.cbnventures.io/docs/deployment/database-mode/");
+
+    ///
     /// Product Links - Terms of use URL.
     ///
     /// Terms of Use page on the documentation site, linked from the Legal

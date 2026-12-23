@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +44,8 @@ import io.cbnventures.brandedshortlinks.helpers.QrCodeScanner
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
 import io.cbnventures.brandedshortlinks.ui.links.RefreshIssueBanner
+import io.cbnventures.brandedshortlinks.ui.upgrade.DatabaseModeHint
+import io.cbnventures.brandedshortlinks.ui.upgrade.DatabaseModeHintCard
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessActions
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessContent
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessUiState
@@ -54,6 +58,7 @@ import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessUiState
  * scrim, so it has no close button; the price is always Google Play's own.
  *
  * @param purchaseState - Purchase state.
+ * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
  * @param onBuy - On buy.
  * @param onRestore - On restore.
  * @param onDismiss - On dismiss.
@@ -64,12 +69,14 @@ import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessUiState
 @Composable
 public fun UnlockEditingSheet(
     purchaseState: PurchaseState,
+    databaseModeHint: DatabaseModeHint?,
     onBuy: () -> Unit,
     onRestore: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uiState = FullAppAccessUiState.from(purchaseState)
+    val databaseModeHintRequester = remember { BringIntoViewRequester() }
 
     LaunchedEffect(purchaseState.isUnlocked) {
         if (purchaseState.isUnlocked) {
@@ -94,6 +101,8 @@ public fun UnlockEditingSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
                 uiState = uiState,
+                databaseModeHint = databaseModeHint,
+                databaseModeHintRequester = databaseModeHintRequester,
             )
 
             FullAppAccessActions(
@@ -103,6 +112,8 @@ public fun UnlockEditingSheet(
                 uiState = uiState,
                 onBuy = onBuy,
                 onRestore = onRestore,
+                databaseModeHint = databaseModeHint,
+                databaseModeHintRequester = databaseModeHintRequester,
             )
         }
     }
@@ -140,7 +151,8 @@ public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: 
  *
  * The notices above the links in Database mode: the unlock card, the
  * offline and key-changed warnings, why changes can't be saved, and the
- * demo note.
+ * demo note. In Config mode, once editing is unlocked, the "Editing Needs
+ * Database Mode" card.
  *
  * @param deploymentState - Deployment state.
  * @param purchaseState - Purchase state.
@@ -149,6 +161,8 @@ public fun EditInAppCard(onUnlock: () -> Unit, onDismiss: () -> Unit, modifier: 
  * @param onRetry - On retry.
  * @param isEditInAppDismissed - Is the "Edit in the App" card dismissed.
  * @param onDismissEditInApp - On dismiss of the "Edit in the App" card.
+ * @param isConfigModeDismissed - Is the "Editing Needs Database Mode" card dismissed.
+ * @param onDismissConfigMode - On dismiss of the "Editing Needs Database Mode" card.
  *
  * @since UNRELEASED
  */
@@ -161,6 +175,8 @@ public fun DatabaseNotices(
     onRetry: () -> Unit,
     isEditInAppDismissed: Boolean,
     onDismissEditInApp: () -> Unit,
+    isConfigModeDismissed: Boolean,
+    onDismissConfigMode: () -> Unit,
 ) {
     val context = LocalContext.current
     val unreachableReason = deploymentState.editingUnreachableReason
@@ -177,6 +193,22 @@ public fun DatabaseNotices(
             actionLabel = stringResource(R.string.action_scan_qr_code),
             onAction = { QrCodeScanner.scan(context, onScannedCode) },
         )
+
+        return
+    }
+
+    if (deploymentState.isConfigMode) {
+        val showsConfigModeCard = DatabaseModeHint.showsLinksCard(
+            isConfigMode = true,
+            isUnlocked = purchaseState.isUnlocked,
+            isKeyChanged = deploymentState.isKeyChanged,
+            hasEditingNotice = deploymentState.editingNotice != null,
+            isDismissed = isConfigModeDismissed,
+        )
+
+        if (showsConfigModeCard) {
+            DatabaseModeHintCard(hint = DatabaseModeHint.AfterPurchase, modifier = modifier, onDismiss = onDismissConfigMode)
+        }
 
         return
     }

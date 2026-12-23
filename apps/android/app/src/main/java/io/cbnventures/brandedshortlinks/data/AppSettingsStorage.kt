@@ -80,4 +80,28 @@ public interface AppSettingsStorage {
      * @since UNRELEASED
      */
     public fun saveEditInAppDismissed(isDismissed: Boolean)
+
+    /**
+     * App Settings Storage - Load Config Mode Dismissed.
+     *
+     * Reports whether the "Editing Needs Database Mode" card was dismissed,
+     * with a plain preference read.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public fun loadConfigModeDismissed(): Boolean
+
+    /**
+     * App Settings Storage - Save Config Mode Dismissed.
+     *
+     * Remembers the "Editing Needs Database Mode" card's dismissal for later
+     * launches, writing in the background and returning at once.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public fun saveConfigModeDismissed(isDismissed: Boolean)
 }

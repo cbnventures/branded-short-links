@@ -270,6 +270,214 @@ internal struct RefreshIssueBanner: View {
 }
 
 ///
+/// Database Mode Hint Card.
+///
+/// The "Editing Needs Database Mode" note for a Worker in Config mode: why
+/// editing can't work, the CLI command that turns on Database mode with a
+/// copy button, and a link to the Database mode docs.
+///
+/// - Since: UNRELEASED
+///
+internal struct DatabaseModeHintCard: View {
+    ///
+    /// Database Mode Hint Card - Hint.
+    ///
+    /// Which message to show, before or after the purchase.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal let hint: DatabaseModeHint;
+
+    ///
+    /// Database Mode Hint Card - On dismiss.
+    ///
+    /// Hides the card for good, or nil when it can't be dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var onDismiss: (() -> Void)? = nil;
+
+    ///
+    /// Database Mode Hint Card - Is copied.
+    ///
+    /// Whether the command was just copied.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var isCopied: Bool = false;
+
+    ///
+    /// Database Mode Hint Card - Copy count.
+    ///
+    /// Counts copies, so each one plays the haptic and restarts the reset.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @State private var copyCount: Int = 0;
+
+    ///
+    /// Database Mode Hint Card - Dynamic type size.
+    ///
+    /// Puts the Copy button under the command at accessibility sizes.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize: DynamicTypeSize;
+
+    ///
+    /// Database Mode Hint Card - Body.
+    ///
+    /// The title and message, the command row, and the docs link.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                NoticeTile(systemImage: "cylinder.split.1x2", tint: BrandPalette.amber, tintFill: BrandPalette.amberFill);
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: DatabaseModeHintCopy.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .accessibilityAddTraits(.isHeader);
+
+                    Text(verbatim: self.hint.message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true);
+                }
+                .frame(maxWidth: .infinity, alignment: .leading);
+
+                if let onDismiss = self.onDismiss {
+                    Button(action: onDismiss) {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(Color.secondary.opacity(0.12)))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle());
+                    }
+                    .buttonStyle(.borderless)
+                    .padding(-8)
+                    .accessibilityLabel(Text("Dismiss"));
+                }
+            }
+
+            Group {
+                if self.dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        self.commandText
+                            .padding(.top, 10);
+
+                        self.copyButton;
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 8) {
+                        self.commandText;
+                        self.copyButton;
+                    }
+                }
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.secondary.opacity(0.1))
+            );
+
+            if let databaseModeGuideURL = ProductLinks.databaseModeGuideURL {
+                Link(destination: databaseModeGuideURL) {
+                    Label(DatabaseModeHintCopy.docsLink, systemImage: "book")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(BrandPalette.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle());
+                }
+                .buttonStyle(.borderless);
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(BrandSurfaces.cardBackground)
+        )
+        .sensoryFeedback(.success, trigger: self.copyCount);
+    }
+
+    ///
+    /// Database Mode Hint Card - Command text.
+    ///
+    /// The CLI command, selectable.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var commandText: some View {
+        return Text(verbatim: DatabaseModeHintCopy.command)
+            .font(.system(.footnote, design: .monospaced))
+            .foregroundStyle(.primary)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading);
+    }
+
+    ///
+    /// Database Mode Hint Card - Copy button.
+    ///
+    /// Copies the command; reads "Copied" for a moment after.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var copyButton: some View {
+        return Button {
+            self.copyCommand();
+        } label: {
+            Label((self.isCopied) ? "Copied" : "Copy", systemImage: (self.isCopied) ? "checkmark" : "doc.on.doc")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(BrandPalette.accent)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle());
+        }
+        .buttonStyle(.borderless)
+        .fixedSize()
+        .accessibilityLabel((self.isCopied) ? Text("Copied") : Text(verbatim: DatabaseModeHintCopy.copyCommandLabel));
+    }
+
+    ///
+    /// Database Mode Hint Card - Copy command.
+    ///
+    /// Puts the command on the pasteboard, announces it, and resets the
+    /// button after a short delay.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private func copyCommand() {
+        PlatformClipboard.copy(DatabaseModeHintCopy.command);
+
+        self.isCopied = true;
+        self.copyCount += 1;
+
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post();
+
+        let currentCopyCount = self.copyCount;
+
+        Task {
+            do {
+                try await Task.sleep(for: .seconds(1.5));
+            } catch {
+                return;
+            }
+
+            if self.copyCount == currentCopyCount {
+                self.isCopied = false;
+            }
+        };
+    }
+}
+
+///
 /// Notice Tile.
 ///
 /// Tinted symbol tile at the leading edge of a notice card.

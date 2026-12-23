@@ -107,4 +107,28 @@ public class InMemoryAppSettingsStorage(
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         return
     }
+
+    /**
+     * In Memory App Settings Storage - Load Config Mode Dismissed.
+     *
+     * Scenes always show the card when it applies.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadConfigModeDismissed(): Boolean {
+        return false
+    }
+
+    /**
+     * In Memory App Settings Storage - Save Config Mode Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveConfigModeDismissed(isDismissed: Boolean) {
+        return
+    }
 }

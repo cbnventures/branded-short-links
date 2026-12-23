@@ -121,6 +121,29 @@ public class AppViewModelTest {
     }
 
     /**
+     * App View Model Test - Config Mode Dismissal Is Remembered.
+     *
+     * Dismissing the "Editing Needs Database Mode" card hides it and keeps it
+     * hidden for the next view model on the same storage, without hiding the
+     * "Edit in the App" card.
+     *
+     * @since UNRELEASED
+     */
+    @Test
+    public fun configModeDismissalIsRemembered() {
+        val settingsStorage = MemoryAppSettingsStorage()
+        val viewModel = AppViewModel(this.store, settingsStorage)
+
+        assertFalse(viewModel.isConfigModeDismissed.value)
+
+        viewModel.dismissConfigMode()
+
+        assertTrue(viewModel.isConfigModeDismissed.value)
+        assertFalse(viewModel.isEditInAppDismissed.value)
+        assertTrue(AppViewModel(this.store, settingsStorage).isConfigModeDismissed.value)
+    }
+
+    /**
      * App View Model Test - Demo Link Closes Add Worker Over Workers.
      *
      * Scanning the demo code in Add Worker opened from Settings starts the

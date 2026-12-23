@@ -66,6 +66,7 @@ import io.cbnventures.brandedshortlinks.ui.links.workerTitle
 import io.cbnventures.brandedshortlinks.ui.settings.AppearanceScreen
 import io.cbnventures.brandedshortlinks.ui.settings.LicensesScreen
 import io.cbnventures.brandedshortlinks.ui.settings.SettingsScreen
+import io.cbnventures.brandedshortlinks.ui.upgrade.DatabaseModeHint
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessScreen
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessSettingsCard
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowActions
@@ -108,6 +109,8 @@ public fun MainNavigation(
     val purchaseState by viewModel.purchaseState.collectAsStateWithLifecycle()
     val rescanIssue by viewModel.rescanIssue.collectAsStateWithLifecycle()
     val isEditInAppDismissed by viewModel.isEditInAppDismissed.collectAsStateWithLifecycle()
+    val isConfigModeDismissed by viewModel.isConfigModeDismissed.collectAsStateWithLifecycle()
+    val databaseModeHint = DatabaseModeHint.current(isConfigMode = deploymentState.isConfigMode, isUnlocked = purchaseState.isUnlocked)
     val isPurchased = purchaseState.isUnlocked
     var isShowingUnlockSheet by rememberSaveable { mutableStateOf(false) }
     var linkEditorTarget by remember { mutableStateOf<LinkEditorTarget?>(null) }
@@ -229,6 +232,8 @@ public fun MainNavigation(
                                 onRetry = { viewModel.refresh() },
                                 isEditInAppDismissed = isEditInAppDismissed,
                                 onDismissEditInApp = { viewModel.dismissEditInApp() },
+                                isConfigModeDismissed = isConfigModeDismissed,
+                                onDismissConfigMode = { viewModel.dismissConfigMode() },
                             )
                         },
                         selectedLinkKey = selectedLinkKey,
@@ -334,6 +339,7 @@ public fun MainNavigation(
                 entry<FullAppAccessKey> {
                     FullAppAccessScreen(
                         purchaseState = purchaseState,
+                        databaseModeHint = databaseModeHint,
                         onBuy = {
                             if (activity != null) {
                                 viewModel.buyEditing(ActivityPurchaseHost(activity))
@@ -426,6 +432,7 @@ public fun MainNavigation(
     if (isShowingUnlockSheet) {
         UnlockEditingSheet(
             purchaseState = purchaseState,
+            databaseModeHint = databaseModeHint,
             onBuy = {
                 if (activity != null) {
                     viewModel.buyEditing(ActivityPurchaseHost(activity))

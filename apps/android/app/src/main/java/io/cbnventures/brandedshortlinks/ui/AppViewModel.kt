@@ -400,6 +400,24 @@ public class AppViewModel(
     public val isEditInAppDismissed: StateFlow<Boolean> = this.mutableIsEditInAppDismissed.asStateFlow()
 
     /**
+     * App View Model - Mutable Is Config Mode Dismissed.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private val mutableIsConfigModeDismissed: MutableStateFlow<Boolean> = MutableStateFlow(this.appSettingsStorage.loadConfigModeDismissed())
+
+    /**
+     * App View Model - Is Config Mode Dismissed.
+     *
+     * Reports whether the "Editing Needs Database Mode" card was dismissed;
+     * the choice is remembered across launches.
+     *
+     * @since UNRELEASED
+     */
+    public val isConfigModeDismissed: StateFlow<Boolean> = this.mutableIsConfigModeDismissed.asStateFlow()
+
+    /**
      * App View Model - Add Worker Flow.
      *
      * Holds the Add Worker flow outside the screens, so typed fields and an
@@ -691,6 +709,20 @@ public class AppViewModel(
         this.appSettingsStorage.saveEditInAppDismissed(true)
 
         this.mutableIsEditInAppDismissed.value = true
+    }
+
+    /**
+     * App View Model - Dismiss Config Mode.
+     *
+     * Hides the "Editing Needs Database Mode" card and remembers it for later
+     * launches.
+     *
+     * @since UNRELEASED
+     */
+    public fun dismissConfigMode() {
+        this.appSettingsStorage.saveConfigModeDismissed(true)
+
+        this.mutableIsConfigModeDismissed.value = true
     }
 
     /**

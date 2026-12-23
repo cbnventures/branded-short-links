@@ -19,6 +19,15 @@ internal struct MacOS_UnlockEditingSheet: View {
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
     ///
+    /// macOS Unlock Editing Sheet - Deployment store.
+    ///
+    /// Shared store holding the open Worker's mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var deploymentStore: DeploymentStore;
+
+    ///
     /// macOS Unlock Editing Sheet - Dismiss.
     ///
     /// Closes the sheet once editing is unlocked, or from Not Now.
@@ -38,6 +47,12 @@ internal struct MacOS_UnlockEditingSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             UnlockEditingDescription()
                 .padding(24);
+
+            if let databaseModeHint = DatabaseModeHint.current(isConfigMode: self.deploymentStore.isConfigMode, isUnlocked: self.purchaseStore.isUnlocked) {
+                DatabaseModeHintCard(hint: databaseModeHint)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24);
+            }
 
             Divider();
 
@@ -129,6 +144,15 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
     ///
+    /// macOS Unlock Editing Sheet Modifier - Deployment store.
+    ///
+    /// Shared store passed into the sheet, for the open Worker's mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var deploymentStore: DeploymentStore;
+
+    ///
     /// macOS Unlock Editing Sheet Modifier - Body.
     ///
     /// The content with the sheet attached.
@@ -143,7 +167,8 @@ private struct MacOS_UnlockEditingSheetModifier: ViewModifier {
         content
             .sheet(isPresented: self.$isPresented) {
                 MacOS_UnlockEditingSheet()
-                    .environmentObject(self.purchaseStore);
+                    .environmentObject(self.purchaseStore)
+                    .environmentObject(self.deploymentStore);
             };
     }
 }

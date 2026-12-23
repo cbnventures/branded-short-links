@@ -30,6 +30,16 @@ public object ProductLinks {
     public const val APP_ACCESS_GUIDE_URL: String = "https://bsl.cbnventures.io/docs/configuration/settings#app-access"
 
     /**
+     * Product Links - Database Mode Guide URL.
+     *
+     * Deployment docs page that explains how to turn on Database mode,
+     * linked from the "Editing Needs Database Mode" note.
+     *
+     * @since UNRELEASED
+     */
+    public const val DATABASE_MODE_GUIDE_URL: String = "https://bsl.cbnventures.io/docs/deployment/database-mode/"
+
+    /**
      * Product Links - Terms Of Use URL.
      *
      * Opens the terms of use from the Legal section in Settings.

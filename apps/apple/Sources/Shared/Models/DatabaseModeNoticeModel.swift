@@ -4,7 +4,7 @@ import Foundation;
 /// Database Mode Notice.
 ///
 /// The one Database-mode card at the top of the links list, in order of
-/// importance.
+/// importance, or the Config-mode card once editing is unlocked.
 ///
 /// - Since: UNRELEASED
 ///
@@ -46,6 +46,16 @@ internal enum DatabaseModeNotice: Equatable {
     case editInApp;
 
     ///
+    /// Database Mode Notice - Config mode.
+    ///
+    /// The "Editing Needs Database Mode" card, after editing is unlocked on a
+    /// Worker in Config mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    case configMode;
+
+    ///
     /// Database Mode Notice - Dismissed defaults key.
     ///
     /// User defaults key that remembers the "Edit in the App" card was
@@ -56,29 +66,45 @@ internal enum DatabaseModeNotice: Equatable {
     internal static let editInAppDismissedKey: String = "EditInAppCardDismissed";
 
     ///
+    /// Database Mode Notice - Config mode dismissed defaults key.
+    ///
+    /// User defaults key that remembers the "Editing Needs Database Mode"
+    /// card was dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal static let configModeDismissedKey: String = "ConfigModeCardDismissed";
+
+    ///
     /// Database Mode Notice - Current.
     ///
     /// Picks the card to show, or nil.
     ///
     /// - Parameter isKeyChanged: Is key changed.
     /// - Parameter isDatabaseMode: Is database mode.
+    /// - Parameter isConfigMode: Is config mode.
     /// - Parameter editingNotice: Editing notice.
     /// - Parameter role: Role.
     /// - Parameter isReachable: Is reachable.
     /// - Parameter isUnlocked: Is unlocked.
     /// - Parameter isEditInAppDismissed: Is edit in app dismissed.
+    /// - Parameter isConfigModeDismissed: Is config mode dismissed.
     ///
     /// - Returns: The card, or nil.
     ///
     /// - Since: UNRELEASED
     ///
-    internal static func current(isKeyChanged: Bool, isDatabaseMode: Bool, editingNotice: String?, role: DeploymentRole?, isReachable: Bool, isUnlocked: Bool, isEditInAppDismissed: Bool) -> DatabaseModeNotice? {
+    internal static func current(isKeyChanged: Bool, isDatabaseMode: Bool, isConfigMode: Bool, editingNotice: String?, role: DeploymentRole?, isReachable: Bool, isUnlocked: Bool, isEditInAppDismissed: Bool, isConfigModeDismissed: Bool) -> DatabaseModeNotice? {
         if isKeyChanged {
             return .keyChanged;
         }
 
         if let editingNotice {
             return .editingUnavailable(editingNotice);
+        }
+
+        if isConfigMode {
+            return (isUnlocked && !isConfigModeDismissed) ? .configMode : nil;
         }
 
         guard isDatabaseMode, isReachable, let role else {
@@ -115,20 +141,24 @@ internal enum DatabaseModeNoticeReader {
     /// - Parameter purchaseStore: Purchase store.
     /// - Parameter isEditInAppDismissed: Is edit in app dismissed, from the
     ///   list's own stored flag so the list redraws when it changes.
+    /// - Parameter isConfigModeDismissed: Is config mode dismissed, from the
+    ///   list's own stored flag, the same way.
     ///
     /// - Returns: The card, or nil.
     ///
     /// - Since: UNRELEASED
     ///
-    internal static func notice(deploymentStore: DeploymentStore, purchaseStore: PurchaseStore, isEditInAppDismissed: Bool) -> DatabaseModeNotice? {
+    internal static func notice(deploymentStore: DeploymentStore, purchaseStore: PurchaseStore, isEditInAppDismissed: Bool, isConfigModeDismissed: Bool) -> DatabaseModeNotice? {
         return DatabaseModeNotice.current(
             isKeyChanged: deploymentStore.isKeyChanged,
             isDatabaseMode: deploymentStore.isDatabaseMode,
+            isConfigMode: deploymentStore.isConfigMode,
             editingNotice: deploymentStore.editingNotice,
             role: deploymentStore.role,
             isReachable: deploymentStore.canReachEditing,
             isUnlocked: EditingGate.isUnlocked(isPurchased: purchaseStore.isUnlocked, isDemo: deploymentStore.isDemo),
-            isEditInAppDismissed: isEditInAppDismissed
+            isEditInAppDismissed: isEditInAppDismissed,
+            isConfigModeDismissed: isConfigModeDismissed
         );
     }
 }

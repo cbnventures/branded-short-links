@@ -161,6 +161,32 @@ public class SharedPreferencesAppSettingsStorage(
     }
 
     /**
+     * Shared Preferences App Settings Storage - Load Config Mode Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadConfigModeDismissed(): Boolean {
+        return this.preferences.getBoolean(KEY_CONFIG_MODE_DISMISSED, false)
+    }
+
+    /**
+     * Shared Preferences App Settings Storage - Save Config Mode Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveConfigModeDismissed(isDismissed: Boolean) {
+        this.writeScope.launch {
+            this@SharedPreferencesAppSettingsStorage.preferences.edit()
+                .putBoolean(KEY_CONFIG_MODE_DISMISSED, isDismissed)
+                .apply()
+        }
+    }
+
+    /**
      * Shared Preferences App Settings Storage - Companion.
      *
      * Holds the file and key names used for the plain settings.
@@ -211,5 +237,16 @@ public class SharedPreferencesAppSettingsStorage(
          * @since UNRELEASED
          */
         private const val KEY_EDIT_IN_APP_DISMISSED: String = "edit_in_app_dismissed"
+
+        /**
+         * Shared Preferences App Settings Storage - Key Config Mode Dismissed.
+         *
+         * Names the preference remembering that the "Editing Needs Database
+         * Mode" card was dismissed.
+         *
+         * @private
+         * @since UNRELEASED
+         */
+        private const val KEY_CONFIG_MODE_DISMISSED: String = "config_mode_dismissed"
     }
 }

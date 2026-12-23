@@ -498,6 +498,13 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
     public var isEditInAppDismissed: Boolean = false
 
     /**
+     * Fake App Settings Storage - Is Config Mode Dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public var isConfigModeDismissed: Boolean = false
+
+    /**
      * Fake App Settings Storage - Load Selected Worker ID.
      *
      * Returns the remembered Worker.
@@ -569,5 +576,27 @@ internal class FakeAppSettingsStorage : AppSettingsStorage {
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         this.isEditInAppDismissed = isDismissed
+    }
+
+    /**
+     * Fake App Settings Storage - Load Config Mode Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadConfigModeDismissed(): Boolean {
+        return this.isConfigModeDismissed
+    }
+
+    /**
+     * Fake App Settings Storage - Save Config Mode Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveConfigModeDismissed(isDismissed: Boolean) {
+        this.isConfigModeDismissed = isDismissed
     }
 }

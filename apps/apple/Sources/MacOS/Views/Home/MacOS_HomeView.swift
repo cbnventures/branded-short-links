@@ -277,12 +277,13 @@ internal struct MacOS_HomeView: View {
     ///
     /// macOS Home View - Database mode notice.
     ///
-    /// The Database-mode card at the top of the sidebar list, or nil.
+    /// The Database-mode card, or the Config-mode card after the purchase,
+    /// at the top of the sidebar list, or nil.
     ///
     /// - Since: UNRELEASED
     ///
     private var databaseModeNotice: DatabaseModeNotice? {
-        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed);
+        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed, isConfigModeDismissed: false);
     }
 
     ///
@@ -491,7 +492,8 @@ internal struct MacOS_HomeView: View {
                     DatabaseModeNoticeView(
                         notice: databaseModeNotice,
                         rescanButtonTitle: MacOS_AccessKeyRescan.buttonTitle,
-                        isRescanAvailable: MacOS_AccessKeyRescan.isAvailable
+                        isRescanAvailable: MacOS_AccessKeyRescan.isAvailable,
+                        isConfigModeDismissible: false
                     )
                     .selectionDisabled();
                 }

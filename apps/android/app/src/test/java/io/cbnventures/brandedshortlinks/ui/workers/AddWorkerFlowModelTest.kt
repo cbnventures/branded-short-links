@@ -471,6 +471,14 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
     private var isEditInAppDismissed: Boolean = false
 
     /**
+     * Memory App Settings Storage - Is Config Mode Dismissed.
+     *
+     * @private
+     * @since UNRELEASED
+     */
+    private var isConfigModeDismissed: Boolean = false
+
+    /**
      * Memory App Settings Storage - Load Selected Worker ID.
      *
      * Returns the remembered Worker.
@@ -542,5 +550,27 @@ internal class MemoryAppSettingsStorage : AppSettingsStorage {
      */
     public override fun saveEditInAppDismissed(isDismissed: Boolean) {
         this.isEditInAppDismissed = isDismissed
+    }
+
+    /**
+     * Memory App Settings Storage - Load Config Mode Dismissed.
+     *
+     * @return Boolean
+     *
+     * @since UNRELEASED
+     */
+    public override fun loadConfigModeDismissed(): Boolean {
+        return this.isConfigModeDismissed
+    }
+
+    /**
+     * Memory App Settings Storage - Save Config Mode Dismissed.
+     *
+     * @param isDismissed - Is dismissed.
+     *
+     * @since UNRELEASED
+     */
+    public override fun saveConfigModeDismissed(isDismissed: Boolean) {
+        this.isConfigModeDismissed = isDismissed
     }
 }

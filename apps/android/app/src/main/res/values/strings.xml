@@ -210,6 +210,14 @@
     <string name="full_app_access_unlocked">Unlocked</string>
     <string name="full_app_access_always_free_items">Viewing links and clicks, the CLI and the demo stay free.</string>
 
+    <!-- Full App Access: note for a Worker in Config mode, on the Full App Access screen and above the links. -->
+    <string name="database_mode_hint_title">Editing Needs Database Mode</string>
+    <string name="database_mode_hint_before_purchase">This Worker uses Config mode, so it can\'t be edited in the app. Turn on Database mode from your terminal:</string>
+    <string name="database_mode_hint_after_purchase">Editing is unlocked, but this Worker uses Config mode. Turn on Database mode from your terminal to edit it here:</string>
+    <string name="database_mode_hint_docs_link">Learn About Database Mode</string>
+    <string name="database_mode_hint_copy_command">Copy Command</string>
+    <string name="database_mode_hint_command" translatable="false">npx branded-short-links database enable</string>
+
     <!-- Database mode: Worker. -->
     <string name="mode_database">Database</string>
     <string name="worker_role">Role</string>

@@ -111,6 +111,15 @@ internal struct iOS_LinksColumnView: View {
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
 
     ///
+    /// Links Column View - Is config mode dismissed.
+    ///
+    /// Whether the "Editing Needs Database Mode" card was dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @AppStorage(DatabaseModeNotice.configModeDismissedKey) private var isConfigModeDismissed: Bool = false;
+
+    ///
     /// Links Column View - Is editing unlocked.
     ///
     /// Whether editing opens straight away, or the unlock sheet first.
@@ -129,7 +138,7 @@ internal struct iOS_LinksColumnView: View {
     /// - Since: UNRELEASED
     ///
     private var databaseModeNotice: DatabaseModeNotice? {
-        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed);
+        return DatabaseModeNoticeReader.notice(deploymentStore: self.deploymentStore, purchaseStore: self.purchaseStore, isEditInAppDismissed: self.isEditInAppDismissed, isConfigModeDismissed: self.isConfigModeDismissed);
     }
 
     ///

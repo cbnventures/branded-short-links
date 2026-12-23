@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +44,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,6 +75,7 @@ import io.cbnventures.brandedshortlinks.ui.common.BrandButtonLabel
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
 import io.cbnventures.brandedshortlinks.ui.editing.purchaseIssueMessage
+import kotlinx.coroutines.launch
 
 /**
  * Full App Access Screen.
@@ -81,6 +86,7 @@ import io.cbnventures.brandedshortlinks.ui.editing.purchaseIssueMessage
  * keeps the fixed brand lime even when dynamic color is on.
  *
  * @param purchaseState - Purchase state.
+ * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
  * @param onBuy - On buy.
  * @param onRestore - On restore.
  * @param onBack - On back.
@@ -91,11 +97,13 @@ import io.cbnventures.brandedshortlinks.ui.editing.purchaseIssueMessage
 @Composable
 public fun FullAppAccessScreen(
     purchaseState: PurchaseState,
+    databaseModeHint: DatabaseModeHint?,
     onBuy: () -> Unit,
     onRestore: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState = FullAppAccessUiState.from(purchaseState)
+    val databaseModeHintRequester = remember { BringIntoViewRequester() }
 
     Scaffold(
         topBar = {
@@ -123,6 +131,8 @@ public fun FullAppAccessScreen(
                         uiState = uiState,
                         onBuy = onBuy,
                         onRestore = onRestore,
+                        databaseModeHint = databaseModeHint,
+                        databaseModeHintRequester = databaseModeHintRequester,
                     )
                 }
             }
@@ -141,6 +151,8 @@ public fun FullAppAccessScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 uiState = uiState,
+                databaseModeHint = databaseModeHint,
+                databaseModeHintRequester = databaseModeHintRequester,
             )
         }
     }
@@ -220,11 +232,18 @@ public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -
  *
  * @param uiState - UI state.
  * @param modifier - Modifier.
+ * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
+ * @param databaseModeHintRequester - Scrolls the note into view, or null.
  *
  * @since UNRELEASED
  */
 @Composable
-public fun FullAppAccessContent(uiState: FullAppAccessUiState, modifier: Modifier = Modifier) {
+public fun FullAppAccessContent(
+    uiState: FullAppAccessUiState,
+    modifier: Modifier = Modifier,
+    databaseModeHint: DatabaseModeHint? = null,
+    databaseModeHintRequester: BringIntoViewRequester? = null,
+) {
     val isUnlocked = uiState.status == FullAppAccessStatus.Unlocked
 
     Column(
@@ -270,6 +289,13 @@ public fun FullAppAccessContent(uiState: FullAppAccessUiState, modifier: Modifie
 
         if (notice != null) {
             NoticeCard(notice = notice)
+        }
+
+        if (databaseModeHint != null) {
+            DatabaseModeHintCard(
+                hint = databaseModeHint,
+                modifier = if (databaseModeHintRequester != null) Modifier.bringIntoViewRequester(databaseModeHintRequester) else Modifier,
+            )
         }
 
         Text(
@@ -330,12 +356,15 @@ public fun FullAppAccessContent(uiState: FullAppAccessUiState, modifier: Modifie
  *
  * Buy with Google Play's price, an outlined Restore Purchase 12dp below,
  * then Terms of Use and Privacy Policy. Once unlocked, only the legal links
- * stay.
+ * stay. On a Config-mode Worker, the note's title sits above Buy and
+ * scrolls to the note, so it's seen before buying even below the fold.
  *
  * @param uiState - UI state.
  * @param onBuy - On buy.
  * @param onRestore - On restore.
  * @param modifier - Modifier.
+ * @param databaseModeHint - The "Editing Needs Database Mode" note, or null.
+ * @param databaseModeHintRequester - Scrolls the note into view, or null.
  *
  * @since UNRELEASED
  */
@@ -346,8 +375,11 @@ public fun FullAppAccessActions(
     onBuy: () -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
+    databaseModeHint: DatabaseModeHint? = null,
+    databaseModeHintRequester: BringIntoViewRequester? = null,
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val isDarkPage = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val formattedPrice = uiState.formattedPrice
     var isRestoring by rememberSaveable { mutableStateOf(false) }
@@ -358,6 +390,29 @@ public fun FullAppAccessActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (databaseModeHint == DatabaseModeHint.BeforePurchase) {
+            TextButton(
+                onClick = {
+                    if (databaseModeHintRequester != null) {
+                        coroutineScope.launch { databaseModeHintRequester.bringIntoView() }
+                    }
+                },
+                colors = ButtonDefaults.textButtonColors(contentColor = BrandPalette.amber),
+            ) {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    painter = painterResource(R.drawable.ic_database),
+                    contentDescription = null,
+                )
+
+                Text(
+                    modifier = Modifier.padding(start = 8.dp),
+                    text = stringResource(R.string.database_mode_hint_title),
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
         if (uiState.showsPurchaseButtons) {
             Button(
                 modifier = Modifier

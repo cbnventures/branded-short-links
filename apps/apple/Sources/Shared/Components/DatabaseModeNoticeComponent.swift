@@ -3,8 +3,8 @@ import SwiftUI;
 ///
 /// Database Mode Notice View.
 ///
-/// Draws a Database-mode card and runs its buttons through the window's
-/// link editing router.
+/// Draws a Database-mode card, or the Config-mode card once editing is
+/// unlocked, and runs its buttons through the window's link editing router.
 ///
 /// - Since: UNRELEASED
 ///
@@ -38,6 +38,17 @@ internal struct DatabaseModeNoticeView: View {
     internal let isRescanAvailable: Bool;
 
     ///
+    /// Database Mode Notice View - Is config mode dismissible.
+    ///
+    /// Whether "Editing Needs Database Mode" can be dismissed. Off on macOS,
+    /// where the card is the only place that shows the command once
+    /// editing is unlocked.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    internal var isConfigModeDismissible: Bool = true;
+
+    ///
     /// Database Mode Notice View - Router.
     ///
     /// The window's router, which opens the unlock sheet or the re-scan.
@@ -54,6 +65,15 @@ internal struct DatabaseModeNoticeView: View {
     /// - Since: UNRELEASED
     ///
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
+
+    ///
+    /// Database Mode Notice View - Is config mode dismissed.
+    ///
+    /// Remembers that "Editing Needs Database Mode" was dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @AppStorage(DatabaseModeNotice.configModeDismissedKey) private var isConfigModeDismissed: Bool = false;
 
     ///
     /// Database Mode Notice View - Body.
@@ -90,7 +110,31 @@ internal struct DatabaseModeNoticeView: View {
                     }
                 );
             }
+
+            case .configMode: do {
+                DatabaseModeHintCard(hint: .afterPurchase, onDismiss: self.configModeDismissAction);
+            }
         }
+    }
+
+    ///
+    /// Database Mode Notice View - Config mode dismiss action.
+    ///
+    /// Hides "Editing Needs Database Mode" for good, or nil when it can't be
+    /// dismissed.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var configModeDismissAction: (() -> Void)? {
+        guard self.isConfigModeDismissible else {
+            return nil;
+        }
+
+        return {
+            withAnimation {
+                self.isConfigModeDismissed = true;
+            }
+        };
     }
 
     ///

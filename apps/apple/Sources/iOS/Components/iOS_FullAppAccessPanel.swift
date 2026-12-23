@@ -23,6 +23,15 @@ internal struct iOS_FullAppAccessPanel: View {
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
     ///
+    /// iOS Full App Access Panel - Deployment store.
+    ///
+    /// Shared store holding the open Worker's mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var deploymentStore: DeploymentStore;
+
+    ///
     /// iOS Full App Access Panel - Is restoring.
     ///
     /// Restore was tapped, so its button shows the spinner instead of Buy.
@@ -30,6 +39,16 @@ internal struct iOS_FullAppAccessPanel: View {
     /// - Since: UNRELEASED
     ///
     @State private var isRestoring: Bool = false;
+
+    ///
+    /// iOS Full App Access Panel - Database mode hint ID.
+    ///
+    /// List row ID of the "Editing Needs Database Mode" note, for scrolling
+    /// to it from above Buy.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private static let databaseModeHintID: String = "databaseModeHint";
 
     ///
     /// iOS Full App Access Panel - State.
@@ -41,6 +60,18 @@ internal struct iOS_FullAppAccessPanel: View {
     }
 
     ///
+    /// iOS Full App Access Panel - Database mode hint.
+    ///
+    /// The "Editing Needs Database Mode" note when the open Worker is in
+    /// Config mode, or nil.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var databaseModeHint: DatabaseModeHint? {
+        return DatabaseModeHint.current(isConfigMode: self.deploymentStore.isConfigMode, isUnlocked: self.state.status == .unlocked);
+    }
+
+    ///
     /// iOS Full App Access Panel - Body.
     ///
     /// An inset grouped list with the purchase buttons pinned below it.
@@ -48,39 +79,11 @@ internal struct iOS_FullAppAccessPanel: View {
     /// - Since: UNRELEASED
     ///
     internal var body: some View {
-        List {
-            Section {
-                self.header
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16));
-
-                if let notice = self.state.notice {
-                    iOS_FullAppAccessNoticeView(notice: notice)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0));
-                }
-            }
-            .listSectionSeparator(.hidden);
-
-            Section(FullAppAccessCopy.includesHeader) {
-                ForEach(FullAppAccessFeature.allCases) { feature in
-                    iOS_FullAppAccessFeatureRow(feature: feature, isUnlocked: self.state.status == .unlocked);
-                }
-            }
-
-            if self.state.status != .unlocked {
-                Section(FullAppAccessCopy.alwaysFreeHeader) {
-                    ForEach(FullAppAccessFreeItem.allCases) { item in
-                        Label(item.title, systemImage: item.systemImage)
-                            .foregroundStyle(.secondary);
-                    }
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            self.bottomArea;
+        ScrollViewReader { scrollProxy in
+            self.list
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    self.bottomArea(scrollProxy: scrollProxy);
+                };
         }
         .onAppear {
             self.purchaseStore.dismissIssue();
@@ -106,6 +109,55 @@ internal struct iOS_FullAppAccessPanel: View {
                 }
             }
         };
+    }
+
+    ///
+    /// iOS Full App Access Panel - List.
+    ///
+    /// The header, any notes, the feature list, and what stays free.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    private var list: some View {
+        List {
+            Section {
+                self.header
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16));
+
+                if let notice = self.state.notice {
+                    iOS_FullAppAccessNoticeView(notice: notice)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0));
+                }
+
+                if let databaseModeHint = self.databaseModeHint {
+                    DatabaseModeHintCard(hint: databaseModeHint)
+                        .id(iOS_FullAppAccessPanel.databaseModeHintID)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0));
+                }
+            }
+            .listSectionSeparator(.hidden);
+
+            Section(FullAppAccessCopy.includesHeader) {
+                ForEach(FullAppAccessFeature.allCases) { feature in
+                    iOS_FullAppAccessFeatureRow(feature: feature, isUnlocked: self.state.status == .unlocked);
+                }
+            }
+
+            if self.state.status != .unlocked {
+                Section(FullAppAccessCopy.alwaysFreeHeader) {
+                    ForEach(FullAppAccessFreeItem.allCases) { item in
+                        Label(item.title, systemImage: item.systemImage)
+                            .foregroundStyle(.secondary);
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped);
     }
 
     ///
@@ -158,12 +210,36 @@ internal struct iOS_FullAppAccessPanel: View {
     /// iOS Full App Access Panel - Bottom area.
     ///
     /// Buy and Restore Purchase with 16 points between them, then Terms of
-    /// Use and Privacy Policy. Once unlocked, only the legal links stay.
+    /// Use and Privacy Policy. Once unlocked, only the legal links stay. On a
+    /// Config-mode Worker, the note's title sits above Buy and scrolls to
+    /// the note, so it's seen before buying even when the note is below the
+    /// fold.
+    ///
+    /// - Parameter scrollProxy: Scroll proxy of the list.
+    ///
+    /// - Returns: The pinned area.
     ///
     /// - Since: UNRELEASED
     ///
-    private var bottomArea: some View {
+    private func bottomArea(scrollProxy: ScrollViewProxy) -> some View {
         VStack(spacing: 16) {
+            if self.databaseModeHint == .beforePurchase {
+                Button {
+                    withAnimation {
+                        scrollProxy.scrollTo(iOS_FullAppAccessPanel.databaseModeHintID, anchor: .center);
+                    }
+                } label: {
+                    Label(DatabaseModeHintCopy.title, systemImage: "cylinder.split.1x2")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(BrandPalette.amber)
+                        .multilineTextAlignment(.center)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle());
+                }
+                .buttonStyle(.borderless)
+                .padding(.vertical, -8);
+            }
+
             if self.state.showsPurchaseButtons {
                 Button {
                     self.buy();

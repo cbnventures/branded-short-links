@@ -314,3 +314,90 @@ public enum class FullAppAccessFeature(
      */
     WorkerSettings(R.string.worker_settings_title, R.string.full_app_access_feature_worker_settings, R.drawable.ic_settings),
 }
+
+/**
+ * Database Mode Hint.
+ *
+ * The "Editing Needs Database Mode" note for a Worker in Config mode.
+ *
+ * @param messageResource - Message resource.
+ *
+ * @since UNRELEASED
+ */
+public enum class DatabaseModeHint(
+    /**
+     * Database Mode Hint - Message Resource.
+     *
+     * Holds the note's body.
+     *
+     * @since UNRELEASED
+     */
+    @param:StringRes public val messageResource: Int,
+) {
+    /**
+     * Database Mode Hint - Before Purchase.
+     *
+     * Shown near Buy, so nobody buys editing for a Worker that can't use it
+     * yet without knowing.
+     *
+     * @since UNRELEASED
+     */
+    BeforePurchase(R.string.database_mode_hint_before_purchase),
+
+    /**
+     * Database Mode Hint - After Purchase.
+     *
+     * Shown where editing would appear, once editing is unlocked.
+     *
+     * @since UNRELEASED
+     */
+    AfterPurchase(R.string.database_mode_hint_after_purchase);
+
+    /**
+     * Database Mode Hint - Companion.
+     *
+     * @since UNRELEASED
+     */
+    public companion object {
+        /**
+         * Database Mode Hint - Current.
+         *
+         * Picks the note for the open Worker, or null.
+         *
+         * @param isConfigMode - Is config mode.
+         * @param isUnlocked - Is unlocked.
+         *
+         * @return DatabaseModeHint?
+         *
+         * @since UNRELEASED
+         */
+        public fun current(isConfigMode: Boolean, isUnlocked: Boolean): DatabaseModeHint? {
+            if (!isConfigMode) {
+                return null
+            }
+
+            return if (isUnlocked) AfterPurchase else BeforePurchase
+        }
+
+        /**
+         * Database Mode Hint - Shows Links Card.
+         *
+         * Reports whether the card shows above the links: only after the
+         * purchase, on a Config-mode Worker, until it's dismissed, and never
+         * over a changed access key or a reason editing is off.
+         *
+         * @param isConfigMode - Is config mode.
+         * @param isUnlocked - Is unlocked.
+         * @param isKeyChanged - Is key changed.
+         * @param hasEditingNotice - Has editing notice.
+         * @param isDismissed - Is dismissed.
+         *
+         * @return Boolean
+         *
+         * @since UNRELEASED
+         */
+        public fun showsLinksCard(isConfigMode: Boolean, isUnlocked: Boolean, isKeyChanged: Boolean, hasEditingNotice: Boolean, isDismissed: Boolean): Boolean {
+            return isConfigMode && isUnlocked && !isKeyChanged && !hasEditingNotice && !isDismissed
+        }
+    }
+}

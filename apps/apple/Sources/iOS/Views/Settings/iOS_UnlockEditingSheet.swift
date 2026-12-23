@@ -74,6 +74,15 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
     @EnvironmentObject private var purchaseStore: PurchaseStore;
 
     ///
+    /// iOS Unlock Editing Sheet Modifier - Deployment store.
+    ///
+    /// Shared store passed into the sheet, for the open Worker's mode.
+    ///
+    /// - Since: UNRELEASED
+    ///
+    @EnvironmentObject private var deploymentStore: DeploymentStore;
+
+    ///
     /// iOS Unlock Editing Sheet Modifier - Body.
     ///
     /// The content with the sheet attached.
@@ -88,7 +97,8 @@ private struct iOS_UnlockEditingSheetModifier: ViewModifier {
         content
             .sheet(isPresented: self.$isPresented) {
                 iOS_UnlockEditingSheet()
-                    .environmentObject(self.purchaseStore);
+                    .environmentObject(self.purchaseStore)
+                    .environmentObject(self.deploymentStore);
             };
     }
 }

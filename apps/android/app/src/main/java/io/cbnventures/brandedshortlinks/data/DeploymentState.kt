@@ -341,6 +341,42 @@ public data class DeploymentState(
         get() = this.isDatabaseMode && !this.isOffline && !this.isKeyChanged && this.editingNotice == null
 
     /**
+     * Deployment State - Is Config Mode.
+     *
+     * Reports whether the open Worker is known to be in Config mode, where
+     * editing in the app can't work even after the purchase. A verified v2
+     * session decides; without one, the mode the Worker reports decides. A
+     * Worker that reports no mode and no v2 support is older than Database
+     * mode, so it's in Config mode too; a v2 Worker always reports its mode,
+     * so a missing one stays unknown. Nothing counts before the Worker
+     * answers, and the demo never counts.
+     *
+     * @since UNRELEASED
+     */
+    public val isConfigMode: Boolean
+        get() {
+            val currentDeployment = this.deployment
+
+            if (this.isDemo || currentDeployment == null) {
+                return false
+            }
+
+            val currentAccess = this.access
+
+            if (currentAccess != null) {
+                return currentAccess.mode == DeploymentMode.Config
+            }
+
+            val reportedMode = currentDeployment.mode
+
+            if (reportedMode != null) {
+                return reportedMode == DeploymentMode.Config.rawValue
+            }
+
+            return currentDeployment.apiV2 != true
+        }
+
+    /**
      * Deployment State - Session ID.
      *
      * Identifies the session an editing form belongs to.
