@@ -53,6 +53,7 @@
     <string name="field_worker_url">Worker URL</string>
     <string name="field_worker_url_placeholder">example.com</string>
     <string name="field_username">Username</string>
+    <string name="field_domain">Domain</string>
     <string name="field_username_placeholder">your-username</string>
     <string name="field_access_key">Access Key</string>
     <string name="field_access_key_placeholder">Paste access key</string>

@@ -88,6 +88,7 @@ public fun SectionGroup(
  * @param leadingIcon - Leading icon.
  * @param headlineColor - Headline color.
  * @param trailing - Trailing.
+ * @param onClickLabel - Action TalkBack reads for the tap, such as "Copy".
  * @param onClick - On click.
  *
  * @since 2.2.0
@@ -100,9 +101,10 @@ public fun SectionRow(
     @DrawableRes leadingIcon: Int? = null,
     headlineColor: Color = Color.Unspecified,
     trailing: (@Composable () -> Unit)? = null,
+    onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val rowModifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier
+    val rowModifier = if (onClick != null) modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else modifier
     val leadingContent: (@Composable () -> Unit)? = if (leadingIcon != null) {
         {
             Icon(

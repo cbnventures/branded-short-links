@@ -78,9 +78,30 @@ public data object AppearanceKey : NavKey
 public data object LicensesKey : NavKey
 
 /**
+ * Worker Key.
+ *
+ * Names a Worker's page under Settings, found again by the Worker's ID so
+ * only a short string is saved with the back stack.
+ *
+ * @since UNRELEASED
+ */
+@Serializable
+public data class WorkerKey(
+    /**
+     * Worker Key - Worker ID.
+     *
+     * Identifies which added Worker the page shows.
+     *
+     * @since UNRELEASED
+     */
+    public val workerId: String,
+) : NavKey
+
+/**
  * Worker Details Key.
  *
- * Names Settings › Worker for a Database-mode Worker.
+ * Names the Database-mode settings of the open Worker, reached from its
+ * page under Settings, or from Settings in the demo.
  *
  * @since UNRELEASED
  */

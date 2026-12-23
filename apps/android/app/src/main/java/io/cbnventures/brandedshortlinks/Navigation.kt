@@ -66,6 +66,8 @@ import io.cbnventures.brandedshortlinks.ui.links.workerTitle
 import io.cbnventures.brandedshortlinks.ui.settings.AppearanceScreen
 import io.cbnventures.brandedshortlinks.ui.settings.LicensesScreen
 import io.cbnventures.brandedshortlinks.ui.settings.SettingsScreen
+import io.cbnventures.brandedshortlinks.ui.settings.WorkerPage
+import io.cbnventures.brandedshortlinks.ui.settings.WorkerScreen
 import io.cbnventures.brandedshortlinks.ui.upgrade.DatabaseModeHint
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessScreen
 import io.cbnventures.brandedshortlinks.ui.upgrade.FullAppAccessSettingsCard
@@ -290,6 +292,7 @@ public fun MainNavigation(
                     SettingsScreen(
                         deploymentState = deploymentState,
                         onBack = { backStack.remove(SettingsKey) },
+                        onOpenWorker = { workerId -> backStack.add(WorkerKey(workerId)) },
                         onRemoveWorker = { worker ->
                             if (deploymentState.workers.size == 1) {
                                 popToLinks(backStack)
@@ -306,9 +309,7 @@ public fun MainNavigation(
                         onOpenAppearance = { backStack.add(AppearanceKey) },
                         onOpenLicenses = { backStack.add(LicensesKey) },
                         databaseSection = {
-                            val showsWorkerDetails = deploymentState.isDatabaseMode && !deploymentState.isDemo
-
-                            if (showsWorkerDetails || deploymentState.isDemo) {
+                            if (WorkerPage.settingsShowsWorkerDetails(deploymentState)) {
                                 SectionGroup {
                                     SectionRow(
                                         headline = stringResource(R.string.action_worker_details),
@@ -330,6 +331,38 @@ public fun MainNavigation(
                             )
                         },
                     )
+                }
+                entry<WorkerKey> { key ->
+                    val page = WorkerPage.from(deploymentState, key.workerId)
+                    var lastPage by remember(key) { mutableStateOf(page) }
+
+                    if (page != null) {
+                        lastPage = page
+                    } else {
+                        LaunchedEffect(key) {
+                            backStack.remove(key)
+                        }
+                    }
+
+                    // Keeps the removed Worker's page drawn while its entry animates out.
+                    val shownPage = page ?: lastPage
+
+                    if (shownPage != null) {
+                        WorkerScreen(
+                            page = shownPage,
+                            onBack = { backStack.remove(key) },
+                            onOpenWorkerDetails = { backStack.add(WorkerDetailsKey) },
+                            onRemoveWorker = {
+                                if (deploymentState.workers.size == 1) {
+                                    popToLinks(backStack)
+                                } else {
+                                    backStack.remove(key)
+                                }
+
+                                viewModel.removeWorker(shownPage.worker.id)
+                            },
+                        )
+                    }
                 }
                 entry<FullAppAccessKey> {
                     FullAppAccessScreen(

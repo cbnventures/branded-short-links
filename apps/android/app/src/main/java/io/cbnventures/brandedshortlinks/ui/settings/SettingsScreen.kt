@@ -6,15 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +24,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,12 +45,13 @@ import kotlinx.coroutines.launch
  *
  * @param deploymentState - Deployment state.
  * @param onBack - On back.
+ * @param onOpenWorker - On open worker.
  * @param onRemoveWorker - On remove worker.
  * @param onAddWorker - On add worker.
  * @param onExitDemo - On exit demo.
  * @param onOpenAppearance - On open appearance.
  * @param onOpenLicenses - On open licenses.
- * @param databaseSection - Database-mode rows, such as Worker Details.
+ * @param databaseSection - The demo's Worker Details row.
  * @param fullAppAccessCard - The Full App Access card shown first, in every mode.
  *
  * @since 2.2.0
@@ -64,6 +61,7 @@ import kotlinx.coroutines.launch
 public fun SettingsScreen(
     deploymentState: DeploymentState,
     onBack: () -> Unit,
+    onOpenWorker: (String) -> Unit,
     onRemoveWorker: (DeploymentCredentials) -> Unit,
     onAddWorker: () -> Unit,
     onExitDemo: () -> Unit,
@@ -110,6 +108,7 @@ public fun SettingsScreen(
 
                 WorkersSection(
                     deploymentState = deploymentState,
+                    onOpenWorker = onOpenWorker,
                     onRequestRemoval = { worker -> workerPendingRemoval = worker },
                     onAddWorker = onAddWorker,
                     onExitDemo = onExitDemo,
@@ -175,31 +174,14 @@ public fun SettingsScreen(
     val pendingWorker = workerPendingRemoval
 
     if (pendingWorker != null) {
-        AlertDialog(
-            onDismissRequest = { workerPendingRemoval = null },
-            title = {
-                Text(text = stringResource(R.string.remove_worker_title, pendingWorker.deploymentHost))
-            },
-            text = {
-                Text(text = stringResource(R.string.remove_worker_message))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        workerPendingRemoval = null
+        RemoveWorkerDialog(
+            worker = pendingWorker,
+            onConfirm = {
+                workerPendingRemoval = null
 
-                        onRemoveWorker(pendingWorker)
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(text = stringResource(R.string.action_remove_worker))
-                }
+                onRemoveWorker(pendingWorker)
             },
-            dismissButton = {
-                TextButton(onClick = { workerPendingRemoval = null }) {
-                    Text(text = stringResource(R.string.action_cancel))
-                }
-            },
+            onDismiss = { workerPendingRemoval = null },
         )
     }
 }
@@ -207,11 +189,12 @@ public fun SettingsScreen(
 /**
  * Workers Section.
  *
- * Lists the added Workers with a remove button each, or the demo summary
- * with Exit Demo while the demo is on. Switching Workers stays in the links
- * header.
+ * Lists the added Workers, each opening its page and with a remove button,
+ * or the demo summary with Exit Demo while the demo is on. Switching Workers
+ * stays in the links header.
  *
  * @param deploymentState - Deployment state.
+ * @param onOpenWorker - On open worker.
  * @param onRequestRemoval - On request removal.
  * @param onAddWorker - On add worker.
  * @param onExitDemo - On exit demo.
@@ -222,6 +205,7 @@ public fun SettingsScreen(
 @Composable
 private fun WorkersSection(
     deploymentState: DeploymentState,
+    onOpenWorker: (String) -> Unit,
     onRequestRemoval: (DeploymentCredentials) -> Unit,
     onAddWorker: () -> Unit,
     onExitDemo: () -> Unit,
@@ -259,7 +243,6 @@ private fun WorkersSection(
         for (worker in deploymentState.workers) {
             SectionRow(
                 headline = worker.deploymentHost,
-                modifier = Modifier.semantics(mergeDescendants = true) {},
                 supporting = worker.username,
                 trailing = {
                     IconButton(onClick = { onRequestRemoval(worker) }) {
@@ -269,6 +252,7 @@ private fun WorkersSection(
                         )
                     }
                 },
+                onClick = { onOpenWorker(worker.id) },
             )
         }
 

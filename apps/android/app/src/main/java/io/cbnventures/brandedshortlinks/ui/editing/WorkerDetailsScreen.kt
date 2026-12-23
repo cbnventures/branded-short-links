@@ -43,7 +43,8 @@ import io.cbnventures.brandedshortlinks.ui.common.SectionRow
 /**
  * Worker Details Screen.
  *
- * Settings › Worker for a Database-mode Worker: its mode and role, the
+ * Database-mode settings of the open Worker, opened from its page under
+ * Settings (or from Settings in the demo): its mode and role, the
  * Worker settings (fallback URL and root page), and, for Admins, Trackers
  * and Access Tokens. Viewers and Editors see the settings read-only.
  *

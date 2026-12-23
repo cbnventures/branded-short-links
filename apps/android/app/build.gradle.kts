@@ -35,7 +35,7 @@ android {
     applicationId = "io.cbnventures.brandedshortlinks"
     minSdk = 24
     targetSdk = 36
-    versionCode = 17
+    versionCode = 18
     versionName = "2.3.0"
   }
 
