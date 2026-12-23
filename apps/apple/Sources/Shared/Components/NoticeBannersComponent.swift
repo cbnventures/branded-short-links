@@ -371,12 +371,15 @@ internal struct DatabaseModeHintCard: View {
                         self.commandText
                             .padding(.top, 10);
 
-                        self.copyButton(alignment: .leading);
+                        self.copyButton
+                            .padding(.bottom, 4);
                     }
                 } else {
                     HStack(alignment: .center, spacing: 8) {
-                        self.commandText;
-                        self.copyButton(alignment: .center);
+                        self.commandText
+                            .padding(.vertical, 12);
+
+                        self.copyButton;
                     }
                 }
             }
@@ -425,27 +428,31 @@ internal struct DatabaseModeHintCard: View {
     ///
     /// Database Mode Hint Card - Copy button.
     ///
-    /// Copies the command; reads "Copied" for a moment after, at the same
-    /// size so the command beside it never rewraps.
-    ///
-    /// - Parameter alignment: Where the label sits in its reserved width.
-    ///
-    /// - Returns: The Copy button.
+    /// Copies the command; shows a checkmark for a moment after. A 44 pt
+    /// icon button that only grows at accessibility sizes, where it sits
+    /// under the command. The copy symbol always sets its size, so the
+    /// checkmark never moves the command or the link below, and the block
+    /// hugs its text.
     ///
     /// - Since: UNRELEASED
     ///
-    private func copyButton(alignment: Alignment) -> some View {
+    private var copyButton: some View {
         return Button {
             self.copyCommand();
         } label: {
-            CopyButtonLabel(isCopied: self.isCopied, alignment: alignment)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(BrandPalette.accent)
-                .frame(minHeight: 44)
+            Image(systemName: "doc.on.doc")
+                .hidden()
+                .overlay {
+                    Image(systemName: (self.isCopied) ? "checkmark" : "doc.on.doc")
+                        .foregroundStyle(BrandPalette.accent)
+                        .contentTransition(.symbolEffect(.replace));
+                }
+                .font(.body.weight(.semibold))
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle());
         }
         .buttonStyle(.borderless)
-        .fixedSize()
+        .help(Text(verbatim: DatabaseModeHintCopy.copyCommandLabel))
         .accessibilityLabel((self.isCopied) ? Text("Copied") : Text(verbatim: DatabaseModeHintCopy.copyCommandLabel));
     }
 

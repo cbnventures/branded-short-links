@@ -20,16 +20,6 @@ internal struct CopyButtonLabel: View {
     internal let isCopied: Bool;
 
     ///
-    /// Copy Button Label - Alignment.
-    ///
-    /// Where the shorter label sits inside the reserved width, such as
-    /// leading when the button sits under the text it copies.
-    ///
-    /// - Since: UNRELEASED
-    ///
-    internal var alignment: Alignment = .center;
-
-    ///
     /// Copy Button Label - Body.
     ///
     /// Stacks both versions, hiding all but the current one, and crossfades
@@ -38,7 +28,7 @@ internal struct CopyButtonLabel: View {
     /// - Since: UNRELEASED
     ///
     internal var body: some View {
-        ZStack(alignment: self.alignment) {
+        ZStack {
             Label("Copy", systemImage: "doc.on.doc")
                 .opacity((self.isCopied) ? 0 : 1);
 
