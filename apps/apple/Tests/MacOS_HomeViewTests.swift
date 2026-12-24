@@ -8,7 +8,7 @@ import Testing;
 ///
 /// Checks when the toolbar shows New Link, never next to Add Tracker or
 /// New Token, and that the View menu's Worker Settings item works only in Database
-/// mode with no sheet open, like the pinned button.
+/// mode, like the pinned button.
 ///
 /// - Since: 2.3.0
 ///
@@ -90,9 +90,6 @@ internal struct MacOS_HomeViewTests {
             access: {
                 return access;
             },
-            isShowingSheet: {
-                return false;
-            },
             open: {
                 openCount += 1;
             }
@@ -121,34 +118,6 @@ internal struct MacOS_HomeViewTests {
             access: {
                 return access;
             },
-            isShowingSheet: {
-                return false;
-            },
-            open: {
-            }
-        );
-
-        #expect(command == nil);
-    }
-
-    ///
-    /// macOS Home View Tests - Greys out Worker Settings while a sheet is open.
-    ///
-    /// A sheet blocks the window, so the View menu's Worker Settings item greys out,
-    /// like the pinned button, and can't drop the sheet.
-    ///
-    /// - Since: 2.3.0
-    ///
-    @Test
-    internal func greysOutWorkerSettingsWhileSheetIsOpen() {
-        let access = MacOS_WorkerSettingsAccess(isDatabaseMode: true, hasAdminRole: true);
-        let command = MacOS_HomeView.workerSettingsCommand(
-            access: {
-                return access;
-            },
-            isShowingSheet: {
-                return true;
-            },
             open: {
             }
         );
@@ -172,9 +141,6 @@ internal struct MacOS_HomeViewTests {
             access: {
                 return access;
             },
-            isShowingSheet: {
-                return false;
-            },
             open: {
                 openCount += 1;
             }
@@ -182,39 +148,6 @@ internal struct MacOS_HomeViewTests {
         let openCommand = try #require(command);
 
         access = MacOS_WorkerSettingsAccess(isDatabaseMode: false, hasAdminRole: false);
-
-        openCommand();
-
-        #expect(openCount == 0);
-    }
-
-    ///
-    /// macOS Home View Tests - Checks the sheet again when Worker Settings is chosen.
-    ///
-    /// If a sheet opens while the View menu is open, choosing Worker Settings does
-    /// nothing, so it can't drop the sheet.
-    ///
-    /// - Since: 2.3.0
-    ///
-    @Test
-    internal func checksSheetAgainWhenWorkerSettingsIsChosen() throws {
-        let access = MacOS_WorkerSettingsAccess(isDatabaseMode: true, hasAdminRole: true);
-        var isShowingSheet = false;
-        var openCount = 0;
-        let command = MacOS_HomeView.workerSettingsCommand(
-            access: {
-                return access;
-            },
-            isShowingSheet: {
-                return isShowingSheet;
-            },
-            open: {
-                openCount += 1;
-            }
-        );
-        let openCommand = try #require(command);
-
-        isShowingSheet = true;
 
         openCommand();
 

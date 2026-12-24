@@ -89,8 +89,8 @@ internal struct MacOS_HomeView: View {
     ///
     /// macOS Home View - Is showing sheet.
     ///
-    /// Whether any sheet is open on this window, so the View menu's Worker Settings
-    /// item greys out while the sheet blocks the window.
+    /// Whether any sheet is open on this window, so the menu items that act on it grey
+    /// out while the sheet blocks the window.
     ///
     /// - Since: 2.3.0
     ///
@@ -190,8 +190,8 @@ internal struct MacOS_HomeView: View {
     ///
     /// macOS Home View - Command actions.
     ///
-    /// Search, link editing, unlock, and Worker Settings actions this window publishes
-    /// to the menu bar commands.
+    /// Search, link editing, unlock, Worker Settings, and Worker switching actions this
+    /// window publishes to the menu bar commands, each nil while a sheet is open.
     ///
     /// - Since: 2.3.0
     ///
@@ -205,9 +205,6 @@ internal struct MacOS_HomeView: View {
             access: {
                 return self.workerSettingsAccess;
             },
-            isShowingSheet: {
-                return self.isShowingSheet;
-            },
             open: {
                 self.navigation.showWorkerSettings();
             }
@@ -218,7 +215,7 @@ internal struct MacOS_HomeView: View {
             editableSelectedLink = selectedLink;
         }
 
-        return MacOS_HomeCommandActions(
+        let actions = MacOS_HomeCommandActions(
             focusSearch: {
                 self.columnVisibility = .all;
                 self.isSearchFocused = true;
@@ -246,8 +243,15 @@ internal struct MacOS_HomeView: View {
                     await self.purchaseStore.restore();
                 };
             },
-            showWorkerSettings: showWorkerSettings
+            showWorkerSettings: showWorkerSettings,
+            selectWorker: { workerID in
+                self.deploymentStore.selectWorker(workerID);
+            }
         );
+
+        return actions.blockedWhileSheetIsOpen {
+            return self.isShowingSheet;
+        };
     }
 
     ///
@@ -327,24 +331,23 @@ internal struct MacOS_HomeView: View {
     /// macOS Home View - Worker settings command.
     ///
     /// The View menu's Worker Settings action, like the pinned button: nil outside
-    /// Database mode or while a sheet is open, so the item greys out. It checks both
-    /// again when chosen, since an open menu can outlive a change to either.
+    /// Database mode, so the menu item greys out. It checks the mode again when chosen,
+    /// since an open menu can outlive a mode change.
     ///
     /// - Parameter access: Access.
-    /// - Parameter isShowingSheet: Is showing sheet.
     /// - Parameter open: Open.
     ///
     /// - Returns: The action, or nil.
     ///
     /// - Since: 2.3.0
     ///
-    internal static func workerSettingsCommand(access: @escaping () -> MacOS_WorkerSettingsAccess, isShowingSheet: @escaping () -> Bool, open: @escaping () -> Void) -> (() -> Void)? {
-        guard !isShowingSheet(), access().showsWorkerSettings else {
+    internal static func workerSettingsCommand(access: @escaping () -> MacOS_WorkerSettingsAccess, open: @escaping () -> Void) -> (() -> Void)? {
+        guard access().showsWorkerSettings else {
             return nil;
         }
 
         return {
-            guard !isShowingSheet(), access().showsWorkerSettings else {
+            guard access().showsWorkerSettings else {
                 return;
             }
 

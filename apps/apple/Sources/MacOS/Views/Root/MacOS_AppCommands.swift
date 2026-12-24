@@ -4,8 +4,9 @@ import SwiftUI;
 ///
 /// macOS Home Command Actions.
 ///
-/// Actions the main window's home view hands to the menu bar commands,
-/// since the search field's focus lives in the view's own state.
+/// Actions the main window's home view hands to the menu bar commands, since the
+/// search field's focus lives in the view's own state. Each is nil while a sheet is
+/// open on the window, so its item greys out.
 ///
 /// - Since: 2.3.0
 ///
@@ -17,7 +18,7 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// - Since: 2.3.0
     ///
-    internal let focusSearch: () -> Void;
+    internal var focusSearch: (() -> Void)? = nil;
 
     ///
     /// macOS Home Command Actions - New link.
@@ -67,12 +68,87 @@ internal struct MacOS_HomeCommandActions {
     ///
     /// macOS Home Command Actions - Show worker settings.
     ///
-    /// Opens Worker Settings in this window, or nil outside Database mode or while a
-    /// sheet is open.
+    /// Opens Worker Settings in this window, or nil outside Database mode.
     ///
     /// - Since: 2.3.0
     ///
     internal var showWorkerSettings: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Select worker.
+    ///
+    /// Switches to the Worker with the given ID (⌘1 to ⌘9).
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal var selectWorker: ((DeploymentCredentials.ID) -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Blocked while sheet is open.
+    ///
+    /// These actions, each nil while a sheet is open so its item greys out. Each one
+    /// checks again when chosen, since an open menu can outlive the sheet opening, and
+    /// an action not set here stays nil.
+    ///
+    /// - Parameter isShowingSheet: Is showing sheet.
+    ///
+    /// - Returns: The actions.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal func blockedWhileSheetIsOpen(isShowingSheet: @escaping () -> Bool) -> MacOS_HomeCommandActions {
+        guard !isShowingSheet() else {
+            return MacOS_HomeCommandActions();
+        }
+
+        var actions = MacOS_HomeCommandActions();
+
+        actions.focusSearch = MacOS_HomeCommandActions.blocked(self.focusSearch, isShowingSheet: isShowingSheet);
+        actions.newLink = MacOS_HomeCommandActions.blocked(self.newLink, isShowingSheet: isShowingSheet);
+        actions.editSelectedLink = MacOS_HomeCommandActions.blocked(self.editSelectedLink, isShowingSheet: isShowingSheet);
+        actions.deleteSelectedLink = MacOS_HomeCommandActions.blocked(self.deleteSelectedLink, isShowingSheet: isShowingSheet);
+        actions.showUnlock = MacOS_HomeCommandActions.blocked(self.showUnlock, isShowingSheet: isShowingSheet);
+        actions.restorePurchase = MacOS_HomeCommandActions.blocked(self.restorePurchase, isShowingSheet: isShowingSheet);
+        actions.showWorkerSettings = MacOS_HomeCommandActions.blocked(self.showWorkerSettings, isShowingSheet: isShowingSheet);
+
+        if let selectWorker = self.selectWorker {
+            actions.selectWorker = { workerID in
+                guard !isShowingSheet() else {
+                    return;
+                }
+
+                selectWorker(workerID);
+            };
+        }
+
+        return actions;
+    }
+
+    ///
+    /// macOS Home Command Actions - Blocked.
+    ///
+    /// One action that does nothing once a sheet is open, or nil when there is none.
+    ///
+    /// - Parameter action: Action.
+    /// - Parameter isShowingSheet: Is showing sheet.
+    ///
+    /// - Returns: The action, or nil.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private static func blocked(_ action: (() -> Void)?, isShowingSheet: @escaping () -> Bool) -> (() -> Void)? {
+        guard let action else {
+            return nil;
+        }
+
+        return {
+            guard !isShowingSheet() else {
+                return;
+            }
+
+            action();
+        };
+    }
 }
 
 extension FocusedValues {
@@ -187,6 +263,23 @@ internal struct MacOS_AppCommands: Commands {
     }
 
     ///
+    /// macOS App Commands - Select worker.
+    ///
+    /// Switches to a Worker from its number shortcut, when the home view allows it.
+    ///
+    /// - Parameter workerID: Worker ID.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func selectWorker(_ workerID: DeploymentCredentials.ID) {
+        guard let homeCommandActions = self.homeCommandActions, let selectWorker = homeCommandActions.selectWorker else {
+            return;
+        }
+
+        selectWorker(workerID);
+    }
+
+    ///
     /// macOS App Commands - Is refresh disabled.
     ///
     /// Whether Refresh Links has nothing to do, because no Worker or demo is
@@ -205,8 +298,8 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// macOS App Commands - Is search disabled.
     ///
-    /// Whether Search Links has nothing to focus, because no Worker or demo
-    /// is showing or the home view is not in the focused window.
+    /// Whether Search Links has nothing to focus, because no Worker or demo is showing,
+    /// the home view isn't in the focused window, or a sheet is open on it.
     ///
     /// - Since: 2.3.0
     ///
@@ -215,7 +308,23 @@ internal struct MacOS_AppCommands: Commands {
             return true;
         }
 
-        return self.homeCommandActions == nil;
+        return self.action(\.focusSearch) == nil;
+    }
+
+    ///
+    /// macOS App Commands - Is worker switch disabled.
+    ///
+    /// Whether the Worker items are off, because the home view isn't in the focused
+    /// window or a sheet is open on it.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var isWorkerSwitchDisabled: Bool {
+        guard let homeCommandActions = self.homeCommandActions else {
+            return true;
+        }
+
+        return homeCommandActions.selectWorker == nil;
     }
 
     ///
@@ -315,9 +424,7 @@ internal struct MacOS_AppCommands: Commands {
             .disabled(self.isRefreshDisabled);
 
             Button("Search Links") {
-                if let homeCommandActions = self.homeCommandActions {
-                    homeCommandActions.focusSearch();
-                }
+                self.run(\.focusSearch);
             }
             .keyboardShortcut("f", modifiers: .command)
             .disabled(self.isSearchDisabled);
@@ -335,12 +442,12 @@ internal struct MacOS_AppCommands: Commands {
                     let shortcutKey = KeyEquivalent(Character(String(shortcutWorker.number)));
 
                     Button {
-                        self.deploymentStore.selectWorker(shortcutWorkerID);
+                        self.selectWorker(shortcutWorkerID);
                     } label: {
                         Text(verbatim: shortcutWorker.worker.deploymentHost);
                     }
                     .keyboardShortcut(shortcutKey, modifiers: .command)
-                    .disabled(self.homeCommandActions == nil);
+                    .disabled(self.isWorkerSwitchDisabled);
                 }
             }
         }
