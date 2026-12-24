@@ -739,6 +739,30 @@ public data class TrackerDraft(
     }
 
     /**
+     * Tracker Draft - With Type.
+     *
+     * Switches the draft to another type, as the Apple app and the CLI allow
+     * for an existing tracker. The name stays and every field of the new
+     * type starts empty; switching back to the stored type brings its fields
+     * and kept secrets back, so the form shows no changes.
+     *
+     * @param newType - New type.
+     *
+     * @return TrackerDraft
+     *
+     * @since 2.3.0
+     */
+    public fun withType(newType: TrackerType): TrackerDraft {
+        val currentOriginal = this.original
+
+        if (currentOriginal != null && currentOriginal.rawType == newType.rawValue) {
+            return this.copy(type = newType, values = currentOriginal.plainValues, replacing = emptySet())
+        }
+
+        return this.copy(type = newType, values = emptyMap(), replacing = emptySet())
+    }
+
+    /**
      * Tracker Draft - Issue.
      *
      * The first problem in reading order, or null when the draft can be

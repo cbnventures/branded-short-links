@@ -126,7 +126,25 @@ internal struct iOS_WorkerSettingsView: View {
     ///
     internal var body: some View {
         Section {
-            self.fallbackURLRow;
+            // The loader and sheets sit on one row: modifiers on a List
+            // Section repeat on every row, which presented the editor several
+            // times at once and closed Settings.
+            self.fallbackURLRow
+                .task(id: self.deploymentStore.sessionID) {
+                    self.settings = nil;
+                    self.loadedSessionID = nil;
+
+                    await self.load();
+                }
+                .iOS_unlockEditingSheet(isPresented: self.$isShowingUnlock)
+                .sheet(item: self.$fallbackEditorSessionID) { fallbackEditorSessionID in
+                    iOS_FallbackURLEditorView(sessionID: fallbackEditorSessionID, currentFallbackURL: self.settings.flatMap { settings in settings.fallbackURL }) { fallbackURL in
+                        return await self.apply(.fallbackURL(fallbackURL), sessionID: fallbackEditorSessionID);
+                    }
+                    .environmentObject(self.deploymentStore)
+                    .environmentObject(self.purchaseStore);
+                };
+
             self.rootPageRow;
 
             if let issue = self.issue {
@@ -140,20 +158,6 @@ internal struct iOS_WorkerSettingsView: View {
             } else {
                 Text("Only Admins can change these.");
             }
-        }
-        .task(id: self.deploymentStore.sessionID) {
-            self.settings = nil;
-            self.loadedSessionID = nil;
-
-            await self.load();
-        }
-        .iOS_unlockEditingSheet(isPresented: self.$isShowingUnlock)
-        .sheet(item: self.$fallbackEditorSessionID) { fallbackEditorSessionID in
-            iOS_FallbackURLEditorView(sessionID: fallbackEditorSessionID, currentFallbackURL: self.settings.flatMap { settings in settings.fallbackURL }) { fallbackURL in
-                return await self.apply(.fallbackURL(fallbackURL), sessionID: fallbackEditorSessionID);
-            }
-            .environmentObject(self.deploymentStore)
-            .environmentObject(self.purchaseStore);
         };
     }
 

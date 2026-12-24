@@ -1,5 +1,6 @@
 package io.cbnventures.brandedshortlinks.ui.settings
 
+import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentAccess
 import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
 import io.cbnventures.brandedshortlinks.data.DeploymentMode
@@ -172,5 +173,22 @@ public class WorkerPageTest {
 
         assertFalse(WorkerPage.settingsShowsWorkerDetails(databaseState))
         assertTrue(WorkerPage.settingsShowsWorkerDetails(demoState))
+    }
+
+    /**
+     * Worker Page Test - Worker details mode matches settings.
+     *
+     * Worker Details says "Demo" in the demo, the same as Settings, and
+     * "Database" for a Database-mode Worker.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun workerDetailsModeMatchesSettings() {
+        val databaseState = this.state(access = DeploymentAccess(DeploymentMode.Database, DeploymentRole.Admin, "jane"))
+        val demoState = DeploymentState(session = DeploymentSession.Demo)
+
+        assertEquals(R.string.mode_database, WorkerPage.detailsModeResource(databaseState))
+        assertEquals(R.string.settings_mode_demo, WorkerPage.detailsModeResource(demoState))
     }
 }

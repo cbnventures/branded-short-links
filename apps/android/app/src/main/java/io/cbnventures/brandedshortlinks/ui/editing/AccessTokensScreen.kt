@@ -1,6 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui.editing
 
 import android.graphics.Bitmap
+import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,8 +79,7 @@ import io.cbnventures.brandedshortlinks.helpers.ExternalActions
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
-import java.text.DateFormat
-import java.util.Date
+import java.util.Locale
 
 /**
  * Access Tokens Screen.
@@ -190,11 +191,11 @@ public fun AccessTokensScreen(
                     for (token in currentTokens) {
                         val tokenRole = token.role
                         val roleLabel = if (tokenRole == null) token.rawRole else roleTitle(tokenRole)
-                        val usageLabel = if (deploymentState.isThisDevice(token)) stringResource(R.string.token_this_device) else lastUsedLabel(token.lastUsedOn)
+                        val thisDeviceLabel = if (deploymentState.isThisDevice(token)) stringResource(R.string.token_this_device) else null
 
                         SectionRow(
                             headline = token.name,
-                            supporting = "$roleLabel · $usageLabel",
+                            supporting = accessTokenSupportingText(roleLabel, thisDeviceLabel, lastUsedLabel(token.lastUsedOn)),
                             leadingIcon = R.drawable.ic_key,
                             trailing = {
                                 TextButton(
@@ -273,6 +274,9 @@ public fun AccessTokensScreen(
 /**
  * Last Used Label.
  *
+ * "Last used Dec 24" (the locale's short month and day, no year, like the
+ * Apple app) or "Never used".
+ *
  * @param lastUsedOn - Last used on, as a UTC day.
  *
  * @return String
@@ -282,17 +286,56 @@ public fun AccessTokensScreen(
  */
 @Composable
 private fun lastUsedLabel(lastUsedOn: String?): String {
-    val lastUsedMillis = if (lastUsedOn == null) null else DatabaseModeFormat.utcDayMillis(lastUsedOn)
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val dayPattern = remember(locale) { DateFormat.getBestDateTimePattern(locale, "MMMd") }
+    val lastUsedDay = accessTokenLastUsedDay(lastUsedOn, locale, dayPattern)
 
-    if (lastUsedMillis == null) {
+    if (lastUsedDay == null) {
         return stringResource(R.string.token_never_used)
     }
 
-    val dayFormat = DateFormat.getDateInstance(DateFormat.MEDIUM)
+    return stringResource(R.string.token_last_used, lastUsedDay)
+}
 
-    dayFormat.timeZone = java.util.TimeZone.getTimeZone("UTC")
+/**
+ * Access Token Last Used Day.
+ *
+ * The Worker's UTC "YYYY-MM-DD" day as a short label, such as "Dec 24",
+ * or null when the token was never used or the day can't be read.
+ *
+ * @param lastUsedOn - Last used on, as a UTC day.
+ * @param locale - Locale.
+ * @param pattern - Date pattern, such as the locale's best "MMMd".
+ *
+ * @return String?
+ *
+ * @since 2.3.0
+ */
+internal fun accessTokenLastUsedDay(lastUsedOn: String?, locale: Locale, pattern: String): String? {
+    if (lastUsedOn == null || DatabaseModeFormat.utcDayMillis(lastUsedOn) == null) {
+        return null
+    }
 
-    return stringResource(R.string.token_last_used, dayFormat.format(Date(lastUsedMillis)))
+    return ClicksChartPlan.dayLabel(lastUsedOn, locale, pattern)
+}
+
+/**
+ * Access Token Supporting Text.
+ *
+ * The line under a token: its role, "This device" when it is the token in
+ * use, and when it was last used, such as "Admin · This device · Last
+ * used Dec 24".
+ *
+ * @param roleLabel - Role label.
+ * @param thisDeviceLabel - "This device", or null for other tokens.
+ * @param usageLabel - "Last used …" or "Never used".
+ *
+ * @return String
+ *
+ * @since 2.3.0
+ */
+internal fun accessTokenSupportingText(roleLabel: String, thisDeviceLabel: String?, usageLabel: String): String {
+    return listOfNotNull(roleLabel, thisDeviceLabel, usageLabel).joinToString(" · ")
 }
 
 /**

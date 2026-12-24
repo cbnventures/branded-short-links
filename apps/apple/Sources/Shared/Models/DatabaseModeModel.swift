@@ -521,8 +521,8 @@ internal struct LinkDraft: Equatable, Sendable {
     ///
     /// Link Draft - Redirect code title.
     ///
-    /// Picker label for a redirect code, from the CLI's choices, such as
-    /// "301 (Permanent)".
+    /// Picker label for a redirect code, worded like the detail screen's
+    /// Redirect row, such as "301 · Moved Permanently".
     ///
     /// - Parameter httpResponse: HTTP response.
     ///
@@ -531,31 +531,7 @@ internal struct LinkDraft: Equatable, Sendable {
     /// - Since: 2.3.0
     ///
     internal static func redirectCodeTitle(_ httpResponse: Int) -> String {
-        switch httpResponse {
-            case 301: do {
-                return "301 (Permanent)";
-            }
-
-            case 302: do {
-                return "302 (Found)";
-            }
-
-            case 303: do {
-                return "303 (See Other)";
-            }
-
-            case 307: do {
-                return "307 (Temporary)";
-            }
-
-            case 308: do {
-                return "308 (Permanent)";
-            }
-
-            default: do {
-                return String(httpResponse);
-            }
-        }
+        return "\(httpResponse) · \(DeploymentLink.redirectStatusTitle(httpResponse: httpResponse))";
     }
 }
 
@@ -719,18 +695,20 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     /// A click count in the locale's digits, such as "1,085 clicks",
     /// "1 click", or "0 clicks".
     ///
-    /// - Parameter count: Count.
+    /// - Parameters:
+    ///   - count: Count.
+    ///   - locale: Locale for the digits.
     ///
     /// - Returns: The label.
     ///
     /// - Since: 2.3.0
     ///
-    internal static func countLabel(_ count: Int) -> String {
+    internal static func countLabel(_ count: Int, locale: Locale = .current) -> String {
         if count == 1 {
             return "1 click";
         }
 
-        return "\(count.formatted()) clicks";
+        return "\(count.formatted(.number.locale(locale))) clicks";
     }
 }
 
@@ -1141,7 +1119,8 @@ internal enum DatabaseModeFormat {
     ///
     /// Database Mode Format - UTC day.
     ///
-    /// Reads a YYYY-MM-DD day as the start of that day in UTC.
+    /// Reads a YYYY-MM-DD day as the start of that day in UTC. Impossible
+    /// days, such as Feb 30, can't be read.
     ///
     /// - Parameter day: Day.
     ///
@@ -1161,6 +1140,12 @@ internal enum DatabaseModeFormat {
         components.year = dayParts[0];
         components.month = dayParts[1];
         components.day = dayParts[2];
+
+        // Calendar rolls impossible dates forward (Feb 30 into Mar 2), so they are
+        // turned away instead, like on Android.
+        guard components.isValidDate(in: DatabaseModeFormat.utcCalendar) else {
+            return nil;
+        }
 
         return DatabaseModeFormat.utcCalendar.date(from: components);
     }

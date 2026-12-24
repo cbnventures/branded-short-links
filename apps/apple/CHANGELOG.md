@@ -2,8 +2,20 @@
 
 ## 2.3.0 (21) - 2026-12-23
 
+### UPDATED
+- Nova 0.70.0.
+- The Demo Worker card says in one line that sample links stay on this device and changes reset when you exit the demo.
+
+### FIXED
+- The Copy button keeps the same size when it reads Copied.
+
 ### ADDED
-- The Clicks chart shows the total at the top right, fewer date labels counting back from today, and whole-number ticks, and tapping or dragging on it (or hovering on Mac) shows one day's clicks.
+- The link page shows a Clicks chart for the last 7, 30 or 90 days on Workers in Database mode. Tap or drag on it, or hover on Mac, to see one day's clicks.
+- Create, edit and delete links, trackers and access tokens in the app on Workers in Database mode.
+- Full App Access, a one-time in-app purchase that unlocks editing on all your Workers. Viewing links, the CLI and the demo stay free.
+- Workers in Config mode explain that editing needs Database mode and show the terminal command to turn it on.
+- The links list warns when Cloudflare's security rules block a request before it reaches the Worker.
+- Tapping a Worker in Settings opens its details instead of switching to it.
 
 ## 2.2.3 (13) - 2026-12-06
 

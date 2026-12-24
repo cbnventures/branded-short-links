@@ -100,4 +100,40 @@ internal struct WorkerDetailsTests {
         #expect(otherDetails.name == nil);
         #expect(otherDetails.linkCountLabel == nil);
     }
+
+    ///
+    /// Worker Details Tests - Demo mode rows.
+    ///
+    /// The demo reads Mode "Demo" and shows the Admin role it acts as, the
+    /// same way Android's Worker Details does.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func demoShowsDemoModeAndAdminRole() {
+        let summary = WorkerModeSummary(isDemo: true, access: DemoEditingService.access);
+
+        #expect(summary?.modeTitle == "Demo");
+        #expect(summary?.roleTitle == "Admin");
+    }
+
+    ///
+    /// Worker Details Tests - Worker mode rows.
+    ///
+    /// A Database-mode Worker shows its mode and role; a Config-mode Worker
+    /// shows only its mode; nothing shows before access is known.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func workerShowsModeAndDatabaseRole() {
+        let database = WorkerModeSummary(isDemo: false, access: DeploymentAccess(mode: .database, role: .editor, tokenName: "laptop"));
+        let config = WorkerModeSummary(isDemo: false, access: DeploymentAccess(mode: .config, role: .viewer, tokenName: "laptop"));
+
+        #expect(database?.modeTitle == "Database");
+        #expect(database?.roleTitle == "Editor");
+        #expect(config?.modeTitle == "Config");
+        #expect(config?.roleTitle == nil);
+        #expect(WorkerModeSummary(isDemo: false, access: nil) == nil);
+    }
 }

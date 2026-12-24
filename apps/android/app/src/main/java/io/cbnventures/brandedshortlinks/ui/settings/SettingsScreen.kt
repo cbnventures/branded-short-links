@@ -32,6 +32,7 @@ import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.helpers.AppVersionInfo
 import io.cbnventures.brandedshortlinks.helpers.ExternalActions
+import io.cbnventures.brandedshortlinks.helpers.LocalIsScreenshotScene
 import io.cbnventures.brandedshortlinks.helpers.ProductLinks
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
@@ -77,7 +78,7 @@ public fun SettingsScreen(
     var workerPendingRemoval by remember { mutableStateOf<DeploymentCredentials?>(null) }
     val appVersionLabel = remember(context) { AppVersionInfo.label(context) }
     val isDebugBuild = remember(context) { AppVersionInfo.isDebugBuild(context) }
-    val channelLabel = if (isDebugBuild) stringResource(R.string.channel_debug) else stringResource(R.string.channel_release)
+    val channelLabel = stringResource(AppVersionInfo.channelLabelResource(isDebugBuild, LocalIsScreenshotScene.current))
 
     Scaffold(
         topBar = {
@@ -215,12 +216,12 @@ private fun WorkersSection(
             header = stringResource(R.string.workers_title),
             footer = stringResource(R.string.settings_demo_footer),
         ) {
-            VersionRow(title = stringResource(R.string.settings_mode), value = stringResource(R.string.settings_mode_demo))
+            ValueRow(title = stringResource(R.string.settings_mode), value = stringResource(R.string.settings_mode_demo))
 
             if (deploymentState.hasLoadedLinks) {
                 val linkCount = deploymentState.links.size
 
-                VersionRow(
+                ValueRow(
                     title = stringResource(R.string.settings_links),
                     value = pluralStringResource(R.plurals.link_count, linkCount, linkCount),
                 )
@@ -268,8 +269,8 @@ private fun WorkersSection(
 /**
  * Version Row.
  *
- * Shows a label with a monospaced value on the right, used for version,
- * channel, and demo details.
+ * Shows a label with a monospaced value on the right, used for the app
+ * version and channel.
  *
  * @param title - Title.
  * @param value - Value.
@@ -279,13 +280,31 @@ private fun WorkersSection(
  */
 @Composable
 private fun VersionRow(title: String, value: String) {
+    ValueRow(title = title, value = value, fontFamily = FontFamily.Monospace)
+}
+
+/**
+ * Value Row.
+ *
+ * Shows a label with a value on the right in the regular font, used for
+ * the demo's mode and link count.
+ *
+ * @param title - Title.
+ * @param value - Value.
+ * @param fontFamily - Font family, or null for the regular font.
+ *
+ * @private
+ * @since 2.3.0
+ */
+@Composable
+private fun ValueRow(title: String, value: String, fontFamily: FontFamily? = null) {
     SectionRow(
         headline = title,
         trailing = {
             Text(
                 text = value,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = fontFamily,
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
                 style = MaterialTheme.typography.bodyMedium,

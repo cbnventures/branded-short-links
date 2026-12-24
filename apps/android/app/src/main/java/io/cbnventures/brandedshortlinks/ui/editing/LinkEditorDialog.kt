@@ -50,6 +50,7 @@ import io.cbnventures.brandedshortlinks.data.LinkEditBase
 import io.cbnventures.brandedshortlinks.data.LinkSaveTarget
 import io.cbnventures.brandedshortlinks.data.RedirectType
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
+import io.cbnventures.brandedshortlinks.ui.detail.redirectTypeSummary
 import io.cbnventures.brandedshortlinks.ui.detail.redirectTypeTitle
 
 /**
@@ -250,13 +251,23 @@ public fun LinkEditorDialog(
                                         role = Role.RadioButton,
                                         onClick = { httpResponse = redirectCode },
                                     )
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                val redirectType = RedirectType.fromStatusCode(redirectCode)
+
                                 RadioButton(selected = httpResponse == redirectCode, onClick = null)
 
-                                Text(text = "$redirectCode · ${redirectTypeTitle(RedirectType.fromStatusCode(redirectCode))}")
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(text = "$redirectCode · ${redirectTypeTitle(redirectType)}", style = MaterialTheme.typography.bodyLarge)
+
+                                    Text(
+                                        text = redirectTypeSummary(redirectType),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
                             }
                         }
                     }

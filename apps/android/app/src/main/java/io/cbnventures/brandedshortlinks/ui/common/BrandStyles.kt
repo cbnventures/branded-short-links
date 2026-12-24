@@ -21,6 +21,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -477,4 +479,26 @@ public fun BrandFieldRow(
  * @private
  * @since 2.2.0
  */
+/**
+ * Brand Switch Colors.
+ *
+ * A switch that is lime with a dark thumb when on, so "on" reads clearly
+ * in the brand colour whatever the wallpaper colours are.
+ *
+ * @return SwitchColors
+ *
+ * @since 2.3.0
+ */
+@Composable
+public fun brandSwitchColors(): SwitchColors {
+    return SwitchDefaults.colors(
+        checkedTrackColor = BrandPalette.lime,
+        checkedThumbColor = BrandPalette.ink,
+        checkedIconColor = BrandPalette.lime,
+        checkedBorderColor = Color.Transparent,
+        disabledCheckedTrackColor = BrandPalette.lime.copy(alpha = 0.38f),
+        disabledCheckedThumbColor = BrandPalette.ink.copy(alpha = 0.6f),
+    )
+}
+
 private const val MARK_ARTWORK_SCALE: Float = 1.15f

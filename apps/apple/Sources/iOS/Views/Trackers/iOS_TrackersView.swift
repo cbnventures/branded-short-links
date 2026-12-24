@@ -548,7 +548,10 @@ internal struct iOS_TrackerEditorView: View {
                         };
                     };
 
-                    TextField("Tracker name", text: self.$draft.name);
+                    LabeledContent("Tracker name") {
+                        TextField("Tracker name", text: self.$draft.name, prompt: Text(verbatim: ""))
+                            .multilineTextAlignment(.trailing);
+                    };
                 };
 
                 Section {
@@ -655,16 +658,24 @@ internal struct iOS_TrackerEditorView: View {
             } label: {
                 Text(verbatim: trackerField.label);
             };
-        } else if trackerField.kind == .secret {
-            SecureField(text: self.valueBinding(trackerField), prompt: self.prompt(trackerField)) {
-                Text(verbatim: trackerField.label);
-            }
-            .linkFieldTraits();
         } else {
-            TextField(text: self.valueBinding(trackerField), prompt: self.prompt(trackerField)) {
+            LabeledContent {
+                if trackerField.kind == .secret {
+                    SecureField(text: self.valueBinding(trackerField), prompt: self.prompt(trackerField)) {
+                        Text(verbatim: trackerField.label);
+                    }
+                    .linkFieldTraits()
+                    .multilineTextAlignment(.trailing);
+                } else {
+                    TextField(text: self.valueBinding(trackerField), prompt: self.prompt(trackerField)) {
+                        Text(verbatim: trackerField.label);
+                    }
+                    .linkFieldTraits()
+                    .multilineTextAlignment(.trailing);
+                }
+            } label: {
                 Text(verbatim: trackerField.label);
-            }
-            .linkFieldTraits();
+            };
         }
     }
 
@@ -672,7 +683,7 @@ internal struct iOS_TrackerEditorView: View {
     /// iOS Tracker Editor View - Prompt.
     ///
     /// Placeholder for a field: its required prefix, https:// for URLs, or
-    /// its label.
+    /// nothing, since the label already sits beside the field.
     ///
     /// - Parameter trackerField: Tracker field.
     ///
@@ -689,7 +700,7 @@ internal struct iOS_TrackerEditorView: View {
             return Text(verbatim: "https://");
         }
 
-        return Text(verbatim: trackerField.label);
+        return Text(verbatim: "");
     }
 
     ///

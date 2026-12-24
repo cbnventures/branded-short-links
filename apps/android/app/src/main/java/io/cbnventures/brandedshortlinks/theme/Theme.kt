@@ -65,5 +65,33 @@ public fun BrandedShortLinksTheme(
         if (darkTheme) DarkColorScheme else LightColorScheme
     }
 
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    MaterialTheme(colorScheme = withBrandSurfaces(colorScheme, darkTheme), typography = Typography, content = content)
+}
+
+/**
+ * With Brand Surfaces.
+ *
+ * In light mode, puts white cards on a light grey page (the page, top bars
+ * and sheets take the scheme's container grey; the card containers take
+ * its lowest, white), so cards stand out like the Apple app. Dark mode
+ * already has cards lighter than the page and stays as it is.
+ *
+ * @param colorScheme - Color scheme.
+ * @param darkTheme - Dark theme.
+ *
+ * @return ColorScheme
+ *
+ * @since 2.3.0
+ */
+public fun withBrandSurfaces(colorScheme: ColorScheme, darkTheme: Boolean): ColorScheme {
+    if (darkTheme) {
+        return colorScheme
+    }
+
+    return colorScheme.copy(
+        background = colorScheme.surfaceContainer,
+        surface = colorScheme.surfaceContainer,
+        surfaceContainerLow = colorScheme.surfaceContainerLowest,
+        surfaceContainerHigh = colorScheme.surfaceContainerLowest,
+    )
 }

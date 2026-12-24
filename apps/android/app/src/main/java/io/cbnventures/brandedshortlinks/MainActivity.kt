@@ -17,6 +17,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import io.cbnventures.brandedshortlinks.data.HttpUrlConnectionTransport
 import io.cbnventures.brandedshortlinks.data.KeystoreCredentialsVault
 import io.cbnventures.brandedshortlinks.data.SharedPreferencesAppSettingsStorage
 import io.cbnventures.brandedshortlinks.helpers.AppVersionInfo
+import io.cbnventures.brandedshortlinks.helpers.LocalIsScreenshotScene
 import io.cbnventures.brandedshortlinks.screenshots.ScreenshotSceneSetup
 import io.cbnventures.brandedshortlinks.screenshots.ScreenshotScenes
 import io.cbnventures.brandedshortlinks.theme.BrandedShortLinksTheme
@@ -133,19 +135,21 @@ public class MainActivity : ComponentActivity() {
             }
 
             BrandedShortLinksTheme(darkTheme = darkTheme) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    if (screenshotSceneSetup == null) {
-                        MainNavigation(viewModel = appViewModel)
-                    } else {
-                        MainNavigation(
-                            viewModel = appViewModel,
-                            initialBackStack = screenshotSceneSetup.initialBackStack,
-                            initialSearchText = screenshotSceneSetup.initialSearchText,
-                            isShowingWorkerSwitcherInitially = screenshotSceneSetup.isShowingWorkerSwitcher,
-                        )
+                CompositionLocalProvider(LocalIsScreenshotScene provides (screenshotSceneSetup != null)) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        if (screenshotSceneSetup == null) {
+                            MainNavigation(viewModel = appViewModel)
+                        } else {
+                            MainNavigation(
+                                viewModel = appViewModel,
+                                initialBackStack = screenshotSceneSetup.initialBackStack,
+                                initialSearchText = screenshotSceneSetup.initialSearchText,
+                                isShowingWorkerSwitcherInitially = screenshotSceneSetup.isShowingWorkerSwitcher,
+                            )
+                        }
                     }
                 }
             }

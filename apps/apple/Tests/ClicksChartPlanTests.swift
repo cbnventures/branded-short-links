@@ -128,9 +128,26 @@ internal struct ClicksChartPlanTests {
     ///
     @Test
     internal func barWidth() {
-        #expect(ClicksChartPlan.barWidth(slotWidth: 3.2) == 4);
         #expect(ClicksChartPlan.barWidth(slotWidth: 20) == 14);
         #expect(ClicksChartPlan.barWidth(slotWidth: 60) == 28);
+    }
+
+    ///
+    /// Clicks Chart Plan Tests - Bar width keeps a gap.
+    ///
+    /// On 90 days a slot is only a few points wide. Each bar fills its slot
+    /// minus a 1 pt gap, so busy days stay apart, while 7 and 30 days keep
+    /// their 70% bars.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func barWidthKeepsGap() {
+        #expect(abs(ClicksChartPlan.barWidth(slotWidth: 3.2) - 2.2) < 0.0001);
+        #expect(abs(ClicksChartPlan.barWidth(slotWidth: 4.5) - 3.5) < 0.0001);
+        #expect(abs(ClicksChartPlan.barWidth(slotWidth: 1.6) - 0.8) < 0.0001);
+        #expect(abs(ClicksChartPlan.barWidth(slotWidth: 10.4) - 7.28) < 0.0001);
+        #expect(ClicksChartPlan.barWidth(slotWidth: 46) == 28);
     }
 
     ///
@@ -198,7 +215,7 @@ internal struct ClicksChartPlanTests {
     internal func countLabel() {
         #expect(LinkClicks.countLabel(1) == "1 click");
         #expect(LinkClicks.countLabel(3) == "3 clicks");
-        #expect(LinkClicks.countLabel(1085) == "\(1085.formatted()) clicks");
+        #expect(LinkClicks.countLabel(1085, locale: Locale(identifier: "en_US")) == "1,085 clicks");
     }
 
     ///
@@ -241,6 +258,65 @@ internal struct ClicksChartPlanTests {
         #expect(ClicksChartPlan.visibleLabelIndices(centers: [20, 80, 140], widths: [40, 40, 40], gap: 8) == [0, 1, 2]);
         #expect(ClicksChartPlan.visibleLabelIndices(centers: [20, 60, 100], widths: [40, 40, 40], gap: 8) == [0, 2]);
         #expect(ClicksChartPlan.visibleLabelIndices(centers: [20, 40, 60, 80, 100], widths: [40, 40, 40, 40, 40], gap: 8) == [0, 4]);
+        #expect(ClicksChartPlan.visibleLabelIndices(centers: [20, 50, 80, 110], widths: [40, 40, 40, 40], gap: 8) == [1, 3]);
+        #expect(ClicksChartPlan.visibleLabelIndices(centers: [20, 40, 60, 80], widths: [40, 40, 40, 40], gap: 8) == [3]);
         #expect(ClicksChartPlan.visibleLabelIndices(centers: [], widths: [], gap: 8) == []);
+    }
+
+    ///
+    /// Clicks Chart Plan Tests - Out of order days.
+    ///
+    /// Days the Worker sends out of order are sorted, a repeated day keeps
+    /// its first count, and negative counts read as zero.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func outOfOrderDays() {
+        let buckets = [
+            ClickBucket(day: "2026-12-23", clicks: 1),
+            ClickBucket(day: "2026-12-21", clicks: 2),
+            ClickBucket(day: "2026-12-23", clicks: 5),
+            ClickBucket(day: "2026-12-22", clicks: -3),
+        ];
+        let plan = ClicksChartPlan(clicks: LinkClicks(days: 3, total: 3, buckets: buckets));
+
+        #expect(plan.bars.map { bar in bar.start } == ["2026-12-21", "2026-12-22", "2026-12-23"].compactMap { day in DatabaseModeFormat.utcDay(day) });
+        #expect(plan.bars.map { bar in bar.clicks } == [2, 0, 1]);
+    }
+
+    ///
+    /// Clicks Chart Plan Tests - Bar limit.
+    ///
+    /// Only the newest 366 days are drawn, however many the Worker sends.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func barLimit() {
+        let plan = ClicksChartPlan(clicks: ClicksChartPlanTests.clicks(days: 400, hits: [0: 1]));
+
+        #expect(plan.bars.count == 366);
+        #expect(plan.bars.last?.start == DatabaseModeFormat.utcDay("2026-12-23"));
+    }
+
+    ///
+    /// Clicks Chart Plan Tests - Edge ranges.
+    ///
+    /// One day gets one label and grid line; no readable days (including
+    /// impossible dates like Feb 30) get none and the smallest scale.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func edgeRanges() {
+        let oneDay = ClicksChartPlan(clicks: ClicksChartPlanTests.clicks(days: 1, hits: [0: 2]));
+        let unreadable = ClicksChartPlan(clicks: LinkClicks(days: 3, total: 3, buckets: [ClickBucket(day: "bad", clicks: 1), ClickBucket(day: "2026-02-30", clicks: 1), ClickBucket(day: "2026-12-32", clicks: 1)]));
+
+        #expect(oneDay.labelIndices == [0]);
+        #expect(oneDay.gridIndices == [0]);
+        #expect(unreadable.bars.isEmpty);
+        #expect(unreadable.labelIndices.isEmpty);
+        #expect(unreadable.yTop == 4);
     }
 }

@@ -244,7 +244,7 @@ internal struct iOS_SettingsView: View {
     private var workersSection: some View {
         if self.deploymentStore.isDemo {
             Section {
-                LabeledContent("Mode", value: "Demo");
+                WorkerModeRows();
 
                 if self.deploymentStore.hasLoadedLinks {
                     LabeledContent("Links", value: self.deploymentStore.linkCountLabel);

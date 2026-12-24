@@ -115,3 +115,57 @@ extension DeploymentStore {
         );
     }
 }
+
+///
+/// Worker Mode Summary.
+///
+/// The Mode and Role rows of a Worker's details: Mode "Demo" in the demo,
+/// otherwise the Worker's mode, plus the token's role in Database mode.
+///
+/// - Since: 2.3.0
+///
+internal struct WorkerModeSummary: Equatable {
+    ///
+    /// Worker Mode Summary - Mode title.
+    ///
+    /// "Demo", "Database", or "Config".
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal let modeTitle: String;
+
+    ///
+    /// Worker Mode Summary - Role title.
+    ///
+    /// "Viewer", "Editor", or "Admin", or nil when no role applies.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal let roleTitle: String?;
+
+    ///
+    /// Worker Mode Summary - Init.
+    ///
+    /// Nil for a Worker whose access isn't known yet.
+    ///
+    /// - Parameter isDemo: Whether the demo is open.
+    /// - Parameter access: Access the token in use has.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal init?(isDemo: Bool, access: DeploymentAccess?) {
+        if isDemo {
+            self.modeTitle = "Demo";
+            self.roleTitle = access?.role.title;
+
+            return;
+        }
+
+        guard let access else {
+            return nil;
+        }
+
+        self.modeTitle = access.mode.title;
+        self.roleTitle = (access.mode == .database) ? access.role.title : nil;
+    }
+}

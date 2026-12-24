@@ -22,8 +22,9 @@ internal enum ClicksChartGrouping: Sendable {
     ///
     /// Clicks Chart Grouping - Bars.
     ///
-    /// The bars for the buckets, oldest first. Buckets whose day can't be
-    /// read are skipped.
+    /// The bars for the buckets, oldest first, however the Worker ordered
+    /// them. Buckets whose day can't be read are skipped, a repeated day
+    /// keeps its first count, and negative counts read as zero.
     ///
     /// - Parameter buckets: Buckets.
     ///
@@ -35,14 +36,16 @@ internal enum ClicksChartGrouping: Sendable {
         switch self {
         case .daily:
             let calendar = DatabaseModeFormat.utcCalendar;
-
-            return buckets.compactMap { bucket in
-                guard let start = bucket.date, let end = calendar.date(byAdding: .day, value: 1, to: start) else {
+            var seenStarts = Set<Date>();
+            let bars = buckets.compactMap { bucket -> ClicksChartBar? in
+                guard let start = bucket.date, let end = calendar.date(byAdding: .day, value: 1, to: start), seenStarts.insert(start).inserted else {
                     return nil;
                 }
 
-                return ClicksChartBar(start: start, end: end, clicks: bucket.clicks);
+                return ClicksChartBar(start: start, end: end, clicks: max(0, bucket.clicks));
             };
+
+            return bars.sorted { left, right in left.start < right.start };
         }
     }
 
@@ -247,6 +250,15 @@ internal struct ClicksChartPlan: Sendable {
     internal let yTop: Int;
 
     ///
+    /// Clicks Chart Plan - Bar limit.
+    ///
+    /// Most bars drawn, newest kept, so an odd answer can't flood the chart.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static let barLimit: Int = 366;
+
+    ///
     /// Clicks Chart Plan - Init.
     ///
     /// Plans the chart for the clicks.
@@ -258,7 +270,7 @@ internal struct ClicksChartPlan: Sendable {
     /// - Since: 2.3.0
     ///
     internal init(clicks: LinkClicks, grouping: ClicksChartGrouping = .daily) {
-        let bars = grouping.bars(from: clicks.buckets);
+        let bars = Array(grouping.bars(from: clicks.buckets).suffix(ClicksChartPlan.barLimit));
 
         self.bars = bars;
         self.labelIndices = ClicksChartPlan.newestFirstIndices(count: bars.count, stride: grouping.labelStride(barCount: bars.count));
@@ -382,7 +394,9 @@ internal struct ClicksChartPlan: Sendable {
     /// Clicks Chart Plan - Bar width.
     ///
     /// 70% of a bar's slot, at least 4 pt so one click on 90 days shows and
-    /// at most 28 pt so 7 days doesn't look heavy.
+    /// at most 28 pt so 7 days doesn't look heavy. A bar never takes more
+    /// than its slot minus a 1 pt gap (half the slot when slots are under
+    /// 2 pt), so busy days on 90 days stay apart.
     ///
     /// - Parameter slotWidth: Width of one bar's slot.
     ///
@@ -391,7 +405,10 @@ internal struct ClicksChartPlan: Sendable {
     /// - Since: 2.3.0
     ///
     internal static func barWidth(slotWidth: Double) -> Double {
-        return min(28, max(4, slotWidth * 0.7));
+        let preferredWidth = min(28, max(4, slotWidth * 0.7));
+        let widestWidth = max(slotWidth - 1, slotWidth * 0.5);
+
+        return min(preferredWidth, widestWidth);
     }
 
     ///

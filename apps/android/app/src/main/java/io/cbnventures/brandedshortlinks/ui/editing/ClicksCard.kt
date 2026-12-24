@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -37,7 +40,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -129,45 +134,56 @@ public fun ClicksCard(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                modifier = Modifier.padding(end = 8.dp),
-                text = stringResource(R.string.clicks_title),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                softWrap = false,
-            )
+        val dayColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val headerText = if (currentIssue == null && currentClicks != null && plan != null && currentClicks.total > 0) {
+            val selectedBar = selectedIndex?.let { index -> plan.bars.getOrNull(index) }
 
-            if (currentIssue == null && currentClicks != null && plan != null && currentClicks.total > 0) {
-                val selectedBar = selectedIndex?.let { index -> plan.bars.getOrNull(index) }
-                val dayColor = MaterialTheme.colorScheme.onSurfaceVariant
-                val headerText = if (selectedBar != null) {
-                    val countLabel = pluralStringResource(R.plurals.clicks_count, selectedBar.clicks, selectedBar.clicks)
+            if (selectedBar != null) {
+                val countLabel = pluralStringResource(R.plurals.clicks_count, selectedBar.clicks, selectedBar.clicks)
 
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = dayColor, fontWeight = FontWeight.Normal)) {
-                            append(ClicksChartPlan.dayLabel(selectedBar.day, locale, dayPattern))
-                            append(ClicksChartPlan.SELECTION_SEPARATOR)
-                        }
-
-                        append(countLabel)
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = dayColor, fontWeight = FontWeight.Normal)) {
+                        append(ClicksChartPlan.dayLabel(selectedBar.day, locale, dayPattern))
+                        append(ClicksChartPlan.SELECTION_SEPARATOR)
                     }
-                } else {
-                    AnnotatedString(pluralStringResource(R.plurals.clicks_count, currentClicks.total, currentClicks.total))
-                }
 
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = headerText,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                    append(countLabel)
+                }
+            } else {
+                AnnotatedString(pluralStringResource(R.plurals.clicks_count, currentClicks.total, currentClicks.total))
+            }
+        } else {
+            null
+        }
+        val headerStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+
+        // At large font sizes the day and count move under the title rather than being cut off.
+        if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ClicksTitle()
+
+                if (headerText != null) {
+                    Text(text = headerText, style = headerStyle)
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                ClicksTitle(modifier = Modifier.padding(end = 8.dp))
+
+                if (headerText != null) {
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = headerText,
+                        style = headerStyle,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
 
@@ -189,32 +205,63 @@ public fun ClicksCard(
         }
 
         if (currentIssue != null) {
-            Text(
-                text = editingIssueMessage(currentIssue),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = CHART_HEIGHT), contentAlignment = Alignment.Center) {
+                Text(
+                    text = editingIssueMessage(currentIssue),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         } else if (currentClicks == null || plan == null) {
             Box(modifier = Modifier.fillMaxWidth().height(CHART_HEIGHT), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         } else if (currentClicks.total == 0) {
-            Text(
-                text = stringResource(R.string.clicks_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = CHART_HEIGHT), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.clicks_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else {
+            val resources = LocalContext.current.resources
             val totalLabel = pluralStringResource(R.plurals.clicks_count, currentClicks.total, currentClicks.total)
+            val labels = remember(plan, locale, dayPattern) {
+                plan.labelIndices.map { index -> ClicksChartPlan.dayLabel(plan.bars[index].day, locale, dayPattern) }
+            }
+            val tickLabels = remember(plan, locale) {
+                val numberFormat = NumberFormat.getIntegerInstance(locale)
+
+                plan.yTicks.map { tick -> numberFormat.format(tick) }
+            }
+            // TalkBack reads the total, then each day with clicks ("Dec 7, 3 clicks") when
+            // there are only a few, so a busy 90 days stays a short read.
+            val chartDescription = remember(plan, locale, dayPattern, totalLabel, resources) {
+                val busyBars = plan.bars.filter { bar -> bar.clicks > 0 }
+                val dayDescriptions = if (busyBars.size > SPOKEN_DAY_LIMIT) {
+                    emptyList()
+                } else {
+                    busyBars.map { bar ->
+                        val dayLabel = ClicksChartPlan.dayLabel(bar.day, locale, dayPattern)
+                        val countLabel = resources.getQuantityString(R.plurals.clicks_count, bar.clicks, bar.clicks)
+
+                        "$dayLabel, $countLabel"
+                    }
+                }
+
+                (listOf(totalLabel) + dayDescriptions).joinToString(separator = ". ")
+            }
 
             ClickBars(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(CHART_HEIGHT)
-                    .clearAndSetSemantics { contentDescription = totalLabel },
+                    .clearAndSetSemantics { contentDescription = chartDescription },
                 plan = plan,
-                labels = plan.labelIndices.map { index -> ClicksChartPlan.dayLabel(plan.bars[index].day, locale, dayPattern) },
-                tickLabels = plan.yTicks.map { tick -> NumberFormat.getIntegerInstance(locale).format(tick) },
+                labels = labels,
+                tickLabels = tickLabels,
                 selectedIndex = selectedIndex,
                 onTap = { index -> selectedIndex = if (index == null || index == selectedIndex) null else index },
                 onScrub = { index -> selectedIndex = index },
@@ -230,8 +277,8 @@ public fun ClicksCard(
  * whole-number grid lines with their measured labels on the right, and
  * measured day labels kept inside the plot (every other one left out when
  * they would touch, keeping today's). Tap a bar to show its day in the
- * header and tap it again, or tap outside the bars, to clear; drag sideways
- * to scrub. The chart reads left to right in every language.
+ * header and tap it again, or tap beside the bars, to clear; taps on the
+ * day labels do nothing; drag sideways to scrub. The chart reads left to right in every language.
  *
  * @param modifier - Modifier.
  * @param plan - Plan.
@@ -263,6 +310,8 @@ private fun ClickBars(
     val density = LocalDensity.current
     val currentOnTap by rememberUpdatedState(onTap)
     val currentOnScrub by rememberUpdatedState(onScrub)
+    // Room under the plot for the day labels, measured so it grows with the text size.
+    val labelHeightPx = remember(labelStyle, textMeasurer) { textMeasurer.measure("0", labelStyle).size.height.toFloat() }
     // Room for the widest tick label plus its gap, so large counts and text sizes fit.
     val yGutterPx = remember(tickLabels, labelStyle, density) {
         val widestTick = tickLabels.maxOf { tickLabel -> textMeasurer.measure(tickLabel, labelStyle).size.width }
@@ -272,26 +321,39 @@ private fun ClickBars(
 
     Canvas(
         modifier = modifier
-            .pointerInput(plan, yGutterPx) {
-                detectTapGestures { offset -> currentOnTap(plan.tapIndexAt(offset.x, this.size.width - yGutterPx)) }
+            .pointerInput(plan, yGutterPx, labelHeightPx) {
+                detectTapGestures { offset ->
+                    val plotHeight = this.size.height - (labelHeightPx + LABEL_GAP.toPx())
+
+                    if (offset.y <= plotHeight) {
+                        currentOnTap(plan.tapIndexAt(offset.x, this.size.width - yGutterPx))
+                    }
+                }
             }
             .pointerInput(plan, yGutterPx) {
-                detectHorizontalDragGestures { change, _ -> currentOnScrub(plan.indexAt(change.position.x, this.size.width - yGutterPx)) }
+                detectHorizontalDragGestures { change, _ ->
+                    val index = plan.indexAt(change.position.x, this.size.width - yGutterPx)
+
+                    if (index != null) {
+                        currentOnScrub(index)
+                    }
+                }
             },
     ) {
         val plotWidth = this.size.width - yGutterPx
-        // Room for the day labels, measured so it grows with the text size.
-        val labelHeight = textMeasurer.measure("0", labelStyle).size.height
-        val plotHeight = this.size.height - (labelHeight + LABEL_GAP.toPx())
+        val plotHeight = this.size.height - (labelHeightPx + LABEL_GAP.toPx())
+        // Half a tick label of room above the top tick, so its label stays inside the chart.
+        val plotTop = labelHeightPx / 2f
+        val plotSpan = plotHeight - plotTop
         val slotWidth = plotWidth / plan.bars.size.coerceAtLeast(1)
-        val barWidth = ClicksChartPlan.barWidth(slotWidth, minWidth = 4.dp.toPx(), maxWidth = 28.dp.toPx())
+        val barWidth = ClicksChartPlan.barWidth(slotWidth, minWidth = 4.dp.toPx(), maxWidth = 28.dp.toPx(), gap = 1.dp.toPx())
         val cornerRadius = minOf(4.dp.toPx(), barWidth / 2f)
         val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
 
         fun centerX(index: Int): Float = (index * slotWidth) + (slotWidth / 2f)
 
         plan.yTicks.forEachIndexed { tickIndex, tick ->
-            val y = plotHeight - (tick.toFloat() / plan.yTop.toFloat()) * plotHeight
+            val y = plotHeight - (tick.toFloat() / plan.yTop.toFloat()) * plotSpan
             val tickLayout = textMeasurer.measure(tickLabels[tickIndex], labelStyle)
 
             if (tick == 0L) {
@@ -304,16 +366,16 @@ private fun ClickBars(
         }
 
         for (index in plan.gridIndices) {
-            drawLine(gridColor, Offset(centerX(index), 0f), Offset(centerX(index), plotHeight), strokeWidth = 0.5.dp.toPx(), pathEffect = dash)
+            drawLine(gridColor, Offset(centerX(index), plotTop), Offset(centerX(index), plotHeight), strokeWidth = 0.5.dp.toPx(), pathEffect = dash)
         }
 
         if (selectedIndex != null) {
-            drawLine(labelColor.copy(alpha = 0.6f), Offset(centerX(selectedIndex), 0f), Offset(centerX(selectedIndex), plotHeight), strokeWidth = 1.dp.toPx())
+            drawLine(labelColor.copy(alpha = 0.6f), Offset(centerX(selectedIndex), plotTop), Offset(centerX(selectedIndex), plotHeight), strokeWidth = 1.dp.toPx())
         }
 
         plan.bars.forEachIndexed { index, bar ->
             if (bar.clicks > 0) {
-                val barHeight = (bar.clicks.toFloat() / plan.yTop.toFloat()) * plotHeight
+                val barHeight = (bar.clicks.toFloat() / plan.yTop.toFloat()) * plotSpan
                 val left = centerX(index) - (barWidth / 2f)
                 val alpha = if (selectedIndex == null || selectedIndex == index) 1f else 0.35f
                 val barPath = Path().apply {
@@ -350,12 +412,68 @@ private fun ClickBars(
 }
 
 /**
- * Clicks Card - Chart Height.
+ * Clicks Title.
+ *
+ * "Clicks" with a lime bar-chart icon in front, the card's header.
+ *
+ * @param modifier - Modifier.
  *
  * @private
  * @since 2.3.0
  */
-private val CHART_HEIGHT: Dp = 160.dp
+@Composable
+private fun ClicksTitle(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            modifier = Modifier.size(20.dp),
+            painter = painterResource(R.drawable.ic_bar_chart),
+            contentDescription = null,
+            tint = BrandPalette.accent,
+        )
+
+        Text(
+            text = stringResource(R.string.clicks_title),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+/**
+ * Clicks Card - Chart Height.
+ *
+ * Height of the chart with its day labels, and of the spinner, empty and
+ * error states, so the card keeps its size between them.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private val CHART_HEIGHT: Dp = 170.dp
+
+/**
+ * Clicks Card - Large Font Scale.
+ *
+ * Font scale from which the day and count move under the title.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private const val LARGE_FONT_SCALE: Float = 1.5f
+
+/**
+ * Clicks Card - Spoken Day Limit.
+ *
+ * Most days with clicks that TalkBack reads one by one after the total.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private const val SPOKEN_DAY_LIMIT: Int = 7
 
 /**
  * Clicks Card - Tick Gap.

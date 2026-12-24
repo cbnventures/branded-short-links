@@ -127,9 +127,27 @@ public class ClicksChartPlanTest {
      */
     @Test
     public fun barWidth() {
-        assertEquals(4f, ClicksChartPlan.barWidth(slotWidth = 3.2f, minWidth = 4f, maxWidth = 28f), 0.001f)
-        assertEquals(14f, ClicksChartPlan.barWidth(slotWidth = 20f, minWidth = 4f, maxWidth = 28f), 0.001f)
-        assertEquals(28f, ClicksChartPlan.barWidth(slotWidth = 60f, minWidth = 4f, maxWidth = 28f), 0.001f)
+        assertEquals(14f, ClicksChartPlan.barWidth(slotWidth = 20f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+        assertEquals(28f, ClicksChartPlan.barWidth(slotWidth = 60f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+    }
+
+    /**
+     * Clicks Chart Plan Test - Bar Width Keeps Gap.
+     *
+     * On 90 days each bar fills its slot minus the 1 dp gap, so busy days
+     * stay apart; 7 and 30 days keep their 70% bars.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun barWidthKeepsGap() {
+        assertEquals(2.2f, ClicksChartPlan.barWidth(slotWidth = 3.2f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+        assertEquals(3.5f, ClicksChartPlan.barWidth(slotWidth = 4.5f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+        assertEquals(0.8f, ClicksChartPlan.barWidth(slotWidth = 1.6f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+        assertEquals(7.28f, ClicksChartPlan.barWidth(slotWidth = 10.4f, minWidth = 4f, maxWidth = 28f, gap = 1f), 0.001f)
+        assertEquals(16.8f, ClicksChartPlan.barWidth(slotWidth = 24f, minWidth = 12f, maxWidth = 84f, gap = 3f), 0.001f)
+        assertEquals(7.5f, ClicksChartPlan.barWidth(slotWidth = 10.5f, minWidth = 12f, maxWidth = 84f, gap = 3f), 0.001f)
+        assertEquals(84f, ClicksChartPlan.barWidth(slotWidth = 140f, minWidth = 12f, maxWidth = 84f, gap = 3f), 0.001f)
     }
 
     /**
@@ -175,19 +193,79 @@ public class ClicksChartPlanTest {
         assertEquals(listOf(0, 1, 2), ClicksChartPlan.visibleLabelIndices(lefts = listOf(0f, 60f, 120f), widths = listOf(40f, 40f, 40f), gap = 8f))
         assertEquals(listOf(0, 2), ClicksChartPlan.visibleLabelIndices(lefts = listOf(0f, 40f, 80f), widths = listOf(40f, 40f, 40f), gap = 8f))
         assertEquals(listOf(0, 4), ClicksChartPlan.visibleLabelIndices(lefts = listOf(0f, 20f, 40f, 60f, 80f), widths = listOf(40f, 40f, 40f, 40f, 40f), gap = 8f))
+        assertEquals(listOf(1, 3), ClicksChartPlan.visibleLabelIndices(lefts = listOf(0f, 30f, 60f, 90f), widths = listOf(40f, 40f, 40f, 40f), gap = 8f))
+        assertEquals(listOf(3), ClicksChartPlan.visibleLabelIndices(lefts = listOf(0f, 20f, 40f, 60f), widths = listOf(40f, 40f, 40f, 40f), gap = 8f))
         assertEquals(emptyList<Int>(), ClicksChartPlan.visibleLabelIndices(lefts = emptyList(), widths = emptyList(), gap = 8f))
     }
 
     /**
-     * Clicks Chart Plan Test - Day Label And Selection Text.
+     * Clicks Chart Plan Test - Day Label.
      *
      * @since 2.3.0
      */
     @Test
-    public fun selectionText() {
+    public fun dayLabel() {
         assertEquals("Dec 21", ClicksChartPlan.dayLabel("2026-12-21", Locale.US))
         assertEquals("2026-13-45", ClicksChartPlan.dayLabel("2026-13-45", Locale.US))
-        assertEquals("Dec 21 · 3 clicks", ClicksChartPlan.selectionText(dayLabel = "Dec 21", countLabel = "3 clicks"))
-        assertEquals(" · ", ClicksChartPlan.SELECTION_SEPARATOR)
+    }
+
+    /**
+     * Clicks Chart Plan Test - Out Of Order Days.
+     *
+     * Days sent out of order are sorted, a repeated day keeps its first
+     * count, and negative counts read as zero.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun outOfOrderDays() {
+        val buckets = listOf(
+            ClickBucket(day = "2026-12-23", clicks = 1),
+            ClickBucket(day = "2026-12-21", clicks = 2),
+            ClickBucket(day = "2026-12-23", clicks = 5),
+            ClickBucket(day = "2026-12-22", clicks = -3),
+        )
+        val plan = ClicksChartPlan(LinkClicks(days = 3, total = 3, buckets = buckets))
+
+        assertEquals(listOf("2026-12-21", "2026-12-22", "2026-12-23"), plan.bars.map { bar -> bar.day })
+        assertEquals(listOf(2, 0, 1), plan.bars.map { bar -> bar.clicks })
+    }
+
+    /**
+     * Clicks Chart Plan Test - Bar Limit.
+     *
+     * Only the newest 366 days are drawn, however many are sent.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun barLimit() {
+        val plan = ClicksChartPlan(this.clicks(400, mapOf(0 to 1)))
+
+        assertEquals(366, plan.bars.size)
+        assertEquals("2026-12-23", plan.bars.last().day)
+    }
+
+    /**
+     * Clicks Chart Plan Test - Edge Ranges.
+     *
+     * One day gets one label and grid line; no readable days (including
+     * impossible dates like Feb 30) get none, the smallest scale, and no bar
+     * under a tap or drag.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun edgeRanges() {
+        val oneDay = ClicksChartPlan(this.clicks(1, mapOf(0 to 2)))
+        val unreadable = ClicksChartPlan(LinkClicks(days = 3, total = 3, buckets = listOf(ClickBucket(day = "bad", clicks = 1), ClickBucket(day = "2026-02-30", clicks = 1), ClickBucket(day = "2026-12-32", clicks = 1))))
+
+        assertEquals(listOf(0), oneDay.labelIndices)
+        assertEquals(listOf(0), oneDay.gridIndices)
+        assertEquals(emptyList<ClicksChartBar>(), unreadable.bars)
+        assertEquals(emptyList<Int>(), unreadable.labelIndices)
+        assertEquals(4L, unreadable.yTop)
+        assertNull(unreadable.indexAt(x = 10f, plotWidth = 70f))
+        assertNull(unreadable.tapIndexAt(x = 10f, plotWidth = 70f))
     }
 }

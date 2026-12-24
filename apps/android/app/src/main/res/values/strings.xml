@@ -103,7 +103,7 @@
     <string name="status_badge_description">%1$s, %2$s redirect</string>
     <string name="worker_offline_demo">Offline Demo</string>
     <string name="demo_banner_title">Demo Worker</string>
-    <string name="demo_banner_message">Sample links on this device. Nothing is sent over the network.</string>
+    <string name="demo_banner_message">Sample links are stored only on this device, and any changes reset when you exit the demo.</string>
     <string name="refresh_issue_title">Couldn\'t Refresh</string>
     <string name="workers_title">Workers</string>
     <plurals name="link_count">
@@ -197,6 +197,7 @@
     <!-- Full App Access: approved copy. -->
     <string name="full_app_access_settings_summary">Edit links, trackers and access tokens from the app.</string>
     <string name="full_app_access_settings_summary_unlocked">Editing is on for all your Workers.</string>
+    <string name="full_app_access_settings_footer">One-time purchase for all your Workers.</string>
     <string name="full_app_access_chip">One-time purchase · All your Workers</string>
     <string name="full_app_access_description">Create, edit and manage your links, trackers and access tokens in the app.</string>
     <string name="full_app_access_feature_links">Create, edit and delete short links</string>
@@ -243,7 +244,7 @@
     <string name="action_add_link">Add Link</string>
     <string name="new_link_title">New Link</string>
     <string name="edit_link_title">Edit Link</string>
-    <string name="action_edit">Edit</string>
+    <string name="action_edit_link">Edit Link</string>
     <string name="action_delete">Delete</string>
     <string name="action_delete_link">Delete Link</string>
     <string name="action_dismiss">Dismiss</string>
@@ -304,7 +305,6 @@
     <string name="revoke_this_device_message">This device uses this token, so it will be signed out of this Worker right away.</string>
 
     <!-- Database mode: notices and errors. -->
-    <string name="demo_editing_note">Editing is free in the demo. Changes reset when you exit.</string>
     <string name="editing_unreachable">Changes can\'t be saved right now. %1$s</string>
     <string name="issue_offline">You\'re offline. Check your connection and try again.</string>
     <string name="issue_key_changed">This Worker\'s access key changed. Scan the new QR code from your terminal.</string>

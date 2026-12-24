@@ -519,7 +519,23 @@ internal struct DeploymentLink: Decodable, Hashable, Identifiable, Sendable {
     /// - Since: 2.2.0
     ///
     internal var redirectStatusTitle: String {
-        switch self.httpResponse {
+        return DeploymentLink.redirectStatusTitle(httpResponse: self.httpResponse);
+    }
+
+    ///
+    /// Deployment Link - Redirect status title for a code.
+    ///
+    /// Standard name of a redirect status code, shared by the detail screen
+    /// and the link editor's code picker.
+    ///
+    /// - Parameter httpResponse: HTTP response.
+    ///
+    /// - Returns: The status name.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func redirectStatusTitle(httpResponse: Int) -> String {
+        switch httpResponse {
             case 301:
                 return "Moved Permanently";
             case 302:

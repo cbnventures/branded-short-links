@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.cbnventures.brandedshortlinks.R
@@ -238,6 +239,7 @@ private fun LinkHeroCard(link: DeploymentLink, isDemo: Boolean, copyFeedbackStat
                     text = link.shortcode,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.headlineMedium,
                 )
             }
@@ -485,17 +487,16 @@ private fun HeroTonalButton(
  * Redirect Type Summary.
  *
  * Explains what the redirect type means for visitors and search engines,
- * shown under the redirect line.
+ * shown under the redirect line and under each code in Edit Link.
  *
  * @param redirectType - Redirect type.
  *
  * @return String
  *
- * @private
  * @since 2.2.0
  */
 @Composable
-private fun redirectTypeSummary(redirectType: RedirectType): String {
+public fun redirectTypeSummary(redirectType: RedirectType): String {
     return when (redirectType) {
         RedirectType.MovedPermanently -> {
             stringResource(R.string.redirect_summary_301)

@@ -29,6 +29,16 @@ internal struct LinkClicksCard: View {
     @EnvironmentObject private var deploymentStore: DeploymentStore;
 
     ///
+    /// Link Clicks Card - Dynamic type size.
+    ///
+    /// The text size, which moves the day and count under the title at
+    /// accessibility sizes.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize;
+
+    ///
     /// Link Clicks Card - Range.
     ///
     /// Days shown.
@@ -84,6 +94,17 @@ internal struct LinkClicksCard: View {
     @State private var hoverIndex: Int? = nil;
 
     ///
+    /// Link Clicks Card - Content height.
+    ///
+    /// Height of the chart with its day labels, and the least height of the
+    /// spinner, empty, and error states, so the card keeps its size; longer
+    /// messages at large text sizes can grow it.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private static let contentHeight: Double = 170;
+
+    ///
     /// Link Clicks Card - Load key.
     ///
     /// Reloads when the link, its version, or the range changes.
@@ -103,18 +124,22 @@ internal struct LinkClicksCard: View {
     ///
     internal var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Label("Clicks", systemImage: "chart.bar")
-                    .font(.headline);
+            // At accessibility text sizes the day and count move under the title,
+            // where they can wrap, rather than being cut off. The switch follows the
+            // text size, not the text, so scrubbing never flips the layout.
+            if self.dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    self.titleLabel;
 
-                Spacer(minLength: 8);
+                    self.headerLabel(lineLimit: 2);
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    self.titleLabel;
 
-                if let header = self.header {
-                    header
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8);
+                    Spacer(minLength: 8);
+
+                    self.headerLabel(lineLimit: 1);
                 }
             }
 
@@ -127,13 +152,12 @@ internal struct LinkClicksCard: View {
             .pickerStyle(.segmented)
             .labelsHidden();
 
-            self.content
-                .frame(height: 170);
+            self.content;
         }
-        .padding(16)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(BrandSurfaces.cardBackground)
         )
         .task(id: self.loadKey) {
@@ -145,6 +169,59 @@ internal struct LinkClicksCard: View {
         .onChange(of: self.clicks) {
             self.clearSelection();
         };
+    }
+
+    ///
+    /// Link Clicks Card - Title label.
+    ///
+    /// "Clicks" with its chart icon.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var titleLabel: some View {
+        Label("Clicks", systemImage: "chart.bar")
+            .font(.headline);
+    }
+
+    ///
+    /// Link Clicks Card - Header label.
+    ///
+    /// The header text in the card's type, read as one phrase by VoiceOver.
+    ///
+    /// - Parameter lineLimit: Most lines the text may take.
+    ///
+    /// - Returns: The label.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @ViewBuilder
+    private func headerLabel(lineLimit: Int) -> some View {
+        if let header = self.header {
+            header
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(lineLimit)
+                .accessibilityLabel(Text(verbatim: self.headerAccessibilityText ?? ""));
+        }
+    }
+
+    ///
+    /// Link Clicks Card - Header accessibility text.
+    ///
+    /// The header as plain text, such as "Dec 7 · 3 clicks".
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var headerAccessibilityText: String? {
+        guard let clicks = self.clicks, clicks.total > 0 else {
+            return nil;
+        }
+
+        if let index = self.hoverIndex ?? self.pinnedIndex, let selection = self.plan?.selection(at: index) {
+            return selection.text;
+        }
+
+        return clicks.totalLabel;
     }
 
     ///
@@ -197,19 +274,21 @@ internal struct LinkClicksCard: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, maxHeight: .infinity);
+                .frame(maxWidth: .infinity, minHeight: LinkClicksCard.contentHeight);
         } else if let clicks = self.clicks, let plan = self.plan {
             if clicks.total == 0 {
                 Text("No clicks yet")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity);
+                    .frame(maxWidth: .infinity, minHeight: LinkClicksCard.contentHeight);
             } else {
-                ClicksChart(plan: plan, pinnedIndex: self.$pinnedIndex, hoverIndex: self.$hoverIndex);
+                ClicksChart(plan: plan, pinnedIndex: self.$pinnedIndex, hoverIndex: self.$hoverIndex)
+                    .frame(height: LinkClicksCard.contentHeight);
             }
         } else {
             ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity);
+                .frame(maxWidth: .infinity)
+                .frame(height: LinkClicksCard.contentHeight);
         }
     }
 
@@ -358,8 +437,10 @@ private struct ClicksChart: View {
         let cornerRadius = min(4, barWidth / 2);
         let highlightIndex = self.hoverIndex ?? self.pinnedIndex;
         let selectedBar = highlightIndex.flatMap { index in self.plan.bars.indices.contains(index) ? self.plan.bars[index] : nil };
-        let domainStart = self.plan.bars.first?.start ?? Date();
-        let domainEnd = self.plan.bars.last?.end ?? domainStart.addingTimeInterval(1);
+        // Bars are sorted, but the range is built from the extremes so it can never be
+        // reversed, which would crash.
+        let domainStart = self.plan.bars.map { bar in bar.start }.min() ?? Date();
+        let domainEnd = max(self.plan.bars.map { bar in bar.end }.max() ?? domainStart, domainStart.addingTimeInterval(1));
 
         return Chart {
             // Zero days get an empty mark, so nothing is drawn over the baseline but
@@ -411,6 +492,7 @@ private struct ClicksChart: View {
                     Rectangle()
                         .fill(Color.clear)
                         .contentShape(Rectangle())
+                        .accessibilityHidden(true)
                         .onTapGesture { location in
                             if let index = self.barIndex(at: location, proxy: proxy, plotFrame: plotFrame) {
                                 self.pinnedIndex = (self.pinnedIndex == index) ? nil : index;

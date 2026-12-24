@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.AppAppearance
+import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 
 /**
@@ -139,7 +139,7 @@ private fun AppearanceRow(
                 Icon(
                     painter = painterResource(R.drawable.ic_check_circle),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = BrandPalette.accent,
                 )
             }
         },

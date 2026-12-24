@@ -884,6 +884,10 @@ private fun AppAccessGuideLink() {
 @Composable
 private fun AddWorkerPreviewRow(link: DeploymentLink, modifier: Modifier = Modifier) {
     val accent = BrandPalette.accent
+    // Same colours as the links list: lime for permanent codes, amber for temporary ones.
+    val isPermanent = DeploymentLink.isPermanentRedirect(link.httpResponse)
+    val badgeTextColor = if (isPermanent) accent else BrandPalette.amber
+    val badgeFillColor = if (isPermanent) BrandPalette.tonalFill else BrandPalette.amberFill
 
     Row(
         modifier = modifier
@@ -916,10 +920,10 @@ private fun AddWorkerPreviewRow(link: DeploymentLink, modifier: Modifier = Modif
 
         Text(
             modifier = Modifier
-                .background(color = BrandPalette.tonalFill, shape = RoundedCornerShape(6.dp))
+                .background(color = badgeFillColor, shape = RoundedCornerShape(6.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             text = link.httpResponse.toString(),
-            color = accent,
+            color = badgeTextColor,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.labelMedium,

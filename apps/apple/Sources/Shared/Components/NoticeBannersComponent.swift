@@ -23,9 +23,8 @@ internal struct DemoModeBanner: View {
     ///
     /// Demo Mode Banner - Body.
     ///
-    /// Shows the demo label, a short explanation, and the note that editing
-    /// is free in the demo on a lime-tinted notice card, with the Exit Demo
-    /// button on the trailing side.
+    /// Shows the demo label and a one-line explanation on a lime-tinted
+    /// notice card, with the Exit Demo button on the trailing side.
     ///
     /// - Since: 2.2.0
     ///
@@ -35,8 +34,7 @@ internal struct DemoModeBanner: View {
             tint: BrandPalette.accent,
             tintFill: BrandPalette.tonalFill,
             title: "Demo Worker",
-            message: "Sample links on this device. Nothing is sent over the network.",
-            secondaryMessage: "Editing is free in the demo. Changes reset when you exit.",
+            message: "Sample links are stored only on this device, and any changes reset when you exit the demo.",
             actionTitle: "Exit Demo",
             action: self.onExit
         );
@@ -599,15 +597,6 @@ private struct NoticeCard: View {
     fileprivate let message: String;
 
     ///
-    /// Notice Card - Secondary message.
-    ///
-    /// Optional second line under the message.
-    ///
-    /// - Since: 2.3.0
-    ///
-    fileprivate var secondaryMessage: String? = nil;
-
-    ///
     /// Notice Card - Action title.
     ///
     /// Words on the button, or nil for a card without one.
@@ -646,14 +635,6 @@ private struct NoticeCard: View {
                     .font((self.title == nil) ? .footnote : .caption)
                     .foregroundStyle((self.title == nil) ? .primary : .secondary)
                     .fixedSize(horizontal: false, vertical: true);
-
-                if let secondaryMessage = self.secondaryMessage {
-                    Text(verbatim: secondaryMessage)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2);
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading);
 

@@ -369,7 +369,7 @@ private fun LinkActionsMenu(
         if (onEdit != null) {
             DropdownMenuItem(
                 text = {
-                    Text(text = stringResource(R.string.action_edit))
+                    Text(text = stringResource(R.string.action_edit_link))
                 },
                 leadingIcon = {
                     Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = null)
@@ -385,7 +385,7 @@ private fun LinkActionsMenu(
         if (onDelete != null) {
             DropdownMenuItem(
                 text = {
-                    Text(text = stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(text = stringResource(R.string.action_delete_link), color = MaterialTheme.colorScheme.error)
                 },
                 leadingIcon = {
                     Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = null, tint = MaterialTheme.colorScheme.error)

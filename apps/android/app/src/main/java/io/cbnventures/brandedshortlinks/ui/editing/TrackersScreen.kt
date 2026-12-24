@@ -16,6 +16,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,7 @@ import io.cbnventures.brandedshortlinks.data.TrackerFieldKind
 import io.cbnventures.brandedshortlinks.data.TrackerReload
 import io.cbnventures.brandedshortlinks.data.TrackerType
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
+import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
 
@@ -165,6 +167,7 @@ public fun TrackersScreen(
                             headline = tracker.name,
                             supporting = tracker.typeTitle,
                             leadingIcon = R.drawable.ic_track_changes,
+                            leadingIconTint = BrandPalette.accent,
                             onClick = {
                                 if (canManage) {
                                     editorTarget = TrackerEditorTarget(sessionId = sessionId, tracker = tracker)
@@ -364,7 +367,7 @@ private fun TrackerEditorDialog(
 
                     ExposedDropdownMenuBox(
                         expanded = isTypeMenuExpanded,
-                        onExpandedChange = { isExpanded -> isTypeMenuExpanded = isExpanded && originalTracker == null },
+                        onExpandedChange = { isExpanded -> isTypeMenuExpanded = isExpanded },
                     ) {
                         OutlinedTextField(
                             modifier = Modifier
@@ -373,7 +376,9 @@ private fun TrackerEditorDialog(
                             value = draft.type.title,
                             onValueChange = {},
                             readOnly = true,
-                            enabled = originalTracker == null,
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = isTypeMenuExpanded)
+                            },
                             label = {
                                 Text(text = stringResource(R.string.field_tracker_type))
                             },
@@ -387,7 +392,10 @@ private fun TrackerEditorDialog(
                                     },
                                     onClick = {
                                         isTypeMenuExpanded = false
-                                        draft = draft.copy(type = trackerType, values = emptyMap(), replacing = emptySet())
+
+                                        if (trackerType != draft.type) {
+                                            draft = draft.withType(trackerType)
+                                        }
                                     },
                                 )
                             }

@@ -1,5 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui.settings
 
+import androidx.annotation.StringRes
+import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 
@@ -75,6 +77,27 @@ public data class WorkerPage(
          */
         public fun settingsShowsWorkerDetails(state: DeploymentState): Boolean {
             return state.isDemo
+        }
+
+        /**
+         * Worker Page - Details mode resource.
+         *
+         * The Mode value on Worker Details: "Demo" in the demo, matching
+         * Settings, otherwise "Database" (the only mode that has details).
+         *
+         * @param state - Deployment state.
+         *
+         * @returns The mode's string resource.
+         *
+         * @since 2.3.0
+         */
+        @StringRes
+        public fun detailsModeResource(state: DeploymentState): Int {
+            if (state.isDemo) {
+                return R.string.settings_mode_demo
+            }
+
+            return R.string.mode_database
         }
     }
 }

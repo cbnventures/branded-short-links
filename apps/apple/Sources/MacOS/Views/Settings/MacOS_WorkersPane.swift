@@ -183,7 +183,7 @@ internal struct MacOS_WorkersPane: View {
     @ViewBuilder
     private var demoSection: some View {
         Section {
-            LabeledContent("Mode", value: "Demo");
+            WorkerModeRows();
 
             if self.deploymentStore.hasLoadedLinks {
                 LabeledContent("Links", value: self.deploymentStore.linkCountLabel);

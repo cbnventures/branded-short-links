@@ -3,7 +3,8 @@ import SwiftUI;
 ///
 /// Worker Mode Rows.
 ///
-/// "Mode" (Database or Config, or Demo) and, in Database mode, "Role".
+/// "Mode" (Database or Config, or Demo) and, in Database mode and the demo,
+/// "Role".
 ///
 /// - Since: 2.3.0
 ///
@@ -25,16 +26,14 @@ internal struct WorkerModeRows: View {
     /// - Since: 2.3.0
     ///
     internal var body: some View {
-        if self.deploymentStore.isDemo {
-            LabeledContent("Mode", value: "Demo");
-        } else if let access = self.deploymentStore.access {
+        if let summary = WorkerModeSummary(isDemo: self.deploymentStore.isDemo, access: self.deploymentStore.access) {
             LabeledContent("Mode") {
-                Text(verbatim: access.mode.title);
+                Text(verbatim: summary.modeTitle);
             };
 
-            if access.mode == .database {
+            if let roleTitle = summary.roleTitle {
                 LabeledContent("Role") {
-                    Text(verbatim: access.role.title);
+                    Text(verbatim: roleTitle);
                 };
             }
         }

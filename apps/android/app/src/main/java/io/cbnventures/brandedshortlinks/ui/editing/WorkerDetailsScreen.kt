@@ -37,8 +37,11 @@ import io.cbnventures.brandedshortlinks.data.EditingPermission
 import io.cbnventures.brandedshortlinks.data.WorkerSettings
 import io.cbnventures.brandedshortlinks.data.WorkerSettingsChange
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
+import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
+import io.cbnventures.brandedshortlinks.ui.common.brandSwitchColors
+import io.cbnventures.brandedshortlinks.ui.settings.WorkerPage
 
 /**
  * Worker Details Screen.
@@ -119,7 +122,7 @@ public fun WorkerDetailsScreen(
                 .padding(vertical = 8.dp),
         ) {
             SectionGroup(header = deploymentState.deploymentDisplayHost) {
-                SectionRow(headline = stringResource(R.string.settings_mode), supporting = stringResource(R.string.mode_database))
+                SectionRow(headline = stringResource(R.string.settings_mode), supporting = stringResource(WorkerPage.detailsModeResource(deploymentState)))
 
                 if (role != null) {
                     SectionRow(headline = stringResource(R.string.worker_role), supporting = "${roleTitle(role)} · ${roleDescription(role)}")
@@ -206,6 +209,7 @@ public fun WorkerDetailsScreen(
                             Switch(
                                 checked = currentSettings.rootPage,
                                 enabled = deploymentState.hasAdminRole && !isSaving,
+                                colors = brandSwitchColors(),
                                 onCheckedChange = { isChecked ->
                                     if (!canChange) {
                                         issue = deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -248,12 +252,14 @@ public fun WorkerDetailsScreen(
                     SectionRow(
                         headline = stringResource(R.string.trackers_title),
                         leadingIcon = R.drawable.ic_track_changes,
+                        leadingIconTint = BrandPalette.accent,
                         onClick = onOpenTrackers,
                     )
 
                     SectionRow(
                         headline = stringResource(R.string.access_tokens_title),
                         leadingIcon = R.drawable.ic_key,
+                        leadingIconTint = BrandPalette.accent,
                         onClick = onOpenAccessTokens,
                     )
                 }

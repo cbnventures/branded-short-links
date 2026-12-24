@@ -5,7 +5,21 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.StringRes
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.pm.PackageInfoCompat
+import io.cbnventures.brandedshortlinks.R
+
+/**
+ * Local Is Screenshot Scene.
+ *
+ * Whether the app was opened as a screenshot scene, so screens can match
+ * what the store screenshots should show.
+ *
+ * @since 2.3.0
+ */
+public val LocalIsScreenshotScene: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
 /**
  * App Version Info.
@@ -38,6 +52,29 @@ public object AppVersionInfo {
         val versionCode = PackageInfoCompat.getLongVersionCode(packageInfo)
 
         return "$versionName ($versionCode)"
+    }
+
+    /**
+     * App Version Info - Channel Label Resource.
+     *
+     * "Debug" for debuggable builds, otherwise "Release". Screenshot scenes
+     * always say "Release", like the Apple app, so store screenshots never
+     * show "Debug".
+     *
+     * @param isDebugBuild - Is debug build.
+     * @param isScreenshotScene - Is screenshot scene.
+     *
+     * @return Int
+     *
+     * @since 2.3.0
+     */
+    @StringRes
+    public fun channelLabelResource(isDebugBuild: Boolean, isScreenshotScene: Boolean): Int {
+        if (isDebugBuild && !isScreenshotScene) {
+            return R.string.channel_debug
+        }
+
+        return R.string.channel_release
     }
 
     /**

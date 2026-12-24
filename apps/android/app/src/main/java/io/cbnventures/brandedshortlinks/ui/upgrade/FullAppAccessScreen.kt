@@ -176,7 +176,8 @@ public fun FullAppAccessScreen(
  * Full App Access Settings Card.
  *
  * The lime card at the top of Settings, in every mode: the round icon, the
- * title and summary, and Google Play's price or "Unlocked".
+ * title and summary, and Google Play's price or "Unlocked", with "One-time
+ * purchase for all your Workers." under it until editing is unlocked.
  *
  * @param purchaseState - Purchase state.
  * @param onClick - On click.
@@ -187,10 +188,41 @@ public fun FullAppAccessScreen(
 public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -> Unit) {
     val uiState = FullAppAccessUiState.from(purchaseState)
 
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        FullAppAccessSettingsCardRow(uiState = uiState, onClick = onClick)
+
+        if (uiState.showsSettingsFooter) {
+            Text(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                text = stringResource(R.string.full_app_access_settings_footer),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+/**
+ * Full App Access Settings Card Row.
+ *
+ * The tappable lime card itself: the round icon, the title and summary,
+ * and Google Play's price or "Unlocked".
+ *
+ * @param uiState - UI state.
+ * @param onClick - On click.
+ *
+ * @private
+ * @since 2.3.0
+ */
+@Composable
+private fun FullAppAccessSettingsCardRow(uiState: FullAppAccessUiState, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(BrandPalette.lime.copy(alpha = 0.22f))
             .clickable(role = Role.Button, onClick = onClick)
@@ -218,7 +250,7 @@ public fun FullAppAccessSettingsCard(purchaseState: PurchaseState, onClick: () -
             is SettingsBadge.Price -> {
                 Text(
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(8.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     text = badge.formattedPrice,
                     style = MaterialTheme.typography.labelLarge,

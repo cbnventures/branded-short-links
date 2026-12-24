@@ -177,8 +177,8 @@ public fun KeyChangedCard(onScannedCode: (String) -> Unit, modifier: Modifier = 
  * Database Notices.
  *
  * The notices above the links in Database mode: the unlock card, the
- * offline and key-changed warnings, why changes can't be saved, and the
- * demo note. In Config mode, once editing is unlocked, the "Editing Needs
+ * offline and key-changed warnings, and why changes can't be saved (none
+ * in the demo). In Config mode, once editing is unlocked, the "Editing Needs
  * Database Mode" card. Before any session is verified, a warning when the
  * Worker answered with an editing notice, such as a blocked session check.
  *
@@ -250,14 +250,8 @@ public fun DatabaseNotices(
         return
     }
 
+    // The Demo Worker card above already explains that changes reset.
     if (deploymentState.isDemo) {
-        Text(
-            modifier = modifier.padding(horizontal = 4.dp),
-            text = stringResource(R.string.demo_editing_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
         return
     }
 

@@ -87,6 +87,7 @@ public fun SectionGroup(
  * @param supporting - Supporting.
  * @param leadingIcon - Leading icon.
  * @param headlineColor - Headline color.
+ * @param leadingIconTint - Leading icon tint, such as the brand accent; defaults to the headline color.
  * @param trailing - Trailing.
  * @param onClickLabel - Action TalkBack reads for the tap, such as "Copy".
  * @param onClick - On click.
@@ -100,6 +101,7 @@ public fun SectionRow(
     supporting: String? = null,
     @DrawableRes leadingIcon: Int? = null,
     headlineColor: Color = Color.Unspecified,
+    leadingIconTint: Color = Color.Unspecified,
     trailing: (@Composable () -> Unit)? = null,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
@@ -107,10 +109,24 @@ public fun SectionRow(
     val rowModifier = if (onClick != null) modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else modifier
     val leadingContent: (@Composable () -> Unit)? = if (leadingIcon != null) {
         {
+            val iconTint = when {
+                leadingIconTint != Color.Unspecified -> {
+                    leadingIconTint
+                }
+
+                headlineColor != Color.Unspecified -> {
+                    headlineColor
+                }
+
+                else -> {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            }
+
             Icon(
                 painter = painterResource(leadingIcon),
                 contentDescription = null,
-                tint = if (headlineColor == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else headlineColor,
+                tint = iconTint,
             )
         }
     } else {

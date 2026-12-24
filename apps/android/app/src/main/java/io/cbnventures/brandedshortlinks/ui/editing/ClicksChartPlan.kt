@@ -30,8 +30,9 @@ public enum class ClicksChartGrouping {
     /**
      * Clicks Chart Grouping - Bars.
      *
-     * The bars for the buckets, oldest first. Buckets whose day can't be
-     * read are skipped.
+     * The bars for the buckets, oldest first, however they were ordered.
+     * Buckets whose day can't be read are skipped, a repeated day keeps its
+     * first count, and negative counts read as zero.
      *
      * @param buckets - Buckets, oldest first.
      *
@@ -40,11 +41,14 @@ public enum class ClicksChartGrouping {
      * @since 2.3.0
      */
     public fun bars(buckets: List<ClickBucket>): List<ClicksChartBar> = when (this) {
-        Daily -> buckets.mapNotNull { bucket ->
-            val startMillis = DatabaseModeFormat.utcDayMillis(bucket.day)
+        Daily -> buckets
+            .mapNotNull { bucket ->
+                val startMillis = DatabaseModeFormat.utcDayMillis(bucket.day)
 
-            if (startMillis == null) null else ClicksChartBar(day = bucket.day, startMillis = startMillis, clicks = bucket.clicks)
-        }
+                if (startMillis == null) null else ClicksChartBar(day = bucket.day, startMillis = startMillis, clicks = bucket.clicks.coerceAtLeast(0))
+            }
+            .distinctBy { bar -> bar.startMillis }
+            .sortedBy { bar -> bar.startMillis }
     }
 
     /**
@@ -136,9 +140,11 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
     /**
      * Clicks Chart Plan - Bars.
      *
+     * The bars, oldest first, keeping at most the newest [BAR_LIMIT].
+     *
      * @since 2.3.0
      */
-    public val bars: List<ClicksChartBar> = grouping.bars(clicks.buckets)
+    public val bars: List<ClicksChartBar> = grouping.bars(clicks.buckets).takeLast(BAR_LIMIT)
 
     /**
      * Clicks Chart Plan - Label Indices.
@@ -153,12 +159,16 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
     /**
      * Clicks Chart Plan - Grid Indices.
      *
+     * Bars that get a vertical grid line.
+     *
      * @since 2.3.0
      */
     public val gridIndices: List<Int> = newestFirstIndices(this.bars.size, grouping.gridStride(this.bars.size))
 
     /**
      * Clicks Chart Plan - Y Top.
+     *
+     * The top of the y scale.
      *
      * @since 2.3.0
      */
@@ -176,20 +186,24 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
     /**
      * Clicks Chart Plan - Index At.
      *
-     * The bar under an x position, clamped to the first and last bar.
+     * The bar under an x position, clamped to the first and last bar, or
+     * null when there are no bars.
      *
      * @param x - X position in the plot.
      * @param plotWidth - Plot width.
      *
-     * @return Int
+     * @return Int?
      *
      * @since 2.3.0
      */
-    public fun indexAt(x: Float, plotWidth: Float): Int {
-        val barCount = this.bars.size.coerceAtLeast(1)
-        val slotWidth = plotWidth / barCount
+    public fun indexAt(x: Float, plotWidth: Float): Int? {
+        if (this.bars.isEmpty()) {
+            return null
+        }
 
-        return (x / slotWidth).toInt().coerceIn(0, barCount - 1)
+        val slotWidth = plotWidth / this.bars.size
+
+        return (x / slotWidth).toInt().coerceIn(0, this.bars.size - 1)
     }
 
     /**
@@ -216,9 +230,20 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
     /**
      * Clicks Chart Plan - Companion.
      *
+     * The chart rules that need no plan.
+     *
      * @since 2.3.0
      */
     public companion object {
+        /**
+         * Clicks Chart Plan - Bar Limit.
+         *
+         * Most bars drawn, newest kept, so an odd answer can't flood the chart.
+         *
+         * @since 2.3.0
+         */
+        public const val BAR_LIMIT: Int = 366
+
         /**
          * Clicks Chart Plan - Selection Separator.
          *
@@ -263,18 +288,26 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
          * Clicks Chart Plan - Bar Width.
          *
          * 70% of a bar's slot, kept between the minimum (so one click on 90
-         * days shows) and the maximum (so 7 days doesn't look heavy).
+         * days shows) and the maximum (so 7 days doesn't look heavy). A bar
+         * never takes more than its slot minus the gap (half the slot when
+         * slots are narrower than twice the gap), so busy days on 90 days
+         * stay apart.
          *
          * @param slotWidth - Width of one bar's slot.
          * @param minWidth - Minimum width.
          * @param maxWidth - Maximum width.
+         * @param gap - Smallest space between bars.
          *
          * @return Float
          *
          * @since 2.3.0
          */
-        public fun barWidth(slotWidth: Float, minWidth: Float, maxWidth: Float): Float =
-            (slotWidth * 0.7f).coerceIn(minWidth, maxWidth)
+        public fun barWidth(slotWidth: Float, minWidth: Float, maxWidth: Float, gap: Float): Float {
+            val preferredWidth = (slotWidth * 0.7f).coerceIn(minWidth, maxWidth)
+            val widestWidth = maxOf(slotWidth - gap, slotWidth * 0.5f)
+
+            return minOf(preferredWidth, widestWidth)
+        }
 
         /**
          * Clicks Chart Plan - Label Left.
@@ -322,20 +355,6 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
         }
 
         /**
-         * Clicks Chart Plan - Selection Text.
-         *
-         * A tapped bar for the card's header, such as "Dec 7 · 3 clicks".
-         *
-         * @param dayLabel - Day label.
-         * @param countLabel - Count label.
-         *
-         * @return String
-         *
-         * @since 2.3.0
-         */
-        public fun selectionText(dayLabel: String, countLabel: String): String = "$dayLabel$SELECTION_SEPARATOR$countLabel"
-
-        /**
          * Clicks Chart Plan - Visible Label Indices.
          *
          * Which measured labels to show. When neighbours would come closer
@@ -371,6 +390,8 @@ public class ClicksChartPlan(clicks: LinkClicks, grouping: ClicksChartGrouping =
 
         /**
          * Clicks Chart Plan - Newest First Indices.
+         *
+         * Every stride-th index counted back from the last, in ascending order.
          *
          * @param count - Count.
          * @param stride - Stride.

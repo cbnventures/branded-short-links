@@ -466,7 +466,7 @@ internal struct MacOS_LinkEditorView: View {
                 };
 
                 Section {
-                    Picker("HTTP response code", selection: self.$draft.httpResponse) {
+                    Picker("HTTP Response Code", selection: self.$draft.httpResponse) {
                         ForEach(LinkDraft.redirectCodes, id: \.self) { redirectCode in
                             Text(verbatim: LinkDraft.redirectCodeTitle(redirectCode))
                                 .tag(redirectCode);

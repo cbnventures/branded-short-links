@@ -171,6 +171,29 @@ internal struct DeploymentLinkTests {
     }
 
     ///
+    /// Deployment Link Tests - Labels editor redirect codes.
+    ///
+    /// The link editor's code picker reads like the detail screen's Redirect
+    /// row, such as "301 · Moved Permanently", on every platform.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func labelsEditorRedirectCodes() {
+        let expectedTitles: [Int: String] = [
+            301: "301 · Moved Permanently",
+            302: "302 · Found",
+            303: "303 · See Other",
+            307: "307 · Temporary Redirect",
+            308: "308 · Permanent Redirect",
+        ];
+
+        for redirectCode in LinkDraft.redirectCodes {
+            #expect(LinkDraft.redirectCodeTitle(redirectCode) == expectedTitles[redirectCode]);
+        }
+    }
+
+    ///
     /// Deployment Link Tests - Classifies redirect permanence.
     ///
     /// 301 and 308 must read as permanent, and 302, 303, 307, or anything

@@ -4,11 +4,23 @@
 
 ### UPDATED
 - Android Gradle Plugin 9.1.1, Gradle 9.3.1 and compile SDK 37.
+- Nova 0.70.0.
+- In light mode, cards are white on a light grey background, like the Apple app.
+- The Appearance check mark uses the brand lime colour.
+- Settings shows the Mode and Links values in the regular font.
+- The Demo Worker card says in one line that sample links stay on this device and changes reset when you exit the demo.
+
+### FIXED
+- Long shortcodes on the link page end with "…" instead of being cut off mid-word.
+- The welcome screen shows 302 and 307 badges in orange, like the links list.
 
 ### ADDED
 - The links list warns when Cloudflare's security rules block the session check before it reaches the Worker, like the Apple app does.
-- The link page shows Clicks after the short link card, with the key changed card on top, like the Apple app does.
-- The Clicks chart shows the total at the top right, fewer date labels counting back from today, whole-number ticks, and 7, 30 and 90 day buttons in one row, and tapping or dragging on it shows one day's clicks.
+- The link page shows a Clicks chart for the last 7, 30 or 90 days on Workers in Database mode, after the short link card and with the key changed card on top, like the Apple app does. Tap or drag on the chart to see one day's clicks.
+- Create, edit and delete links, trackers and access tokens in the app on Workers in Database mode.
+- Full App Access, a one-time in-app purchase that unlocks editing on all your Workers. Viewing links, the CLI and the demo stay free.
+- Workers in Config mode explain that editing needs Database mode and show the terminal command to turn it on.
+- Tapping a Worker in Settings opens its details instead of switching to it.
 
 ## 2.2.3 (13) - 2026-12-06
 

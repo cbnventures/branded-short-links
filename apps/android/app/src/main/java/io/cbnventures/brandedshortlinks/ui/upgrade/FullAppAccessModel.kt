@@ -175,6 +175,16 @@ public data class FullAppAccessUiState(
      * @since 2.3.0
      */
     public val settingsBadge: SettingsBadge,
+
+    /**
+     * Full App Access UI State - Shows Settings Footer.
+     *
+     * Whether the Settings card shows "One-time purchase for all your
+     * Workers." under it: until editing is unlocked, like the Apple app.
+     *
+     * @since 2.3.0
+     */
+    public val showsSettingsFooter: Boolean,
 ) {
     /**
      * Full App Access UI State - Companion.
@@ -252,6 +262,7 @@ public data class FullAppAccessUiState(
                 isBusy = purchaseState.isPurchasing,
                 formattedPrice = formattedPrice,
                 settingsBadge = settingsBadge,
+                showsSettingsFooter = status != FullAppAccessStatus.Unlocked,
             )
         }
     }

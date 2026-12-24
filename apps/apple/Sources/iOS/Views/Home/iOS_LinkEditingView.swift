@@ -252,8 +252,8 @@ extension View {
 /// iOS Link Editor View.
 ///
 /// The New Link and Edit Link form on iPhone and iPad: Shortcode, Redirect
-/// URL, and HTTP response code, with Cancel and Save. Swipe-to-dismiss is
-/// off while it holds changes.
+/// URL, and HTTP Response Code, with Cancel and Save, and Delete Link at the
+/// bottom when editing. Swipe-to-dismiss is off while it holds changes.
 ///
 /// - Since: 2.3.0
 ///
@@ -377,6 +377,30 @@ internal struct iOS_LinkEditorView: View {
     @State private var isRemoved: Bool = false;
 
     ///
+    /// iOS Link Editor View - Is confirming delete.
+    ///
+    /// Whether the delete confirmation shows.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @State private var isConfirmingDelete: Bool = false;
+
+    ///
+    /// iOS Link Editor View - Delete title.
+    ///
+    /// "Delete /github?"
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var deleteTitle: String {
+        guard let original = self.original else {
+            return "Delete Link";
+        }
+
+        return "Delete \(original.shortcode)?";
+    }
+
+    ///
     /// iOS Link Editor View - Title.
     ///
     /// "New Link" or "Edit Link".
@@ -467,7 +491,7 @@ internal struct iOS_LinkEditorView: View {
                 };
 
                 Section {
-                    Picker("HTTP response code", selection: self.$draft.httpResponse) {
+                    Picker("HTTP Response Code", selection: self.$draft.httpResponse) {
                         ForEach(LinkDraft.redirectCodes, id: \.self) { redirectCode in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: LinkDraft.redirectCodeTitle(redirectCode));
@@ -482,8 +506,20 @@ internal struct iOS_LinkEditorView: View {
                     .pickerStyle(.inline)
                     .labelsHidden();
                 } header: {
-                    Text("HTTP response code");
+                    Text("HTTP Response Code");
                 };
+
+                if self.original != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            self.isConfirmingDelete = true;
+                        } label: {
+                            Text("Delete Link")
+                                .frame(maxWidth: .infinity);
+                        }
+                        .disabled(self.isRemoved || self.deploymentStore.editingUnreachableReason != nil);
+                    };
+                }
             }
             .formStyle(.grouped)
             .disabled(self.isSaving)
@@ -506,6 +542,15 @@ internal struct iOS_LinkEditorView: View {
                         .disabled(!self.hasChanges || self.isRemoved || self.deploymentStore.editingUnreachableReason != nil);
                     }
                 }
+            }
+            .confirmationDialog(self.deleteTitle, isPresented: self.$isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete Link", role: .destructive) {
+                    self.delete();
+                };
+
+                Button("Cancel", role: .cancel) {};
+            } message: {
+                Text("People who open this short link will see the fallback URL or a not-found page instead.");
             };
         }
         .interactiveDismissDisabled(self.hasChanges || self.isSaving)
@@ -572,6 +617,53 @@ internal struct iOS_LinkEditorView: View {
                 self.formIssue = editingError.errorDescription;
 
                 self.reloadAfter(editingError);
+            }
+        };
+    }
+
+    ///
+    /// iOS Link Editor View - Delete.
+    ///
+    /// Deletes the link at the version shown and closes the form; the detail
+    /// screen behind it closes once the link leaves the list. A conflict
+    /// loads the latest version so Delete can be tried again.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func delete() {
+        guard let original = self.original else {
+            return;
+        }
+
+        let isPurchased = self.purchaseStore.isUnlocked;
+
+        self.isSaving = true;
+        self.formIssue = nil;
+
+        Task {
+            do {
+                try await self.deploymentStore.deleteLink(original, sessionID: self.sessionID, isPurchased: isPurchased);
+
+                self.isSaving = false;
+                self.dismiss();
+            } catch {
+                let editingError = DeploymentEditingError.from(error);
+
+                self.isSaving = false;
+                self.formIssue = editingError.errorDescription;
+
+                if case .conflict = editingError {
+                    guard let latestLink = self.deploymentStore.link(withID: original.id) else {
+                        self.isRemoved = true;
+                        self.formIssue = DeploymentEditingError.removed(.link).errorDescription;
+
+                        return;
+                    }
+
+                    self.original = latestLink;
+                    self.draft = LinkDraft(link: latestLink);
+                    self.startingDraft = self.draft;
+                }
             }
         };
     }

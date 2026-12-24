@@ -157,4 +157,23 @@ public class FullAppAccessModelTest {
         )
         assertEquals(4, features.map { feature -> feature.detailResource }.toSet().size)
     }
+
+    /**
+     * Full App Access Model Test - Settings footer.
+     *
+     * The Settings card shows "One-time purchase for all your Workers."
+     * until editing is unlocked, like the Apple app.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun settingsFooter() {
+        val locked = FullAppAccessUiState.from(PurchaseState(product = this.product, productStatus = ProductStatus.Available))
+        val pending = FullAppAccessUiState.from(PurchaseState(isPending = true, product = this.product))
+        val unlocked = FullAppAccessUiState.from(PurchaseState(isUnlocked = true, product = this.product))
+
+        assertTrue(locked.showsSettingsFooter)
+        assertTrue(pending.showsSettingsFooter)
+        assertFalse(unlocked.showsSettingsFooter)
+    }
 }

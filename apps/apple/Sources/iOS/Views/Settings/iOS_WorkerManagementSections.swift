@@ -64,15 +64,17 @@ internal struct iOS_WorkerManagementSections: View {
 
         if self.deploymentStore.hasAdminRole {
             Section {
+                // On one row only: a modifier on the Section repeats on every
+                // row and would present the unlock sheet twice.
                 self.row(title: "Trackers", systemImage: "antenna.radiowaves.left.and.right") {
                     iOS_TrackersView();
-                };
+                }
+                .iOS_unlockEditingSheet(isPresented: self.$isShowingUnlock);
 
                 self.row(title: "Access Tokens", systemImage: "lock.shield") {
                     iOS_AccessTokensView();
                 };
-            }
-            .iOS_unlockEditingSheet(isPresented: self.$isShowingUnlock);
+            };
         }
     }
 
