@@ -8,6 +8,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 /**
@@ -95,3 +97,17 @@ public fun withBrandSurfaces(colorScheme: ColorScheme, darkTheme: Boolean): Colo
         surfaceContainerHigh = colorScheme.surfaceContainerLowest,
     )
 }
+
+/**
+ * Uses Light System Bars.
+ *
+ * Tells whether the status and navigation bars over a page of this color
+ * should be light, which draws their icons dark, so the icons stay readable.
+ *
+ * @param pageColor - Page color.
+ *
+ * @return Boolean
+ *
+ * @since 2.3.0
+ */
+public fun usesLightSystemBars(pageColor: Color): Boolean = pageColor.luminance() > 0.5f

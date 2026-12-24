@@ -1,16 +1,26 @@
 package io.cbnventures.brandedshortlinks.ui.editing
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsEndWidth
+import androidx.compose.foundation.layout.windowInsetsStartWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,20 +37,27 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.billing.PurchaseState
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.helpers.QrCodeScanner
+import io.cbnventures.brandedshortlinks.theme.usesLightSystemBars
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
 import io.cbnventures.brandedshortlinks.ui.links.RefreshIssueBanner
@@ -418,6 +435,98 @@ public fun CloseIconButton(onClick: () -> Unit) {
 }
 
 /**
+ * Full Screen Editor Dialog.
+ *
+ * Holds a full-screen form, such as "Edit Link". It covers the screen
+ * behind the status and navigation bars too, so nothing underneath shows
+ * through; the form's Scaffold keeps its content clear of the bars.
+ *
+ * @param onDismiss - On dismiss.
+ * @param dismissOnBackPress - Dismiss on back press.
+ * @param content - Content.
+ *
+ * @since 2.3.0
+ */
+@Composable
+public fun FullScreenEditorDialog(
+    onDismiss: () -> Unit,
+    dismissOnBackPress: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = fullScreenEditorDialogProperties(dismissOnBackPress),
+    ) {
+        EditorSystemBars()
+
+        if (!usesNavigationBarScrim(Build.VERSION.SDK_INT)) {
+            content()
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                content()
+
+                EditorNavigationBarScrim()
+            }
+        }
+    }
+}
+
+/**
+ * Full Screen Editor Dialog Properties.
+ *
+ * The form fills the screen, behind the status and navigation bars too.
+ * A tap outside never closes it, and Back closes it only when allowed.
+ *
+ * @param dismissOnBackPress - Dismiss on back press.
+ *
+ * @return DialogProperties
+ *
+ * @since 2.3.0
+ */
+internal fun fullScreenEditorDialogProperties(dismissOnBackPress: Boolean): DialogProperties {
+    return DialogProperties(
+        dismissOnBackPress = dismissOnBackPress,
+        dismissOnClickOutside = false,
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = false,
+    )
+}
+
+/**
+ * Uses Navigation Bar Scrim.
+ *
+ * Tells whether the form draws a dark shade behind the navigation buttons.
+ * Before Android 8 the buttons are always white, so the main screen puts the
+ * same shade behind them.
+ *
+ * @param apiLevel - API level.
+ *
+ * @return Boolean
+ *
+ * @since 2.3.0
+ */
+internal fun usesNavigationBarScrim(apiLevel: Int): Boolean {
+    return apiLevel < Build.VERSION_CODES.O
+}
+
+/**
+ * Uses Short Edges Cutout Mode.
+ *
+ * Tells whether the form asks to draw into the notch in short-edges mode.
+ * Android 9 and 10 don't know the dialog's own "always" mode, so they would
+ * keep the form out of the notch and show the screen behind there.
+ *
+ * @param apiLevel - API level.
+ *
+ * @return Boolean
+ *
+ * @since 2.3.0
+ */
+internal fun usesShortEdgesCutoutMode(apiLevel: Int): Boolean {
+    return apiLevel == Build.VERSION_CODES.P || apiLevel == Build.VERSION_CODES.Q
+}
+
+/**
  * Editing Notice Card.
  *
  * @param modifier - Modifier.
@@ -495,3 +604,85 @@ private fun EditingNoticeCard(
         }
     }
 }
+
+/**
+ * Editor System Bars.
+ *
+ * The editor draws behind both bars, so their icons follow the page, and on
+ * Android 9 and 10 it asks for short-edges mode to reach into the notch.
+ *
+ * @private
+ * @since 2.3.0
+ */
+@Composable
+private fun EditorSystemBars() {
+    val dialogView = LocalView.current
+    val dialogWindowProvider = dialogView.parent as? DialogWindowProvider
+    val hasLightSystemBars = usesLightSystemBars(MaterialTheme.colorScheme.background)
+
+    SideEffect {
+        if (dialogWindowProvider == null) {
+            return@SideEffect
+        }
+
+        val dialogWindow = dialogWindowProvider.window
+        val insetsController = WindowCompat.getInsetsController(dialogWindow, dialogView)
+
+        insetsController.isAppearanceLightStatusBars = hasLightSystemBars
+        insetsController.isAppearanceLightNavigationBars = hasLightSystemBars
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && usesShortEdgesCutoutMode(Build.VERSION.SDK_INT)) {
+            val dialogWindowAttributes = dialogWindow.attributes
+
+            dialogWindowAttributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            dialogWindow.attributes = dialogWindowAttributes
+        }
+    }
+}
+
+/**
+ * Editor Navigation Bar Scrim.
+ *
+ * The dark shade behind the navigation buttons, at the bottom or, in
+ * landscape, at the side where the buttons sit.
+ *
+ * @private
+ * @since 2.3.0
+ */
+@Composable
+private fun BoxScope.EditorNavigationBarScrim() {
+    Box(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .windowInsetsBottomHeight(WindowInsets.navigationBars)
+            .background(NAVIGATION_BAR_SCRIM),
+    )
+
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterStart)
+            .fillMaxHeight()
+            .windowInsetsStartWidth(WindowInsets.navigationBars)
+            .background(NAVIGATION_BAR_SCRIM),
+    )
+
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterEnd)
+            .fillMaxHeight()
+            .windowInsetsEndWidth(WindowInsets.navigationBars)
+            .background(NAVIGATION_BAR_SCRIM),
+    )
+}
+
+/**
+ * Navigation Bar Scrim.
+ *
+ * Matches MainActivity's DARK_SCRIM, the shade the main screen puts behind
+ * the navigation buttons before Android 8; change both together.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private val NAVIGATION_BAR_SCRIM: Color = Color(0x801B1B1B)

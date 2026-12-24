@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -36,8 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentLink
 import io.cbnventures.brandedshortlinks.data.DeploymentState
@@ -112,13 +111,9 @@ public fun LinkEditorDialog(
         onClose = onDismiss,
     )
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = !hasChanges && !isSaving,
-            dismissOnClickOutside = false,
-        ),
+    FullScreenEditorDialog(
+        onDismiss = onDismiss,
+        dismissOnBackPress = !hasChanges && !isSaving,
     ) {
         Scaffold(
             topBar = {
@@ -184,6 +179,7 @@ public fun LinkEditorDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
                     .imePadding()
                     .verticalScroll(rememberScrollState()),
                 contentAlignment = Alignment.TopCenter,
