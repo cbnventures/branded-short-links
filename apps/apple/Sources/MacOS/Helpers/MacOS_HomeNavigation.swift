@@ -137,7 +137,7 @@ internal struct MacOS_WorkerSettingsAccess: Equatable {
     ///
     /// macOS Worker Settings Access - Shows worker settings.
     ///
-    /// Whether the Worker Settings button shows.
+    /// Whether the Worker Settings button shows, which the View menu item also needs.
     ///
     /// - Since: 2.3.0
     ///

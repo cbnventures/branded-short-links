@@ -63,14 +63,24 @@ internal struct MacOS_HomeCommandActions {
     /// - Since: 2.3.0
     ///
     internal var restorePurchase: (() -> Void)? = nil;
+
+    ///
+    /// macOS Home Command Actions - Show worker settings.
+    ///
+    /// Opens Worker Settings in this window, or nil outside Database mode or while a
+    /// sheet is open.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal var showWorkerSettings: (() -> Void)? = nil;
 }
 
 extension FocusedValues {
     ///
     /// Focused Values - Home command actions.
     ///
-    /// Published by the macOS home view while its window is focused, so
-    /// Search Links and the Worker items turn off everywhere else.
+    /// Published by the macOS home view while its window is focused, so items like
+    /// Search Links, Worker Settings, and the Worker items turn off everywhere else.
     ///
     /// - Since: 2.3.0
     ///
@@ -80,13 +90,9 @@ extension FocusedValues {
 ///
 /// macOS App Commands.
 ///
-/// Menu bar commands: About Branded Short Links opens the About pane,
-/// Settings… (⌘,) opens the AppKit Settings window, Refresh Links (⌘R),
-/// Search Links (⌘F), and one item per Worker (⌘1 to ⌘9) in the View menu
-/// reload, search, and switch the shown Worker's links, and Branded Short
-/// Links Help (⌘?) opens the documentation. In Database mode, New Link (⌘N)
-/// sits in the File menu, Edit Link and Delete Link in the Edit menu, and
-/// Unlock Editing… and Restore Purchase in the app menu.
+/// Menu bar items: About, Settings…, Help, New Window, unlock items, and in the
+/// View menu Refresh Links (⌘R), Search Links (⌘F), Worker Settings, and ⌘1 to ⌘9.
+/// Worker Settings, New Link (⌘N), Edit Link, and Delete Link need Database mode.
 ///
 /// - Since: 2.2.0
 ///
@@ -236,10 +242,9 @@ internal struct MacOS_AppCommands: Commands {
     ///
     /// macOS App Commands - Body.
     ///
-    /// Replaces the standard About and Settings items so they open the AppKit
-    /// window, adds Refresh Links, Search Links, and the Worker items after
-    /// the toolbar items in the View menu, and replaces the Help item, since
-    /// the app ships no help book.
+    /// Replaces About and Settings so they open the AppKit window, adds
+    /// Refresh Links, Search Links, Worker Settings, and the Worker items to the View
+    /// menu, and replaces Help, since the app ships no help book.
     ///
     /// - Since: 2.2.0
     ///
@@ -316,6 +321,11 @@ internal struct MacOS_AppCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: .command)
             .disabled(self.isSearchDisabled);
+
+            Button("Worker Settings") {
+                self.run(\.showWorkerSettings);
+            }
+            .disabled(self.action(\.showWorkerSettings) == nil);
 
             if !self.deploymentStore.workers.isEmpty {
                 Divider();
