@@ -4,7 +4,7 @@
 
 ### UPDATED
 - Android Gradle Plugin 9.1.1, Gradle 9.3.1 and compile SDK 37.
-- Nova 0.70.0.
+- Nova 0.70.1.
 - In light mode, cards are white on a light grey background, like the Apple app.
 - The Appearance check mark uses the brand lime colour.
 - Settings shows the Mode and Links values in the regular font.

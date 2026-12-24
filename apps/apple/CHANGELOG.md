@@ -3,7 +3,7 @@
 ## 2.3.0 (21) - 2026-12-23
 
 ### UPDATED
-- Nova 0.70.0.
+- Nova 0.70.1.
 - The Demo Worker card says in one line that sample links stay on this device and changes reset when you exit the demo.
 
 ### FIXED
