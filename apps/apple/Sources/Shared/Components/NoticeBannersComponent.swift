@@ -4,8 +4,8 @@ import SwiftUI;
 /// Demo Mode Banner.
 ///
 /// Compact card marking the links screen as the built-in demo, with the way
-/// back to Add Worker, above the iOS list and at the foot of the macOS
-/// sidebar.
+/// back to Add Worker, above the iOS list and above Worker Settings at the foot
+/// of the macOS sidebar.
 ///
 /// - Since: 2.2.0
 ///

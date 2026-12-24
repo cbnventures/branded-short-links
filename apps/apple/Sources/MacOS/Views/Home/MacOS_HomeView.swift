@@ -3,9 +3,9 @@ import SwiftUI;
 ///
 /// macOS Home View.
 ///
-/// Main window split view: a sidebar with the Worker identity menu, stats
-/// line, search card, and the shown Worker's short links beside the
-/// selected link's detail cards, with refresh and settings in the toolbar.
+/// Main window split view: the Worker menu, search card, links, and pinned
+/// Worker Settings in the sidebar, beside the selected link's detail cards or
+/// Worker Settings, with refresh and settings in the toolbar.
 ///
 /// - Since: 2.2.0
 ///
@@ -58,14 +58,13 @@ internal struct MacOS_HomeView: View {
     @AppStorage(DatabaseModeNotice.editInAppDismissedKey) private var isEditInAppDismissed: Bool = false;
 
     ///
-    /// macOS Home View - Selected link ID.
+    /// macOS Home View - Navigation.
     ///
-    /// Shortcode of the selected link. It survives refreshes, so the detail
-    /// stays put while the same shortcode exists.
+    /// The selected link, or Worker Settings and the screens pushed from it.
     ///
-    /// - Since: 2.2.0
+    /// - Since: 2.3.0
     ///
-    @State private var selectedLinkID: DeploymentLink.ID? = nil;
+    @State private var navigation: MacOS_HomeNavigation = MacOS_HomeNavigation();
 
     ///
     /// macOS Home View - Search text.
@@ -120,10 +119,13 @@ internal struct MacOS_HomeView: View {
             return;
         }
 
+        var navigation = MacOS_HomeNavigation();
+
         if let initialDetailLink = screenshotScene.initialDetailLink {
-            self._selectedLinkID = State(initialValue: initialDetailLink.id);
+            navigation.select(initialDetailLink.id);
         }
 
+        self._navigation = State(initialValue: navigation);
         self._searchText = State(initialValue: screenshotScene.initialSearchText);
         #endif
     }
@@ -168,7 +170,7 @@ internal struct MacOS_HomeView: View {
     /// - Since: 2.2.0
     ///
     private var selectedLink: DeploymentLink? {
-        guard let selectedLinkID = self.selectedLinkID else {
+        guard let selectedLinkID = self.navigation.selectedLinkID else {
             return nil;
         }
 
@@ -237,41 +239,35 @@ internal struct MacOS_HomeView: View {
     }
 
     ///
-    /// macOS Home View - Selected sidebar item.
+    /// macOS Home View - Worker settings access.
     ///
-    /// Trackers, Worker Settings, or Access Tokens when one of them is
-    /// selected instead of a link.
+    /// Worker Settings for everyone in Database mode, with Trackers and Access
+    /// Tokens rows for Admins. Uses the last verified mode and role, so open screens
+    /// stay while the Worker is offline or briefly unavailable.
     ///
     /// - Since: 2.3.0
     ///
-    private var selectedSidebarItem: MacOS_SidebarItem? {
-        guard let selectedLinkID = self.selectedLinkID else {
-            return nil;
-        }
-
-        return MacOS_SidebarItem(rawValue: selectedLinkID);
+    private var workerSettingsAccess: MacOS_WorkerSettingsAccess {
+        return MacOS_WorkerSettingsAccess(isDatabaseMode: self.deploymentStore.isDatabaseMode, hasAdminRole: self.deploymentStore.hasAdminRole);
     }
 
     ///
-    /// macOS Home View - Sidebar items.
+    /// macOS Home View - Link selection.
     ///
-    /// Worker sections in the sidebar: Worker Settings for everyone in
-    /// Database mode, plus Trackers and Access Tokens for Admins. Based on
-    /// the last verified mode and role, so the sections (and any form open
-    /// on them) stay while the Worker is offline or briefly unavailable.
+    /// Binds the links list's selection to the navigation, so picking a link
+    /// closes Worker Settings.
     ///
     /// - Since: 2.3.0
     ///
-    private var sidebarItems: [MacOS_SidebarItem] {
-        guard self.deploymentStore.isDatabaseMode else {
-            return [];
-        }
-
-        if self.deploymentStore.hasAdminRole {
-            return [.trackers, .workerSettings, .accessTokens];
-        }
-
-        return [.workerSettings];
+    private var linkSelection: Binding<DeploymentLink.ID?> {
+        return Binding(
+            get: {
+                return self.navigation.selectedLinkID;
+            },
+            set: { linkID in
+                self.navigation.select(linkID);
+            }
+        );
     }
 
     ///
@@ -294,23 +290,22 @@ internal struct MacOS_HomeView: View {
     /// and New Token never sit next to a second plus button.
     ///
     /// - Parameter canEditLinks: Can edit links.
-    /// - Parameter selectedSidebarItem: Selected sidebar item.
+    /// - Parameter navigation: Navigation.
     ///
     /// - Returns: Whether New Link shows.
     ///
     /// - Since: 2.3.0
     ///
-    internal static func showsNewLink(canEditLinks: Bool, selectedSidebarItem: MacOS_SidebarItem?) -> Bool {
-        return canEditLinks && selectedSidebarItem == nil;
+    internal static func showsNewLink(canEditLinks: Bool, navigation: MacOS_HomeNavigation) -> Bool {
+        return canEditLinks && !navigation.isShowingWorkerSettings;
     }
 
     ///
     /// macOS Home View - Body.
     ///
-    /// Splits the window into the links sidebar and the detail column, with
-    /// refresh and settings in the toolbar and the search action published
-    /// to the menu bar. Picking another Worker clears the selected link and
-    /// loads the new Worker's links.
+    /// Splits the window into the links sidebar and the detail column, with the
+    /// toolbar and menu bar actions. Picking another Worker clears the selected link,
+    /// closes Worker Settings, and loads the new Worker's links.
     ///
     /// - Since: 2.2.0
     ///
@@ -324,7 +319,7 @@ internal struct MacOS_HomeView: View {
         .navigationTitle(self.deploymentStore.navigationTitle)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                if MacOS_HomeView.showsNewLink(canEditLinks: self.deploymentStore.canEditLinks, selectedSidebarItem: self.selectedSidebarItem) {
+                if MacOS_HomeView.showsNewLink(canEditLinks: self.deploymentStore.canEditLinks, navigation: self.navigation) {
                     Button {
                         self.linkEditingRouter.newLink(isUnlocked: self.isEditingUnlocked, sessionID: self.deploymentStore.sessionID);
                     } label: {
@@ -361,16 +356,14 @@ internal struct MacOS_HomeView: View {
                 .environmentObject(self.deploymentStore);
         }
         .onChange(of: self.deploymentStore.selectedWorkerID) {
-            self.selectedLinkID = nil;
+            self.navigation.reset();
             self.searchText = "";
         }
-        .onChange(of: self.selectedLinkID) { oldSelection, newSelection in
-            self.gateSidebarSelection(from: oldSelection, to: newSelection);
+        .onChange(of: self.navigation.workerScreens) { oldWorkerScreens, newWorkerScreens in
+            self.gateWorkerScreens(from: oldWorkerScreens, to: newWorkerScreens);
         }
-        .onChange(of: self.sidebarItems) {
-            if let selectedSidebarItem = self.selectedSidebarItem, !self.sidebarItems.contains(selectedSidebarItem) {
-                self.selectedLinkID = nil;
-            }
+        .onChange(of: self.workerSettingsAccess) {
+            self.navigation.limit(to: self.workerSettingsAccess);
         }
         .task(id: self.deploymentStore.selectedWorkerID) {
             await self.deploymentStore.refreshIfNeeded();
@@ -379,23 +372,19 @@ internal struct MacOS_HomeView: View {
     }
 
     ///
-    /// macOS Home View - Gate sidebar selection.
+    /// macOS Home View - Gate worker screens.
     ///
     /// Trackers and Access Tokens open the unlock sheet until editing is
-    /// unlocked. The selection stays on the item, whose pane shows a locked
-    /// state until then, so it opens as soon as the purchase goes through.
+    /// unlocked. The screen still opens and shows a locked state until then,
+    /// so it fills in as soon as the purchase goes through.
     ///
-    /// - Parameter oldSelection: Old selection.
-    /// - Parameter newSelection: New selection.
+    /// - Parameter oldWorkerScreens: Old worker screens.
+    /// - Parameter newWorkerScreens: New worker screens.
     ///
     /// - Since: 2.3.0
     ///
-    private func gateSidebarSelection(from oldSelection: DeploymentLink.ID?, to newSelection: DeploymentLink.ID?) {
-        guard let newSelection, let sidebarItem = MacOS_SidebarItem(rawValue: newSelection), sidebarItem.needsUnlock else {
-            return;
-        }
-
-        guard !self.isEditingUnlocked else {
+    private func gateWorkerScreens(from oldWorkerScreens: [MacOS_WorkerScreen], to newWorkerScreens: [MacOS_WorkerScreen]) {
+        guard MacOS_HomeNavigation.opensUnlock(from: oldWorkerScreens, to: newWorkerScreens, isUnlocked: self.isEditingUnlocked) else {
             return;
         }
 
@@ -454,7 +443,7 @@ internal struct MacOS_HomeView: View {
     ///
     /// Worker menu, stats line, and search card over the selectable links,
     /// with a refresh notice when the last refresh failed, the demo notice
-    /// pinned to the bottom during the demo, and the copy toast.
+    /// and Worker Settings pinned to the bottom, and the copy toast.
     ///
     /// - Since: 2.2.0
     ///
@@ -473,9 +462,16 @@ internal struct MacOS_HomeView: View {
                 .padding(.top, 14)
                 .padding(.bottom, 8);
 
-            self.linksList;
-        }
-        .safeAreaInset(edge: .bottom) {
+            self.linksList
+                .overlay(alignment: .bottom) {
+                    if let toastMessage = self.copyFeedbackStore.toastMessage {
+                        CopiedToastView(message: toastMessage)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, 16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity));
+                    }
+                };
+
             if self.deploymentStore.isDemo {
                 DemoModeBanner {
                     self.deploymentStore.exitDemo();
@@ -483,16 +479,37 @@ internal struct MacOS_HomeView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8);
             }
-        }
-        .overlay(alignment: .bottom) {
-            if let toastMessage = self.copyFeedbackStore.toastMessage {
-                CopiedToastView(message: toastMessage)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 16)
-                    .transition(.move(edge: .bottom).combined(with: .opacity));
+
+            if self.workerSettingsAccess.showsWorkerSettings {
+                self.workerSettingsButton;
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: self.copyFeedbackStore.toastMessage);
+    }
+
+    ///
+    /// macOS Home View - Worker settings button.
+    ///
+    /// Opens Worker Settings in the detail column, tinted while open. Pinned below
+    /// the links, so it stays put while they scroll.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var workerSettingsButton: some View {
+        let isShowingWorkerSettings = self.navigation.isShowingWorkerSettings;
+
+        return Button {
+            self.navigation.showWorkerSettings();
+        } label: {
+            Label("Worker Settings", systemImage: "gearshape.2")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle());
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle((isShowingWorkerSettings) ? Color.accentColor : Color.secondary)
+        .accessibilityAddTraits((isShowingWorkerSettings) ? .isSelected : []);
     }
 
     ///
@@ -504,7 +521,7 @@ internal struct MacOS_HomeView: View {
     /// - Since: 2.2.0
     ///
     private var linksList: some View {
-        List(selection: self.$selectedLinkID) {
+        List(selection: self.linkSelection) {
             if self.deploymentStore.hasLoadedLinks, let databaseModeNotice = self.databaseModeNotice {
                 Section {
                     DatabaseModeNoticeView(
@@ -525,15 +542,6 @@ internal struct MacOS_HomeView: View {
                         };
                     }
                     .selectionDisabled();
-                }
-            }
-
-            if !self.sidebarItems.isEmpty {
-                Section {
-                    ForEach(self.sidebarItems) { sidebarItem in
-                        Label(sidebarItem.title, systemImage: sidebarItem.systemImage)
-                            .tag(sidebarItem.rawValue);
-                    }
                 }
             }
 
@@ -561,10 +569,6 @@ internal struct MacOS_HomeView: View {
 
                             MacOS_LinkEditingMenuItems(link: link);
                         };
-                    }
-                } header: {
-                    if !self.sidebarItems.isEmpty {
-                        Text("Links");
                     }
                 };
             } else if self.deploymentStore.hasLoadedLinks {
@@ -607,27 +611,29 @@ internal struct MacOS_HomeView: View {
     ///
     /// macOS Home View - Detail.
     ///
-    /// Shows the selected link's detail cards, or a prompt to pick one from
-    /// the sidebar when nothing is selected.
+    /// Shows Worker Settings with the screens pushed from it, the selected
+    /// link's detail cards, or a prompt to pick a link from the sidebar when
+    /// nothing is selected.
     ///
     /// - Since: 2.2.0
     ///
     @ViewBuilder
     private var detail: some View {
-        if let selectedSidebarItem = self.selectedSidebarItem {
-            switch selectedSidebarItem {
-                case .trackers: do {
-                    MacOS_TrackersView();
-                }
+        if self.navigation.isShowingWorkerSettings {
+            NavigationStack(path: self.$navigation.workerScreens) {
+                MacOS_WorkerSettingsView(workerScreens: self.workerSettingsAccess.workerScreens)
+                    .navigationDestination(for: MacOS_WorkerScreen.self) { workerScreen in
+                        switch workerScreen {
+                            case .trackers: do {
+                                MacOS_TrackersView();
+                            }
 
-                case .workerSettings: do {
-                    MacOS_WorkerSettingsView();
-                }
-
-                case .accessTokens: do {
-                    MacOS_AccessTokensView();
-                }
-            }
+                            case .accessTokens: do {
+                                MacOS_AccessTokensView();
+                            }
+                        }
+                    };
+            };
         } else if let selectedLink = self.selectedLink {
             MacOS_LinkDetailView(link: selectedLink);
         } else {

@@ -3,13 +3,22 @@ import SwiftUI;
 ///
 /// macOS Worker Settings View.
 ///
-/// Mode, Role, Fallback URL, and root page for a Database-mode Worker in the
-/// Mac's Worker Settings pane. Everyone sees them; only Admins can change
-/// them, after editing is unlocked.
+/// Mode, Role, Fallback URL, and root page for a Database-mode Worker; only
+/// Admins can change them, once unlocked. Admins also get the Trackers and Access
+/// Tokens rows that push their screens, like on iPhone.
 ///
 /// - Since: 2.3.0
 ///
 internal struct MacOS_WorkerSettingsView: View {
+    ///
+    /// macOS Worker Settings View - Worker screens.
+    ///
+    /// Rows under the settings that push their screens, or none.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal let workerScreens: [MacOS_WorkerScreen];
+
     ///
     /// macOS Worker Settings View - Deployment store.
     ///
@@ -121,7 +130,7 @@ internal struct MacOS_WorkerSettingsView: View {
     /// macOS Worker Settings View - Body.
     ///
     /// Mode and Role, then the two settings with the footer that fits the
-    /// role.
+    /// role, then the rows that push Trackers and Access Tokens.
     ///
     /// - Since: 2.3.0
     ///
@@ -147,6 +156,16 @@ internal struct MacOS_WorkerSettingsView: View {
                     Text("Only Admins can change these.");
                 }
             };
+
+            if !self.workerScreens.isEmpty {
+                Section {
+                    ForEach(self.workerScreens) { workerScreen in
+                        NavigationLink(value: workerScreen) {
+                            Label(workerScreen.title, systemImage: workerScreen.systemImage);
+                        };
+                    };
+                };
+            }
         }
         .formStyle(.grouped)
         .navigationTitle("Worker Settings")

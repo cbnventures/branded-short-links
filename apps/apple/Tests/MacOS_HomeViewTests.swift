@@ -7,8 +7,8 @@ import Testing;
 /// macOS Home View Tests.
 ///
 /// Checks when the main window's toolbar shows New Link: beside the links,
-/// but not while a Worker section is open, so Add Tracker and New Token never
-/// sit next to a second plus button.
+/// but not while Worker Settings or a screen pushed from it is open, so Add
+/// Tracker and New Token never sit next to a second plus button.
 ///
 /// - Since: 2.3.0
 ///
@@ -24,22 +24,33 @@ internal struct MacOS_HomeViewTests {
     ///
     @Test
     internal func showsNewLinkBesideLinks() {
-        #expect(MacOS_HomeView.showsNewLink(canEditLinks: true, selectedSidebarItem: nil));
+        var navigation = MacOS_HomeNavigation();
+
+        #expect(MacOS_HomeView.showsNewLink(canEditLinks: true, navigation: navigation));
+
+        navigation.select("/github");
+
+        #expect(MacOS_HomeView.showsNewLink(canEditLinks: true, navigation: navigation));
     }
 
     ///
-    /// macOS Home View Tests - Hides New Link in Worker sections.
+    /// macOS Home View Tests - Hides New Link in Worker Settings.
     ///
-    /// Trackers, Worker Settings, and Access Tokens hide New Link, so the
-    /// toolbar never shows two plus buttons.
+    /// Worker Settings, and Trackers or Access Tokens pushed from it, hide
+    /// New Link, so the toolbar never shows two plus buttons.
     ///
-    /// - Parameter sidebarItem: Sidebar item.
+    /// - Parameter workerScreens: Worker screens.
     ///
     /// - Since: 2.3.0
     ///
-    @Test(arguments: MacOS_SidebarItem.allCases)
-    internal func hidesNewLinkInWorkerSections(sidebarItem: MacOS_SidebarItem) {
-        #expect(!MacOS_HomeView.showsNewLink(canEditLinks: true, selectedSidebarItem: sidebarItem));
+    @Test(arguments: [[], [.trackers], [.accessTokens]] as [[MacOS_WorkerScreen]])
+    internal func hidesNewLinkInWorkerSettings(workerScreens: [MacOS_WorkerScreen]) {
+        var navigation = MacOS_HomeNavigation();
+
+        navigation.showWorkerSettings();
+        navigation.workerScreens = workerScreens;
+
+        #expect(!MacOS_HomeView.showsNewLink(canEditLinks: true, navigation: navigation));
     }
 
     ///
@@ -52,7 +63,13 @@ internal struct MacOS_HomeViewTests {
     ///
     @Test
     internal func hidesNewLinkWithoutLinkEditing() {
-        #expect(!MacOS_HomeView.showsNewLink(canEditLinks: false, selectedSidebarItem: nil));
+        var navigation = MacOS_HomeNavigation();
+
+        #expect(!MacOS_HomeView.showsNewLink(canEditLinks: false, navigation: navigation));
+
+        navigation.select("/github");
+
+        #expect(!MacOS_HomeView.showsNewLink(canEditLinks: false, navigation: navigation));
     }
 }
 #endif
