@@ -1,7 +1,10 @@
 package io.cbnventures.brandedshortlinks.ui.editing
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,14 +14,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,11 +32,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.cbnventures.brandedshortlinks.R
@@ -43,12 +63,15 @@ import io.cbnventures.brandedshortlinks.data.LinkClicks
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
+import java.text.NumberFormat
+import java.util.Locale
 
 /**
  * Clicks Card.
  *
- * Daily clicks for a Database-mode link, with 7, 30 and 90 day filter
- * chips and bars drawn on a Canvas. Reading clicks is free.
+ * Daily clicks for a Database-mode link: the total (or a tapped day) in the
+ * header, 7, 30 and 90 day segmented buttons, and bars drawn on a Canvas.
+ * Reading clicks is free.
  *
  * @param viewModel - View model.
  * @param link - Link.
@@ -91,6 +114,13 @@ public fun ClicksCard(
         }
     }
 
+    val currentClicks = clicks
+    val currentIssue = issue
+    var selectedIndex by remember(currentClicks, range) { mutableStateOf<Int?>(null) }
+    val plan = remember(currentClicks) { if (currentClicks != null) ClicksChartPlan(currentClicks) else null }
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val dayPattern = remember(locale) { DateFormat.getBestDateTimePattern(locale, "MMMd") }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -99,13 +129,58 @@ public fun ClicksCard(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(text = stringResource(R.string.clicks_title), style = MaterialTheme.typography.titleMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                modifier = Modifier.padding(end = 8.dp),
+                text = stringResource(R.string.clicks_title),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                softWrap = false,
+            )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (clickRange in ClickRange.entries) {
-                FilterChip(
+            if (currentIssue == null && currentClicks != null && plan != null && currentClicks.total > 0) {
+                val selectedBar = selectedIndex?.let { index -> plan.bars.getOrNull(index) }
+                val dayColor = MaterialTheme.colorScheme.onSurfaceVariant
+                val headerText = if (selectedBar != null) {
+                    val countLabel = pluralStringResource(R.plurals.clicks_count, selectedBar.clicks, selectedBar.clicks)
+
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = dayColor, fontWeight = FontWeight.Normal)) {
+                            append(ClicksChartPlan.dayLabel(selectedBar.day, locale, dayPattern))
+                            append(ClicksChartPlan.SELECTION_SEPARATOR)
+                        }
+
+                        append(countLabel)
+                    }
+                } else {
+                    AnnotatedString(pluralStringResource(R.plurals.clicks_count, currentClicks.total, currentClicks.total))
+                }
+
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
+                    text = headerText,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            ClickRange.entries.forEachIndexed { rangeIndex, clickRange ->
+                SegmentedButton(
                     selected = clickRange == range,
                     onClick = { rangeDays = clickRange.days },
+                    shape = SegmentedButtonDefaults.itemShape(index = rangeIndex, count = ClickRange.entries.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = BrandPalette.tonalFill,
+                        activeContentColor = BrandPalette.accent,
+                    ),
                     label = {
                         Text(text = stringResource(R.string.clicks_range_days, clickRange.days))
                     },
@@ -113,16 +188,13 @@ public fun ClicksCard(
             }
         }
 
-        val currentClicks = clicks
-        val currentIssue = issue
-
         if (currentIssue != null) {
             Text(
                 text = editingIssueMessage(currentIssue),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else if (currentClicks == null) {
+        } else if (currentClicks == null || plan == null) {
             Box(modifier = Modifier.fillMaxWidth().height(CHART_HEIGHT), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -135,14 +207,17 @@ public fun ClicksCard(
         } else {
             val totalLabel = pluralStringResource(R.plurals.clicks_count, currentClicks.total, currentClicks.total)
 
-            Text(text = totalLabel, style = MaterialTheme.typography.headlineSmall)
-
             ClickBars(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(CHART_HEIGHT)
-                    .semantics { contentDescription = totalLabel },
-                clicks = currentClicks,
+                    .clearAndSetSemantics { contentDescription = totalLabel },
+                plan = plan,
+                labels = plan.labelIndices.map { index -> ClicksChartPlan.dayLabel(plan.bars[index].day, locale, dayPattern) },
+                tickLabels = plan.yTicks.map { tick -> NumberFormat.getIntegerInstance(locale).format(tick) },
+                selectedIndex = selectedIndex,
+                onTap = { index -> selectedIndex = if (index == null || index == selectedIndex) null else index },
+                onScrub = { index -> selectedIndex = index },
             )
         }
     }
@@ -151,48 +226,125 @@ public fun ClicksCard(
 /**
  * Click Bars.
  *
+ * A lime bar for each day with clicks over a flat baseline, dashed
+ * whole-number grid lines with their measured labels on the right, and
+ * measured day labels kept inside the plot (every other one left out when
+ * they would touch, keeping today's). Tap a bar to show its day in the
+ * header and tap it again, or tap outside the bars, to clear; drag sideways
+ * to scrub. The chart reads left to right in every language.
+ *
  * @param modifier - Modifier.
- * @param clicks - Clicks.
+ * @param plan - Plan.
+ * @param labels - Day labels, one per label index.
+ * @param tickLabels - Tick labels in the locale's digits, one per tick.
+ * @param selectedIndex - Selected bar.
+ * @param onTap - Called with the tapped bar, or null outside the bars.
+ * @param onScrub - Called with the bar under a drag.
  *
  * @private
  * @since 2.3.0
  */
 @Composable
-private fun ClickBars(modifier: Modifier, clicks: LinkClicks) {
-    val barColor = BrandPalette.accent
-    val trackColor = BrandPalette.tonalFill
+private fun ClickBars(
+    modifier: Modifier,
+    plan: ClicksChartPlan,
+    labels: List<String>,
+    tickLabels: List<String>,
+    selectedIndex: Int?,
+    onTap: (Int?) -> Unit,
+    onScrub: (Int) -> Unit,
+) {
+    val barColor = BrandPalette.lime
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val baselineColor = MaterialTheme.colorScheme.outline
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnScrub by rememberUpdatedState(onScrub)
+    // Room for the widest tick label plus its gap, so large counts and text sizes fit.
+    val yGutterPx = remember(tickLabels, labelStyle, density) {
+        val widestTick = tickLabels.maxOf { tickLabel -> textMeasurer.measure(tickLabel, labelStyle).size.width }
 
-    Canvas(modifier = modifier) {
-        val bucketCount = clicks.buckets.size
+        widestTick + with(density) { TICK_GAP.toPx() }
+    }
 
-        if (bucketCount == 0) {
-            return@Canvas
+    Canvas(
+        modifier = modifier
+            .pointerInput(plan, yGutterPx) {
+                detectTapGestures { offset -> currentOnTap(plan.tapIndexAt(offset.x, this.size.width - yGutterPx)) }
+            }
+            .pointerInput(plan, yGutterPx) {
+                detectHorizontalDragGestures { change, _ -> currentOnScrub(plan.indexAt(change.position.x, this.size.width - yGutterPx)) }
+            },
+    ) {
+        val plotWidth = this.size.width - yGutterPx
+        // Room for the day labels, measured so it grows with the text size.
+        val labelHeight = textMeasurer.measure("0", labelStyle).size.height
+        val plotHeight = this.size.height - (labelHeight + LABEL_GAP.toPx())
+        val slotWidth = plotWidth / plan.bars.size.coerceAtLeast(1)
+        val barWidth = ClicksChartPlan.barWidth(slotWidth, minWidth = 4.dp.toPx(), maxWidth = 28.dp.toPx())
+        val cornerRadius = minOf(4.dp.toPx(), barWidth / 2f)
+        val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+
+        fun centerX(index: Int): Float = (index * slotWidth) + (slotWidth / 2f)
+
+        plan.yTicks.forEachIndexed { tickIndex, tick ->
+            val y = plotHeight - (tick.toFloat() / plan.yTop.toFloat()) * plotHeight
+            val tickLayout = textMeasurer.measure(tickLabels[tickIndex], labelStyle)
+
+            if (tick == 0L) {
+                drawLine(baselineColor, Offset(0f, y), Offset(plotWidth, y), strokeWidth = 1.dp.toPx())
+            } else {
+                drawLine(gridColor, Offset(0f, y), Offset(plotWidth, y), strokeWidth = 0.5.dp.toPx(), pathEffect = dash)
+            }
+
+            drawText(tickLayout, topLeft = Offset(plotWidth + TICK_GAP.toPx(), y - (tickLayout.size.height / 2f)))
         }
 
-        val maxClicks = clicks.buckets.maxOf { bucket -> bucket.clicks }.coerceAtLeast(1)
-        val slotWidth = this.size.width / bucketCount
-        val barWidth = (slotWidth * 0.6f).coerceAtLeast(1f)
-        val cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+        for (index in plan.gridIndices) {
+            drawLine(gridColor, Offset(centerX(index), 0f), Offset(centerX(index), plotHeight), strokeWidth = 0.5.dp.toPx(), pathEffect = dash)
+        }
 
-        clicks.buckets.forEachIndexed { bucketIndex, bucket ->
-            val left = (bucketIndex * slotWidth) + ((slotWidth - barWidth) / 2f)
-            val barHeight = (bucket.clicks.toFloat() / maxClicks) * this.size.height
+        if (selectedIndex != null) {
+            drawLine(labelColor.copy(alpha = 0.6f), Offset(centerX(selectedIndex), 0f), Offset(centerX(selectedIndex), plotHeight), strokeWidth = 1.dp.toPx())
+        }
 
-            drawRoundRect(
-                color = trackColor,
-                topLeft = Offset(left, 0f),
-                size = Size(barWidth, this.size.height),
-                cornerRadius = cornerRadius,
-            )
+        plan.bars.forEachIndexed { index, bar ->
+            if (bar.clicks > 0) {
+                val barHeight = (bar.clicks.toFloat() / plan.yTop.toFloat()) * plotHeight
+                val left = centerX(index) - (barWidth / 2f)
+                val alpha = if (selectedIndex == null || selectedIndex == index) 1f else 0.35f
+                val barPath = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            left = left,
+                            top = plotHeight - barHeight,
+                            right = left + barWidth,
+                            bottom = plotHeight,
+                            topLeftCornerRadius = CornerRadius(cornerRadius, cornerRadius),
+                            topRightCornerRadius = CornerRadius(cornerRadius, cornerRadius),
+                        ),
+                    )
+                }
 
-            if (bucket.clicks > 0) {
-                drawRoundRect(
-                    color = barColor,
-                    topLeft = Offset(left, this.size.height - barHeight),
-                    size = Size(barWidth, barHeight),
-                    cornerRadius = cornerRadius,
-                )
+                drawPath(barPath, barColor.copy(alpha = alpha))
             }
+        }
+
+        val labelLayouts = labels.map { label -> textMeasurer.measure(label, labelStyle) }
+        val labelLefts = plan.labelIndices.mapIndexed { labelIndex, barIndex ->
+            ClicksChartPlan.labelLeft(centerX(barIndex), labelLayouts[labelIndex].size.width.toFloat(), plotWidth)
+        }
+        val visibleLabels = ClicksChartPlan.visibleLabelIndices(
+            lefts = labelLefts,
+            widths = labelLayouts.map { layout -> layout.size.width.toFloat() },
+            gap = LABEL_SPACING.toPx(),
+        )
+
+        for (labelIndex in visibleLabels) {
+            drawText(labelLayouts[labelIndex], topLeft = Offset(labelLefts[labelIndex], plotHeight + LABEL_GAP.toPx()))
         }
     }
 }
@@ -203,4 +355,34 @@ private fun ClickBars(modifier: Modifier, clicks: LinkClicks) {
  * @private
  * @since 2.3.0
  */
-private val CHART_HEIGHT: Dp = 120.dp
+private val CHART_HEIGHT: Dp = 160.dp
+
+/**
+ * Clicks Card - Tick Gap.
+ *
+ * Space between the plot and the tick labels on its right.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private val TICK_GAP: Dp = 6.dp
+
+/**
+ * Clicks Card - Label Spacing.
+ *
+ * Smallest space between two day labels.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private val LABEL_SPACING: Dp = 8.dp
+
+/**
+ * Clicks Card - Label Gap.
+ *
+ * Space between the baseline and the day labels.
+ *
+ * @private
+ * @since 2.3.0
+ */
+private val LABEL_GAP: Dp = 6.dp

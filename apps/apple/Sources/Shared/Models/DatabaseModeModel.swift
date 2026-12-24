@@ -710,11 +710,27 @@ internal struct LinkClicks: Decodable, Equatable, Sendable {
     /// - Since: 2.3.0
     ///
     internal var totalLabel: String {
-        if self.total == 1 {
+        return LinkClicks.countLabel(self.total);
+    }
+
+    ///
+    /// Link Clicks - Count label.
+    ///
+    /// A click count in the locale's digits, such as "1,085 clicks",
+    /// "1 click", or "0 clicks".
+    ///
+    /// - Parameter count: Count.
+    ///
+    /// - Returns: The label.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func countLabel(_ count: Int) -> String {
+        if count == 1 {
             return "1 click";
         }
 
-        return "\(self.total) clicks";
+        return "\(count.formatted()) clicks";
     }
 }
 
@@ -1211,7 +1227,7 @@ internal enum DatabaseModeFormat {
     ///
     /// - Since: 2.3.0
     ///
-    private static var utcCalendar: Calendar {
+    internal static var utcCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian);
 
         calendar.timeZone = DatabaseModeFormat.utcTimeZone;
