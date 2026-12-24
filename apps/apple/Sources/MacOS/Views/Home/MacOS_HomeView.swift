@@ -287,6 +287,24 @@ internal struct MacOS_HomeView: View {
     }
 
     ///
+    /// macOS Home View - Shows new link.
+    ///
+    /// New Link shows only beside the links, when the token can edit them.
+    /// Trackers, Worker Settings, and Access Tokens hide it, so Add Tracker
+    /// and New Token never sit next to a second plus button.
+    ///
+    /// - Parameter canEditLinks: Can edit links.
+    /// - Parameter selectedSidebarItem: Selected sidebar item.
+    ///
+    /// - Returns: Whether New Link shows.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func showsNewLink(canEditLinks: Bool, selectedSidebarItem: MacOS_SidebarItem?) -> Bool {
+        return canEditLinks && selectedSidebarItem == nil;
+    }
+
+    ///
     /// macOS Home View - Body.
     ///
     /// Splits the window into the links sidebar and the detail column, with
@@ -306,7 +324,7 @@ internal struct MacOS_HomeView: View {
         .navigationTitle(self.deploymentStore.navigationTitle)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                if self.deploymentStore.canEditLinks {
+                if MacOS_HomeView.showsNewLink(canEditLinks: self.deploymentStore.canEditLinks, selectedSidebarItem: self.selectedSidebarItem) {
                     Button {
                         self.linkEditingRouter.newLink(isUnlocked: self.isEditingUnlocked, sessionID: self.deploymentStore.sessionID);
                     } label: {
