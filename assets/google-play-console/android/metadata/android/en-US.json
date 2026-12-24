@@ -3,5 +3,5 @@
   "shortDescription": "Browse, search, and share short links on your own Branded Short Links Worker.",
   "title": "Branded Short Links",
   "video": null,
-  "releaseNotes": "Search now finds links by their full short URL, as well as by shortcode or destination."
+  "releaseNotes": "Full App Access is a one-time purchase that lets you create, edit and manage your links, trackers and access tokens in the app. Viewing links and clicks, the CLI and the demo stay free.\n\nNew in this build: tap a Worker in Settings to see its details, such as its domain, username and link count, or to remove it. Settings no longer marks the open Worker; switch Workers from the Worker name at the top of the links screen."
 }
