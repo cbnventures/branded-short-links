@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,10 +80,11 @@ public fun LinkEditorDialog(
     onDismiss: () -> Unit,
 ) {
     val initialDraft = remember(originalLink) { if (originalLink == null) LinkDraft() else LinkDraft.fromLink(originalLink) }
-    var shortcode by rememberSaveable { mutableStateOf(initialDraft.shortcode) }
-    var redirectUrl by rememberSaveable { mutableStateOf(initialDraft.redirectUrl) }
-    var httpResponse by rememberSaveable { mutableStateOf(initialDraft.httpResponse) }
-    var hasTriedSaving by rememberSaveable { mutableStateOf(false) }
+    val startingDraft = remember { viewModel.linkEditor.keptDraft ?: initialDraft }
+    var shortcode by remember { mutableStateOf(startingDraft.shortcode) }
+    var redirectUrl by remember { mutableStateOf(startingDraft.redirectUrl) }
+    var httpResponse by remember { mutableStateOf(startingDraft.httpResponse) }
+    var hasTriedSaving by remember { mutableStateOf(viewModel.linkEditor.hasTriedSaving) }
     var isSaving by remember { mutableStateOf(false) }
     var formIssue by remember { mutableStateOf<EditingIssue?>(null) }
     val draft = LinkDraft(shortcode = shortcode, redirectUrl = redirectUrl, httpResponse = httpResponse)
@@ -102,6 +102,8 @@ public fun LinkEditorDialog(
     LaunchedEffect(editBase.isAdoptingLatest, latestLink) {
         editBase = editBase.adoptLatest(latestLink)
     }
+
+    OpenEditorKeeper(editor = viewModel.linkEditor, draft = draft, hasTriedSaving = hasTriedSaving)
 
     EditingSessionGuard(
         deploymentState = deploymentState,
@@ -272,3 +274,29 @@ public fun LinkEditorDialog(
         }
     }
 }
+
+/**
+ * Link Editor Target.
+ *
+ * A link form or delete question, bound to the session it opened in. The open
+ * form is kept on the view model, so it survives a configuration change.
+ *
+ * @since 2.3.0
+ */
+public data class LinkEditorTarget(
+    /**
+     * Link Editor Target - Session ID.
+     *
+     * @since 2.3.0
+     */
+    public val sessionId: EditingSessionId,
+
+    /**
+     * Link Editor Target - Link.
+     *
+     * The link being changed, or null to add one.
+     *
+     * @since 2.3.0
+     */
+    public val link: DeploymentLink?,
+)

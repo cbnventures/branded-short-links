@@ -110,7 +110,7 @@ public fun AccessTokensScreen(
     var tokens by remember(sessionId) { mutableStateOf<List<DeploymentAccessToken>?>(null) }
     var issue by remember(sessionId) { mutableStateOf<EditingIssue?>(null) }
     var reloadCount by remember { mutableIntStateOf(0) }
-    var newTokenSessionId by remember { mutableStateOf<EditingSessionId?>(null) }
+    val newTokenSessionId by viewModel.accessTokenEditor.target.collectAsStateWithLifecycle()
     val createdToken by viewModel.createdAccessToken.collectAsStateWithLifecycle()
     var tokenPendingRevoke by remember { mutableStateOf<DeploymentAccessToken?>(null) }
     val canManage = deploymentState.allowsEditing(sessionId, isPurchased, EditingPermission.ManageWorker)
@@ -157,7 +157,7 @@ public fun AccessTokensScreen(
                 },
                 onClick = {
                     if (canManage) {
-                        newTokenSessionId = sessionId
+                        viewModel.accessTokenEditor.open(sessionId)
                     } else {
                         onUnlock()
                     }
@@ -228,7 +228,7 @@ public fun AccessTokensScreen(
                 viewModel.showCreatedAccessToken(created)
                 reloadCount += 1
             },
-            onDismiss = { newTokenSessionId = null },
+            onDismiss = { viewModel.accessTokenEditor.close() },
         )
     }
 
@@ -362,13 +362,15 @@ private fun NewTokenDialog(
     onCreated: (CreatedAccessToken) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var draft by remember { mutableStateOf(AccessTokenDraft()) }
-    var hasTriedSaving by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf(viewModel.accessTokenEditor.keptDraft ?: AccessTokenDraft()) }
+    var hasTriedSaving by remember { mutableStateOf(viewModel.accessTokenEditor.hasTriedSaving) }
     var isSaving by remember { mutableStateOf(false) }
     var formIssue by remember { mutableStateOf<EditingIssue?>(null) }
     val hasChanges = draft != AccessTokenDraft()
     val showsNameRule = hasTriedSaving && !draft.isNameValid
     val isUnreachable = deploymentState.editingUnreachableReason != null
+
+    OpenEditorKeeper(editor = viewModel.accessTokenEditor, draft = draft, hasTriedSaving = hasTriedSaving)
 
     EditingSessionGuard(
         deploymentState = deploymentState,

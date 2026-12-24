@@ -1,12 +1,18 @@
 package io.cbnventures.brandedshortlinks.ui
 
+import io.cbnventures.brandedshortlinks.data.AccessTokenDraft
 import io.cbnventures.brandedshortlinks.data.CreatedAccessToken
 import io.cbnventures.brandedshortlinks.data.DeploymentAccessToken
 import io.cbnventures.brandedshortlinks.data.DeploymentLinksClient
 import io.cbnventures.brandedshortlinks.data.DeploymentStore
 import io.cbnventures.brandedshortlinks.data.DeploymentTransport
+import io.cbnventures.brandedshortlinks.data.LinkDraft
+import io.cbnventures.brandedshortlinks.data.RouteTransport
+import io.cbnventures.brandedshortlinks.data.TrackerDraft
 import io.cbnventures.brandedshortlinks.data.TransportRequest
 import io.cbnventures.brandedshortlinks.data.TransportResponse
+import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorTarget
+import io.cbnventures.brandedshortlinks.ui.editing.TrackerEditorTarget
 import io.cbnventures.brandedshortlinks.ui.workers.MemoryAppSettingsStorage
 import io.cbnventures.brandedshortlinks.ui.workers.MemoryCredentialsVault
 import kotlinx.coroutines.Dispatchers
@@ -250,6 +256,97 @@ public class AppViewModelTest {
         viewModel.showCreatedAccessToken(sampleToken)
         viewModel.removeWorker(remainingWorkerId)
         assertNull(viewModel.createdAccessToken.value)
+    }
+
+    /**
+     * App View Model Test - Open Editors Close On Session Change.
+     *
+     * The open link, tracker and token forms keep their drafts on the view
+     * model, and switching Workers closes them, like the created token.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun openEditorsCloseOnSessionChange() {
+        val viewModel = AppViewModel(this.store, MemoryAppSettingsStorage())
+
+        this.addWorker(viewModel, deploymentAddress = "first.example.com")
+        val firstWorkerId = requireNotNull(this.store.state.value.selectedWorkerId)
+
+        this.addWorker(viewModel, deploymentAddress = "second.example.com")
+        val sessionId = this.store.state.value.sessionId
+        val linkDraft = LinkDraft(shortcode = "/github")
+        val trackerDraft = TrackerDraft(name = "website-analytics")
+        val accessTokenDraft = AccessTokenDraft(name = "ci-bot")
+
+        viewModel.linkEditor.open(LinkEditorTarget(sessionId = sessionId, link = null))
+        viewModel.linkEditor.keep(draft = linkDraft, hasTriedSaving = false)
+        viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = null))
+        viewModel.trackerEditor.keep(draft = trackerDraft, hasTriedSaving = false)
+        viewModel.accessTokenEditor.open(sessionId)
+        viewModel.accessTokenEditor.keep(draft = accessTokenDraft, hasTriedSaving = false)
+
+        assertEquals(linkDraft, viewModel.linkEditor.keptDraft)
+        assertEquals(trackerDraft, viewModel.trackerEditor.keptDraft)
+        assertEquals(accessTokenDraft, viewModel.accessTokenEditor.keptDraft)
+
+        viewModel.selectWorker(firstWorkerId)
+
+        assertNull(viewModel.linkEditor.target.value)
+        assertNull(viewModel.linkEditor.keptDraft)
+        assertNull(viewModel.trackerEditor.target.value)
+        assertNull(viewModel.trackerEditor.keptDraft)
+        assertNull(viewModel.accessTokenEditor.target.value)
+        assertNull(viewModel.accessTokenEditor.keptDraft)
+    }
+
+    /**
+     * App View Model Test - Admin Forms Close When The Admin Role Ends.
+     *
+     * The tracker and token forms open only on Admin screens, so a verified
+     * answer that takes the Admin role away closes them and drops their
+     * drafts, even while no screen shows them. An Editor can still edit
+     * links, so the link form stays.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun adminFormsCloseWhenTheAdminRoleEnds() {
+        val transport = RouteTransport()
+        val databaseStore = DeploymentStore(
+            linksClient = DeploymentLinksClient(transport),
+            credentialsVault = MemoryCredentialsVault(),
+            appSettingsStorage = MemoryAppSettingsStorage(),
+            currentTimeMillis = { 0L },
+        )
+        val viewModel = AppViewModel(databaseStore, MemoryAppSettingsStorage())
+
+        transport.serveDatabaseWorker(role = "admin")
+        this.addWorker(viewModel)
+
+        val sessionId = databaseStore.state.value.sessionId
+        val linkDraft = LinkDraft(shortcode = "/github")
+
+        assertTrue(databaseStore.state.value.hasAdminRole)
+
+        viewModel.linkEditor.open(LinkEditorTarget(sessionId = sessionId, link = null))
+        viewModel.linkEditor.keep(draft = linkDraft, hasTriedSaving = true)
+        viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = null))
+        viewModel.trackerEditor.keep(draft = TrackerDraft(name = "website-analytics"), hasTriedSaving = true)
+        viewModel.accessTokenEditor.open(sessionId)
+        viewModel.accessTokenEditor.keep(draft = AccessTokenDraft(name = "ci-bot"), hasTriedSaving = true)
+
+        transport.serveDatabaseWorker(role = "editor")
+        viewModel.refresh()
+
+        assertFalse(databaseStore.state.value.hasAdminRole)
+        assertEquals(sessionId, databaseStore.state.value.sessionId)
+        assertNull(viewModel.trackerEditor.target.value)
+        assertNull(viewModel.trackerEditor.keptDraft)
+        assertNull(viewModel.accessTokenEditor.target.value)
+        assertNull(viewModel.accessTokenEditor.keptDraft)
+        assertEquals(LinkEditorTarget(sessionId = sessionId, link = null), viewModel.linkEditor.target.value)
+        assertEquals(linkDraft, viewModel.linkEditor.keptDraft)
     }
 
     /**

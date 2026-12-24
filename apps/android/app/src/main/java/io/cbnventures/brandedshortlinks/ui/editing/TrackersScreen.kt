@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.data.DeploymentTracker
@@ -86,7 +87,7 @@ public fun TrackersScreen(
     var trackers by remember(sessionId) { mutableStateOf<List<DeploymentTracker>?>(null) }
     var issue by remember(sessionId) { mutableStateOf<EditingIssue?>(null) }
     var reloadCount by remember { mutableIntStateOf(0) }
-    var editorTarget by remember { mutableStateOf<TrackerEditorTarget?>(null) }
+    val editorTarget by viewModel.trackerEditor.target.collectAsStateWithLifecycle()
     val canManage = deploymentState.allowsEditing(sessionId, isPurchased, EditingPermission.ManageWorker)
 
     LaunchedEffect(sessionId, reloadCount, deploymentState.lastRefreshMillis) {
@@ -131,7 +132,7 @@ public fun TrackersScreen(
                 },
                 onClick = {
                     if (canManage) {
-                        editorTarget = TrackerEditorTarget(sessionId = sessionId, tracker = null)
+                        viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = null))
                     } else {
                         onUnlock()
                     }
@@ -169,7 +170,7 @@ public fun TrackersScreen(
                             leadingIconTint = BrandPalette.accent,
                             onClick = {
                                 if (canManage) {
-                                    editorTarget = TrackerEditorTarget(sessionId = sessionId, tracker = tracker)
+                                    viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = tracker))
                                 } else {
                                     onUnlock()
                                 }
@@ -190,7 +191,7 @@ public fun TrackersScreen(
             isPurchased = isPurchased,
             target = currentTarget,
             onSaved = { reloadCount += 1 },
-            onDismiss = { editorTarget = null },
+            onDismiss = { viewModel.trackerEditor.close() },
         )
     }
 }
@@ -198,22 +199,27 @@ public fun TrackersScreen(
 /**
  * Tracker Editor Target.
  *
+ * A tracker form, bound to the session it opened in. The open form is kept
+ * on the view model, so it survives a configuration change.
+ *
  * @since 2.3.0
  */
-private data class TrackerEditorTarget(
+public data class TrackerEditorTarget(
     /**
      * Tracker Editor Target - Session ID.
      *
      * @since 2.3.0
      */
-    val sessionId: EditingSessionId,
+    public val sessionId: EditingSessionId,
 
     /**
      * Tracker Editor Target - Tracker.
      *
+     * The tracker being changed, or null to add one.
+     *
      * @since 2.3.0
      */
-    val tracker: DeploymentTracker?,
+    public val tracker: DeploymentTracker?,
 )
 
 /**
@@ -246,8 +252,8 @@ private fun TrackerEditorDialog(
 ) {
     val originalTracker = target.tracker
     val initialDraft = remember(target) { if (originalTracker == null) TrackerDraft() else TrackerDraft.fromTracker(originalTracker) }
-    var draft by remember(target) { mutableStateOf(initialDraft) }
-    var hasTriedSaving by remember(target) { mutableStateOf(false) }
+    var draft by remember(target) { mutableStateOf(viewModel.trackerEditor.keptDraft ?: initialDraft) }
+    var hasTriedSaving by remember(target) { mutableStateOf(viewModel.trackerEditor.hasTriedSaving) }
     var isSaving by remember { mutableStateOf(false) }
     var formIssue by remember(target) { mutableStateOf<EditingIssue?>(null) }
     var isTypeMenuExpanded by remember { mutableStateOf(false) }
@@ -255,6 +261,8 @@ private fun TrackerEditorDialog(
     val hasChanges = draft != initialDraft
     val fieldIssue = if (hasTriedSaving) draft.issue else null
     val isUnreachable = deploymentState.editingUnreachableReason != null
+
+    OpenEditorKeeper(editor = viewModel.trackerEditor, draft = draft, hasTriedSaving = hasTriedSaving)
 
     EditingSessionGuard(
         deploymentState = deploymentState,

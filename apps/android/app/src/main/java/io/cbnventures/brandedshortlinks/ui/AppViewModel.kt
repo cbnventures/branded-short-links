@@ -9,6 +9,7 @@ import io.cbnventures.brandedshortlinks.billing.PurchaseState
 import io.cbnventures.brandedshortlinks.billing.PurchaseStore
 import io.cbnventures.brandedshortlinks.billing.UnavailableBillingGateway
 import io.cbnventures.brandedshortlinks.data.AccessKeyReplacementException
+import io.cbnventures.brandedshortlinks.data.AccessTokenDraft
 import io.cbnventures.brandedshortlinks.data.AppAppearance
 import io.cbnventures.brandedshortlinks.data.AppLink
 import io.cbnventures.brandedshortlinks.data.AppSettingsStorage
@@ -22,6 +23,11 @@ import io.cbnventures.brandedshortlinks.data.DeploymentStore
 import io.cbnventures.brandedshortlinks.data.EditingException
 import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.data.EditingSessionId
+import io.cbnventures.brandedshortlinks.data.LinkDraft
+import io.cbnventures.brandedshortlinks.data.TrackerDraft
+import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorTarget
+import io.cbnventures.brandedshortlinks.ui.editing.OpenEditor
+import io.cbnventures.brandedshortlinks.ui.editing.TrackerEditorTarget
 import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -147,6 +153,36 @@ public class AppViewModel(
     public fun dismissCreatedAccessToken() {
         this.mutableCreatedAccessToken.value = null
     }
+
+    /**
+     * App View Model - Link Editor.
+     *
+     * The open "New Link" or "Edit Link" form and its draft, kept in memory so a
+     * configuration change doesn't close it or lose what was typed.
+     *
+     * @since 2.3.0
+     */
+    public val linkEditor: OpenEditor<LinkEditorTarget, LinkDraft> = OpenEditor()
+
+    /**
+     * App View Model - Tracker Editor.
+     *
+     * The open "Add Tracker" or "Edit Tracker" form and its draft, kept in memory
+     * so a configuration change doesn't close it or lose what was typed.
+     *
+     * @since 2.3.0
+     */
+    public val trackerEditor: OpenEditor<TrackerEditorTarget, TrackerDraft> = OpenEditor()
+
+    /**
+     * App View Model - Access Token Editor.
+     *
+     * The open "New Token" form and its draft, kept in memory so a configuration
+     * change doesn't close it or lose what was typed.
+     *
+     * @since 2.3.0
+     */
+    public val accessTokenEditor: OpenEditor<EditingSessionId, AccessTokenDraft> = OpenEditor()
 
     /**
      * App View Model - On Resume.
@@ -524,6 +560,26 @@ public class AppViewModel(
                 .drop(1)
                 .collect {
                     this@AppViewModel.mutableCreatedAccessToken.value = null
+                    this@AppViewModel.linkEditor.close()
+                    this@AppViewModel.trackerEditor.close()
+                    this@AppViewModel.accessTokenEditor.close()
+                }
+        }
+
+        // Trackers and Access Tokens are Admin only, so their forms close when
+        // a verified answer takes the Admin role away, even while no screen
+        // shows them.
+        this.viewModelScope.launch {
+            this@AppViewModel.deploymentStore.state
+                .map { deploymentState -> deploymentState.hasAdminRole }
+                .distinctUntilChanged()
+                .collect { hasAdminRole ->
+                    if (hasAdminRole) {
+                        return@collect
+                    }
+
+                    this@AppViewModel.trackerEditor.close()
+                    this@AppViewModel.accessTokenEditor.close()
                 }
         }
 

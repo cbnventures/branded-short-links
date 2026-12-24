@@ -39,7 +39,6 @@ import io.cbnventures.brandedshortlinks.billing.ActivityPurchaseHost
 import io.cbnventures.brandedshortlinks.data.DeploymentLink
 import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.data.EditingPermission
-import io.cbnventures.brandedshortlinks.data.EditingSessionId
 import io.cbnventures.brandedshortlinks.ui.RescanIssue
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
@@ -51,6 +50,7 @@ import io.cbnventures.brandedshortlinks.ui.editing.DestructiveConfirmDialog
 import io.cbnventures.brandedshortlinks.ui.editing.EditingIssueDialog
 import io.cbnventures.brandedshortlinks.ui.editing.KeyChangedCard
 import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorDialog
+import io.cbnventures.brandedshortlinks.ui.editing.LinkEditorTarget
 import io.cbnventures.brandedshortlinks.ui.editing.TrackersScreen
 import io.cbnventures.brandedshortlinks.ui.editing.UnlockEditingSheet
 import io.cbnventures.brandedshortlinks.ui.editing.WorkerDetailsScreen
@@ -116,7 +116,7 @@ public fun MainNavigation(
     val databaseModeHint = DatabaseModeHint.current(isConfigMode = deploymentState.isConfigMode, isUnlocked = purchaseState.isUnlocked)
     val isPurchased = purchaseState.isUnlocked
     var isShowingUnlockSheet by rememberSaveable { mutableStateOf(false) }
-    var linkEditorTarget by remember { mutableStateOf<LinkEditorTarget?>(null) }
+    val linkEditorTarget by viewModel.linkEditor.target.collectAsStateWithLifecycle()
     var linkPendingDeletion by remember { mutableStateOf<LinkEditorTarget?>(null) }
     val activity = LocalActivity.current
     val openUnlock = {
@@ -129,7 +129,7 @@ public fun MainNavigation(
         val sessionId = deploymentState.sessionId
 
         if (deploymentState.canEdit(EditingPermission.EditLinks, isPurchased) || deploymentState.allowsEditing(sessionId, isPurchased, EditingPermission.EditLinks)) {
-            linkEditorTarget = LinkEditorTarget(sessionId = sessionId, link = link)
+            viewModel.linkEditor.open(LinkEditorTarget(sessionId = sessionId, link = link))
         } else if (deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.EditLinks) == EditingIssue.EditingLocked) {
             openUnlock()
         }
@@ -499,7 +499,7 @@ public fun MainNavigation(
             isPurchased = isPurchased,
             sessionId = currentLinkEditorTarget.sessionId,
             originalLink = currentLinkEditorTarget.link,
-            onDismiss = { linkEditorTarget = null },
+            onDismiss = { viewModel.linkEditor.close() },
         )
     }
 
@@ -736,28 +736,3 @@ private fun popToLinks(backStack: NavBackStack<NavKey>) {
         backStack.add(LinksKey)
     }
 }
-
-/**
- * Link Editor Target.
- *
- * A link form or delete question, bound to the session it opened in.
- *
- * @since 2.3.0
- */
-private data class LinkEditorTarget(
-    /**
-     * Link Editor Target - Session ID.
-     *
-     * @since 2.3.0
-     */
-    val sessionId: EditingSessionId,
-
-    /**
-     * Link Editor Target - Link.
-     *
-     * The link being changed, or null to add one.
-     *
-     * @since 2.3.0
-     */
-    val link: DeploymentLink?,
-)

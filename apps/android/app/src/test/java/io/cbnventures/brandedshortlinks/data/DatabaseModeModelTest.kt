@@ -101,4 +101,24 @@ public class DatabaseModeModelTest {
         assertEquals(TrackerStoredValue(isSet = true, hint = "…9f3c"), tracker.storedValues["token"])
         assertFalse(draft.requestBody.containsKey("token"))
     }
+
+    /**
+     * Database Mode Model Test - Tracker Draft Hides Typed Values In Text Form.
+     *
+     * The text form of a tracker draft never includes what was typed, such as
+     * a token, because an open form's draft stays on the view model.
+     *
+     * @since 2.3.0
+     */
+    @Test
+    public fun trackerDraftHidesTypedValuesInTextForm() {
+        val draft = TrackerDraft(
+            type = TrackerType.Ntfy,
+            name = "phone-alerts",
+            values = mapOf("topic" to "sample-clicks", "token" to "tk_SampleTokenValue"),
+        )
+
+        assertFalse(draft.toString().contains("tk_SampleTokenValue"))
+        assertFalse(draft.toString().contains("sample-clicks"))
+    }
 }

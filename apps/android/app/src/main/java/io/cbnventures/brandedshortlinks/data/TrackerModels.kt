@@ -826,6 +826,20 @@ public data class TrackerDraft(
         }
 
     /**
+     * Tracker Draft - To String.
+     *
+     * Leaves the typed values out of the text form so a secret, such as an
+     * API secret or a token, never shows up in logs or crash reports.
+     *
+     * @return String
+     *
+     * @since 2.3.0
+     */
+    public override fun toString(): String {
+        return "TrackerDraft(type=${this.type}, name=${this.name}, valueKeys=${this.values.keys}, replacing=${this.replacing})"
+    }
+
+    /**
      * Tracker Draft - Companion.
      *
      * Starts a draft for an existing tracker.
