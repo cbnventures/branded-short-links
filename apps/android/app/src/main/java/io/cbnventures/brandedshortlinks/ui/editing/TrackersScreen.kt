@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -39,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,7 @@ import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.data.EditingPermission
 import io.cbnventures.brandedshortlinks.data.EditingSessionId
 import io.cbnventures.brandedshortlinks.data.TrackerDraft
+import io.cbnventures.brandedshortlinks.data.TrackerField
 import io.cbnventures.brandedshortlinks.data.TrackerFieldKind
 import io.cbnventures.brandedshortlinks.data.TrackerReload
 import io.cbnventures.brandedshortlinks.data.TrackerType
@@ -453,6 +457,7 @@ private fun TrackerEditorDialog(
                                 },
                                 singleLine = true,
                                 visualTransformation = if (isSecret) PasswordVisualTransformation() else VisualTransformation.None,
+                                keyboardOptions = trackerFieldKeyboardOptions(trackerField),
                             )
                         }
                     }
@@ -497,4 +502,29 @@ private fun TrackerEditorDialog(
             onDismiss = { isConfirmingDelete = false },
         )
     }
+}
+
+/**
+ * Tracker Field Keyboard Options.
+ *
+ * Tells the keyboard that a secret field holds a password, with autocorrect
+ * off, like the Access Key field in Add Worker, so keyboard apps don't learn or
+ * suggest what was typed. Other fields keep the default keyboard.
+ *
+ * @param field - Field.
+ *
+ * @return KeyboardOptions
+ *
+ * @since 2.3.0
+ */
+internal fun trackerFieldKeyboardOptions(field: TrackerField): KeyboardOptions {
+    if (field.kind != TrackerFieldKind.Secret) {
+        return KeyboardOptions.Default
+    }
+
+    return KeyboardOptions(
+        capitalization = KeyboardCapitalization.None,
+        autoCorrectEnabled = false,
+        keyboardType = KeyboardType.Password,
+    )
 }
