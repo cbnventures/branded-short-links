@@ -2,7 +2,8 @@
 
 ## 2.3.0 (21) - 2026-12-23
 
-No changes.
+### ADDED
+- The Clicks chart shows the total at the top right, fewer date labels counting back from today, and whole-number ticks, and tapping or dragging on it (or hovering on Mac) shows one day's clicks.
 
 ## 2.2.3 (13) - 2026-12-06
 
