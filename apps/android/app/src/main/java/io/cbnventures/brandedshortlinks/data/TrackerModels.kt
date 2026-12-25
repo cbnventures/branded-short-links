@@ -249,7 +249,8 @@ public sealed interface TrackerFieldIssue {
 /**
  * Tracker Type.
  *
- * The services a tracker can send clicks to, named as the CLI names them.
+ * The services a tracker can send clicks to, named as the CLI names them,
+ * without the CLI's type code in brackets.
  *
  * @since 2.3.0
  */
@@ -266,7 +267,8 @@ public enum class TrackerType(
     /**
      * Tracker Type - Title.
      *
-     * The type name from the CLI's Tracker type menu.
+     * The type name from the CLI's Tracker type menu, such as "Google
+     * Analytics 4" for "Google Analytics 4 (ga4)".
      *
      * @since 2.3.0
      */
@@ -279,7 +281,7 @@ public enum class TrackerType(
      *
      * @since 2.3.0
      */
-    Ga4("ga4", "Google Analytics 4 (ga4)"),
+    Ga4("ga4", "Google Analytics 4"),
 
     /**
      * Tracker Type - Facebook.
@@ -288,7 +290,7 @@ public enum class TrackerType(
      *
      * @since 2.3.0
      */
-    Facebook("facebook", "Facebook Pixel (facebook)"),
+    Facebook("facebook", "Facebook Pixel"),
 
     /**
      * Tracker Type - Ntfy.
@@ -306,7 +308,7 @@ public enum class TrackerType(
      *
      * @since 2.3.0
      */
-    NtfyReverseProxy("ntfy-reverse-proxy", "Reverse Proxy for ntfy (ntfy-reverse-proxy)"),
+    NtfyReverseProxy("ntfy-reverse-proxy", "Reverse Proxy for ntfy"),
 
     /**
      * Tracker Type - Plain Text.

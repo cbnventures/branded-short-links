@@ -151,7 +151,7 @@ internal struct TrackerField: Equatable, Identifiable, Sendable {
 /// Tracker Type.
 ///
 /// The tracker services a Worker can send clicks to, named as the CLI names
-/// them.
+/// them, without the CLI's type code in brackets.
 ///
 /// - Since: 2.3.0
 ///
@@ -224,18 +224,20 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
     ///
     /// Tracker Type - Title.
     ///
-    /// Type name from the CLI's Tracker type menu.
+    /// Type name from the CLI's Tracker type menu, without the CLI's type
+    /// code in brackets, such as "Google Analytics 4" for "Google Analytics
+    /// 4 (ga4)".
     ///
     /// - Since: 2.3.0
     ///
     internal var title: String {
         switch self {
             case .ga4: do {
-                return "Google Analytics 4 (ga4)";
+                return "Google Analytics 4";
             }
 
             case .facebook: do {
-                return "Facebook Pixel (facebook)";
+                return "Facebook Pixel";
             }
 
             case .ntfy: do {
@@ -243,7 +245,7 @@ internal enum TrackerType: String, CaseIterable, Identifiable, Sendable {
             }
 
             case .ntfyReverseProxy: do {
-                return "Reverse Proxy for ntfy (ntfy-reverse-proxy)";
+                return "Reverse Proxy for ntfy";
             }
 
             case .plainText: do {

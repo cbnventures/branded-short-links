@@ -165,6 +165,28 @@ internal struct DatabaseModeModelTests {
     }
 
     ///
+    /// Database Mode Model Tests - Tracker type titles.
+    ///
+    /// Type names read like the services' own names, without the CLI's type
+    /// code in brackets. A type this build doesn't know shows its code.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func trackerTypeTitles() {
+        #expect(TrackerType.allCases.map { trackerType in trackerType.title } == [
+            "Google Analytics 4",
+            "Facebook Pixel",
+            "ntfy",
+            "Reverse Proxy for ntfy",
+            "Plain Text",
+            "PostHog",
+        ]);
+        #expect(TrackerType.title(forRawType: "ga4") == "Google Analytics 4");
+        #expect(TrackerType.title(forRawType: "matomo") == "matomo");
+    }
+
+    ///
     /// Database Mode Model Tests - Access token names.
     ///
     /// Names are lowercased and trimmed, and must match the Worker's rule.
