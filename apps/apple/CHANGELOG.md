@@ -1,6 +1,6 @@
 # branded-short-links-app-apple
 
-## 2.3.0 (23) - 2026-12-23
+## 2.3.0 (24) - 2026-12-23
 
 ### UPDATED
 - Nova 0.70.1.

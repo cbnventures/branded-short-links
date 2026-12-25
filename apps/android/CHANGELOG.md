@@ -1,6 +1,6 @@
 # branded-short-links-app-android
 
-## 2.3.0 (23) - 2026-12-23
+## 2.3.0 (24) - 2026-12-23
 
 ### UPDATED
 - Android Gradle Plugin 9.1.1, Gradle 9.3.1 and compile SDK 37.
