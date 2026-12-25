@@ -5,7 +5,8 @@ import SwiftUI;
 ///
 /// Main window split view: the Worker menu, search card, links, and pinned
 /// Worker Settings in the sidebar, beside the selected link's detail cards or
-/// Worker Settings, with refresh and settings in the toolbar.
+/// Worker Settings, with New Link, Refresh, and Settings in the toolbar beside
+/// the links.
 ///
 /// - Since: 2.2.0
 ///
@@ -313,8 +314,9 @@ internal struct MacOS_HomeView: View {
     /// macOS Home View - Shows new link.
     ///
     /// New Link shows only beside the links, when the token can edit them.
-    /// Trackers, Worker Settings, and Access Tokens hide it, so Add Tracker
-    /// and New Token never sit next to a second plus button.
+    /// Worker Settings, and Trackers and Access Tokens pushed from it, show
+    /// only Back and the title, with Add Tracker and New Token under their
+    /// lists.
     ///
     /// - Parameter canEditLinks: Can edit links.
     /// - Parameter navigation: Navigation.
@@ -325,6 +327,24 @@ internal struct MacOS_HomeView: View {
     ///
     internal static func showsNewLink(canEditLinks: Bool, navigation: MacOS_HomeNavigation) -> Bool {
         return canEditLinks && !navigation.isShowingWorkerSettings;
+    }
+
+    ///
+    /// macOS Home View - Shows refresh and settings.
+    ///
+    /// Refresh and Settings show beside the links. Worker Settings, and
+    /// Trackers and Access Tokens pushed from it, show only Back and the
+    /// title: Refresh reloads only the links, and Settings stays in the app
+    /// menu (⌘,), apart from Worker Settings.
+    ///
+    /// - Parameter navigation: Navigation.
+    ///
+    /// - Returns: Whether they show.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func showsRefreshAndSettings(navigation: MacOS_HomeNavigation) -> Bool {
+        return !navigation.isShowingWorkerSettings;
     }
 
     ///
@@ -383,26 +403,28 @@ internal struct MacOS_HomeView: View {
                     .help("New Link");
                 }
 
-                if self.deploymentStore.isRefreshing {
-                    ProgressView()
-                        .controlSize(.small);
-                } else {
-                    Button {
-                        Task {
-                            await self.deploymentStore.refresh();
-                        };
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise");
+                if MacOS_HomeView.showsRefreshAndSettings(navigation: self.navigation) {
+                    if self.deploymentStore.isRefreshing {
+                        ProgressView()
+                            .controlSize(.small);
+                    } else {
+                        Button {
+                            Task {
+                                await self.deploymentStore.refresh();
+                            };
+                        } label: {
+                            Label("Refresh", systemImage: "arrow.clockwise");
+                        }
+                        .help("Refresh Links");
                     }
-                    .help("Refresh Links");
-                }
 
-                Button {
-                    MacOS_OpenSettings.invoke();
-                } label: {
-                    Label("Settings", systemImage: "gearshape");
+                    Button {
+                        MacOS_OpenSettings.invoke();
+                    } label: {
+                        Label("Settings", systemImage: "gearshape");
+                    }
+                    .help("Settings");
                 }
-                .help("Settings");
             }
         }
         .sheetReader(isShowingSheet: self.$isShowingSheet)

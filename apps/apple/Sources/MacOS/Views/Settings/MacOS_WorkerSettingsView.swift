@@ -147,8 +147,6 @@ internal struct MacOS_WorkerSettingsView: View {
                 if let issue = self.issue {
                     FormIssueLabel(message: issue);
                 }
-            } header: {
-                Text("Worker Settings");
             } footer: {
                 if self.isAdmin {
                     Text("Changes can take up to a minute.");
@@ -161,13 +159,18 @@ internal struct MacOS_WorkerSettingsView: View {
                 Section {
                     ForEach(self.workerScreens) { workerScreen in
                         NavigationLink(value: workerScreen) {
-                            Label(workerScreen.title, systemImage: workerScreen.systemImage);
+                            HStack(spacing: 10) {
+                                MacOS_SettingsIconTile(systemImage: workerScreen.systemImage);
+
+                                Text(workerScreen.title);
+                            };
                         };
                     };
                 };
             }
         }
         .formStyle(.grouped)
+        .macOS_settingsPageWidth()
         .navigationTitle("Worker Settings")
         .task(id: self.deploymentStore.sessionID) {
             self.settings = nil;
@@ -188,7 +191,7 @@ internal struct MacOS_WorkerSettingsView: View {
     ///
     /// macOS Worker Settings View - Fallback URL row.
     ///
-    /// The value, with a chevron that opens the editor for Admins.
+    /// The value, with Edit… that opens the editor window for Admins.
     ///
     /// - Since: 2.3.0
     ///
@@ -197,29 +200,23 @@ internal struct MacOS_WorkerSettingsView: View {
         let fallbackText = self.settings.flatMap { settings in settings.fallbackURL } ?? "";
 
         if self.canChange {
-            Button {
-                if self.isUnlocked {
-                    self.fallbackEditorSessionID = self.loadedSessionID;
-                } else {
-                    self.isShowingUnlock = true;
-                }
-            } label: {
+            LabeledContent("Fallback URL") {
                 HStack(spacing: 8) {
-                    LabeledContent("Fallback URL") {
-                        Text(verbatim: fallbackText)
-                            .lineLimit(1)
-                            .truncationMode(.middle);
-                    };
+                    Text(verbatim: fallbackText)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled);
 
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true);
-                }
-                .contentShape(Rectangle());
-            }
-            .buttonStyle(.plain)
-            .disabled(self.settings == nil || self.isSaving);
+                    Button("Edit…") {
+                        if self.isUnlocked {
+                            self.fallbackEditorSessionID = self.loadedSessionID;
+                        } else {
+                            self.isShowingUnlock = true;
+                        }
+                    }
+                    .disabled(self.settings == nil || self.isSaving);
+                };
+            };
         } else {
             LabeledContent("Fallback URL") {
                 Text(verbatim: fallbackText)

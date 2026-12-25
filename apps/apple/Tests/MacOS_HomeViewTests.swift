@@ -6,9 +6,10 @@ import Testing;
 ///
 /// macOS Home View Tests.
 ///
-/// Checks when the toolbar shows New Link, never next to Add Tracker or
-/// New Token, and that the View menu's Worker Settings item works only in Database
-/// mode, like the pinned button.
+/// Checks when the toolbar shows New Link, Refresh, and Settings, which
+/// belong to the links and step aside in Worker Settings, and that the View
+/// menu's Worker Settings item works only in Database mode, like the pinned
+/// button.
 ///
 /// - Since: 2.3.0
 ///
@@ -37,7 +38,7 @@ internal struct MacOS_HomeViewTests {
     /// macOS Home View Tests - Hides New Link in Worker Settings.
     ///
     /// Worker Settings, and Trackers or Access Tokens pushed from it, hide
-    /// New Link, so the toolbar never shows two plus buttons.
+    /// New Link, since they show only Back and the title.
     ///
     /// - Parameter workerScreens: Worker screens.
     ///
@@ -70,6 +71,46 @@ internal struct MacOS_HomeViewTests {
         navigation.select("/github");
 
         #expect(!MacOS_HomeView.showsNewLink(canEditLinks: false, navigation: navigation));
+    }
+
+    ///
+    /// macOS Home View Tests - Shows Refresh and Settings beside the links.
+    ///
+    /// With a link or nothing selected, the toolbar shows Refresh and
+    /// Settings.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test
+    internal func showsRefreshAndSettingsBesideLinks() {
+        var navigation = MacOS_HomeNavigation();
+
+        #expect(MacOS_HomeView.showsRefreshAndSettings(navigation: navigation));
+
+        navigation.select("/github");
+
+        #expect(MacOS_HomeView.showsRefreshAndSettings(navigation: navigation));
+    }
+
+    ///
+    /// macOS Home View Tests - Hides Refresh and Settings in Worker Settings.
+    ///
+    /// Worker Settings, and Trackers or Access Tokens pushed from it, show
+    /// only Back and the title. Refresh reloads only the links, and Settings
+    /// stays in the app menu with ⌘,.
+    ///
+    /// - Parameter workerScreens: Worker screens.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @Test(arguments: [[], [.trackers], [.accessTokens]] as [[MacOS_WorkerScreen]])
+    internal func hidesRefreshAndSettingsInWorkerSettings(workerScreens: [MacOS_WorkerScreen]) {
+        var navigation = MacOS_HomeNavigation();
+
+        navigation.showWorkerSettings();
+        navigation.workerScreens = workerScreens;
+
+        #expect(!MacOS_HomeView.showsRefreshAndSettings(navigation: navigation));
     }
 
     ///

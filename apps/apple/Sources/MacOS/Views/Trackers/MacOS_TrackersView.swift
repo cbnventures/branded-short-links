@@ -3,8 +3,10 @@ import SwiftUI;
 ///
 /// macOS Trackers View.
 ///
-/// An Admin's list of the Worker's trackers on macOS, with Add Tracker and
-/// an editor for each. Trackers fire on every short link.
+/// An Admin's list of the Worker's trackers on macOS, in a box like System
+/// Settings: each row shows its type's symbol, an info button opens the
+/// editor, right-click offers Edit and Delete, and Add Tracker sits under
+/// the list. Trackers fire on every short link.
 ///
 /// - Since: 2.3.0
 ///
@@ -39,7 +41,7 @@ internal struct MacOS_TrackersView: View {
     ///
     /// macOS Trackers View - Issue.
     ///
-    /// Why the trackers couldn't load.
+    /// Why the trackers couldn't load or the last delete failed.
     ///
     /// - Since: 2.3.0
     ///
@@ -55,6 +57,91 @@ internal struct MacOS_TrackersView: View {
     @State private var editorTarget: TrackerEditorTarget? = nil;
 
     ///
+    /// macOS Trackers View - Tracker pending deletion.
+    ///
+    /// Tracker a row's Delete Tracker menu item asks about. Nothing is
+    /// deleted until the person confirms.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @State private var trackerPendingDeletion: DeploymentTracker? = nil;
+
+    ///
+    /// macOS Trackers View - Deletion session ID.
+    ///
+    /// Session the pending deletion was asked in, so a Worker switch while
+    /// the confirmation is open never deletes on the new Worker.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @State private var deletionSessionID: DeploymentSessionID? = nil;
+
+    ///
+    /// macOS Trackers View - Is deletion allowed.
+    ///
+    /// Whether the pending deletion's session still allows managing the
+    /// Worker.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var isDeletionAllowed: Bool {
+        guard let deletionSessionID = self.deletionSessionID else {
+            return true;
+        }
+
+        return self.deploymentStore.allowsEditing(for: deletionSessionID, isPurchased: self.purchaseStore.isUnlocked, permission: .manageWorker);
+    }
+
+    ///
+    /// macOS Trackers View - Deletion binding.
+    ///
+    /// Presents the delete confirmation while a tracker is pending and
+    /// clears it when the confirmation closes.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var deletionBinding: Binding<Bool> {
+        return Binding(
+            get: {
+                return self.trackerPendingDeletion != nil;
+            },
+            set: { isPresented in
+                if !isPresented {
+                    self.trackerPendingDeletion = nil;
+                }
+            }
+        );
+    }
+
+    ///
+    /// macOS Trackers View - Deletion title.
+    ///
+    /// "Delete Site analytics?"
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var deletionTitle: String {
+        guard let trackerPendingDeletion = self.trackerPendingDeletion else {
+            return "Delete Tracker";
+        }
+
+        return "Delete \(trackerPendingDeletion.name)?";
+    }
+
+    ///
+    /// macOS Trackers View - Can delete.
+    ///
+    /// Whether a row offers Delete Tracker: Admins on a Worker the app can
+    /// reach, like the editor's Delete Tracker. The list only shows once
+    /// editing is unlocked.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var canDelete: Bool {
+        return self.deploymentStore.canManageWorker && self.deploymentStore.editingUnreachableReason == nil;
+    }
+
+    ///
     /// macOS Trackers View - Is unlocked.
     ///
     /// Whether editing is unlocked, or the demo is open. Checked while
@@ -67,29 +154,85 @@ internal struct MacOS_TrackersView: View {
     }
 
     ///
+    /// macOS Trackers View - System image.
+    ///
+    /// SF Symbol for a tracker's row, one per type, so the rows tell the
+    /// services apart. A type this build doesn't know gets the general
+    /// tracker symbol that Worker Settings uses.
+    ///
+    /// - Parameter rawType: Raw type.
+    ///
+    /// - Returns: The symbol name.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func systemImage(forRawType rawType: String) -> String {
+        guard let trackerType = TrackerType(rawValue: rawType) else {
+            return MacOS_WorkerScreen.trackers.systemImage;
+        }
+
+        switch trackerType {
+            case .ga4: do {
+                return "chart.bar.xaxis";
+            }
+
+            case .facebook: do {
+                return "megaphone";
+            }
+
+            case .ntfy: do {
+                return "bell.badge";
+            }
+
+            case .ntfyReverseProxy: do {
+                return "arrow.triangle.branch";
+            }
+
+            case .plainText: do {
+                return "doc.plaintext";
+            }
+
+            case .posthog: do {
+                return "chart.line.uptrend.xyaxis";
+            }
+        }
+    }
+
+    ///
     /// macOS Trackers View - Body.
     ///
-    /// The list, or the locked state while editing isn't unlocked.
+    /// The list, or the locked state while editing isn't unlocked. A pending
+    /// delete is dropped once it could no longer be sent, even while the
+    /// locked state shows, so it never comes back after unlocking.
     ///
     /// - Since: 2.3.0
     ///
     internal var body: some View {
-        if self.isUnlocked {
-            self.list;
-        } else {
-            MacOS_LockedEditingView(title: "Trackers");
+        Group {
+            if self.isUnlocked {
+                self.list;
+            } else {
+                MacOS_LockedEditingView(title: "Trackers");
+            }
         }
+        .onChange(of: self.isDeletionAllowed) { _, isDeletionAllowed in
+            if !isDeletionAllowed {
+                self.trackerPendingDeletion = nil;
+                self.deletionSessionID = nil;
+            }
+        };
     }
 
     ///
     /// macOS Trackers View - List.
     ///
-    /// The list, its footer, and Add Tracker in the toolbar.
+    /// The trackers in a grouped box, the footer, and Add Tracker under the
+    /// list. The toolbar keeps only Back and the title.
     ///
     /// - Since: 2.3.0
     ///
     private var list: some View {
-        List {
+        Form {
             if let issue = self.issue {
                 Section {
                     FormIssueLabel(message: issue);
@@ -99,33 +242,48 @@ internal struct MacOS_TrackersView: View {
             Section {
                 if let trackers = self.trackers {
                     ForEach(trackers) { tracker in
-                        Button {
-                            self.editorTarget = .edit(tracker, self.deploymentStore.sessionID);
-                        } label: {
-                            MacOS_TrackerRow(tracker: tracker);
+                        MacOS_TrackerRow(tracker: tracker, canEdit: self.deploymentStore.canManageWorker) {
+                            self.edit(tracker);
                         }
-                        .buttonStyle(.plain)
-                        .disabled(!self.deploymentStore.canManageWorker);
+                        .contextMenu {
+                            if self.deploymentStore.canManageWorker {
+                                Button {
+                                    self.edit(tracker);
+                                } label: {
+                                    Label("Edit Tracker…", systemImage: "pencil");
+                                };
+
+                                Button(role: .destructive) {
+                                    self.askToDelete(tracker);
+                                } label: {
+                                    Label("Delete Tracker…", systemImage: "trash");
+                                }
+                                .disabled(!self.canDelete);
+                            }
+                        };
                     };
                 } else if self.issue == nil {
                     ProgressView()
                         .frame(maxWidth: .infinity);
                 }
             } footer: {
-                Text("Trackers fire on every short link.");
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Trackers fire on every short link.");
+
+                    HStack {
+                        Spacer();
+
+                        Button("Add Tracker…") {
+                            self.editorTarget = .newTracker(self.deploymentStore.sessionID);
+                        }
+                        .disabled(!self.deploymentStore.canManageWorker);
+                    };
+                };
             };
         }
+        .formStyle(.grouped)
+        .macOS_settingsPageWidth()
         .navigationTitle("Trackers")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    self.editorTarget = .newTracker(self.deploymentStore.sessionID);
-                } label: {
-                    Label("Add Tracker", systemImage: "plus");
-                }
-                .disabled(!self.deploymentStore.canManageWorker);
-            }
-        }
         .refreshable {
             await self.load();
         }
@@ -133,6 +291,15 @@ internal struct MacOS_TrackersView: View {
             self.trackers = nil;
 
             await self.load();
+        }
+        .confirmationDialog(self.deletionTitle, isPresented: self.deletionBinding, titleVisibility: .visible, presenting: self.trackerPendingDeletion) { tracker in
+            Button("Delete Tracker", role: .destructive) {
+                self.delete(tracker);
+            };
+
+            Button("Cancel", role: .cancel) {};
+        } message: { _ in
+            Text("This tracker stops firing right away.");
         }
         .sheet(item: self.$editorTarget) { editorTarget in
             MacOS_TrackerEditorView(target: editorTarget) {
@@ -166,12 +333,92 @@ internal struct MacOS_TrackersView: View {
             self.issue = await self.deploymentStore.handleEditingError(error).errorDescription;
         }
     }
+
+    ///
+    /// macOS Trackers View - Edit.
+    ///
+    /// Opens a tracker's editor, from its info button or Edit Tracker.
+    ///
+    /// - Parameter tracker: Tracker.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func edit(_ tracker: DeploymentTracker) {
+        self.editorTarget = .edit(tracker, self.deploymentStore.sessionID);
+    }
+
+    ///
+    /// macOS Trackers View - Ask to delete.
+    ///
+    /// Opens the delete confirmation for a tracker, tied to the session it
+    /// was shown in.
+    ///
+    /// - Parameter tracker: Tracker.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func askToDelete(_ tracker: DeploymentTracker) {
+        self.deletionSessionID = self.deploymentStore.sessionID;
+        self.trackerPendingDeletion = tracker;
+    }
+
+    ///
+    /// macOS Trackers View - Delete.
+    ///
+    /// Deletes the confirmed tracker at the version listed, then reloads the
+    /// list. A tracker that changed shows why, and the reload shows its
+    /// latest state. If another Worker opened meanwhile, its list is left
+    /// alone.
+    ///
+    /// - Parameter tracker: Tracker.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func delete(_ tracker: DeploymentTracker) {
+        guard let sessionID = self.deletionSessionID else {
+            return;
+        }
+
+        let isPurchased = self.purchaseStore.isUnlocked;
+
+        self.deletionSessionID = nil;
+
+        Task {
+            var deletionIssue: String? = nil;
+
+            do {
+                try await self.deploymentStore.deleteTracker(tracker, sessionID: sessionID, isPurchased: isPurchased);
+            } catch DeploymentEditingError.sessionChanged {
+                return;
+            } catch {
+                let editingError = DeploymentEditingError.from(error);
+
+                if case .conflict = editingError {
+                    deletionIssue = "This tracker changed since you opened it. Review the latest version, then delete it again.";
+                } else {
+                    deletionIssue = editingError.errorDescription;
+                }
+            }
+
+            guard sessionID == self.deploymentStore.sessionID else {
+                return;
+            }
+
+            await self.load();
+
+            if let deletionIssue, sessionID == self.deploymentStore.sessionID {
+                self.issue = deletionIssue;
+            }
+        };
+    }
 }
 
 ///
 /// macOS Tracker Row.
 ///
-/// A tracker's name over its type name.
+/// A tracker's type symbol on a tile, its name over its type name, and an
+/// info button that opens its editor, like the info buttons in System
+/// Settings.
 ///
 /// - Since: 2.3.0
 ///
@@ -186,35 +433,56 @@ private struct MacOS_TrackerRow: View {
     fileprivate let tracker: DeploymentTracker;
 
     ///
+    /// macOS Tracker Row - Can edit.
+    ///
+    /// Whether the info button is on.
+    ///
+    /// - Since: 2.3.0
+    ///
+    fileprivate let canEdit: Bool;
+
+    ///
+    /// macOS Tracker Row - On edit.
+    ///
+    /// Opens the tracker's editor.
+    ///
+    /// - Since: 2.3.0
+    ///
+    fileprivate let onEdit: () -> Void;
+
+    ///
     /// macOS Tracker Row - Body.
     ///
-    /// Name, type, and a chevron.
+    /// Tile, name, type, and the info button, which VoiceOver reads with the
+    /// tracker's name. The whole row takes a right-click, not only its text.
     ///
     /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "antenna.radiowaves.left.and.right")
-                .foregroundStyle(BrandPalette.accent)
-                .frame(width: 24)
-                .accessibilityHidden(true);
+        HStack(spacing: 10) {
+            MacOS_SettingsIconTile(systemImage: MacOS_TrackersView.systemImage(forRawType: self.tracker.rawType));
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: self.tracker.name)
-                    .foregroundStyle(.primary);
+                Text(verbatim: self.tracker.name);
 
                 Text(verbatim: self.tracker.typeTitle)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary);
             }
             .frame(maxWidth: .infinity, alignment: .leading);
 
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true);
+            Button {
+                self.onEdit();
+            } label: {
+                Image(systemName: "info.circle");
+            }
+            .buttonStyle(.borderless)
+            .help("Edit Tracker")
+            .accessibilityLabel(Text("Edit Tracker"))
+            .accessibilityValue(Text(verbatim: self.tracker.name))
+            .disabled(!self.canEdit);
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
         .contentShape(Rectangle());
     }
 }

@@ -3,9 +3,10 @@ import SwiftUI;
 ///
 /// macOS Access Tokens View.
 ///
-/// An Admin's list of the Worker's access tokens on macOS: name, role, and
-/// the last day each was used, with New Token and Revoke. The token in use
-/// is marked "This device".
+/// An Admin's list of the Worker's access tokens on macOS, in a box like
+/// System Settings: name, role, and the last day each was used, with Revoke…
+/// in each row's more button and New Token under the list. The token in use
+/// is tagged "This device".
 ///
 /// - Since: 2.3.0
 ///
@@ -88,6 +89,36 @@ internal struct MacOS_AccessTokensView: View {
     }
 
     ///
+    /// macOS Access Tokens View - Subtitle.
+    ///
+    /// The line under a token's name: "Admin · Last used Dec 24", the role
+    /// then the last use, as on Android. "This device" is a tag beside the
+    /// name instead.
+    ///
+    /// - Parameter token: Token.
+    ///
+    /// - Returns: The line.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal static func subtitle(for token: DeploymentAccessToken) -> String {
+        return "\(token.role.title) · \(token.lastUsedLabel)";
+    }
+
+    ///
+    /// macOS Access Tokens View - Can revoke.
+    ///
+    /// Whether a row offers Revoke…: Admins on a Worker the app can reach
+    /// and that accepts changes, like Delete Tracker on Trackers. The list
+    /// only shows once editing is unlocked.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var canRevoke: Bool {
+        return self.deploymentStore.canManageWorker && self.deploymentStore.editingUnreachableReason == nil;
+    }
+
+    ///
     /// macOS Access Tokens View - Is revoke allowed.
     ///
     /// Whether the pending revoke could still be sent. It turns false when
@@ -159,28 +190,39 @@ internal struct MacOS_AccessTokensView: View {
     ///
     /// macOS Access Tokens View - Body.
     ///
-    /// The list, or the locked state while editing isn't unlocked.
+    /// The list, or the locked state while editing isn't unlocked. A pending
+    /// revoke is dropped once it could no longer be sent, even while the
+    /// locked state shows, so it never comes back after unlocking.
     ///
     /// - Since: 2.3.0
     ///
     internal var body: some View {
-        if self.isUnlocked {
-            self.list;
-        } else {
-            MacOS_LockedEditingView(title: "Access Tokens");
+        Group {
+            if self.isUnlocked {
+                self.list;
+            } else {
+                MacOS_LockedEditingView(title: "Access Tokens");
+            }
         }
+        .onChange(of: self.isRevokeAllowed) { _, isRevokeAllowed in
+            if !isRevokeAllowed {
+                self.tokenPendingRevoke = nil;
+                self.revokeSessionID = nil;
+            }
+        };
     }
 
     ///
     /// macOS Access Tokens View - List.
     ///
-    /// The list with New Token in the toolbar. Revoke is a swipe action and
-    /// a context menu item; it asks first with an alert.
+    /// The tokens in a grouped box with New Token under the list. Revoke…
+    /// sits in each row's more button and its right-click menu, and asks
+    /// first with an alert. The toolbar keeps only Back and the title.
     ///
     /// - Since: 2.3.0
     ///
     private var list: some View {
-        List {
+        Form {
             if let issue = self.issue {
                 Section {
                     FormIssueLabel(message: issue);
@@ -190,41 +232,39 @@ internal struct MacOS_AccessTokensView: View {
             Section {
                 if let tokens = self.tokens {
                     ForEach(tokens) { token in
-                        MacOS_AccessTokenRow(token: token, isThisDevice: self.deploymentStore.isThisDevice(token))
-                            .swipeActions(edge: .trailing) {
-                                if self.deploymentStore.canManageWorker {
-                                    Button("Revoke", role: .destructive) {
-                                        self.askToRevoke(token);
-                                    };
+                        MacOS_AccessTokenRow(token: token, isThisDevice: self.deploymentStore.isThisDevice(token), canRevoke: self.canRevoke) {
+                            self.askToRevoke(token);
+                        }
+                        .contextMenu {
+                            if self.deploymentStore.canManageWorker {
+                                Button(role: .destructive) {
+                                    self.askToRevoke(token);
+                                } label: {
+                                    Label("Revoke…", systemImage: "trash");
                                 }
+                                .disabled(!self.canRevoke);
                             }
-                            .contextMenu {
-                                if self.deploymentStore.canManageWorker {
-                                    Button(role: .destructive) {
-                                        self.askToRevoke(token);
-                                    } label: {
-                                        Label("Revoke", systemImage: "trash");
-                                    };
-                                }
-                            };
+                        };
                     };
                 } else if self.issue == nil {
                     ProgressView()
                         .frame(maxWidth: .infinity);
                 }
+            } footer: {
+                HStack {
+                    Spacer();
+
+                    Button("New Token…") {
+                        self.newTokenSessionID = self.deploymentStore.sessionID;
+                    }
+                    .disabled(!self.deploymentStore.canManageWorker);
+                }
+                .padding(.top, 8);
             };
         }
+        .formStyle(.grouped)
+        .macOS_settingsPageWidth()
         .navigationTitle("Access Tokens")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    self.newTokenSessionID = self.deploymentStore.sessionID;
-                } label: {
-                    Label("New Token", systemImage: "plus");
-                }
-                .disabled(!self.deploymentStore.canManageWorker);
-            }
-        }
         .refreshable {
             await self.load();
         }
@@ -250,12 +290,6 @@ internal struct MacOS_AccessTokensView: View {
             Button("Cancel", role: .cancel) {};
         } message: { _ in
             Text(verbatim: self.revokeMessage);
-        }
-        .onChange(of: self.isRevokeAllowed) { _, isRevokeAllowed in
-            if !isRevokeAllowed {
-                self.tokenPendingRevoke = nil;
-                self.revokeSessionID = nil;
-            }
         };
     }
 
@@ -301,6 +335,7 @@ internal struct MacOS_AccessTokensView: View {
     ///
     /// Revokes a token and reloads the list. Revoking this device's own
     /// token signs this device out of the Worker, which closes this screen.
+    /// If another Worker opened meanwhile, its list is left alone.
     ///
     /// - Parameter token: Token.
     ///
@@ -317,12 +352,18 @@ internal struct MacOS_AccessTokensView: View {
             do {
                 let didSignOut = try await self.deploymentStore.revokeAccessToken(token, sessionID: revokeSessionID, isPurchased: isPurchased);
 
-                if !didSignOut {
-                    await self.load();
+                guard !didSignOut, revokeSessionID == self.deploymentStore.sessionID else {
+                    return;
                 }
+
+                await self.load();
             } catch DeploymentEditingError.sessionChanged {
                 return;
             } catch {
+                guard revokeSessionID == self.deploymentStore.sessionID else {
+                    return;
+                }
+
                 self.issue = DeploymentEditingError.from(error).errorDescription;
             }
         };
@@ -332,8 +373,8 @@ internal struct MacOS_AccessTokensView: View {
 ///
 /// macOS Access Token Row.
 ///
-/// Name, "This device" when it is the token in use, the last-used day, and
-/// a role badge.
+/// A key on a tile, the name with a "This device" tag when it is the token
+/// in use, the role and last use under it, and a more button with Revoke….
 ///
 /// - Since: 2.3.0
 ///
@@ -350,71 +391,105 @@ private struct MacOS_AccessTokenRow: View {
     ///
     /// macOS Access Token Row - Is this device.
     ///
-    /// Whether to mark the token "This device".
+    /// Whether to tag the token "This device".
     ///
     /// - Since: 2.3.0
     ///
     fileprivate let isThisDevice: Bool;
 
     ///
+    /// macOS Access Token Row - Can revoke.
+    ///
+    /// Whether the more button is on.
+    ///
+    /// - Since: 2.3.0
+    ///
+    fileprivate let canRevoke: Bool;
+
+    ///
+    /// macOS Access Token Row - On revoke.
+    ///
+    /// Opens the revoke confirmation.
+    ///
+    /// - Since: 2.3.0
+    ///
+    fileprivate let onRevoke: () -> Void;
+
+    ///
     /// macOS Access Token Row - Body.
     ///
-    /// The texts on the leading side and the role badge on the trailing side.
+    /// Tile, name and tag, role and last use, and the more button. Like the
+    /// trackers' info button, it is a borderless control, so keyboard
+    /// navigation reaches it, and the secondary tint draws it grey. VoiceOver
+    /// reads it with the token's name. The whole row takes a right-click, not
+    /// only its text.
     ///
     /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                if self.isThisDevice {
-                    Text(verbatim: "\(self.token.name) · ") + Text("This device");
-                } else {
-                    Text(verbatim: self.token.name);
-                }
+        HStack(spacing: 10) {
+            MacOS_SettingsIconTile(systemImage: "key.fill");
 
-                Text(verbatim: self.token.lastUsedLabel)
-                    .font(.footnote)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(verbatim: self.token.name);
+
+                    if self.isThisDevice {
+                        MacOS_ThisDeviceTag();
+                    }
+                };
+
+                Text(verbatim: MacOS_AccessTokensView.subtitle(for: self.token))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary);
             }
             .frame(maxWidth: .infinity, alignment: .leading);
 
-            MacOS_RoleBadge(role: self.token.role);
+            Menu {
+                Button(role: .destructive) {
+                    self.onRevoke();
+                } label: {
+                    Label("Revoke…", systemImage: "trash");
+                };
+            } label: {
+                Image(systemName: "ellipsis.circle");
+            }
+            .menuStyle(.button)
+            .buttonStyle(.borderless)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .tint(.secondary)
+            .help("Revoke")
+            .accessibilityValue(Text(verbatim: self.token.name))
+            .disabled(!self.canRevoke);
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine);
+        .padding(.vertical, 2)
+        .contentShape(Rectangle());
     }
 }
 
 ///
-/// macOS Role Badge.
+/// macOS This Device Tag.
 ///
-/// A token's role in a small capsule.
+/// "This device" in a small lime capsule beside the token in use, the only
+/// tag on the list.
 ///
 /// - Since: 2.3.0
 ///
-private struct MacOS_RoleBadge: View {
+private struct MacOS_ThisDeviceTag: View {
     ///
-    /// macOS Role Badge - Role.
+    /// macOS This Device Tag - Body.
     ///
-    /// Role shown.
-    ///
-    /// - Since: 2.3.0
-    ///
-    fileprivate let role: DeploymentRole;
-
-    ///
-    /// macOS Role Badge - Body.
-    ///
-    /// The role's name on a tonal capsule.
+    /// The label on a tonal capsule.
     ///
     /// - Since: 2.3.0
     ///
     fileprivate var body: some View {
-        Text(verbatim: self.role.title)
+        Text("This device")
             .font(.caption.weight(.semibold))
             .foregroundStyle(BrandPalette.accent)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
             .background(Capsule().fill(BrandPalette.tonalFill));
     }
 }
