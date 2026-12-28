@@ -1,9 +1,12 @@
 package io.cbnventures.brandedshortlinks.ui.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -13,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -36,7 +40,7 @@ import io.cbnventures.brandedshortlinks.ui.common.SectionRow
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun LicensesScreen(onBack: () -> Unit) {
+public fun LicensesScreen(onBack: () -> Unit, showBackButton: Boolean = true) {
     val context = LocalContext.current
     val licenseName = stringResource(R.string.license_apache_2)
 
@@ -47,33 +51,42 @@ public fun LicensesScreen(onBack: () -> Unit) {
                     Text(text = stringResource(R.string.licenses_title))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(vertical = 8.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SectionGroup(footer = stringResource(R.string.licenses_footer)) {
-                for (library in shippedLibraries) {
-                    val libraryHolder = stringResource(library.holder)
-                    val librarySupporting = stringResource(R.string.license_supporting, libraryHolder, licenseName)
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+            ) {
+                SectionGroup(footer = stringResource(R.string.licenses_footer)) {
+                    for (library in shippedLibraries) {
+                        val libraryHolder = stringResource(library.holder)
+                        val librarySupporting = stringResource(R.string.license_supporting, libraryHolder, licenseName)
 
-                    SectionRow(
-                        headline = stringResource(library.name),
-                        supporting = librarySupporting,
-                        onClick = { ExternalActions.openUrl(context, ProductLinks.APACHE_LICENSE_URL) },
-                    )
+                        SectionRow(
+                            headline = stringResource(library.name),
+                            supporting = librarySupporting,
+                            onClick = { ExternalActions.openUrl(context, ProductLinks.APACHE_LICENSE_URL) },
+                        )
+                    }
                 }
             }
         }

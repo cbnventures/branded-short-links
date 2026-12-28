@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.cbnventures.brandedshortlinks.R
@@ -88,6 +89,10 @@ public fun LinkDetailScreen(
     isDemo: Boolean,
     workerHost: String,
     onBack: () -> Unit,
+    showBackButton: Boolean = true,
+    leadingTopBarAction: (@Composable () -> Unit)? = null,
+    maxContentWidth: Dp = 640.dp,
+    extraBottomPadding: Dp = 0.dp,
     topBarActions: @Composable RowScope.() -> Unit = {},
     noticeContent: @Composable () -> Unit = {},
     clicksContent: @Composable () -> Unit = {},
@@ -101,11 +106,15 @@ public fun LinkDetailScreen(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (leadingTopBarAction != null) {
+                        leadingTopBarAction()
+                    } else if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
                 actions = topBarActions,
@@ -125,9 +134,9 @@ public fun LinkDetailScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 640.dp)
+                    .widthIn(max = maxContentWidth)
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + extraBottomPadding),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 noticeContent()
@@ -238,8 +247,6 @@ private fun LinkHeroCard(link: DeploymentLink, isDemo: Boolean, copyFeedbackStat
                     modifier = Modifier.semantics { heading() },
                     text = link.shortcode,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.headlineMedium,
                 )
             }
@@ -478,7 +485,8 @@ private fun HeroTonalButton(
             modifier = Modifier.padding(start = 8.dp),
             text = label,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

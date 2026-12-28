@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.cbnventures.brandedshortlinks.billing.PlayBillingClientGateway
+import io.cbnventures.brandedshortlinks.billing.UnavailableBillingGateway
 import io.cbnventures.brandedshortlinks.data.AppAppearance
 import io.cbnventures.brandedshortlinks.data.AppLink
 import io.cbnventures.brandedshortlinks.data.DeploymentLinksClient
@@ -35,6 +36,7 @@ import io.cbnventures.brandedshortlinks.data.KeystoreCredentialsVault
 import io.cbnventures.brandedshortlinks.data.SharedPreferencesAppSettingsStorage
 import io.cbnventures.brandedshortlinks.helpers.AppVersionInfo
 import io.cbnventures.brandedshortlinks.helpers.LocalIsScreenshotScene
+import io.cbnventures.brandedshortlinks.screenshots.LocalScreenshotClickSelection
 import io.cbnventures.brandedshortlinks.screenshots.ScreenshotSceneSetup
 import io.cbnventures.brandedshortlinks.screenshots.ScreenshotScenes
 import io.cbnventures.brandedshortlinks.theme.BrandedShortLinksTheme
@@ -135,7 +137,10 @@ public class MainActivity : ComponentActivity() {
             }
 
             BrandedShortLinksTheme(darkTheme = darkTheme) {
-                CompositionLocalProvider(LocalIsScreenshotScene provides (screenshotSceneSetup != null)) {
+                CompositionLocalProvider(
+                    LocalIsScreenshotScene provides (screenshotSceneSetup != null),
+                    LocalScreenshotClickSelection provides screenshotSceneSetup?.clickSelection,
+                ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background,
@@ -148,6 +153,7 @@ public class MainActivity : ComponentActivity() {
                                 initialBackStack = screenshotSceneSetup.initialBackStack,
                                 initialSearchText = screenshotSceneSetup.initialSearchText,
                                 isShowingWorkerSwitcherInitially = screenshotSceneSetup.isShowingWorkerSwitcher,
+                                initialEditLinkShortcode = screenshotSceneSetup.initialEditLinkShortcode,
                             )
                         }
                     }
@@ -310,7 +316,9 @@ public class MainActivity : ComponentActivity() {
      */
     private fun createViewModel(screenshotSceneSetup: ScreenshotSceneSetup?): AppViewModel {
         if (screenshotSceneSetup != null) {
-            return AppViewModel(screenshotSceneSetup.deploymentStore, screenshotSceneSetup.appSettingsStorage)
+            val billingGateway = screenshotSceneSetup.billingGateway ?: UnavailableBillingGateway()
+
+            return AppViewModel(screenshotSceneSetup.deploymentStore, screenshotSceneSetup.appSettingsStorage, billingGateway)
         }
 
         val applicationContext = this.applicationContext

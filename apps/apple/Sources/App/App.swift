@@ -64,7 +64,19 @@ internal struct BrandedShortLinksApp: App {
 
         BrandedShortLinksApp.prepare(deploymentStore);
 
-        if !UnitTestRuntime.isActive() {
+        #if DEBUG
+        // A screenshot scene shows Full App Access as bought, without
+        // StoreKit, so no purchase state from this device leaks in.
+        let isScreenshotScene = ScreenshotScene.active != nil;
+
+        if isScreenshotScene {
+            purchaseStore.setUnlockedForPreviews(true);
+        }
+        #else
+        let isScreenshotScene = false;
+        #endif
+
+        if !UnitTestRuntime.isActive() && !isScreenshotScene {
             purchaseStore.start();
         }
 

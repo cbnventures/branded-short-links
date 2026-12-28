@@ -1,5 +1,16 @@
 # branded-short-links-app-android
 
+## 2.3.1 (29) - 2026-12-26
+
+### UPDATED
+- Edit links, trackers and access tokens in smaller windows on tablets.
+- Privacy Policy and Terms of Use links.
+- Switch Workers from a menu next to the current Worker's name.
+
+### ADDED
+- Browse Settings and see the selected section side by side on larger screens.
+- On tablets, hide the links list to give link details more room, then bring it back whenever you need it.
+
 ## 2.3.0 (24) - 2026-12-23
 
 ### UPDATED

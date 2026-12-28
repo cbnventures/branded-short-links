@@ -213,6 +213,19 @@ internal final class DeploymentStore: ObservableObject {
     ///
     private var demoEditor: DemoEditingService? = nil;
 
+    #if DEBUG
+    ///
+    /// Deployment Store - Screenshot editor.
+    ///
+    /// Debug-only. In-memory backend a screenshot scene's main Worker uses
+    /// instead of its v2 API, so nothing goes over the network. Cleared when
+    /// the session changes.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private var screenshotEditor: DemoEditingService? = nil;
+    #endif
+
     ///
     /// Deployment Store - Open add worker flow count.
     ///
@@ -542,6 +555,12 @@ internal final class DeploymentStore: ObservableObject {
                 guard self.isDatabaseMode else {
                     return nil;
                 }
+
+                #if DEBUG
+                if let screenshotEditor = self.screenshotEditor {
+                    return screenshotEditor;
+                }
+                #endif
 
                 return DeploymentAPIClient(credentials: credentials, transport: self.transport);
             }
@@ -1274,19 +1293,32 @@ internal final class DeploymentStore: ObservableObject {
     ///
     /// Debug-only. Shows the given fake Workers and the selected Worker's
     /// links straight away, without the Keychain, user defaults, or network.
+    /// With an access and an editor, the selected Worker acts as a verified
+    /// Database-mode Worker whose changes and clicks go to that editor.
     ///
     /// - Parameter workers: Workers.
     /// - Parameter selectedWorker: Selected worker.
     /// - Parameter response: Response.
+    /// - Parameter access: Access.
+    /// - Parameter editor: Editor.
     ///
     /// - Since: 2.2.0
     ///
-    internal func loadScreenshotScene(workers: [DeploymentCredentials], selectedWorker: DeploymentCredentials, response: DeploymentLinksResponse) {
+    internal func loadScreenshotScene(
+        workers: [DeploymentCredentials],
+        selectedWorker: DeploymentCredentials,
+        response: DeploymentLinksResponse,
+        access: DeploymentAccess? = nil,
+        editor: DemoEditingService? = nil
+    ) {
         self.workers = workers;
 
         self.clear(to: .worker(selectedWorker));
 
         self.apply(response);
+
+        self.access = access;
+        self.screenshotEditor = editor;
     }
     #endif
 
@@ -1547,6 +1579,10 @@ internal final class DeploymentStore: ObservableObject {
         self.isKeyChanged = false;
         self.editingIssue = nil;
         self.demoEditor = nil;
+
+        #if DEBUG
+        self.screenshotEditor = nil;
+        #endif
     }
 
     ///

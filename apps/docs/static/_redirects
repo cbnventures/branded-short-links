@@ -1,0 +1,7 @@
+# Legacy legal routes.
+/terms-of-use /terms/ 301
+/terms-of-use/ /terms/ 301
+/privacy-policy /privacy/ 301
+/privacy-policy/ /privacy/ 301
+/website-privacy /privacy/ 301
+/website-privacy/ /privacy/ 301

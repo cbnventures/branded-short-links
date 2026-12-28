@@ -63,6 +63,7 @@ import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
+import io.cbnventures.brandedshortlinks.ui.common.brandFabColors
 
 /**
  * Trackers Screen.
@@ -86,6 +87,7 @@ public fun TrackersScreen(
     isPurchased: Boolean,
     onBack: () -> Unit,
     onUnlock: () -> Unit,
+    showBackButton: Boolean = true,
 ) {
     val sessionId = deploymentState.sessionId
     var trackers by remember(sessionId) { mutableStateOf<List<DeploymentTracker>?>(null) }
@@ -113,6 +115,8 @@ public fun TrackersScreen(
         }
     }
 
+    val fabColors = brandFabColors()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -120,8 +124,10 @@ public fun TrackersScreen(
                     Text(text = stringResource(R.string.trackers_title))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                        }
                     }
                 },
             )
@@ -134,6 +140,8 @@ public fun TrackersScreen(
                 icon = {
                     Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
                 },
+                containerColor = fabColors.containerColor,
+                contentColor = fabColors.contentColor,
                 onClick = {
                     if (canManage) {
                         viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = null))
@@ -144,42 +152,49 @@ public fun TrackersScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(top = 8.dp, bottom = 96.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            val currentIssue = issue
-            val currentTrackers = trackers
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 96.dp),
+            ) {
+                val currentIssue = issue
+                val currentTrackers = trackers
 
-            if (currentIssue != null) {
-                FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
-            }
-
-            if (currentTrackers == null && currentIssue == null) {
-                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                if (currentIssue != null) {
+                    FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
                 }
-            }
 
-            if (currentTrackers != null) {
-                SectionGroup(footer = stringResource(R.string.trackers_footer)) {
-                    for (tracker in currentTrackers) {
-                        SectionRow(
-                            headline = tracker.name,
-                            supporting = tracker.typeTitle,
-                            leadingIcon = R.drawable.ic_track_changes,
-                            leadingIconTint = BrandPalette.accent,
-                            onClick = {
-                                if (canManage) {
-                                    viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = tracker))
-                                } else {
-                                    onUnlock()
-                                }
-                            },
-                        )
+                if (currentTrackers == null && currentIssue == null) {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                if (currentTrackers != null) {
+                    SectionGroup(footer = stringResource(R.string.trackers_footer)) {
+                        for (tracker in currentTrackers) {
+                            SectionRow(
+                                headline = tracker.name,
+                                supporting = tracker.typeTitle,
+                                leadingIcon = R.drawable.ic_track_changes,
+                                leadingIconTint = BrandPalette.accent,
+                                onClick = {
+                                    if (canManage) {
+                                        viewModel.trackerEditor.open(TrackerEditorTarget(sessionId = sessionId, tracker = tracker))
+                                    } else {
+                                        onUnlock()
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -276,9 +291,10 @@ private fun TrackerEditorDialog(
         onClose = onDismiss,
     )
 
-    FullScreenEditorDialog(
+    AdaptiveEditorDialog(
         onDismiss = onDismiss,
-        dismissOnBackPress = !hasChanges && !isSaving,
+        hasChanges = hasChanges,
+        isSaving = isSaving,
     ) {
         Scaffold(
             topBar = {

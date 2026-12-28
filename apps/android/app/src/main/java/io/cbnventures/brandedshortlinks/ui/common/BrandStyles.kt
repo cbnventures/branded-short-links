@@ -165,7 +165,85 @@ public object BrandPalette {
 
             return if (isDarkPage) this.amberDark else this.amberLight
         }
+
+    /**
+     * Brand Palette - Selected Row Fill Light.
+     *
+     * Soft brand-lime highlight for the active row in two-pane tablet lists.
+     *
+     * @private
+     * @since 2.3.1
+     */
+    private val selectedRowFillLight: Color = Color(0xFFE4F4C8)
+
+    /**
+     * Brand Palette - Selected Row Fill Dark.
+     *
+     * Deep olive highlight for the active row in dark-mode two-pane lists.
+     *
+     * @private
+     * @since 2.3.1
+     */
+    private val selectedRowFillDark: Color = Color(0xFF2B400E)
+
+    /**
+     * Brand Palette - Selected Row Fill.
+     *
+     * Picks the soft brand-lime selection fill for the current theme.
+     *
+     * @since 2.3.1
+     */
+    public val selectedRowFill: Color
+        @Composable
+        @ReadOnlyComposable
+        get() {
+            val isDarkPage = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+            return if (isDarkPage) this.selectedRowFillDark else this.selectedRowFillLight
+        }
+
+    /**
+     * Brand Palette - FAB Colors.
+     *
+     * Returns the soft brand-lime container and content colors for Extended
+     * FABs so primary creation actions match the brand instead of wallpaper
+     * dynamic colors.
+     *
+     * @param isDarkTheme - Is dark theme.
+     *
+     * @return BrandFabColors
+     *
+     * @since 2.3.1
+     */
+    public fun fabColors(isDarkTheme: Boolean): BrandFabColors {
+        if (isDarkTheme) {
+            return BrandFabColors(
+                containerColor = Color(0xFF2F4510),
+                contentColor = Color(0xFFD9F3A8),
+            )
+        }
+
+        return BrandFabColors(
+            containerColor = Color(0xFFD9F3A8),
+            contentColor = Color(0xFF1D2E08),
+        )
+    }
 }
+
+/**
+ * Brand FAB Colors.
+ *
+ * Pairs the container and content colors for a brand-lime Extended FAB.
+ *
+ * @param containerColor - Container color.
+ * @param contentColor - Content color.
+ *
+ * @since 2.3.1
+ */
+public data class BrandFabColors(
+    public val containerColor: Color,
+    public val contentColor: Color,
+)
 
 /**
  * Brand Surfaces.
@@ -499,6 +577,23 @@ public fun brandSwitchColors(): SwitchColors {
         disabledCheckedTrackColor = BrandPalette.lime.copy(alpha = 0.38f),
         disabledCheckedThumbColor = BrandPalette.ink.copy(alpha = 0.6f),
     )
+}
+
+/**
+ * Brand FAB Colors Helper.
+ *
+ * Resolves the soft brand-lime Extended FAB colors for the current theme.
+ *
+ * @return BrandFabColors
+ *
+ * @since 2.3.1
+ */
+@Composable
+@ReadOnlyComposable
+public fun brandFabColors(): BrandFabColors {
+    val isDarkPage = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    return BrandPalette.fabColors(isDarkTheme = isDarkPage)
 }
 
 private const val MARK_ARTWORK_SCALE: Float = 1.15f

@@ -106,6 +106,7 @@ public fun FullAppAccessScreen(
     onRestore: () -> Unit,
     onBack: () -> Unit,
     onDebugOverride: (DebugFullAppAccessOverride) -> Unit = {},
+    showBackButton: Boolean = true,
 ) {
     val uiState = FullAppAccessUiState.from(purchaseState)
     val databaseModeHintRequester = remember { BringIntoViewRequester() }
@@ -115,11 +116,13 @@ public fun FullAppAccessScreen(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
             )

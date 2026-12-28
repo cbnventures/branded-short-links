@@ -504,8 +504,8 @@ private fun AddWorkerAccessScreen(flowState: AddWorkerFlowState, actions: AddWor
                     modifier = Modifier.weight(1f),
                     text = flowState.addressHost,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.MiddleEllipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
                 )
 
@@ -582,7 +582,6 @@ private fun AddWorkerAccessScreen(flowState: AddWorkerFlowState, actions: AddWor
                         val visibilityLabel = if (isAccessKeyVisible) R.string.action_hide_access_key else R.string.action_show_access_key
 
                         IconButton(
-                            modifier = Modifier.size(32.dp),
                             onClick = { isAccessKeyVisible = !isAccessKeyVisible },
                         ) {
                             Icon(
@@ -704,26 +703,32 @@ private fun FlowPage(
 private fun FlowTopBar(flowState: AddWorkerFlowState, actions: AddWorkerFlowActions) {
     val onCancel = actions.onCancel
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
-        if (flowState.path.isNotEmpty()) {
-            IconButton(onClick = { actions.onGoBack() }, enabled = !flowState.isAddingWorker) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.action_back),
-                )
-            }
-        } else if (onCancel != null) {
-            TextButton(onClick = onCancel, enabled = !flowState.isAddingWorker) {
-                Text(
-                    text = stringResource(R.string.action_cancel),
-                    color = BrandPalette.accent,
-                )
+        Row(
+            modifier = Modifier
+                .widthIn(max = MAX_CONTENT_WIDTH)
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (flowState.path.isNotEmpty()) {
+                IconButton(onClick = { actions.onGoBack() }, enabled = !flowState.isAddingWorker) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.action_back),
+                    )
+                }
+            } else if (onCancel != null) {
+                TextButton(onClick = onCancel, enabled = !flowState.isAddingWorker) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        color = BrandPalette.accent,
+                    )
+                }
             }
         }
     }
@@ -797,6 +802,7 @@ private fun FlowTextField(
                         text = placeholder,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         style = textStyle,
                     )
                 }
@@ -904,7 +910,7 @@ private fun AddWorkerPreviewRow(link: DeploymentLink, modifier: Modifier = Modif
             Text(
                 text = link.displayTitle,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -912,7 +918,7 @@ private fun AddWorkerPreviewRow(link: DeploymentLink, modifier: Modifier = Modif
             Text(
                 text = link.displayRedirectUrl,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall,
             )

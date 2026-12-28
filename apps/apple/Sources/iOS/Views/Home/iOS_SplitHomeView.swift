@@ -251,6 +251,9 @@ internal struct iOS_SplitHomeView: View {
         .task {
             await self.presentScreenshotWorkerPopover();
         }
+        .task {
+            await self.presentScreenshotLinkEditor();
+        }
         .task(id: self.deploymentStore.selectedWorkerID) {
             await self.deploymentStore.refreshIfNeeded();
         }
@@ -290,6 +293,30 @@ internal struct iOS_SplitHomeView: View {
         }
 
         self.isShowingWorkerPopover = true;
+        #endif
+    }
+
+    ///
+    /// Split Home View - Present screenshot link editor.
+    ///
+    /// Debug-only. Opens the Edit Link form on the detail link for the edit
+    /// link screenshot scene once the window is on screen.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func presentScreenshotLinkEditor() async {
+        #if DEBUG
+        guard let screenshotScene = ScreenshotScene.active, screenshotScene.isShowingLinkEditor, let initialDetailLink = screenshotScene.initialDetailLink else {
+            return;
+        }
+
+        do {
+            try await Task.sleep(for: .milliseconds(600));
+        } catch {
+            return;
+        }
+
+        self.linkEditingRouter.edit(initialDetailLink, isUnlocked: true, sessionID: self.deploymentStore.sessionID);
         #endif
     }
 

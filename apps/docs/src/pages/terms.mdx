@@ -1,0 +1,109 @@
+---
+title: Terms of Use
+description: Review the Branded Short Links license, Full App Access one-time purchase terms, Worker editing responsibilities, documentation website terms, and liability limits.
+keywords:
+  - branded-short-links
+  - terms of use
+  - software license
+  - full app access
+  - cloudflare workers
+tags:
+  - legal
+  - licensing
+---
+
+# Branded Short Links: Terms of Use Addendum
+
+**Effective Date:** December 25, 2026
+
+This Terms of Use Addendum ("Addendum") supplements the CBN Ventures LLC Terms of Use available at [cbnventures.io/terms](https://www.cbnventures.io/terms/) (the "General Terms"). It applies to both **Branded Short Links** (the "Software") and its documentation website at `https://bsl.cbnventures.io/` (the "Site"), which are operated by CBN Ventures LLC.
+
+Where this Addendum is silent, the General Terms govern. If this Addendum conflicts with the General Terms on a matter specific to Branded Short Links or the Site, this Addendum controls.
+
+By downloading, installing, deploying, or using Branded Short Links or accessing the Site, you agree to both the General Terms and this Addendum.
+
+## 1. Scope: The Software and the Documentation Site
+
+This Addendum covers two distinct surfaces:
+
+- **The Software (Branded Short Links):** The open-source self-hosted Branded Short Links Cloudflare Worker and CLI, together with the companion Branded Short Links native application for iOS, macOS, and Android ("App"). The App connects to Branded Short Links Workers that you deploy and run on your own Cloudflare account so you can view, search, copy, share, and open your short links, view daily click counts on Database-mode Workers, and, with Full App Access on a Database-mode Worker, manage your links, trackers, access tokens, and Worker settings.
+- **The Documentation Site (`bsl.cbnventures.io`):** The public documentation, reference guides, and release notes published by CBN Ventures LLC for Branded Short Links. Using the Site is also subject to the [Privacy Policy Addendum](https://bsl.cbnventures.io/privacy/) and the CBN Ventures LLC Privacy Policy at [cbnventures.io/privacy](https://www.cbnventures.io/privacy/).
+
+**Branded Short Links does not host short links or provide a URL-shortening service.** Branded Short Links is open-source software you deploy to your own Cloudflare account. CBN Ventures LLC does not host, operate, monitor, or have access to your Workers, databases, or short links.
+
+Viewing links and clicks, the built-in demo, and the Branded Short Links CLI are free. Editing in the App requires both a Worker running in **Database mode** and the optional **Full App Access** one-time purchase (Section 2). Workers running in **Config mode** remain view-only in the App; you update Config-mode Workers using the Branded Short Links CLI and redeploy them.
+
+The built-in demo runs locally on your device using sample links and clicks, including sample editing, and resets when you exit the demo.
+
+## 2. License, Distribution, and Full App Access Purchase
+
+Source code published in the Branded Short Links repository is licensed under the [MIT License](https://github.com/cbnventures/branded-short-links/blob/HEAD/LICENSE), which governs your use, copying, modification, and distribution of that source code. If this Addendum conflicts with the MIT License regarding the source code, the MIT License controls.
+
+The App is free to download through the Apple App Store and Google Play. Store-distributed copies of the App are also subject to [Apple's Standard Licensed Application End User License Agreement (EULA)](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) on Apple platforms and the [Google Play Terms of Service](https://play.google.com/intl/en_us/about/play-terms/) on Android. This Addendum is between you and CBN Ventures LLC, not Apple or Google.
+
+**Full App Access (One-Time In-App Purchase):** Editing in the App (creating, editing, and deleting short links; adding, editing, and deleting click trackers; creating and revoking access tokens; and updating Worker settings such as the fallback URL and root page) is unlocked by **Full App Access** (`io.cbnventures.brandedshortlinks.full_app_access`), a one-time, non-consumable in-app purchase. There are no subscriptions or recurring charges.
+
+- **Platform-Specific Entitlement:** Purchases are tied to the store account you buy through and do not transfer across platforms. An Apple App Store purchase unlocks Full App Access across your iOS and macOS devices signed in to the same Apple Account (and eligible Apple Family Sharing members). A Google Play purchase unlocks Full App Access across Android devices signed in to the same Google Account.
+- **Store Billing, Restore, and Refunds:** All payments, taxes, restores, Family Sharing rules (on Apple platforms), revocations, and refund requests are processed exclusively by Apple (through the App Store) or Google (through Google Play) under the applicable store's terms and refund policies. CBN Ventures LLC does not process payments and cannot issue App Store or Google Play refunds directly. If a purchase is refunded or revoked by the store, editing locks again on your devices.
+- **Database Mode and Role Prerequisite:** Full App Access unlocks editing features inside the App across all Workers you add, but live edits work only on Workers configured in **Database mode** and only when your access token has an authorized role (`Editor` for links; `Admin` for trackers, access tokens, and Worker settings). Purchasing Full App Access does not convert a Config-mode Worker to Database mode; you enable Database mode from your own terminal using the Branded Short Links CLI.
+
+## 3. Product-Specific Terms, Access Tokens, and User Responsibilities
+
+CBN Ventures LLC does not host or operate a public relay, proxy, or URL-shortening service for Branded Short Links. You deploy and operate Branded Short Links Workers on your own Cloudflare account under your own domains, quotas, and credentials.
+
+You are solely responsible for:
+
+- The Workers and Cloudflare D1 databases you deploy and connect to the App, and for keeping backups before making edits or deletions.
+- Every change you make through the App or CLI, including creating, modifying, or deleting short links, trackers, access tokens, and Worker settings. Deletions and revocations take effect immediately on your Worker and may not be reversible.
+- Any third-party click trackers or notification services you configure on your Worker (such as Google Analytics 4, PostHog, Meta, or ntfy), including safeguarding tracker secrets and complying with all privacy, cookie, and disclosure laws (such as GDPR or U.S. state privacy laws) that apply to visitors of your short-link domain.
+- Your use of Cloudflare's services, account limits, and security rules under Cloudflare's own terms.
+- Complying with all applicable laws, third-party terms, and third-party rights, and ensuring your short links and destinations do not facilitate unlawful activity.
+
+**Access Keys and Access Tokens:** Anyone with a Worker's address, username/token name, and access key can access that Worker according to the token's assigned role (`Viewer`, `Editor`, or `Admin`). The App stores saved Worker credentials securely on your device (see the [Privacy Policy Addendum](https://bsl.cbnventures.io/privacy/)), but CBN Ventures LLC does not guarantee they cannot be exposed if your device is compromised.
+
+When you create a new access token in the App, its secret key is displayed once (and can be shown as a setup QR code for scanning on another device). You are responsible for safeguarding newly created keys and QR codes, sharing them only with people or devices you trust, and promptly revoking or rotating any compromised key in the App or with the Branded Short Links CLI.
+
+CBN Ventures LLC does not review, validate, or endorse any Worker, short link, tracker, or destination you use with Branded Short Links.
+
+## 4. Third-Party Services, Infrastructure, and Trademarks
+
+Branded Short Links interacts with third-party platforms, cloud infrastructure, APIs, packages, or services that you choose to connect or deploy on, including Cloudflare Workers, Cloudflare D1, and any click trackers or notification services you configure. CBN Ventures LLC does not operate, control, endorse, or warrant those third-party services or products.
+
+Third-party product names, service names, and trademarks mentioned in Branded Short Links or on the Site belong to their respective owners and are used solely to identify compatibility or integration. Mentioning them does not imply sponsorship, affiliation, or endorsement.
+
+## 5. Warranty Disclaimers
+
+To the fullest extent permitted by applicable law, Branded Short Links and the Site are provided "as is" and "as available," without warranty of any kind, express or implied, including any implied warranty of merchantability, fitness for a particular purpose, non-infringement, accuracy, availability, or security.
+
+In particular, CBN Ventures LLC makes no representations or warranties regarding:
+
+- The availability, uptime, database quotas, or performance of your Workers, Cloudflare D1 databases, or Cloudflare's services.
+- Cloudflare security rules, WAF blocks, firewall settings, or account limits that block or alter requests between the App and your Workers.
+- Concurrent changes made from another device or the CLI, or the accuracy of links, click counts, or settings returned by your Workers.
+
+The warranty disclaimers in the General Terms apply in full. Nothing in this Addendum limits any consumer right or statutory warranty that cannot lawfully be waived in your jurisdiction.
+
+## 6. Limitation of Liability
+
+To the fullest extent permitted by applicable law, the total aggregate liability of CBN Ventures LLC arising out of or related to your use of Branded Short Links, Full App Access, or the Site will not exceed the greater of fifty dollars ($50.00) or the total amount you actually paid to CBN Ventures LLC for Branded Short Links in the twelve (12) months preceding the event giving rise to liability.
+
+To the fullest extent permitted by applicable law, in no event will CBN Ventures LLC be liable for any indirect, incidental, consequential, special, exemplary, or punitive damages, including damages for:
+
+- Loss of access to your Workers, databases, short links, click counts, trackers, configurations, or settings.
+- Accidental or unauthorized edits, deletions, or token revocations made to your Worker.
+- Worker, Cloudflare, or Cloudflare D1 outages, daily limits, errors, or blocked requests.
+- Exposure of access keys, tracker secrets, or setup QR codes on your device or through your sharing choices.
+- The content of any destination a short link points to, or third-party tracker services you configure.
+- Loss of data, revenue, profits, goodwill, or service interruption arising out of or related to Branded Short Links, third-party infrastructure, or the Site.
+
+Nothing in this Addendum excludes or limits liability for gross negligence, willful misconduct, fraud, personal injury, or any other liability that cannot lawfully be excluded or limited under applicable law.
+
+## 7. Governing Law and Venue
+
+This Addendum and any dispute arising out of or relating to Branded Short Links, Full App Access, or the Site are governed by the laws of the State of New York, without regard to its conflict-of-law rules. Any legal action or proceeding arising out of or relating to this Addendum, Branded Short Links, or the Site must be brought exclusively in the state courts located in New York County, New York, or in the United States District Court for the Southern District of New York, and each party consents to the personal jurisdiction and venue of those courts, subject to any non-waivable consumer venue rights under applicable law.
+
+## 8. Changes and Contact
+
+CBN Ventures LLC may update this Addendum when Branded Short Links' features, pricing, distribution, or legal obligations change. Material changes will be reflected by an updated effective date at the top of this page. Continued use of Branded Short Links or the Site after a change takes effect constitutes acceptance of the revised Addendum.
+
+For questions about these terms, email [contact@cbnventures.io](mailto:contact@cbnventures.io).

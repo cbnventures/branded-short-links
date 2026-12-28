@@ -187,7 +187,34 @@ internal struct iOS_HomeView: View {
                 await self.deploymentStore.refreshIfNeeded();
             };
         }
-        .iOS_linkEditingPresentations(router: self.linkEditingRouter);
+        .iOS_linkEditingPresentations(router: self.linkEditingRouter)
+        .task {
+            await self.presentScreenshotLinkEditor();
+        };
+    }
+
+    ///
+    /// Home View - Present screenshot link editor.
+    ///
+    /// Debug-only. Opens the Edit Link form over the detail link for the edit
+    /// link screenshot scene once the detail is on screen.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func presentScreenshotLinkEditor() async {
+        #if DEBUG
+        guard let screenshotScene = ScreenshotScene.active, screenshotScene.isShowingLinkEditor, let initialDetailLink = screenshotScene.initialDetailLink else {
+            return;
+        }
+
+        do {
+            try await Task.sleep(for: .milliseconds(600));
+        } catch {
+            return;
+        }
+
+        self.linkEditingRouter.edit(initialDetailLink, isUnlocked: true, sessionID: self.deploymentStore.sessionID);
+        #endif
     }
 
     ///

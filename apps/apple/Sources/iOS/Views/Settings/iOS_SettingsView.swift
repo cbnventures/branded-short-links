@@ -108,6 +108,28 @@ internal struct iOS_SettingsView: View {
     ///
     @State private var iconCenter: CGPoint = .zero;
 
+    #if DEBUG
+    ///
+    /// Settings View - Screenshot worker screen.
+    ///
+    /// Debug-only. Trackers or Access Tokens screen a screenshot scene pushes
+    /// once Settings is on screen.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @State private var screenshotWorkerScreen: ScreenshotWorkerScreen? = nil;
+
+    ///
+    /// Settings View - Has pushed screenshot worker screen.
+    ///
+    /// Debug-only. Whether the scene's screen was pushed already, so going
+    /// back to Settings doesn't push it again.
+    ///
+    /// - Since: 2.3.0
+    ///
+    @State private var hasPushedScreenshotWorkerScreen: Bool = false;
+    #endif
+
     ///
     /// Settings View - Has alternate icons.
     ///
@@ -228,7 +250,36 @@ internal struct iOS_SettingsView: View {
             Button("Cancel", role: .cancel) {};
         } message: { _ in
             Text("Its access key will be deleted from iCloud Keychain on all your Apple devices. Your Worker and short links won't be affected.");
-        };
+        }
+        #if DEBUG
+        .navigationDestination(item: self.$screenshotWorkerScreen) { screenshotWorkerScreen in
+            switch screenshotWorkerScreen {
+                case .trackers: do {
+                    iOS_TrackersView();
+                }
+
+                case .accessTokens: do {
+                    iOS_AccessTokensView();
+                }
+            }
+        }
+        .task {
+            guard !self.hasPushedScreenshotWorkerScreen, let initialWorkerScreen = ScreenshotScene.active?.initialWorkerScreen else {
+                return;
+            }
+
+            // Wait for the Settings sheet to finish presenting, so the push
+            // isn't dropped.
+            do {
+                try await Task.sleep(for: .milliseconds(700));
+            } catch {
+                return;
+            }
+
+            self.hasPushedScreenshotWorkerScreen = true;
+            self.screenshotWorkerScreen = initialWorkerScreen;
+        }
+        #endif
     }
 
     ///

@@ -1,5 +1,9 @@
 # branded-short-links
 
+## 2.3.1 - 2026-12-26
+
+No changes.
+
 ## 2.3.0 - 2026-12-23
 
 ### UPDATED

@@ -1,6 +1,7 @@
 package io.cbnventures.brandedshortlinks.ui.common
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
@@ -105,8 +107,16 @@ public fun SectionRow(
     trailing: (@Composable () -> Unit)? = null,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
+    isSelected: Boolean = false,
 ) {
-    val rowModifier = if (onClick != null) modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else modifier
+    val backgroundModifier = if (isSelected) {
+        modifier
+            .background(BrandPalette.selectedRowFill)
+            .semantics { selected = true }
+    } else {
+        modifier
+    }
+    val rowModifier = if (onClick != null) backgroundModifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else backgroundModifier
     val leadingContent: (@Composable () -> Unit)? = if (leadingIcon != null) {
         {
             val iconTint = when {

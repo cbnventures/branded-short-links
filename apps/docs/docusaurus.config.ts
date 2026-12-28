@@ -233,9 +233,8 @@ const config: DocusaurusNovaConfig = {
         endpoint: 'https://crumbs.cbnventures.io',
         bannerId: 'branded-short-links',
         privacyPolicy: {
-          path: 'src/pages/website-privacy.mdx',
-          title: 'Website Privacy Addendum',
-          lastUpdated: '2026-12-25',
+          path: 'src/pages/privacy.mdx',
+          title: 'Privacy Policy Addendum',
         },
       },
 
@@ -512,11 +511,11 @@ const config: DocusaurusNovaConfig = {
         legal: [
           {
             label: 'Terms of Use',
-            href: '/terms-of-use/',
+            href: '/terms/',
           },
           {
             label: 'Privacy Policy',
-            href: '/privacy-policy/',
+            href: '/privacy/',
           },
         ],
       },

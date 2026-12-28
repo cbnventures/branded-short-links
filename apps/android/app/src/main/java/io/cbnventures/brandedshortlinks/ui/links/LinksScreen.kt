@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,12 +52,16 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.cbnventures.brandedshortlinks.R
 import io.cbnventures.brandedshortlinks.data.DeploymentLink
 import io.cbnventures.brandedshortlinks.data.DeploymentState
+import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
+import io.cbnventures.brandedshortlinks.ui.common.brandFabColors
 import io.cbnventures.brandedshortlinks.ui.common.deploymentIssueMessage
 import io.cbnventures.brandedshortlinks.ui.common.rememberCopyFeedbackState
 
@@ -106,6 +111,9 @@ public fun LinksScreen(
     onDeleteLink: ((DeploymentLink) -> Unit)? = null,
     notices: @Composable () -> Unit = {},
     selectedLinkKey: String? = null,
+    showFloatingActionButton: Boolean = true,
+    usesAnchoredWorkerMenu: Boolean = false,
+    onVisibleLinksChanged: ((List<DeploymentLink>, Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -125,6 +133,12 @@ public fun LinksScreen(
         onRefreshIfNeeded()
     }
 
+    LaunchedEffect(visibleLinks, searchText) {
+        if (onVisibleLinksChanged != null) {
+            onVisibleLinksChanged(visibleLinks, searchText.isNotBlank())
+        }
+    }
+
     LaunchedEffect(sessionKey) {
         if (searchSessionKey != sessionKey) {
             searchSessionKey = sessionKey
@@ -135,10 +149,12 @@ public fun LinksScreen(
         }
     }
 
+    val fabColors = brandFabColors()
+
     Scaffold(
         containerColor = BrandSurfaces.pageBackground,
         floatingActionButton = {
-            if (onAddLink != null) {
+            if (showFloatingActionButton && onAddLink != null) {
                 ExtendedFloatingActionButton(
                     text = {
                         Text(text = stringResource(R.string.action_add_link))
@@ -146,6 +162,8 @@ public fun LinksScreen(
                     icon = {
                         Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
                     },
+                    containerColor = fabColors.containerColor,
+                    contentColor = fabColors.contentColor,
                     onClick = onAddLink,
                 )
             }
@@ -173,6 +191,17 @@ public fun LinksScreen(
                     title = currentWorkerTitle,
                     onOpenWorkerSwitcher = { isShowingWorkerSwitcher = true },
                     onOpenSettings = onOpenSettings,
+                    workerSwitcherMenu = {
+                        if (usesAnchoredWorkerMenu) {
+                            WorkerSwitcherDropdownMenu(
+                                expanded = isShowingWorkerSwitcher,
+                                deploymentState = deploymentState,
+                                onSelectWorker = onSelectWorker,
+                                onAddWorker = onAddWorker,
+                                onDismiss = { isShowingWorkerSwitcher = false },
+                            )
+                        }
+                    },
                 )
 
                 LinksStatsLine(
@@ -201,7 +230,7 @@ public fun LinksScreen(
                             start = 16.dp,
                             end = 16.dp,
                             top = TOP_FADE_HEIGHT,
-                            bottom = bottomPadding + if (onAddLink != null) 96.dp else 24.dp,
+                            bottom = bottomPadding + if (showFloatingActionButton && onAddLink != null) 96.dp else 24.dp,
                         ),
                     ) {
                         if (deploymentState.isDemo) {
@@ -266,14 +295,14 @@ public fun LinksScreen(
                                 )
                                 val copiedConfirmation = stringResource(R.string.copied_value_toast, link.displayBrandedUrl)
                                 val isSelected = link.listKey == selectedLinkKey
-                                val rowBackground = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else BrandSurfaces.cardBackground
+                                val rowBackground = if (isSelected) BrandPalette.selectedRowFill else BrandSurfaces.cardBackground
+                                val rowModifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(segmentShape)
+                                    .background(rowBackground)
+                                val selectedModifier = if (isSelected) rowModifier.semantics { selected = true } else rowModifier
 
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(segmentShape)
-                                        .background(rowBackground),
-                                ) {
+                                Column(modifier = selectedModifier) {
                                     LinkRow(
                                         link = link,
                                         isDemo = deploymentState.isDemo,
@@ -306,7 +335,7 @@ public fun LinksScreen(
         }
     }
 
-    if (isShowingWorkerSwitcher) {
+    if (isShowingWorkerSwitcher && !usesAnchoredWorkerMenu) {
         WorkerSwitcherSheet(
             deploymentState = deploymentState,
             onSelectWorker = onSelectWorker,
@@ -325,12 +354,18 @@ public fun LinksScreen(
  * @param title - Title.
  * @param onOpenWorkerSwitcher - On open worker switcher.
  * @param onOpenSettings - On open settings.
+ * @param workerSwitcherMenu - Optional anchored Workers dropdown menu.
  *
  * @private
  * @since 2.2.0
  */
 @Composable
-private fun LinksHeader(title: String, onOpenWorkerSwitcher: () -> Unit, onOpenSettings: () -> Unit) {
+private fun LinksHeader(
+    title: String,
+    onOpenWorkerSwitcher: () -> Unit,
+    onOpenSettings: () -> Unit,
+    workerSwitcherMenu: @Composable () -> Unit = {},
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -340,11 +375,12 @@ private fun LinksHeader(title: String, onOpenWorkerSwitcher: () -> Unit, onOpenS
         Box(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = 8.dp),
+                .padding(end = 4.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             WorkerIdentityLabel(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(
                         role = Role.Button,
@@ -354,6 +390,8 @@ private fun LinksHeader(title: String, onOpenWorkerSwitcher: () -> Unit, onOpenS
                     .padding(horizontal = 6.dp, vertical = 6.dp),
                 title = title,
             )
+
+            workerSwitcherMenu()
         }
 
         IconButton(onClick = onOpenSettings) {

@@ -2,10 +2,13 @@ package io.cbnventures.brandedshortlinks.screenshots
 
 import android.content.Intent
 import androidx.navigation3.runtime.NavKey
+import io.cbnventures.brandedshortlinks.AccessTokensKey
 import io.cbnventures.brandedshortlinks.LinkDetailKey
 import io.cbnventures.brandedshortlinks.LinksKey
 import io.cbnventures.brandedshortlinks.SettingsKey
+import io.cbnventures.brandedshortlinks.TrackersKey
 import io.cbnventures.brandedshortlinks.data.AppAppearance
+import io.cbnventures.brandedshortlinks.data.ClickRange
 import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
 import io.cbnventures.brandedshortlinks.data.DeploymentLinksClient
 import io.cbnventures.brandedshortlinks.data.DeploymentStore
@@ -16,7 +19,9 @@ import kotlinx.coroutines.runBlocking
  *
  * Debug-only store screenshot scenes. Launching the app with the
  * "bsl.screenshotScene" string extra seeds fake Workers and the demo
- * sample links in memory, then opens the scene's screen.
+ * sample links in memory, then opens the scene's screen. The main Worker
+ * answers as a Database-mode Worker signed in as an Admin, and Full App
+ * Access shows as bought, so no demo banner or demo label shows.
  *
  * @since 2.2.0
  */
@@ -35,20 +40,19 @@ public object ScreenshotScenes {
      *
      * Addresses the Worker every scene opens on.
      *
-     * @private
      * @since 2.2.0
      */
-    private const val MAIN_WORKER_URL: String = "https://go.example.com"
+    public const val MAIN_WORKER_URL: String = "https://go.example.com"
 
     /**
      * Screenshot Scenes - Detail Shortcode.
      *
-     * Picks the permanent (301) sample link the detail scene shows.
+     * Picks the permanent (301) sample link the detail, clicks, and edit
+     * link scenes show.
      *
-     * @private
      * @since 2.2.0
      */
-    private const val DETAIL_SHORTCODE: String = "/github"
+    public const val DETAIL_SHORTCODE: String = "/github"
 
     /**
      * Screenshot Scenes - Search Text.
@@ -77,37 +81,67 @@ public object ScreenshotScenes {
             return null
         }
 
-        val sceneName = intent.getStringExtra(SCENE_EXTRA)
+        return resolve(intent.getStringExtra(SCENE_EXTRA))
+    }
 
-        if (sceneName == null) {
-            return null
-        }
+    /**
+     * Screenshot Scenes - Resolve Scene Name.
+     *
+     * Builds the setup for the named scene, or returns null when no scene or
+     * an unknown one was asked for.
+     *
+     * @param sceneName - Scene name.
+     *
+     * @return ScreenshotSceneSetup?
+     *
+     * @since 2.3.0
+     */
+    public fun resolve(sceneName: String?): ScreenshotSceneSetup? {
+        val detailKey = LinkDetailKey(DETAIL_SHORTCODE)
 
         return when (sceneName) {
             "links" -> {
-                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey), initialSearchText = "", isShowingWorkerSwitcher = false)
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey))
             }
 
             "linkDetail" -> {
-                val detailKey = LinkDetailKey(DETAIL_SHORTCODE)
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, detailKey))
+            }
 
-                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, detailKey), initialSearchText = "", isShowingWorkerSwitcher = false)
+            "linkClicks" -> {
+                makeSetup(
+                    hasWorkers = true,
+                    initialBackStack = listOf(LinksKey, detailKey),
+                    clickSelection = ScreenshotClickSelection(rangeDays = ClickRange.ThirtyDays.days),
+                )
+            }
+
+            "editLink" -> {
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, detailKey), initialEditLinkShortcode = DETAIL_SHORTCODE)
             }
 
             "search" -> {
-                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey), initialSearchText = SEARCH_TEXT, isShowingWorkerSwitcher = false)
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey), initialSearchText = SEARCH_TEXT)
             }
 
             "workers" -> {
-                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey), initialSearchText = "", isShowingWorkerSwitcher = true)
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey), isShowingWorkerSwitcher = true)
+            }
+
+            "trackers" -> {
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, SettingsKey, TrackersKey))
+            }
+
+            "accessTokens" -> {
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, SettingsKey, AccessTokensKey))
             }
 
             "welcome" -> {
-                makeSetup(hasWorkers = false, initialBackStack = listOf(LinksKey), initialSearchText = "", isShowingWorkerSwitcher = false)
+                makeSetup(hasWorkers = false, initialBackStack = listOf(LinksKey))
             }
 
             "settings" -> {
-                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, SettingsKey), initialSearchText = "", isShowingWorkerSwitcher = false)
+                makeSetup(hasWorkers = true, initialBackStack = listOf(LinksKey, SettingsKey))
             }
 
             else -> {
@@ -120,12 +154,16 @@ public object ScreenshotScenes {
      * Screenshot Scenes - Make Setup.
      *
      * Builds an in-memory store, restores the fake Workers, and loads the
-     * main Worker's links before the first frame so no spinner shows.
+     * main Worker's links before the first frame so no spinner shows. The
+     * main Worker answers the v2 session, so the store verifies Database
+     * mode and the Admin role the way it does for a real Worker.
      *
      * @param hasWorkers - Has workers.
      * @param initialBackStack - Initial back stack.
      * @param initialSearchText - Initial search text.
      * @param isShowingWorkerSwitcher - Is showing worker switcher.
+     * @param initialEditLinkShortcode - Initial edit link shortcode.
+     * @param clickSelection - Click selection.
      *
      * @return ScreenshotSceneSetup
      *
@@ -135,8 +173,10 @@ public object ScreenshotScenes {
     private fun makeSetup(
         hasWorkers: Boolean,
         initialBackStack: List<NavKey>,
-        initialSearchText: String,
-        isShowingWorkerSwitcher: Boolean,
+        initialSearchText: String = "",
+        isShowingWorkerSwitcher: Boolean = false,
+        initialEditLinkShortcode: String? = null,
+        clickSelection: ScreenshotClickSelection? = null,
     ): ScreenshotSceneSetup {
         val workers = if (hasWorkers) fakeWorkers() else emptyList()
         val selectedWorkerId = if (hasWorkers) MAIN_WORKER_URL else null
@@ -144,7 +184,7 @@ public object ScreenshotScenes {
             selectedWorkerId = selectedWorkerId,
             appearance = AppAppearance.Dark,
         )
-        val screenshotTransport = ScreenshotTransport(workers)
+        val screenshotTransport = ScreenshotTransport(workers, databaseWorkerUrl = MAIN_WORKER_URL)
         val deploymentStore = DeploymentStore(
             linksClient = DeploymentLinksClient(screenshotTransport),
             credentialsVault = InMemoryCredentialsVault(workers),
@@ -164,6 +204,9 @@ public object ScreenshotScenes {
             initialBackStack = initialBackStack,
             initialSearchText = initialSearchText,
             isShowingWorkerSwitcher = isShowingWorkerSwitcher,
+            initialEditLinkShortcode = initialEditLinkShortcode,
+            clickSelection = clickSelection,
+            billingGateway = ScreenshotBillingGateway(),
         )
     }
 

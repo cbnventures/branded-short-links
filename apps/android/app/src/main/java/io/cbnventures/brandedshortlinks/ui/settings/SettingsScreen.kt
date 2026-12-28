@@ -3,7 +3,9 @@ package io.cbnventures.brandedshortlinks.ui.settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -27,7 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import io.cbnventures.brandedshortlinks.AppearanceKey
+import io.cbnventures.brandedshortlinks.LicensesKey
 import io.cbnventures.brandedshortlinks.R
+import io.cbnventures.brandedshortlinks.WorkerKey
 import io.cbnventures.brandedshortlinks.data.DeploymentCredentials
 import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.helpers.AppVersionInfo
@@ -70,6 +77,7 @@ public fun SettingsScreen(
     onOpenLicenses: () -> Unit,
     databaseSection: @Composable () -> Unit = {},
     fullAppAccessCard: @Composable () -> Unit = {},
+    selectedDestination: NavKey? = null,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -98,74 +106,84 @@ public fun SettingsScreen(
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(innerPadding)
-                    .padding(vertical = 8.dp),
+                    .padding(innerPadding),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                fullAppAccessCard()
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                ) {
+                    fullAppAccessCard()
 
-                WorkersSection(
-                    deploymentState = deploymentState,
-                    onOpenWorker = onOpenWorker,
-                    onRequestRemoval = { worker -> workerPendingRemoval = worker },
-                    onAddWorker = onAddWorker,
-                    onExitDemo = onExitDemo,
-                )
+                    WorkersSection(
+                        deploymentState = deploymentState,
+                        onOpenWorker = onOpenWorker,
+                        onRequestRemoval = { worker -> workerPendingRemoval = worker },
+                        onAddWorker = onAddWorker,
+                        onExitDemo = onExitDemo,
+                        selectedDestination = selectedDestination,
+                    )
 
-                databaseSection()
+                    databaseSection()
 
-                SectionGroup(header = stringResource(R.string.settings_customization_header)) {
-                    SectionRow(
-                        headline = stringResource(R.string.appearance_title),
-                        leadingIcon = R.drawable.ic_contrast,
-                        onClick = onOpenAppearance,
+                    SectionGroup(header = stringResource(R.string.settings_customization_header)) {
+                        SectionRow(
+                            headline = stringResource(R.string.appearance_title),
+                            leadingIcon = R.drawable.ic_contrast,
+                            onClick = onOpenAppearance,
+                            isSelected = selectedDestination == AppearanceKey,
+                        )
+                    }
+
+                    SectionGroup(header = stringResource(R.string.settings_help_header)) {
+                        SectionRow(
+                            headline = stringResource(R.string.settings_documentation),
+                            leadingIcon = R.drawable.ic_menu_book,
+                            onClick = { ExternalActions.openUrl(context, ProductLinks.DOCUMENTATION_URL) },
+                        )
+                    }
+
+                    SectionGroup(header = stringResource(R.string.settings_legal_header)) {
+                        SectionRow(
+                            headline = stringResource(R.string.licenses_title),
+                            leadingIcon = R.drawable.ic_description,
+                            onClick = onOpenLicenses,
+                            isSelected = selectedDestination == LicensesKey,
+                        )
+
+                        SectionRow(
+                            headline = stringResource(R.string.settings_terms_of_use),
+                            leadingIcon = R.drawable.ic_newspaper,
+                            onClick = { ExternalActions.openUrl(context, ProductLinks.TERMS_OF_USE_URL) },
+                        )
+
+                        SectionRow(
+                            headline = stringResource(R.string.settings_privacy_policy),
+                            leadingIcon = R.drawable.ic_privacy_tip,
+                            onClick = { ExternalActions.openUrl(context, ProductLinks.PRIVACY_POLICY_URL) },
+                        )
+                    }
+
+                    SectionGroup(header = stringResource(R.string.settings_versions_header)) {
+                        VersionRow(title = stringResource(R.string.settings_app_version), value = appVersionLabel)
+
+                        VersionRow(title = stringResource(R.string.settings_channel), value = channelLabel)
+                    }
+
+                    BrandingSection(
+                        onBurst = { markCenter ->
+                            coroutineScope.launch {
+                                burstState.burst(markCenter, performHaptic)
+                            }
+                        },
                     )
                 }
-
-                SectionGroup(header = stringResource(R.string.settings_help_header)) {
-                    SectionRow(
-                        headline = stringResource(R.string.settings_documentation),
-                        leadingIcon = R.drawable.ic_menu_book,
-                        onClick = { ExternalActions.openUrl(context, ProductLinks.DOCUMENTATION_URL) },
-                    )
-                }
-
-                SectionGroup(header = stringResource(R.string.settings_legal_header)) {
-                    SectionRow(
-                        headline = stringResource(R.string.licenses_title),
-                        leadingIcon = R.drawable.ic_description,
-                        onClick = onOpenLicenses,
-                    )
-
-                    SectionRow(
-                        headline = stringResource(R.string.settings_terms_of_use),
-                        leadingIcon = R.drawable.ic_newspaper,
-                        onClick = { ExternalActions.openUrl(context, ProductLinks.TERMS_OF_USE_URL) },
-                    )
-
-                    SectionRow(
-                        headline = stringResource(R.string.settings_privacy_policy),
-                        leadingIcon = R.drawable.ic_privacy_tip,
-                        onClick = { ExternalActions.openUrl(context, ProductLinks.PRIVACY_POLICY_URL) },
-                    )
-                }
-
-                SectionGroup(header = stringResource(R.string.settings_versions_header)) {
-                    VersionRow(title = stringResource(R.string.settings_app_version), value = appVersionLabel)
-
-                    VersionRow(title = stringResource(R.string.settings_channel), value = channelLabel)
-                }
-
-                BrandingSection(
-                    onBurst = { markCenter ->
-                        coroutineScope.launch {
-                            burstState.burst(markCenter, performHaptic)
-                        }
-                    },
-                )
             }
 
             BootBurstOverlay(burstState = burstState)
@@ -210,6 +228,7 @@ private fun WorkersSection(
     onRequestRemoval: (DeploymentCredentials) -> Unit,
     onAddWorker: () -> Unit,
     onExitDemo: () -> Unit,
+    selectedDestination: NavKey? = null,
 ) {
     if (deploymentState.isDemo) {
         SectionGroup(
@@ -245,6 +264,7 @@ private fun WorkersSection(
             SectionRow(
                 headline = worker.deploymentHost,
                 supporting = worker.username,
+                isSelected = selectedDestination == WorkerKey(worker.id),
                 trailing = {
                     IconButton(onClick = { onRequestRemoval(worker) }) {
                         Icon(
@@ -305,8 +325,8 @@ private fun ValueRow(title: String, value: String, fontFamily: FontFamily? = nul
                 text = value,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontFamily = fontFamily,
-                maxLines = 1,
-                overflow = TextOverflow.MiddleEllipsis,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
         },

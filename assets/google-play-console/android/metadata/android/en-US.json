@@ -3,5 +3,5 @@
   "shortDescription": "Browse, share and edit short links and see clicks on your own Cloudflare Worker.",
   "title": "Branded Short Links",
   "video": null,
-  "releaseNotes": "- With Full App Access, a one-time purchase, you can edit your links, trackers and access tokens right in the app on Workers in Database mode. Viewing links and clicks, the CLI and the demo stay free.\n- See each link's clicks over the last 7, 30 or 90 days, down to a single day.\n- The links list tells you when Cloudflare's security rules block the app from reaching your Worker.\n- See a Worker's details, like its domain and link count, in Settings."
+  "releaseNotes": "- On tablets, hide the links list to give link details more room, then bring it back whenever you need it.\n- Browse Settings and see the selected section side by side on larger screens.\n- Edit links, trackers and access tokens in smaller windows on tablets.\n- Switch Workers from a menu next to the current Worker's name.\n- Updated the Privacy Policy and Terms of Use links."
 }

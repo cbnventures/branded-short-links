@@ -227,7 +227,7 @@ internal enum MacOS_ScreenshotCapture {
                 MacOS_ScreenshotCapture.openWorkerMenu();
             }
 
-            case .links, .linkDetail, .search, .welcome: do {
+            case .links, .linkDetail, .search, .welcome, .linkClicks, .editLink, .trackers, .accessTokens: do {
                 return;
             }
         }
@@ -313,6 +313,12 @@ internal enum MacOS_ScreenshotCapture {
             captureWindow.makeFirstResponder(nil);
         }
 
+        // A sheet's first field takes focus when it opens; clear it so the
+        // capture shows no focus ring or caret.
+        if let attachedSheet = captureWindow.attachedSheet, attachedSheet.firstResponder is NSText {
+            attachedSheet.makeFirstResponder(nil);
+        }
+
         guard screenshotScene != .workers else {
             MacOS_ScreenshotCapture.write(screenshotScene, captureWindow: captureWindow, outputToken: outputToken, outputFileDescriptor: outputFileDescriptor);
 
@@ -362,6 +368,12 @@ internal enum MacOS_ScreenshotCapture {
 
         if screenshotScene == .workers {
             windowIDs.append(contentsOf: MacOS_ScreenshotCapture.menuWindowIDs());
+        }
+
+        // A sheet, such as Edit Link, is its own window drawn over the main
+        // one, so it is composited in front.
+        if let attachedSheet = captureWindow.attachedSheet, attachedSheet.isVisible {
+            windowIDs.append(CGWindowID(attachedSheet.windowNumber));
         }
 
         windowIDs.append(CGWindowID(captureWindow.windowNumber));

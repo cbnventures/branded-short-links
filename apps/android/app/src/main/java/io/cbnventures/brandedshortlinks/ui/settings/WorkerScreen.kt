@@ -1,9 +1,12 @@
 package io.cbnventures.brandedshortlinks.ui.settings
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -56,6 +60,7 @@ public fun WorkerScreen(
     onBack: () -> Unit,
     onOpenWorkerDetails: () -> Unit,
     onRemoveWorker: () -> Unit,
+    showBackButton: Boolean = true,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -71,70 +76,79 @@ public fun WorkerScreen(
                     Text(text = worker.deploymentHost, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                        }
                     }
                 },
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(vertical = 8.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SectionGroup {
-                SectionRow(
-                    headline = stringResource(R.string.field_domain),
-                    supporting = worker.deploymentHost,
-                    trailing = {
-                        Icon(painter = painterResource(R.drawable.ic_open_in_new), contentDescription = null)
-                    },
-                    onClickLabel = stringResource(R.string.action_open),
-                    onClick = { ExternalActions.openUrl(context, worker.deploymentUrl) },
-                )
-
-                SectionRow(
-                    headline = stringResource(R.string.field_username),
-                    supporting = worker.username,
-                    trailing = {
-                        Icon(
-                            painter = painterResource(if (isUsernameCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
-                            contentDescription = if (isUsernameCopied) stringResource(R.string.action_copied) else null,
-                        )
-                    },
-                    onClickLabel = stringResource(R.string.action_copy),
-                    onClick = { copyFeedbackState.copy(context, view, worker.username) },
-                )
-
-                val linkCount = page.linkCount
-
-                if (linkCount != null) {
-                    SectionRow(
-                        headline = stringResource(R.string.settings_links),
-                        supporting = linkSummary(linkCount, page.lastRefreshMillis),
-                    )
-                }
-            }
-
-            if (page.showsWorkerDetails) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+            ) {
                 SectionGroup {
                     SectionRow(
-                        headline = stringResource(R.string.action_worker_details),
-                        leadingIcon = R.drawable.ic_settings,
-                        onClick = onOpenWorkerDetails,
+                        headline = stringResource(R.string.field_domain),
+                        supporting = worker.deploymentHost,
+                        trailing = {
+                            Icon(painter = painterResource(R.drawable.ic_open_in_new), contentDescription = null)
+                        },
+                        onClickLabel = stringResource(R.string.action_open),
+                        onClick = { ExternalActions.openUrl(context, worker.deploymentUrl) },
+                    )
+
+                    SectionRow(
+                        headline = stringResource(R.string.field_username),
+                        supporting = worker.username,
+                        trailing = {
+                            Icon(
+                                painter = painterResource(if (isUsernameCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
+                                contentDescription = if (isUsernameCopied) stringResource(R.string.action_copied) else null,
+                            )
+                        },
+                        onClickLabel = stringResource(R.string.action_copy),
+                        onClick = { copyFeedbackState.copy(context, view, worker.username) },
+                    )
+
+                    val linkCount = page.linkCount
+
+                    if (linkCount != null) {
+                        SectionRow(
+                            headline = stringResource(R.string.settings_links),
+                            supporting = linkSummary(linkCount, page.lastRefreshMillis),
+                        )
+                    }
+                }
+
+                if (page.showsWorkerDetails) {
+                    SectionGroup {
+                        SectionRow(
+                            headline = stringResource(R.string.action_worker_details),
+                            leadingIcon = R.drawable.ic_settings,
+                            onClick = onOpenWorkerDetails,
+                        )
+                    }
+                }
+
+                SectionGroup(footer = stringResource(R.string.settings_workers_footer)) {
+                    SectionRow(
+                        headline = stringResource(R.string.action_remove_worker),
+                        headlineColor = MaterialTheme.colorScheme.error,
+                        onClick = { isConfirmingRemoval = true },
                     )
                 }
-            }
-
-            SectionGroup(footer = stringResource(R.string.settings_workers_footer)) {
-                SectionRow(
-                    headline = stringResource(R.string.action_remove_worker),
-                    headlineColor = MaterialTheme.colorScheme.error,
-                    onClick = { isConfirmingRemoval = true },
-                )
             }
         }
     }

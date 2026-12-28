@@ -78,6 +78,7 @@ import io.cbnventures.brandedshortlinks.helpers.ExternalActions
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
+import io.cbnventures.brandedshortlinks.ui.common.brandFabColors
 import java.util.Locale
 
 /**
@@ -105,6 +106,7 @@ public fun AccessTokensScreen(
     onBack: () -> Unit,
     onUnlock: () -> Unit,
     onSignedOut: () -> Unit,
+    showBackButton: Boolean = true,
 ) {
     val sessionId = deploymentState.sessionId
     var tokens by remember(sessionId) { mutableStateOf<List<DeploymentAccessToken>?>(null) }
@@ -134,6 +136,8 @@ public fun AccessTokensScreen(
         }
     }
 
+    val fabColors = brandFabColors()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -141,8 +145,10 @@ public fun AccessTokensScreen(
                     Text(text = stringResource(R.string.access_tokens_title))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                        }
                     }
                 },
             )
@@ -155,6 +161,8 @@ public fun AccessTokensScreen(
                 icon = {
                     Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
                 },
+                containerColor = fabColors.containerColor,
+                contentColor = fabColors.contentColor,
                 onClick = {
                     if (canManage) {
                         viewModel.accessTokenEditor.open(sessionId)
@@ -165,51 +173,58 @@ public fun AccessTokensScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(top = 8.dp, bottom = 96.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            val currentIssue = issue
-            val currentTokens = tokens
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 96.dp),
+            ) {
+                val currentIssue = issue
+                val currentTokens = tokens
 
-            if (currentIssue != null) {
-                FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
-            }
-
-            if (currentTokens == null && currentIssue == null) {
-                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                if (currentIssue != null) {
+                    FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
                 }
-            }
 
-            if (currentTokens != null) {
-                SectionGroup {
-                    for (token in currentTokens) {
-                        val tokenRole = token.role
-                        val roleLabel = if (tokenRole == null) token.rawRole else roleTitle(tokenRole)
-                        val thisDeviceLabel = if (deploymentState.isThisDevice(token)) stringResource(R.string.token_this_device) else null
+                if (currentTokens == null && currentIssue == null) {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
 
-                        SectionRow(
-                            headline = token.name,
-                            supporting = accessTokenSupportingText(roleLabel, thisDeviceLabel, lastUsedLabel(token.lastUsedOn)),
-                            leadingIcon = R.drawable.ic_key,
-                            trailing = {
-                                TextButton(
-                                    onClick = {
-                                        if (canManage) {
-                                            tokenPendingRevoke = token
-                                        } else {
-                                            onUnlock()
-                                        }
-                                    },
-                                ) {
-                                    Text(text = stringResource(R.string.action_revoke), color = MaterialTheme.colorScheme.error)
-                                }
-                            },
-                        )
+                if (currentTokens != null) {
+                    SectionGroup {
+                        for (token in currentTokens) {
+                            val tokenRole = token.role
+                            val roleLabel = if (tokenRole == null) token.rawRole else roleTitle(tokenRole)
+                            val thisDeviceLabel = if (deploymentState.isThisDevice(token)) stringResource(R.string.token_this_device) else null
+
+                            SectionRow(
+                                headline = token.name,
+                                supporting = accessTokenSupportingText(roleLabel, thisDeviceLabel, lastUsedLabel(token.lastUsedOn)),
+                                leadingIcon = R.drawable.ic_key,
+                                trailing = {
+                                    TextButton(
+                                        onClick = {
+                                            if (canManage) {
+                                                tokenPendingRevoke = token
+                                            } else {
+                                                onUnlock()
+                                            }
+                                        },
+                                    ) {
+                                        Text(text = stringResource(R.string.action_revoke), color = MaterialTheme.colorScheme.error)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -380,9 +395,10 @@ private fun NewTokenDialog(
         onClose = onDismiss,
     )
 
-    FullScreenEditorDialog(
+    AdaptiveEditorDialog(
         onDismiss = onDismiss,
-        dismissOnBackPress = !hasChanges && !isSaving,
+        hasChanges = hasChanges,
+        isSaving = isSaving,
     ) {
         Scaffold(
             topBar = {

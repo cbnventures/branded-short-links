@@ -65,6 +65,7 @@ import io.cbnventures.brandedshortlinks.data.EditingException
 import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.data.EditingSessionId
 import io.cbnventures.brandedshortlinks.data.LinkClicks
+import io.cbnventures.brandedshortlinks.screenshots.LocalScreenshotClickSelection
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
@@ -94,7 +95,8 @@ public fun ClicksCard(
     refreshMillis: Long?,
     modifier: Modifier = Modifier,
 ) {
-    var rangeDays by rememberSaveable { mutableStateOf(ClickRange.SevenDays.days) }
+    val screenshotClickSelection = LocalScreenshotClickSelection.current
+    var rangeDays by rememberSaveable { mutableStateOf(screenshotClickSelection?.rangeDays ?: ClickRange.SevenDays.days) }
     var clicks by remember { mutableStateOf<LinkClicks?>(null) }
     var issue by remember { mutableStateOf<EditingIssue?>(null) }
     val linkId = link.databaseId
@@ -121,7 +123,7 @@ public fun ClicksCard(
 
     val currentClicks = clicks
     val currentIssue = issue
-    var selectedIndex by remember(currentClicks, range) { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(currentClicks, range) { mutableStateOf(screenshotClickSelection?.initialDayIndex(currentClicks)) }
     val plan = remember(currentClicks) { if (currentClicks != null) ClicksChartPlan(currentClicks) else null }
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val dayPattern = remember(locale) { DateFormat.getBestDateTimePattern(locale, "MMMd") }
@@ -180,7 +182,7 @@ public fun ClicksCard(
                         text = headerText,
                         style = headerStyle,
                         textAlign = TextAlign.End,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

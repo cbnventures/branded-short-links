@@ -1,5 +1,10 @@
 # branded-short-links-app-apple
 
+## 2.3.1 (29) - 2026-12-26
+
+### UPDATED
+- Privacy Policy and Terms of Use links.
+
 ## 2.3.0 (24) - 2026-12-23
 
 ### UPDATED

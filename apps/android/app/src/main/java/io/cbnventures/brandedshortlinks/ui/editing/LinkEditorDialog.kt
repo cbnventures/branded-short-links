@@ -113,9 +113,10 @@ public fun LinkEditorDialog(
         onClose = onDismiss,
     )
 
-    FullScreenEditorDialog(
+    AdaptiveEditorDialog(
         onDismiss = onDismiss,
-        dismissOnBackPress = !hasChanges && !isSaving,
+        hasChanges = hasChanges,
+        isSaving = isSaving,
     ) {
         Scaffold(
             topBar = {

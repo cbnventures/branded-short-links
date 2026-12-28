@@ -15,6 +15,8 @@
     <string name="action_copy_destination">Copy Destination</string>
     <string name="action_exit_demo">Exit Demo</string>
     <string name="action_hide_access_key">Hide Access Key</string>
+    <string name="action_hide_links_list">Hide links list</string>
+    <string name="action_show_links_list">Show links list</string>
     <string name="action_more_actions">More Actions</string>
     <string name="action_ok">OK</string>
     <string name="action_open">Open</string>

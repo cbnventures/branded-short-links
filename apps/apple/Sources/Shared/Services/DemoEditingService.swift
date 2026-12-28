@@ -101,6 +101,27 @@ internal actor DemoEditingService: DeploymentEditing {
         self.storedSettings = WorkerSettings(fallbackURL: DemoDeploymentService.baseURL, rootPage: true);
     }
 
+    #if DEBUG
+    ///
+    /// Demo Editing Service - Constructor with data.
+    ///
+    /// Debug-only. Starts from the sample links with the given trackers and
+    /// access tokens, for screenshot scenes. The demo itself always starts
+    /// from the sample data.
+    ///
+    /// - Parameter trackers: Trackers.
+    /// - Parameter accessTokens: Access tokens.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal init(trackers: [DeploymentTracker], accessTokens: [DeploymentAccessToken]) {
+        self.storedLinks = DemoDeploymentService.sampleLinks;
+        self.storedTrackers = trackers;
+        self.storedTokens = accessTokens;
+        self.storedSettings = WorkerSettings(fallbackURL: DemoDeploymentService.baseURL, rootPage: true);
+    }
+    #endif
+
     ///
     /// Demo Editing Service - Links.
     ///

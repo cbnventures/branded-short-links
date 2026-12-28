@@ -1,0 +1,167 @@
+---
+title: Privacy Policy
+description: Review how Branded Short Links handles Worker credentials, Worker API requests, on-device purchase entitlements through Apple and Google Play, and how bsl.cbnventures.io uses cookies, analytics, and the cookie window.
+keywords:
+  - branded-short-links
+  - privacy policy
+  - cookies
+  - analytics
+  - local data
+  - worker credentials
+  - full app access
+tags:
+  - legal
+  - privacy
+  - security
+---
+
+# Branded Short Links: Privacy Policy Addendum
+
+**Effective Date:** December 25, 2026
+
+This Privacy Policy Addendum ("Addendum") supplements the CBN Ventures LLC Privacy Policy available at [cbnventures.io/privacy](https://www.cbnventures.io/privacy/) (the "General Policy"). It covers both **Branded Short Links** (the "Software", including the iOS, macOS, and Android companion application, the self-hosted Cloudflare Worker, and the CLI) and its documentation website at `https://bsl.cbnventures.io/` (the "Site"), which CBN Ventures LLC operates.
+
+Where this Addendum is silent, the General Policy applies. If this Addendum conflicts with the General Policy on a matter specific to Branded Short Links or the Site, this Addendum controls.
+
+## Part A: The Software (Branded Short Links)
+
+### 1. Software Overview and Data Not Collected
+
+Branded Short Links is local-first, self-hosted software. The companion App (for iOS, macOS, and Android), the Cloudflare Worker you deploy to your own Cloudflare account, and the CLI do not collect, transmit, or store personal information on any CBN Ventures LLC server. Branded Short Links does not maintain CBN Ventures LLC user accounts and does not include third-party analytics, telemetry, advertising, tracking, or crash-reporting SDKs.
+
+For your short links and Worker management, the App talks only to the Branded Short Links Workers you add. Because you deploy each Worker to your own Cloudflare account, those network requests go directly to infrastructure you control, not to CBN Ventures LLC.
+
+For the optional **Full App Access** one-time in-app purchase, the App communicates directly with Apple (through StoreKit on iOS and macOS) or Google (through Google Play Billing on Android) to show localized pricing, process purchases, and verify or restore your entitlement on your device. CBN Ventures LLC does not operate a receipt-validation server and does not receive your payment details or purchase records from the App.
+
+The built-in demo runs entirely on your device with sample links and clicks (including sample editing) and makes no network requests.
+
+The Software does **not** collect any of the following on any CBN Ventures LLC server:
+
+- **Worker and link data:** Your Workers' addresses, usernames, access keys, access tokens, short links, click counts, Worker settings, or tracker secrets.
+- **Payment and store records:** Payment card numbers, billing details, Apple Account or Google Account identities, or in-app purchase receipts.
+- **Identifiers and location:** Device identifiers, advertising IDs, hardware fingerprints, or location data.
+- **Personal and usage data:** Names, email addresses, phone numbers, usage analytics, session data, crash logs, or behavioral patterns.
+
+CBN Ventures LLC does not sell, share, rent, or use Software data for targeted advertising or to train large language models or other AI models.
+
+### 2. Self-Hosted Worker and API Requests
+
+When you deploy Branded Short Links to your own Cloudflare account, your Worker processes short-link redirects, click counts, and optional storage bindings (such as Cloudflare D1) strictly within your own Cloudflare account and forwards click events only to the third-party tracker or notification destinations you configure. Cloudflare's handling of your account infrastructure is governed by your agreement with Cloudflare and the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/). CBN Ventures LLC has no access to your Workers or their data.
+
+When you add, view, or manage a Worker in the App, the App sends HTTPS requests directly to your Worker's address using HTTP Basic authentication with the username/token name and access key you entered:
+
+- **Config-mode link listing:** `GET /__bsl/links` loads links on Config-mode Workers and compatible Workers.
+- **Database-mode session check:** `GET /__bsl/v2/session` checks the Worker's mode and your access token's role (`Viewer`, `Editor`, or `Admin`).
+- **Database-mode short links:** `GET`, `POST`, `PATCH`, and `DELETE /__bsl/v2/links` read, create, update, and delete short links.
+- **Database-mode click counts:** `GET /__bsl/v2/links/{id}/clicks` reads daily click counts for the last 7, 30, or 90 days.
+- **Database-mode click trackers:** `GET`, `POST`, `PATCH`, and `DELETE /__bsl/v2/trackers` read, add, update, and delete click trackers, including tracker credentials or secrets you enter.
+- **Database-mode access tokens:** `GET`, `POST`, and `DELETE /__bsl/v2/tokens` list active access tokens, create new tokens, and revoke tokens.
+- **Database-mode Worker settings:** `GET` and `PATCH /__bsl/v2/settings` read and update Worker settings such as the fallback URL and root page.
+
+The App does not follow redirects with your credentials attached, and it does not send requests over unencrypted HTTP.
+
+The App keeps loaded links, click counts, trackers, access tokens, and Worker settings in memory while running and does not save them to disk. When you create a new access token, its key is shown once on screen (and can be rendered locally as a QR code for setup on another device) and is not stored by the App unless you add it as a Worker.
+
+### 3. Data Stored on Your Device
+
+| Category | What Is Stored | Where | Purpose |
+|---|---|---|---|
+| Worker credentials | Worker address, username/token name, access key | Apple Keychain (synced with iCloud Keychain when enabled) or Android Keystore-encrypted app-private storage (excluded from cloud backup) | Connect to and manage your Workers |
+| Selected Worker | Which Worker you viewed last | On-device app preferences | Reopen the App on the same Worker |
+| App preferences | Appearance, app icon (iOS), Settings pane (Mac), and dismissed helper notices | On-device app preferences | Personalize the App and remember dismissed prompts |
+| Purchase and entitlement status | Verified Full App Access entitlement state queried from Apple StoreKit or Google Play Billing | Managed on-device by Apple StoreKit (Apple Account / Family Sharing) or Google Play Billing (Google Account); held in memory by the App | Unlock editing features, restore purchases, and honor refunds |
+
+Your Workers never check or receive your Full App Access purchase status.
+
+### 4. Device Permissions, Copying, and Sharing
+
+- **Internet (Android):** The App uses the standard Internet permission, granted at install, to reach your Workers and Google Play Billing.
+- **Camera (iPhone and iPad):** Requested only when you tap **Scan QR Code** in Add Worker to read a Worker setup QR code. The camera feed is processed on your device, and no image is stored or sent anywhere. Typing details by hand works without camera access, and you can turn camera access off at any time in Settings.
+- **Code scanner (Android):** **Scan QR Code** uses the Google Play services code scanner, which runs in Google Play services rather than in the App, so the App never requests the camera permission. The scanner returns only the text of the code it reads, and the App neither stores nor sends any image.
+- **Setup QR codes and links:** The details carried by a setup QR code or `bsl://add-worker` link (your Worker's address, username/token name, and access key) fill in Add Worker on your device and are saved only when you choose **Add Worker**.
+- **Clipboard, sharing, and browser links:** When you copy a short link, destination, CLI command, or newly created access token key, the App places it on your device's clipboard, which your operating system may share across devices (for example, through Universal Clipboard). When you share a link or setup details, the system share sheet sends them to the destination you choose. When you open a link, Documentation, Terms of Use, or Privacy Policy from the App, your default browser opens that page outside the App; visits to `bsl.cbnventures.io` are covered by Part B of this Addendum.
+
+### 5. Third-Party Services and SDKs
+
+- **Apple platforms (iOS and macOS):** The App uses Apple-provided system frameworks, including **StoreKit** (for Full App Access localized pricing, purchase processing, restore, Family Sharing, and refund/revocation checks), **VisionKit** (for Scan QR Code), and Core Image (for generating setup QR codes on-device for newly created access tokens). Apple's handling of StoreKit transactions and Apple Account purchase history is governed by the [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
+- **Android:** The App uses open-source Android Jetpack, Kotlin, and **ZXing Core** (on-device QR code encoding only for newly created access token setup links), the **Google Play services code scanner** (for Scan QR Code), and the **Google Play Billing Library** (`com.android.billingclient`) (for Full App Access localized pricing, purchase processing, purchase acknowledgement, and entitlement queries via Google Play). Google's handling of data in Google Play Billing and Google Play services is governed by the [Google Privacy Policy](https://policies.google.com/privacy).
+
+The App does not integrate any third-party analytics, advertising, tracking, or crash-reporting SDKs, and it does not sell, share, rent, or disclose locally stored data to third parties.
+
+### 6. Data Retention, Deletion, and Your Rights
+
+| Data | Retention Period | How to Delete or Manage |
+|---|---|---|
+| Worker credentials | Until you remove a Worker | Remove the Worker in Settings |
+| Loaded Worker data | In memory while the App is running (not saved to disk) | Close the App |
+| App preferences | Until you uninstall the App | Uninstall the App |
+| Purchase and entitlement records | Managed by Apple or Google under your App Store or Google Play account | Manage purchase history and refund requests with Apple or Google Play |
+| Self-hosted Worker and D1 data | Controlled by your Cloudflare account and Worker settings | Delete or rotate directly inside your Cloudflare account or via the CLI |
+
+Removing a Worker deletes its access key from your device and, on Apple devices, from your other devices through iCloud Keychain. Uninstalling the App on Android removes its encrypted credentials file and preferences. Apple platforms may keep Keychain items after an app is removed, so remove your Workers in the App first when complete local removal is required.
+
+To stop an access key from working anywhere immediately, revoke it in the App (Database mode, Admin role) or rotate/remove it with the Branded Short Links CLI.
+
+Because CBN Ventures LLC does not collect or store Software data on any server, rights under U.S. and international privacy laws (such as GDPR, UK GDPR, PIPEDA, or LGPD) with respect to Software data are exercised directly through the App's local controls, your Cloudflare account, and your Apple Account or Google Account.
+
+## Part B: The Documentation Website (`bsl.cbnventures.io`)
+
+### 7. What the Site Does Not Collect
+
+The Site is separate from the Software. The Site has no user accounts, sign-up forms, comment boxes, or payment pages. The search box runs in your browser against a search index downloaded with the Site, so your searches are not sent to a search server.
+
+### 8. Hosting and Cookie Window (Always Active)
+
+- **Hosting:** The Site is served by Cloudflare Pages. Like any web host, Cloudflare receives your IP address and basic request details (such as browser type and the page requested) to deliver the Site and protect it from abuse, under the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+- **Cookie window:** The cookie window is served from `crumbs.cbnventures.io`, a CookieGate service CBN Ventures LLC runs on Cloudflare. It uses your connection's approximate location (country, and region where known) to decide which defaults apply, and shows that location to you. If you use a VPN, it sees the VPN's location.
+
+### 9. Optional Analytics and Advertising Tags on the Site
+
+The cookie window controls three optional tags on the Site. They load only when they are on.
+
+| Tag | Provider | What It Does | Browser Storage |
+|---|---|---|---|
+| Google Analytics 4 | Google LLC | Counts page views and traffic sources | `_ga`, `_ga_*` cookies |
+| Microsoft Clarity | Microsoft Corporation | Records clicks, scrolling, and mouse movement as heatmaps and session recordings | `_clck`, `_clsk` cookies, plus cookies on Microsoft domains |
+| Meta Pixel | Meta Platforms, Inc. | Measures visits from Meta ads and helps show relevant ads on Facebook and Instagram | `_fbp` cookie, plus cookies on Meta domains |
+
+When a tag is on, the provider receives the page address, referrer, device and browser details, and your IP address, and may set or read its own cookies.
+
+- **Google Analytics:** See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites). You can also install the [Google Analytics Opt-out Browser Add-on](https://tools.google.com/dlpage/gaoptout).
+- **Microsoft Clarity:** We partner with Microsoft Clarity and Microsoft Advertising to capture how you use and interact with the Site through behavioral metrics, heatmaps, and session replay, to improve and market our products and services. Website usage data is captured using first-party and third-party cookies and other tracking technologies to determine the popularity of products and services and online activity. We also use this information for site optimization, fraud and security purposes, and advertising. For more information about how Microsoft collects and uses your data, see the [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement). Session recordings can show the text on the pages you view. What you type into fields, such as the search box, is hidden and not recorded.
+- **Meta Pixel:** Meta may connect this information with a Facebook or Instagram account you hold, under the [Meta Privacy Policy](https://www.facebook.com/privacy/policy/). You can manage ad settings in your [Meta ad preferences](https://www.facebook.com/adpreferences/). Under some U.S. state laws, using Meta Pixel for ads may count as "sharing" personal information for targeted or cross-context behavioral advertising. Under Connecticut and Rhode Island law, it may also count as a "sale" (an exchange for other valuable consideration, not only money); to opt out, see Section 12. CBN Ventures LLC does not sell personal information for money.
+
+### 10. Your Site Choices, Regional Defaults, and Consent Records
+
+- **Opt-in regions:** If you visit from the European Union (including its outermost regions), Iceland, Liechtenstein, Norway, the United Kingdom (including Guernsey, Jersey, the Isle of Man, and Gibraltar), Switzerland, Quebec, California, or Pennsylvania, all three tags start off and do not load until you turn them on. Visitors from the European Union, Iceland, Liechtenstein, Norway, and the United Kingdom (including the areas listed above) also see a Reject all button on the first screen.
+- **Everywhere else:** In all other locations, including when your location cannot be determined, all three tags start on from the first page you view, unless you visit from Connecticut and your browser sends a Global Privacy Control signal (see Section 11). You can turn any of them off at any time with **Customize** in the cookie window or **Your Privacy Choices** at the bottom of every page, then save.
+- **How long your choice lasts:** Your choice is stored in your browser for 180 days. Turning a tag off stops it for future page views; cookies a provider already set stay until they expire or you clear them in your browser.
+- **Consent records:** When you save a choice, when the cookie window records the default for your region, or when it applies your browser's Global Privacy Control signal while you have no saved choice, CookieGate stores a random browser ID in your browser's local storage and keeps a record for up to 3 years to show which choice was made: your choices, when and how they were made, the policy version, and your country or region. The record does not include your IP address, email address, browser details, or the pages you visited.
+
+### 11. Global Privacy Control and Do Not Track
+
+If you visit the Site from Connecticut while your browser sends a Global Privacy Control (GPC) signal, the Site treats it as a request to opt out: all three tags are off and their switches are locked, even if you turned them on before. If your browser stops sending the signal, any choice you saved earlier applies again; if you had none, the tags stay off until you turn them on. Elsewhere, the Site does not currently change its defaults automatically when your browser sends a GPC signal. The Site does not respond to Do Not Track (DNT) signals. To turn off the optional tags, use Customize or Your Privacy Choices. The General Policy's Global Privacy Control section explains when CBN Ventures LLC honors GPC.
+
+### 12. Connecticut and Rhode Island Residents
+
+Under Connecticut and Rhode Island law, sending Site data to Meta through Meta Pixel, and to Microsoft through Microsoft Clarity for the advertising described in Section 9, may be processing for targeted advertising and a "sale" of personal information (an exchange for other valuable consideration, not only money). The personal information involved is the page address, referrer, device and browser details, your IP address, and cookie IDs, and the third parties are Meta Platforms, Inc. and Microsoft Corporation. To opt out, turn the tags off with Customize or Your Privacy Choices and save, or, if you visit from Connecticut, send a Global Privacy Control signal (Section 11). If you live in Connecticut, the General Policy's Connecticut Residents section explains your other rights and how to appeal.
+
+## Part C: General Disclosures
+
+### 13. Children's Privacy
+
+Branded Short Links and the Site are not directed to children under 13, and CBN Ventures LLC does not knowingly collect personal information from children under 13 (COPPA) or from minors under 18 (New York Child Data Protection Act). If you believe a minor has provided personal information to CBN Ventures LLC, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) and we will promptly delete it.
+
+### 14. Security and Data Breach Notification
+
+- **Credential storage:** Worker access keys are stored in Apple Keychain (end-to-end encrypted when synced via iCloud Keychain) or in Android app-private storage encrypted with a key held in Android Keystore and excluded from Android cloud backup and device transfer.
+- **Encrypted transport:** The App connects to Workers over HTTPS only and refuses redirects with credentials attached.
+- **No CBN Ventures LLC server storage:** Credentials, links, click counts, trackers, access tokens, and Worker settings are never sent to CBN Ventures LLC.
+
+CBN Ventures LLC maintains reasonable safeguards appropriate to the architecture of Branded Short Links and the Site, consistent with the New York SHIELD Act (N.Y. General Business Law Section 899-bb). In the unlikely event of a security incident affecting private information of New York residents held by CBN Ventures LLC, we will provide notification in accordance with N.Y. General Business Law Section 899-aa (within 30 days of discovery, as described in the General Policy).
+
+### 15. Changes and Contact
+
+CBN Ventures LLC may update this Addendum when Branded Short Links' data practices, the Site's tags or settings, or legal obligations change. Material changes will be reflected by an updated effective date at the top of this page, and the cookie window may ask again when the policy version changes.
+
+For privacy questions, rights requests, or appeals, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) or use the contact details in the General Policy.

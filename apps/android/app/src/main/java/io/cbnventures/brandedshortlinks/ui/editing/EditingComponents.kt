@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -32,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -43,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -58,6 +63,7 @@ import io.cbnventures.brandedshortlinks.data.DeploymentState
 import io.cbnventures.brandedshortlinks.data.EditingIssue
 import io.cbnventures.brandedshortlinks.helpers.QrCodeScanner
 import io.cbnventures.brandedshortlinks.theme.usesLightSystemBars
+import io.cbnventures.brandedshortlinks.ui.AdaptiveLayoutSpec
 import io.cbnventures.brandedshortlinks.ui.common.BrandPalette
 import io.cbnventures.brandedshortlinks.ui.common.BrandSurfaces
 import io.cbnventures.brandedshortlinks.ui.links.RefreshIssueBanner
@@ -431,6 +437,154 @@ public fun FormIssueText(message: String, modifier: Modifier = Modifier) {
 public fun CloseIconButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(painter = painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.action_cancel))
+    }
+}
+
+/**
+ * Editor Dialog Mode.
+ *
+ * Chooses between a full-screen dialog on Compact phones and a centered
+ * Material 3 modal card on Medium and Expanded tablets.
+ *
+ * @since 2.3.1
+ */
+public enum class EditorDialogMode {
+    FullScreen,
+    ModalCard,
+}
+
+/**
+ * Adaptive Editor Dialog Spec.
+ *
+ * Pure-Kotlin presentation rules for editor forms across window widths.
+ *
+ * @param mode - Mode.
+ * @param maxWidthDp - Maximum card width in dp for modal mode, or null for full-screen.
+ * @param cornerRadiusDp - Corner radius in dp.
+ * @param dismissOnClickOutside - Dismiss on click outside.
+ * @param dismissOnBackPress - Dismiss on back press.
+ *
+ * @since 2.3.1
+ */
+public data class AdaptiveEditorDialogSpec(
+    public val mode: EditorDialogMode,
+    public val maxWidthDp: Int?,
+    public val cornerRadiusDp: Int,
+    public val dismissOnClickOutside: Boolean,
+    public val dismissOnBackPress: Boolean,
+)
+
+/**
+ * Adaptive Editor Dialog Spec Factory.
+ *
+ * Computes the dialog presentation for the given window width and unsaved
+ * change state.
+ *
+ * @param widthDp - Width dp.
+ * @param hasChanges - Has changes.
+ * @param isSaving - Is saving.
+ *
+ * @return AdaptiveEditorDialogSpec
+ *
+ * @since 2.3.1
+ */
+public fun adaptiveEditorDialogSpec(
+    widthDp: Int,
+    hasChanges: Boolean,
+    isSaving: Boolean,
+): AdaptiveEditorDialogSpec {
+    val layoutSpec = AdaptiveLayoutSpec.fromWidthDp(widthDp)
+    val canDismissOnBack = !hasChanges && !isSaving
+
+    if (!layoutSpec.usesModalEditorDialog) {
+        return AdaptiveEditorDialogSpec(
+            mode = EditorDialogMode.FullScreen,
+            maxWidthDp = null,
+            cornerRadiusDp = 0,
+            dismissOnClickOutside = false,
+            dismissOnBackPress = canDismissOnBack,
+        )
+    }
+
+    return AdaptiveEditorDialogSpec(
+        mode = EditorDialogMode.ModalCard,
+        maxWidthDp = layoutSpec.editorDialogMaxWidthDp,
+        cornerRadiusDp = 28,
+        dismissOnClickOutside = false,
+        dismissOnBackPress = canDismissOnBack,
+    )
+}
+
+/**
+ * Adaptive Editor Dialog.
+ *
+ * Keeps Compact phones in the existing FullScreenEditorDialog and presents
+ * Medium and Expanded tablets with a centered 560dp Material 3 modal card
+ * over a dimmed scrim while preserving unsaved-change protection.
+ *
+ * @param onDismiss - On dismiss.
+ * @param hasChanges - Has changes.
+ * @param isSaving - Is saving.
+ * @param content - Content.
+ *
+ * @since 2.3.1
+ */
+@Composable
+public fun AdaptiveEditorDialog(
+    onDismiss: () -> Unit,
+    hasChanges: Boolean,
+    isSaving: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val spec = adaptiveEditorDialogSpec(
+        widthDp = screenWidthDp,
+        hasChanges = hasChanges,
+        isSaving = isSaving,
+    )
+
+    if (spec.mode == EditorDialogMode.FullScreen) {
+        FullScreenEditorDialog(
+            onDismiss = onDismiss,
+            dismissOnBackPress = spec.dismissOnBackPress,
+            content = content,
+        )
+
+        return
+    }
+
+    val maxWidthDp = spec.maxWidthDp ?: 560
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = spec.dismissOnBackPress,
+            dismissOnClickOutside = spec.dismissOnClickOutside,
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = maxWidthDp.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = 720.dp)
+                    .fillMaxHeight(0.9f),
+                shape = RoundedCornerShape(spec.cornerRadiusDp.dp),
+                color = BrandSurfaces.pageBackground,
+                tonalElevation = 0.dp,
+                shadowElevation = 6.dp,
+            ) {
+                content()
+            }
+        }
     }
 }
 

@@ -47,7 +47,7 @@ internal enum ProductLinks {
     ///
     /// - Since: 2.2.0
     ///
-    internal static let termsOfUseURL: URL? = URL(string: "https://bsl.cbnventures.io/terms-of-use/");
+    internal static let termsOfUseURL: URL? = URL(string: "https://bsl.cbnventures.io/terms/");
 
     ///
     /// Product Links - Privacy policy URL.
@@ -57,5 +57,5 @@ internal enum ProductLinks {
     ///
     /// - Since: 2.2.0
     ///
-    internal static let privacyPolicyURL: URL? = URL(string: "https://bsl.cbnventures.io/privacy-policy/");
+    internal static let privacyPolicyURL: URL? = URL(string: "https://bsl.cbnventures.io/privacy/");
 }

@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -159,6 +161,107 @@ public fun WorkerSwitcherSheet(
 }
 
 /**
+ * Worker Switcher Dropdown Menu.
+ *
+ * Anchors the Worker switcher directly under the top-left Worker selector on
+ * Medium and Expanded tablets so the detail pane remains unobstructed.
+ *
+ * @param expanded - Expanded.
+ * @param deploymentState - Deployment state.
+ * @param onSelectWorker - On select worker.
+ * @param onAddWorker - On add worker.
+ * @param onDismiss - On dismiss.
+ *
+ * @since 2.3.1
+ */
+@Composable
+public fun WorkerSwitcherDropdownMenu(
+    expanded: Boolean,
+    deploymentState: DeploymentState,
+    onSelectWorker: (String) -> Unit,
+    onAddWorker: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val currentWorkerTitle = workerTitle(deploymentState)
+
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(20.dp),
+        containerColor = BrandSurfaces.pageBackground,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(340.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                modifier = Modifier
+                    .padding(start = 4.dp)
+                    .semantics { heading() },
+                text = stringResource(R.string.workers_title),
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
+            )
+
+            BrandCard {
+                if (deploymentState.isDemo) {
+                    WorkerSwitcherRow(
+                        title = currentWorkerTitle,
+                        deploymentState = deploymentState,
+                        isCurrent = true,
+                        isDemo = true,
+                        onClick = onDismiss,
+                    )
+
+                    if (deploymentState.workers.isNotEmpty()) {
+                        HorizontalDivider()
+                    }
+                }
+
+                deploymentState.workers.forEachIndexed { workerIndex, worker ->
+                    val isCurrent = worker.id == deploymentState.selectedWorkerId
+                    val rowTitle = if (isCurrent) currentWorkerTitle else worker.deploymentHost
+
+                    if (workerIndex > 0) {
+                        HorizontalDivider()
+                    }
+
+                    WorkerSwitcherRow(
+                        title = rowTitle,
+                        deploymentState = deploymentState,
+                        isCurrent = isCurrent,
+                        isDemo = false,
+                        onClick = {
+                            onSelectWorker(worker.id)
+                            onDismiss()
+                        },
+                    )
+                }
+            }
+
+            BrandPrimaryButton(
+                onClick = {
+                    onDismiss()
+                    onAddWorker()
+                },
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = null,
+                )
+
+                Box(modifier = Modifier.padding(start = 8.dp)) {
+                    BrandButtonLabel(text = stringResource(R.string.action_add_worker))
+                }
+            }
+        }
+    }
+}
+
+/**
  * Worker Switcher Row.
  *
  * Shows one Worker (or the Offline Demo) with its mark, title, and, for the
@@ -214,8 +317,8 @@ private fun WorkerSwitcherRow(
             Text(
                 text = title,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.MiddleEllipsis,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge,
             )
 

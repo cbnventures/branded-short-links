@@ -1,11 +1,13 @@
 package io.cbnventures.brandedshortlinks.ui.editing
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +73,7 @@ public fun WorkerDetailsScreen(
     onOpenTrackers: () -> Unit,
     onOpenAccessTokens: () -> Unit,
     onUnlock: () -> Unit,
+    showBackButton: Boolean = true,
 ) {
     val sessionId = deploymentState.sessionId
     val role = deploymentState.role
@@ -107,161 +110,170 @@ public fun WorkerDetailsScreen(
                     Text(text = stringResource(R.string.action_worker_details))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+                        }
                     }
                 },
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(vertical = 8.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SectionGroup(header = deploymentState.deploymentDisplayHost) {
-                SectionRow(headline = stringResource(R.string.settings_mode), supporting = stringResource(WorkerPage.detailsModeResource(deploymentState)))
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+            ) {
+                SectionGroup(header = deploymentState.deploymentDisplayHost) {
+                    SectionRow(headline = stringResource(R.string.settings_mode), supporting = stringResource(WorkerPage.detailsModeResource(deploymentState)))
 
-                if (role != null) {
-                    SectionRow(headline = stringResource(R.string.worker_role), supporting = "${roleTitle(role)} · ${roleDescription(role)}")
-                }
-            }
-
-            val currentSettings = settings
-            val settingsFooter = stringResource(if (deploymentState.hasAdminRole) R.string.worker_settings_admin_footer else R.string.worker_settings_viewer_footer)
-
-            SectionGroup(header = stringResource(R.string.worker_settings_title), footer = settingsFooter) {
-                if (currentSettings != null) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        val trimmedFallback = fallbackText.trim()
-                        val isFallbackValid = trimmedFallback.isEmpty() || WorkerSettingsChange.isFallbackUrlValid(trimmedFallback)
-                        val isFallbackChanged = trimmedFallback != (currentSettings.fallbackUrl ?: "")
-
-                        OutlinedTextField(
-                            modifier = Modifier.fillMaxWidth(),
-                            value = fallbackText,
-                            onValueChange = { value -> fallbackText = value },
-                            label = {
-                                Text(text = stringResource(R.string.field_fallback_url))
-                            },
-                            singleLine = true,
-                            enabled = deploymentState.hasAdminRole && !isSaving,
-                            isError = !isFallbackValid,
-                            supportingText = if (isFallbackValid) null else ({ Text(text = stringResource(R.string.link_issue_redirect_invalid)) }),
-                        )
-
-                        if (deploymentState.hasAdminRole && isFallbackChanged) {
-                            TextButton(
-                                modifier = Modifier.align(Alignment.End),
-                                enabled = isFallbackValid && !isSaving,
-                                onClick = {
-                                    if (!canChange) {
-                                        issue = deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.ManageWorker)
-
-                                        if (issue == EditingIssue.EditingLocked) {
-                                            onUnlock()
-                                        }
-
-                                        return@TextButton
-                                    }
-
-                                    val change = WorkerSettingsChange.FallbackUrl(if (trimmedFallback.isEmpty()) null else trimmedFallback)
-
-                                    isSaving = true
-
-                                    viewModel.runEditing(
-                                        action = { store -> store.updateSettings(change, sessionId, isPurchased) },
-                                        onResult = { savedSettings, saveIssue ->
-                                            isSaving = false
-                                            issue = saveIssue
-
-                                            if (savedSettings != null) {
-                                                settings = savedSettings
-                                                fallbackText = savedSettings.fallbackUrl ?: ""
-                                            }
-                                        },
-                                    )
-                                },
-                            ) {
-                                Text(text = stringResource(R.string.action_save))
-                            }
-                        }
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(text = stringResource(R.string.field_root_page), style = MaterialTheme.typography.bodyLarge)
-
-                                Text(
-                                    text = stringResource(R.string.root_page_description),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-
-                            Switch(
-                                checked = currentSettings.rootPage,
-                                enabled = deploymentState.hasAdminRole && !isSaving,
-                                colors = brandSwitchColors(),
-                                onCheckedChange = { isChecked ->
-                                    if (!canChange) {
-                                        issue = deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.ManageWorker)
-
-                                        if (issue == EditingIssue.EditingLocked) {
-                                            onUnlock()
-                                        }
-
-                                        return@Switch
-                                    }
-
-                                    isSaving = true
-
-                                    viewModel.runEditing(
-                                        action = { store -> store.updateSettings(WorkerSettingsChange.RootPage(isChecked), sessionId, isPurchased) },
-                                        onResult = { savedSettings, saveIssue ->
-                                            isSaving = false
-                                            issue = saveIssue
-
-                                            if (savedSettings != null) {
-                                                settings = savedSettings
-                                            }
-                                        },
-                                    )
-                                },
-                            )
-                        }
+                    if (role != null) {
+                        SectionRow(headline = stringResource(R.string.worker_role), supporting = "${roleTitle(role)} · ${roleDescription(role)}")
                     }
                 }
 
-                val currentIssue = issue
+                val currentSettings = settings
+                val settingsFooter = stringResource(if (deploymentState.hasAdminRole) R.string.worker_settings_admin_footer else R.string.worker_settings_viewer_footer)
 
-                if (currentIssue != null && currentIssue != EditingIssue.EditingLocked) {
-                    FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
+                SectionGroup(header = stringResource(R.string.worker_settings_title), footer = settingsFooter) {
+                    if (currentSettings != null) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            val trimmedFallback = fallbackText.trim()
+                            val isFallbackValid = trimmedFallback.isEmpty() || WorkerSettingsChange.isFallbackUrlValid(trimmedFallback)
+                            val isFallbackChanged = trimmedFallback != (currentSettings.fallbackUrl ?: "")
+
+                            OutlinedTextField(
+                                modifier = Modifier.fillMaxWidth(),
+                                value = fallbackText,
+                                onValueChange = { value -> fallbackText = value },
+                                label = {
+                                    Text(text = stringResource(R.string.field_fallback_url))
+                                },
+                                singleLine = true,
+                                enabled = deploymentState.hasAdminRole && !isSaving,
+                                isError = !isFallbackValid,
+                                supportingText = if (isFallbackValid) null else ({ Text(text = stringResource(R.string.link_issue_redirect_invalid)) }),
+                            )
+
+                            if (deploymentState.hasAdminRole && isFallbackChanged) {
+                                TextButton(
+                                    modifier = Modifier.align(Alignment.End),
+                                    enabled = isFallbackValid && !isSaving,
+                                    onClick = {
+                                        if (!canChange) {
+                                            issue = deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.ManageWorker)
+
+                                            if (issue == EditingIssue.EditingLocked) {
+                                                onUnlock()
+                                            }
+
+                                            return@TextButton
+                                        }
+
+                                        val change = WorkerSettingsChange.FallbackUrl(if (trimmedFallback.isEmpty()) null else trimmedFallback)
+
+                                        isSaving = true
+
+                                        viewModel.runEditing(
+                                            action = { store -> store.updateSettings(change, sessionId, isPurchased) },
+                                            onResult = { savedSettings, saveIssue ->
+                                                isSaving = false
+                                                issue = saveIssue
+
+                                                if (savedSettings != null) {
+                                                    settings = savedSettings
+                                                    fallbackText = savedSettings.fallbackUrl ?: ""
+                                                }
+                                            },
+                                        )
+                                    },
+                                ) {
+                                    Text(text = stringResource(R.string.action_save))
+                                }
+                            }
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(text = stringResource(R.string.field_root_page), style = MaterialTheme.typography.bodyLarge)
+
+                                    Text(
+                                        text = stringResource(R.string.root_page_description),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+
+                                Switch(
+                                    checked = currentSettings.rootPage,
+                                    enabled = deploymentState.hasAdminRole && !isSaving,
+                                    colors = brandSwitchColors(),
+                                    onCheckedChange = { isChecked ->
+                                        if (!canChange) {
+                                            issue = deploymentState.editingBlock(sessionId, isPurchased, EditingPermission.ManageWorker)
+
+                                            if (issue == EditingIssue.EditingLocked) {
+                                                onUnlock()
+                                            }
+
+                                            return@Switch
+                                        }
+
+                                        isSaving = true
+
+                                        viewModel.runEditing(
+                                            action = { store -> store.updateSettings(WorkerSettingsChange.RootPage(isChecked), sessionId, isPurchased) },
+                                            onResult = { savedSettings, saveIssue ->
+                                                isSaving = false
+                                                issue = saveIssue
+
+                                                if (savedSettings != null) {
+                                                    settings = savedSettings
+                                                }
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    val currentIssue = issue
+
+                    if (currentIssue != null && currentIssue != EditingIssue.EditingLocked) {
+                        FormIssueText(modifier = Modifier.padding(16.dp), message = editingIssueMessage(currentIssue))
+                    }
                 }
-            }
 
-            if (deploymentState.hasAdminRole) {
-                SectionGroup {
-                    SectionRow(
-                        headline = stringResource(R.string.trackers_title),
-                        leadingIcon = R.drawable.ic_track_changes,
-                        leadingIconTint = BrandPalette.accent,
-                        onClick = onOpenTrackers,
-                    )
+                if (deploymentState.hasAdminRole) {
+                    SectionGroup {
+                        SectionRow(
+                            headline = stringResource(R.string.trackers_title),
+                            leadingIcon = R.drawable.ic_track_changes,
+                            leadingIconTint = BrandPalette.accent,
+                            onClick = onOpenTrackers,
+                        )
 
-                    SectionRow(
-                        headline = stringResource(R.string.access_tokens_title),
-                        leadingIcon = R.drawable.ic_key,
-                        leadingIconTint = BrandPalette.accent,
-                        onClick = onOpenAccessTokens,
-                    )
+                        SectionRow(
+                            headline = stringResource(R.string.access_tokens_title),
+                            leadingIcon = R.drawable.ic_key,
+                            leadingIconTint = BrandPalette.accent,
+                            onClick = onOpenAccessTokens,
+                        )
+                    }
                 }
             }
         }

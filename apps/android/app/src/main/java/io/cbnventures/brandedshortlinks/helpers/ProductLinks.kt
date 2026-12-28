@@ -46,7 +46,7 @@ public object ProductLinks {
      *
      * @since 2.2.0
      */
-    public const val TERMS_OF_USE_URL: String = "https://bsl.cbnventures.io/terms-of-use/"
+    public const val TERMS_OF_USE_URL: String = "https://bsl.cbnventures.io/terms/"
 
     /**
      * Product Links - Privacy Policy URL.
@@ -55,7 +55,7 @@ public object ProductLinks {
      *
      * @since 2.2.0
      */
-    public const val PRIVACY_POLICY_URL: String = "https://bsl.cbnventures.io/privacy-policy/"
+    public const val PRIVACY_POLICY_URL: String = "https://bsl.cbnventures.io/privacy/"
 
     /**
      * Product Links - Apache License URL.

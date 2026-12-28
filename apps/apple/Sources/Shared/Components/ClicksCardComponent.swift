@@ -94,6 +94,26 @@ internal struct LinkClicksCard: View {
     @State private var hoverIndex: Int? = nil;
 
     ///
+    /// Link Clicks Card - Constructor.
+    ///
+    /// Starts on the last 7 days. A Debug screenshot scene can start on
+    /// another range.
+    ///
+    /// - Parameter link: Link.
+    ///
+    /// - Since: 2.3.0
+    ///
+    internal init(link: DeploymentLink) {
+        self.link = link;
+
+        #if DEBUG
+        if let initialClickRange = ScreenshotScene.active?.initialClickRange {
+            self._range = State(initialValue: initialClickRange);
+        }
+        #endif
+    }
+
+    ///
     /// Link Clicks Card - Content height.
     ///
     /// Height of the chart with its day labels, and the least height of the
@@ -168,6 +188,12 @@ internal struct LinkClicksCard: View {
         }
         .onChange(of: self.clicks) {
             self.clearSelection();
+
+            #if DEBUG
+            if let clicks = self.clicks, let initialClickDay = ScreenshotScene.active?.initialClickDay(in: clicks) {
+                self.pinnedIndex = initialClickDay;
+            }
+            #endif
         };
     }
 

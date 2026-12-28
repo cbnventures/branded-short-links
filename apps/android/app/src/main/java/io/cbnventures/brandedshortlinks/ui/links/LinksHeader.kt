@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,7 +87,7 @@ public fun workerTitle(deploymentState: DeploymentState): String {
 public fun WorkerIdentityLabel(title: String, modifier: Modifier = Modifier, markSize: Dp = 30.dp) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BrandMark(size = markSize)
@@ -96,8 +96,8 @@ public fun WorkerIdentityLabel(title: String, modifier: Modifier = Modifier, mar
             modifier = Modifier.weight(1f, fill = false),
             text = title,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLarge,
         )
 
@@ -143,7 +143,7 @@ public fun LinksStatsLine(
         text = linkSummaryLabel(deploymentState = deploymentState, nowMillis = nowMillis),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Medium,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         style = style,
     )
@@ -165,17 +165,20 @@ public fun LinksStatsLine(
 public fun LinkSearchField(searchText: String, onSearchTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val focusManager = LocalFocusManager.current
     val searchLabel = stringResource(R.string.search_links_label)
-    val capsuleShape = RoundedCornerShape(50)
+    val capsuleShape = RoundedCornerShape(24.dp)
     val textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
     val outlineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .background(color = BrandSurfaces.cardBackground, shape = capsuleShape)
             .border(width = 1.dp, color = outlineColor, shape = capsuleShape)
-            .padding(start = 14.dp, end = 4.dp),
+            .padding(
+                start = 14.dp,
+                end = if (searchText.isNotEmpty()) 4.dp else 14.dp,
+            ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -187,14 +190,16 @@ public fun LinkSearchField(searchText: String, onSearchTextChange: (String) -> U
         )
 
         Box(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (searchText.isEmpty()) {
                 Text(
                     text = stringResource(R.string.search_links_prompt),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
                 )

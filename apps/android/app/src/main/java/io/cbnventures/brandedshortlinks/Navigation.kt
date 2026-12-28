@@ -3,16 +3,24 @@ package io.cbnventures.brandedshortlinks
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.ui.text.style.TextAlign
@@ -42,7 +50,9 @@ import io.cbnventures.brandedshortlinks.data.EditingPermission
 import io.cbnventures.brandedshortlinks.ui.RescanIssue
 import io.cbnventures.brandedshortlinks.ui.common.SectionGroup
 import io.cbnventures.brandedshortlinks.ui.common.SectionRow
+import io.cbnventures.brandedshortlinks.ui.common.brandFabColors
 import io.cbnventures.brandedshortlinks.ui.common.deploymentIssueMessage
+import io.cbnventures.brandedshortlinks.ui.rememberAdaptiveLayoutSpec
 import io.cbnventures.brandedshortlinks.ui.editing.AccessTokensScreen
 import io.cbnventures.brandedshortlinks.ui.editing.ClicksCard
 import io.cbnventures.brandedshortlinks.ui.editing.DatabaseNotices
@@ -62,10 +72,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import io.cbnventures.brandedshortlinks.ui.AppViewModel
 import io.cbnventures.brandedshortlinks.ui.detail.LinkDetailScreen
+import io.cbnventures.brandedshortlinks.ui.links.CollapsibleListDetailSceneStrategy
+import io.cbnventures.brandedshortlinks.ui.links.CollapsibleListPaneState
+import io.cbnventures.brandedshortlinks.ui.links.CollapsiblePaneBackResult
 import io.cbnventures.brandedshortlinks.ui.links.LinksScreen
+import io.cbnventures.brandedshortlinks.ui.links.TabletLinkSelection
 import io.cbnventures.brandedshortlinks.ui.links.workerTitle
 import io.cbnventures.brandedshortlinks.ui.settings.AppearanceScreen
 import io.cbnventures.brandedshortlinks.ui.settings.LicensesScreen
+import io.cbnventures.brandedshortlinks.ui.settings.SettingsPaneNavigation
 import io.cbnventures.brandedshortlinks.ui.settings.SettingsScreen
 import io.cbnventures.brandedshortlinks.ui.settings.WorkerPage
 import io.cbnventures.brandedshortlinks.ui.settings.WorkerScreen
@@ -88,6 +103,7 @@ import io.cbnventures.brandedshortlinks.ui.workers.AddWorkerFlowScreen
  * @param initialBackStack - Initial back stack.
  * @param initialSearchText - Initial search text.
  * @param isShowingWorkerSwitcherInitially - Is showing worker switcher initially.
+ * @param initialEditLinkShortcode - Initial edit link shortcode.
  *
  * @since 2.1.1
  */
@@ -98,6 +114,7 @@ public fun MainNavigation(
     initialBackStack: List<NavKey> = listOf(LinksKey),
     initialSearchText: String = "",
     isShowingWorkerSwitcherInitially: Boolean = false,
+    initialEditLinkShortcode: String? = null,
 ) {
     val deploymentState by viewModel.deploymentState.collectAsStateWithLifecycle()
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
@@ -145,16 +162,218 @@ public fun MainNavigation(
     }
     val role = deploymentState.role
     val showsLinkEditing = role != null && role.canEditLinks
-    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+    val adaptiveLayoutSpec = rememberAdaptiveLayoutSpec()
+    var isListPaneCollapsed by rememberSaveable { mutableStateOf(false) }
+    val collapsibleListPaneState = CollapsibleListPaneState(isListPaneCollapsed = isListPaneCollapsed)
+    var visibleLinks by remember { mutableStateOf(deploymentState.links) }
+    var hasActiveSearch by remember { mutableStateOf(initialSearchText.isNotBlank()) }
+    var tabletSelectedLinkKey by rememberSaveable { mutableStateOf<String?>(null) }
     val topKey = backStack.lastOrNull()
-    val selectedLinkKey = when (topKey) {
-        is LinkDetailKey -> topKey.listKey
-        else -> null
+    val reconciledVisibleLinks = TabletLinkSelection.reconcileVisibleLinks(
+        allLinks = deploymentState.links,
+        cachedVisibleLinks = visibleLinks,
+        isListPaneCollapsed = isListPaneCollapsed,
+        hasActiveSearch = hasActiveSearch,
+    )
+    val resolvedSelectedLinkKey = when {
+        topKey is LinkDetailKey -> {
+            topKey.listKey
+        }
+
+        adaptiveLayoutSpec.usesTwoPaneLinks -> {
+            TabletLinkSelection.resolveSelectedLinkKey(
+                visibleLinks = reconciledVisibleLinks,
+                currentSelectedKey = tabletSelectedLinkKey,
+                hasActiveSearch = hasActiveSearch,
+                allLinks = deploymentState.links,
+            )
+        }
+
+        else -> {
+            null
+        }
+    }
+    val fabColors = brandFabColors()
+    val toggleListPane = {
+        val nextState = collapsibleListPaneState.toggle(adaptiveLayoutSpec.supportsCollapsibleListPane)
+
+        isListPaneCollapsed = nextState.isListPaneCollapsed
+    }
+    val sidebarToggleAction: (@Composable () -> Unit)? = if (adaptiveLayoutSpec.supportsCollapsibleListPane) {
+        {
+            val iconResource = if (isListPaneCollapsed) R.drawable.ic_left_panel_open else R.drawable.ic_left_panel_close
+            val labelResource = if (isListPaneCollapsed) R.string.action_show_links_list else R.string.action_hide_links_list
+
+            IconButton(onClick = toggleListPane) {
+                Icon(
+                    painter = painterResource(iconResource),
+                    contentDescription = stringResource(labelResource),
+                )
+            }
+        }
+    } else {
+        null
+    }
+    val detailMaxContentWidth = if (collapsibleListPaneState.isDetailFullWidth(adaptiveLayoutSpec.supportsCollapsibleListPane)) {
+        640.dp
+    } else {
+        adaptiveLayoutSpec.detailMaxContentWidthDp.dp
+    }
+    val detailExtraBottomPadding = if (adaptiveLayoutSpec.usesTwoPaneLinks && showsLinkEditing) 88.dp else 0.dp
+    val settingsDirective = PaneScaffoldDirective(
+        maxHorizontalPartitions = if (adaptiveLayoutSpec.usesTwoPaneSettings) 2 else 1,
+        horizontalPartitionSpacerSize = 0.dp,
+        maxVerticalPartitions = 1,
+        verticalPartitionSpacerSize = 0.dp,
+        defaultPanePreferredWidth = if (adaptiveLayoutSpec.settingsListPaneWidthDp > 0) adaptiveLayoutSpec.settingsListPaneWidthDp.dp else 360.dp,
+        excludedBounds = emptyList(),
+    )
+    val settingsListDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
+        backNavigationBehavior = BackNavigationBehavior.PopUntilScaffoldValueChange,
+        directive = settingsDirective,
+    )
+    val linksListDetailStrategy = CollapsibleListDetailSceneStrategy(
+        adaptiveLayoutSpec = adaptiveLayoutSpec,
+        collapsibleState = collapsibleListPaneState,
+        detailPlaceholder = {
+            val activeLink = if (resolvedSelectedLinkKey == null) null else deploymentState.link(resolvedSelectedLinkKey)
+
+            if (activeLink == null) {
+                LinkDetailPlaceholder(leadingTopBarAction = if (isListPaneCollapsed) sidebarToggleAction else null)
+            } else {
+                val workerHost = deploymentState.deploymentDisplayHost ?: workerTitle(deploymentState)
+
+                LinkDetailScreen(
+                    link = activeLink,
+                    isDemo = deploymentState.isDemo,
+                    workerHost = workerHost,
+                    onBack = {},
+                    showBackButton = false,
+                    leadingTopBarAction = sidebarToggleAction,
+                    maxContentWidth = detailMaxContentWidth,
+                    extraBottomPadding = detailExtraBottomPadding,
+                    topBarActions = {
+                        if (showsLinkEditing && activeLink.isEditable) {
+                            IconButton(onClick = { openLinkEditor(activeLink) }) {
+                                Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit_link_title))
+                            }
+
+                            IconButton(onClick = { requestLinkDeletion(activeLink) }) {
+                                Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.action_delete_link))
+                            }
+                        }
+                    },
+                    noticeContent = {
+                        if (deploymentState.isKeyChanged && !deploymentState.isDemo) {
+                            KeyChangedCard(onScannedCode = { scannedText -> viewModel.rescanAccessKey(scannedText) })
+                        }
+                    },
+                    clicksContent = {
+                        if (deploymentState.showsLinkClicks(activeLink)) {
+                            ClicksCard(
+                                viewModel = viewModel,
+                                link = activeLink,
+                                sessionId = deploymentState.sessionId,
+                                refreshMillis = deploymentState.lastRefreshMillis,
+                            )
+                        }
+                    },
+                )
+            }
+        },
+        floatingActionButton = {
+            if (showsLinkEditing) {
+                ExtendedFloatingActionButton(
+                    text = {
+                        Text(text = stringResource(R.string.action_add_link))
+                    },
+                    icon = {
+                        Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
+                    },
+                    containerColor = fabColors.containerColor,
+                    contentColor = fabColors.contentColor,
+                    onClick = { openLinkEditor(null) },
+                )
+            }
+        },
+    )
+    val sceneStrategy = linksListDetailStrategy then settingsListDetailStrategy
+    val isOnLinksScene = topKey == LinksKey || topKey is LinkDetailKey
+    val showsSettingsDetailBack = SettingsPaneNavigation.showsDetailBackButton(
+        backStack = backStack.toList(),
+        usesTwoPaneSettings = adaptiveLayoutSpec.usesTwoPaneSettings,
+    )
+    val activeSettingsDestination = when {
+        !adaptiveLayoutSpec.usesTwoPaneSettings -> {
+            null
+        }
+
+        topKey == SettingsKey -> {
+            SettingsPaneNavigation.defaultDetailKey(deploymentState)
+        }
+
+        else -> {
+            topKey
+        }
+    }
+    val openTopLevelSettingsDetail = { destination: NavKey ->
+        if (adaptiveLayoutSpec.usesTwoPaneSettings) {
+            val replaced = SettingsPaneNavigation.replaceDetailEntries(backStack.toList(), destination)
+
+            replaceBackStack(backStack, replaced)
+        } else {
+            backStack.add(destination)
+        }
+    }
+    val exitSettings = {
+        val exited = SettingsPaneNavigation.exitSettingsBackStack(backStack.toList())
+
+        replaceBackStack(backStack, exited)
+    }
+
+    LaunchedEffect(adaptiveLayoutSpec.supportsCollapsibleListPane) {
+        val updatedState = collapsibleListPaneState.onWidthClassChanged(adaptiveLayoutSpec.supportsCollapsibleListPane)
+
+        isListPaneCollapsed = updatedState.isListPaneCollapsed
+    }
+
+    LaunchedEffect(deploymentState.sessionId) {
+        tabletSelectedLinkKey = null
+        visibleLinks = deploymentState.links
+        hasActiveSearch = false
+    }
+
+    LaunchedEffect(deploymentState.links) {
+        if (!hasActiveSearch) {
+            visibleLinks = deploymentState.links
+        }
+    }
+
+    BackHandler(enabled = isOnLinksScene && adaptiveLayoutSpec.supportsCollapsibleListPane && isListPaneCollapsed) {
+        val backOutcome = collapsibleListPaneState.onBackPressed(adaptiveLayoutSpec.supportsCollapsibleListPane)
+
+        if (backOutcome.second == CollapsiblePaneBackResult.ExpandListPane) {
+            isListPaneCollapsed = backOutcome.first.isListPaneCollapsed
+        }
     }
 
     LaunchedEffect(hasRestoredWorkers, hasNoWorker) {
         if (hasRestoredWorkers && hasNoWorker) {
             popToLinks(backStack)
+        }
+    }
+
+    // A screenshot scene's Edit Link form waits for Full App Access to show
+    // as bought; before that, opening it would show the unlock sheet.
+    LaunchedEffect(initialEditLinkShortcode, isPurchased) {
+        if (initialEditLinkShortcode == null || !isPurchased) {
+            return@LaunchedEffect
+        }
+
+        val initialEditLink = deploymentState.links.firstOrNull { link -> link.shortcode == initialEditLinkShortcode }
+
+        if (initialEditLink != null) {
+            openLinkEditor(initialEditLink)
         }
     }
 
@@ -202,14 +421,10 @@ public fun MainNavigation(
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
-            sceneStrategy = listDetailStrategy,
+            sceneStrategy = sceneStrategy,
             entryProvider = entryProvider {
                 entry<LinksKey>(
-                    metadata = ListDetailSceneStrategy.listPane(
-                        detailPlaceholder = {
-                            LinkDetailPlaceholder()
-                        },
-                    ),
+                    metadata = CollapsibleListDetailSceneStrategy.listPane(),
                 ) {
                     LinksScreen(
                         deploymentState = deploymentState,
@@ -220,7 +435,16 @@ public fun MainNavigation(
                         onRemoveWorker = { workerId -> viewModel.removeWorker(workerId) },
                         onExitDemo = { viewModel.exitDemo() },
                         onOpenSettings = { backStack.add(SettingsKey) },
-                        onOpenLink = { link -> openLinkDetail(backStack, link.listKey) },
+                        onOpenLink = { link ->
+                            if (TabletLinkSelection.shouldPushDetailKey(adaptiveLayoutSpec.usesTwoPaneLinks)) {
+                                openLinkDetail(backStack, link.listKey)
+                            } else {
+                                tabletSelectedLinkKey = link.listKey
+                                isListPaneCollapsed = collapsibleListPaneState.onSelectLink(link.listKey).isListPaneCollapsed
+
+                                backStack.removeAll { key -> key is LinkDetailKey }
+                            }
+                        },
                         initialSearchText = initialSearchText,
                         isShowingWorkerSwitcherInitially = isShowingWorkerSwitcherInitially,
                         onAddLink = if (showsLinkEditing) ({ openLinkEditor(null) }) else null,
@@ -239,11 +463,17 @@ public fun MainNavigation(
                                 onDismissConfigMode = { viewModel.dismissConfigMode() },
                             )
                         },
-                        selectedLinkKey = selectedLinkKey,
+                        selectedLinkKey = resolvedSelectedLinkKey,
+                        showFloatingActionButton = !adaptiveLayoutSpec.usesTwoPaneLinks,
+                        usesAnchoredWorkerMenu = adaptiveLayoutSpec.usesAnchoredWorkerMenu,
+                        onVisibleLinksChanged = { nextVisibleLinks, isSearching ->
+                            visibleLinks = nextVisibleLinks
+                            hasActiveSearch = isSearching
+                        },
                     )
                 }
 
-                entry<LinkDetailKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                entry<LinkDetailKey>(metadata = CollapsibleListDetailSceneStrategy.detailPane()) { key ->
                     val link = deploymentState.link(key.listKey)
 
                     if (link == null && !deploymentState.hasLoadedLinks) {
@@ -264,6 +494,10 @@ public fun MainNavigation(
                             isDemo = deploymentState.isDemo,
                             workerHost = workerHost,
                             onBack = { backStack.remove(key) },
+                            showBackButton = !adaptiveLayoutSpec.usesTwoPaneLinks,
+                            leadingTopBarAction = sidebarToggleAction,
+                            maxContentWidth = detailMaxContentWidth,
+                            extraBottomPadding = detailExtraBottomPadding,
                             topBarActions = {
                                 if (showsLinkEditing && link.isEditable) {
                                     IconButton(onClick = { openLinkEditor(link) }) {
@@ -294,51 +528,159 @@ public fun MainNavigation(
                     }
                 }
 
-                entry<SettingsKey> {
-                    SettingsScreen(
-                        deploymentState = deploymentState,
-                        onBack = { backStack.remove(SettingsKey) },
-                        onOpenWorker = { workerId -> backStack.add(WorkerKey(workerId)) },
-                        onRemoveWorker = { worker ->
-                            if (deploymentState.workers.size == 1) {
-                                popToLinks(backStack)
-                            }
+                entry<SettingsKey>(
+                    metadata = ListDetailSceneStrategy.listPane(
+                        sceneKey = SETTINGS_SCENE_KEY,
+                        detailPlaceholder = {
+                            val defaultKey = SettingsPaneNavigation.defaultDetailKey(deploymentState)
 
-                            viewModel.removeWorker(worker.id)
-                        },
-                        onAddWorker = { openAddWorker(viewModel, backStack) },
-                        onExitDemo = {
-                            popToLinks(backStack)
+                            when (defaultKey) {
+                                WorkerDetailsKey -> {
+                                    if (deploymentState.isDatabaseMode) {
+                                        WorkerDetailsScreen(
+                                            viewModel = viewModel,
+                                            deploymentState = deploymentState,
+                                            isPurchased = isPurchased,
+                                            onBack = {},
+                                            onOpenTrackers = {
+                                                val nested = SettingsPaneNavigation.openNestedFromPlaceholder(
+                                                    backStack = backStack.toList(),
+                                                    parent = WorkerDetailsKey,
+                                                    child = TrackersKey,
+                                                )
 
-                            viewModel.exitDemo()
-                        },
-                        onOpenAppearance = { backStack.add(AppearanceKey) },
-                        onOpenLicenses = { backStack.add(LicensesKey) },
-                        databaseSection = {
-                            if (WorkerPage.settingsShowsWorkerDetails(deploymentState)) {
-                                SectionGroup {
-                                    SectionRow(
-                                        headline = stringResource(R.string.action_worker_details),
-                                        leadingIcon = R.drawable.ic_settings,
-                                        onClick = { backStack.add(WorkerDetailsKey) },
+                                                replaceBackStack(backStack, nested)
+                                            },
+                                            onOpenAccessTokens = {
+                                                val nested = SettingsPaneNavigation.openNestedFromPlaceholder(
+                                                    backStack = backStack.toList(),
+                                                    parent = WorkerDetailsKey,
+                                                    child = AccessTokensKey,
+                                                )
+
+                                                replaceBackStack(backStack, nested)
+                                            },
+                                            onUnlock = openUnlock,
+                                            showBackButton = false,
+                                        )
+                                    } else {
+                                        AppearanceScreen(
+                                            selectedAppearance = appearance,
+                                            onSelectAppearance = { selectedAppearance -> viewModel.setAppearance(selectedAppearance) },
+                                            onBack = {},
+                                            showBackButton = false,
+                                        )
+                                    }
+                                }
+
+                                is WorkerKey -> {
+                                    val page = WorkerPage.from(deploymentState, defaultKey.workerId)
+
+                                    if (page != null) {
+                                        WorkerScreen(
+                                            page = page,
+                                            onBack = {},
+                                            onOpenWorkerDetails = {
+                                                val nested = SettingsPaneNavigation.openNestedFromPlaceholder(
+                                                    backStack = backStack.toList(),
+                                                    parent = WorkerKey(page.worker.id),
+                                                    child = WorkerDetailsKey,
+                                                )
+
+                                                replaceBackStack(backStack, nested)
+                                            },
+                                            onRemoveWorker = {
+                                                if (deploymentState.workers.size == 1) {
+                                                    popToLinks(backStack)
+                                                }
+
+                                                viewModel.removeWorker(page.worker.id)
+                                            },
+                                            showBackButton = false,
+                                        )
+                                    } else {
+                                        AppearanceScreen(
+                                            selectedAppearance = appearance,
+                                            onSelectAppearance = { selectedAppearance -> viewModel.setAppearance(selectedAppearance) },
+                                            onBack = {},
+                                            showBackButton = false,
+                                        )
+                                    }
+                                }
+
+                                else -> {
+                                    AppearanceScreen(
+                                        selectedAppearance = appearance,
+                                        onSelectAppearance = { selectedAppearance -> viewModel.setAppearance(selectedAppearance) },
+                                        onBack = {},
+                                        showBackButton = false,
                                     )
                                 }
                             }
                         },
-                        fullAppAccessCard = {
-                            FullAppAccessSettingsCard(
-                                purchaseState = purchaseState,
-                                onClick = {
-                                    viewModel.loadProductIfNeeded()
-                                    viewModel.dismissPurchaseIssue()
+                    ),
+                ) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        ) {
+                            SettingsScreen(
+                                deploymentState = deploymentState,
+                                onBack = exitSettings,
+                                onOpenWorker = { workerId -> openTopLevelSettingsDetail(WorkerKey(workerId)) },
+                                onRemoveWorker = { worker ->
+                                    if (deploymentState.workers.size == 1) {
+                                        popToLinks(backStack)
+                                    }
 
-                                    backStack.add(FullAppAccessKey)
+                                    viewModel.removeWorker(worker.id)
                                 },
+                                onAddWorker = { openAddWorker(viewModel, backStack) },
+                                onExitDemo = {
+                                    popToLinks(backStack)
+
+                                    viewModel.exitDemo()
+                                },
+                                onOpenAppearance = { openTopLevelSettingsDetail(AppearanceKey) },
+                                onOpenLicenses = { openTopLevelSettingsDetail(LicensesKey) },
+                                databaseSection = {
+                                    if (WorkerPage.settingsShowsWorkerDetails(deploymentState)) {
+                                        SectionGroup {
+                                            SectionRow(
+                                                headline = stringResource(R.string.action_worker_details),
+                                                leadingIcon = R.drawable.ic_settings,
+                                                isSelected = activeSettingsDestination == WorkerDetailsKey || activeSettingsDestination == TrackersKey || activeSettingsDestination == AccessTokensKey,
+                                                onClick = { openTopLevelSettingsDetail(WorkerDetailsKey) },
+                                            )
+                                        }
+                                    }
+                                },
+                                fullAppAccessCard = {
+                                    FullAppAccessSettingsCard(
+                                        purchaseState = purchaseState,
+                                        onClick = {
+                                            viewModel.loadProductIfNeeded()
+                                            viewModel.dismissPurchaseIssue()
+
+                                            openTopLevelSettingsDetail(FullAppAccessKey)
+                                        },
+                                    )
+                                },
+                                selectedDestination = activeSettingsDestination,
                             )
-                        },
-                    )
+                        }
+
+                        if (adaptiveLayoutSpec.usesTwoPaneSettings) {
+                            VerticalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+                        }
+                    }
                 }
-                entry<WorkerKey> { key ->
+                entry<WorkerKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) { key ->
                     val page = WorkerPage.from(deploymentState, key.workerId)
                     var lastPage by remember(key) { mutableStateOf(page) }
 
@@ -367,10 +709,11 @@ public fun MainNavigation(
 
                                 viewModel.removeWorker(shownPage.worker.id)
                             },
+                            showBackButton = showsSettingsDetailBack,
                         )
                     }
                 }
-                entry<FullAppAccessKey> {
+                entry<FullAppAccessKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
                     FullAppAccessScreen(
                         purchaseState = purchaseState,
                         databaseModeHint = databaseModeHint,
@@ -386,9 +729,10 @@ public fun MainNavigation(
 
                             viewModel.dismissPurchaseIssue()
                         },
+                        showBackButton = showsSettingsDetailBack,
                     )
                 }
-                entry<WorkerDetailsKey> {
+                entry<WorkerDetailsKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
                     if (!deploymentState.isDatabaseMode) {
                         LaunchedEffect(Unit) {
                             backStack.remove(WorkerDetailsKey)
@@ -402,10 +746,11 @@ public fun MainNavigation(
                             onOpenTrackers = { backStack.add(TrackersKey) },
                             onOpenAccessTokens = { backStack.add(AccessTokensKey) },
                             onUnlock = openUnlock,
+                            showBackButton = showsSettingsDetailBack,
                         )
                     }
                 }
-                entry<TrackersKey> {
+                entry<TrackersKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
                     if (!deploymentState.hasAdminRole) {
                         LaunchedEffect(Unit) {
                             backStack.remove(TrackersKey)
@@ -417,10 +762,11 @@ public fun MainNavigation(
                             isPurchased = isPurchased,
                             onBack = { backStack.remove(TrackersKey) },
                             onUnlock = openUnlock,
+                            showBackButton = showsSettingsDetailBack,
                         )
                     }
                 }
-                entry<AccessTokensKey> {
+                entry<AccessTokensKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
                     if (!deploymentState.hasAdminRole) {
                         LaunchedEffect(Unit) {
                             backStack.remove(AccessTokensKey)
@@ -433,6 +779,7 @@ public fun MainNavigation(
                             onBack = { backStack.remove(AccessTokensKey) },
                             onUnlock = openUnlock,
                             onSignedOut = { popToLinks(backStack) },
+                            showBackButton = showsSettingsDetailBack,
                         )
                     }
                 }
@@ -449,19 +796,29 @@ public fun MainNavigation(
                     )
                 }
 
-                entry<AppearanceKey> {
+                entry<AppearanceKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
                     AppearanceScreen(
                         selectedAppearance = appearance,
                         onSelectAppearance = { selectedAppearance -> viewModel.setAppearance(selectedAppearance) },
                         onBack = { backStack.remove(AppearanceKey) },
+                        showBackButton = showsSettingsDetailBack,
                     )
                 }
 
-                entry<LicensesKey> {
-                    LicensesScreen(onBack = { backStack.remove(LicensesKey) })
+                entry<LicensesKey>(metadata = ListDetailSceneStrategy.detailPane(sceneKey = SETTINGS_SCENE_KEY)) {
+                    LicensesScreen(
+                        onBack = { backStack.remove(LicensesKey) },
+                        showBackButton = showsSettingsDetailBack,
+                    )
                 }
             },
         )
+
+        val isOnNestedSettingsDetail = !isOnLinksScene && topKey != SettingsKey && topKey != AddWorkerKey && showsSettingsDetailBack
+
+        BackHandler(enabled = adaptiveLayoutSpec.usesTwoPaneSettings && isOnNestedSettingsDetail) {
+            backStack.removeLastOrNull()
+        }
     }
 
     if (isShowingUnlockSheet) {
@@ -651,15 +1008,27 @@ private fun RestoringPage() {
  * @since 2.3.0
  */
 @Composable
-private fun LinkDetailPlaceholder() {
+private fun LinkDetailPlaceholder(leadingTopBarAction: (@Composable () -> Unit)? = null) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center,
+            .background(MaterialTheme.colorScheme.background),
     ) {
+        if (leadingTopBarAction != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(start = 4.dp, top = 8.dp),
+            ) {
+                leadingTopBarAction()
+            }
+        }
+
         Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -679,6 +1048,40 @@ private fun LinkDetailPlaceholder() {
         }
     }
 }
+
+/**
+ * Replace Back Stack.
+ *
+ * Updates the Navigation 3 back stack in place to match the target keys.
+ *
+ * @param backStack - Back stack.
+ * @param target - Target.
+ *
+ * @private
+ * @since 2.3.1
+ */
+private fun replaceBackStack(backStack: NavBackStack<NavKey>, target: List<NavKey>) {
+    backStack.clear()
+
+    for (key in target) {
+        backStack.add(key)
+    }
+
+    if (backStack.isEmpty()) {
+        backStack.add(LinksKey)
+    }
+}
+
+/**
+ * Settings Scene Key.
+ *
+ * Groups Settings and its sub-screens into a dedicated two-pane scene on
+ * Expanded tablets.
+ *
+ * @private
+ * @since 2.3.1
+ */
+private const val SETTINGS_SCENE_KEY: String = "bsl.settings"
 
 /**
  * Open Link Detail.

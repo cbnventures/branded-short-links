@@ -6,8 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +53,7 @@ public fun AppearanceScreen(
     selectedAppearance: AppAppearance,
     onSelectAppearance: (AppAppearance) -> Unit,
     onBack: () -> Unit,
+    showBackButton: Boolean = true,
 ) {
     Scaffold(
         topBar = {
@@ -59,30 +62,39 @@ public fun AppearanceScreen(
                     Text(text = stringResource(R.string.appearance_title))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(vertical = 8.dp),
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SectionGroup {
-                for (appearance in AppAppearance.entries) {
-                    AppearanceRow(
-                        appearance = appearance,
-                        isSelected = appearance == selectedAppearance,
-                        onSelect = { onSelectAppearance(appearance) },
-                    )
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+            ) {
+                SectionGroup {
+                    for (appearance in AppAppearance.entries) {
+                        AppearanceRow(
+                            appearance = appearance,
+                            isSelected = appearance == selectedAppearance,
+                            onSelect = { onSelectAppearance(appearance) },
+                        )
+                    }
                 }
             }
         }

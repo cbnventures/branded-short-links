@@ -81,6 +81,7 @@ public fun LinkRow(
     val hapticFeedback = LocalHapticFeedback.current
     var isMenuExpanded by remember { mutableStateOf(false) }
     val rowTitle = link.displayTitle
+    val hasMenuButton = onEdit != null || onDelete != null
 
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -98,13 +99,18 @@ public fun LinkRow(
                     },
                     onLongClickLabel = stringResource(R.string.action_more_actions),
                 )
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(
+                    start = 16.dp,
+                    end = if (hasMenuButton) 4.dp else 16.dp,
+                    top = 12.dp,
+                    bottom = 12.dp,
+                ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -116,8 +122,8 @@ public fun LinkRow(
                             .semantics { contentDescription = link.displayBrandedUrl },
                         text = rowTitle,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.MiddleEllipsis,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyLarge,
                     )
 
@@ -127,19 +133,21 @@ public fun LinkRow(
                 Text(
                     text = link.displayRedirectUrl,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.MiddleEllipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
 
-            LinkCopyButton(isCopied = isCopied, onClick = onCopy)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinkCopyButton(isCopied = isCopied, onClick = onCopy)
 
-            // Edit and Delete also sit behind a visible button, so they're
-            // found without a long press and read out by TalkBack.
-            if (onEdit != null || onDelete != null) {
-                IconButton(onClick = { isMenuExpanded = true }) {
-                    Icon(painter = painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more_actions))
+                // Edit and Delete also sit behind a visible button, so they're
+                // found without a long press and read out by TalkBack.
+                if (hasMenuButton) {
+                    IconButton(onClick = { isMenuExpanded = true }) {
+                        Icon(painter = painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more_actions))
+                    }
                 }
             }
         }

@@ -119,8 +119,8 @@ internal struct MacOS_HomeView: View {
     ///
     /// macOS Home View - Constructor.
     ///
-    /// Starts with no link selected and no search. A Debug screenshot scene
-    /// starts on its own selected link or search text instead.
+    /// Starts with no link selected and no search. A Debug screenshot scene starts
+    /// on its own selected link, Worker Settings screen, or search text instead.
     ///
     /// - Since: 2.2.0
     ///
@@ -134,6 +134,22 @@ internal struct MacOS_HomeView: View {
 
         if let initialDetailLink = screenshotScene.initialDetailLink {
             navigation.select(initialDetailLink.id);
+        }
+
+        switch screenshotScene.initialWorkerScreen {
+            case .trackers: do {
+                navigation.showWorkerSettings();
+                navigation.workerScreens = [.trackers];
+            }
+
+            case .accessTokens: do {
+                navigation.showWorkerSettings();
+                navigation.workerScreens = [.accessTokens];
+            }
+
+            case nil: do {
+                break;
+            }
         }
 
         self._navigation = State(initialValue: navigation);
@@ -446,7 +462,34 @@ internal struct MacOS_HomeView: View {
         .task(id: self.deploymentStore.selectedWorkerID) {
             await self.deploymentStore.refreshIfNeeded();
         }
+        .task {
+            await self.presentScreenshotLinkEditor();
+        }
         .macOS_linkEditingPresentations(router: self.linkEditingRouter);
+    }
+
+    ///
+    /// macOS Home View - Present screenshot link editor.
+    ///
+    /// Debug-only. Opens the Edit Link sheet on the selected link for the
+    /// edit link screenshot scene once the window is on screen.
+    ///
+    /// - Since: 2.3.0
+    ///
+    private func presentScreenshotLinkEditor() async {
+        #if DEBUG
+        guard let screenshotScene = ScreenshotScene.active, screenshotScene.isShowingLinkEditor, let initialDetailLink = screenshotScene.initialDetailLink else {
+            return;
+        }
+
+        do {
+            try await Task.sleep(for: .milliseconds(1_500));
+        } catch {
+            return;
+        }
+
+        self.linkEditingRouter.edit(initialDetailLink, isUnlocked: true, sessionID: self.deploymentStore.sessionID);
+        #endif
     }
 
     ///

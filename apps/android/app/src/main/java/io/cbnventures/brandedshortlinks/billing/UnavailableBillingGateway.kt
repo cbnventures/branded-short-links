@@ -3,8 +3,8 @@ package io.cbnventures.brandedshortlinks.billing
 /**
  * Unavailable Billing Gateway.
  *
- * Answers as if Google Play Billing isn't on this device. Used for
- * screenshot scenes and view model tests, so they never reach Google Play.
+ * Answers as if Google Play Billing isn't on this device. Used for view
+ * model tests, so they never reach Google Play.
  *
  * @since 2.3.0
  */
