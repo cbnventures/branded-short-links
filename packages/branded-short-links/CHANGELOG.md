@@ -1,5 +1,10 @@
 # branded-short-links
 
+## 2.3.2 - 2027-01-01
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.71.1.
+
 ## 2.3.1 - 2026-12-26
 
 No changes.
