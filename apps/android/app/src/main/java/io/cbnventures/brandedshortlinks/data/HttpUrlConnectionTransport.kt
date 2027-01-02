@@ -1,5 +1,6 @@
 package io.cbnventures.brandedshortlinks.data
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.ConnectException
@@ -106,6 +107,11 @@ public class HttpUrlConnectionTransport(
             }
 
             val statusCode = connection.responseCode
+
+            if (connection.contentLengthLong > MAX_RESPONSE_BODY_BYTES.toLong()) {
+                throw IOException("Response body exceeded $MAX_RESPONSE_BODY_BYTES bytes.")
+            }
+
             val body = readBody(connection, statusCode)
             val headers = readHeaders(connection)
 
@@ -141,9 +147,7 @@ public class HttpUrlConnectionTransport(
         }
 
         return bodyStream.use { stream ->
-            val bodyBytes = stream.readBytes()
-
-            bodyBytes.decodeToString()
+            readBoundedBody(stream, MAX_RESPONSE_BODY_BYTES)
         }
     }
 
@@ -227,10 +231,9 @@ public class HttpUrlConnectionTransport(
      * Holds the request limits shared by every connection the transport
      * opens.
      *
-     * @private
      * @since 2.2.0
      */
-    private companion object {
+    internal companion object {
         /**
          * HTTP URL Connection Transport - Timeout Milliseconds.
          *
@@ -241,5 +244,65 @@ public class HttpUrlConnectionTransport(
          * @since 2.2.0
          */
         private const val TIMEOUT_MILLISECONDS: Int = 20_000
+
+        /**
+         * HTTP URL Connection Transport - Max Response Body Bytes.
+         *
+         * Caps API response reads at 10 MiB so an oversized response cannot
+         * exhaust app memory.
+         *
+         * @since 2.3.3
+         */
+        internal const val MAX_RESPONSE_BODY_BYTES: Int = 10 * 1024 * 1024
+
+        /**
+         * HTTP URL Connection Transport - Read Buffer Bytes.
+         *
+         * Chunk size used while reading the bounded response stream.
+         *
+         * @private
+         * @since 2.3.3
+         */
+        private const val READ_BUFFER_BYTES: Int = 8_192
+
+        /**
+         * HTTP URL Connection Transport - Read Bounded Body.
+         *
+         * Reads UTF-8 text from the response stream up to maxBytes, throwing
+         * IOException before buffering past the cap.
+         *
+         * @param stream - Response input stream.
+         * @param maxBytes - Maximum allowed response body size in bytes.
+         *
+         * @return String
+         *
+         * @since 2.3.3
+         */
+        internal fun readBoundedBody(
+            stream: InputStream,
+            maxBytes: Int = MAX_RESPONSE_BODY_BYTES,
+        ): String {
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(READ_BUFFER_BYTES)
+            var totalBytes = 0L
+
+            while (true) {
+                val readCount = stream.read(buffer)
+
+                if (readCount < 0) {
+                    break
+                }
+
+                totalBytes += readCount.toLong()
+
+                if (totalBytes > maxBytes.toLong()) {
+                    throw IOException("Response body exceeded $maxBytes bytes.")
+                }
+
+                output.write(buffer, 0, readCount)
+            }
+
+            return output.toByteArray().decodeToString()
+        }
     }
 }

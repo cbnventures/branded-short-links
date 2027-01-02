@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync, readFileSync, unlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,6 +21,10 @@ import type {
   Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_FetchSpy,
   Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifiers,
   Tests_Cli_Commands_Notifier_NotifierCommands_ConfigJson,
+  Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_DatabaseConfig,
+  Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_FetchSpy,
+  Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_Replacement,
+  Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_SavedConfig,
   Tests_Cli_Commands_Notifier_NotifierCommands_PrintsOneErrorLineWhenTheTestCommandFails_ErrorSpy,
   Tests_Cli_Commands_Notifier_NotifierCommands_ReplacesACompleteNotifierAndItsEventSelection_Configured,
   Tests_Cli_Commands_Notifier_NotifierCommands_ReplacesACompleteNotifierAndItsEventSelection_Replacement,
@@ -232,6 +238,55 @@ describe('notifier commands', () => {
     expect(process.exitCode).toBe(1);
 
     process.exitCode = undefined;
+
+    return;
+  });
+
+  it('manages notifiers in database mode configs without config mode keys', async () => {
+    const databaseConfig: Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_DatabaseConfig = {
+      notifiers: [],
+      settings: {
+        mode: 'database',
+        worker_name: 'branded-short-links',
+        base_domain: 'go.example.com',
+        show_response_output: false,
+      },
+      cli_access: {
+        name: 'cli',
+        key: 'alpha-bravo-charlie-delta-echo',
+      },
+    };
+
+    writeFileSync(testConfigPath, JSON.stringify(databaseConfig, null, 2));
+
+    addNotifier(testConfigPath, notifiers[0]!);
+
+    expect(listNotifiers(testConfigPath)).toEqual([notifiers[0]!]);
+
+    const replacement: Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_Replacement = {
+      type: 'webhook',
+      name: 'db-alerts',
+      url: 'https://webhook.example.com/database-alerts',
+      events: ['database-error'],
+    };
+
+    replaceNotifier(testConfigPath, 'apprise', replacement);
+
+    expect(listNotifiers(testConfigPath)).toEqual([replacement]);
+
+    const fetchSpy: Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+
+    await testNotifier(testConfigPath, 'db-alerts');
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    removeNotifier(testConfigPath, 'db-alerts');
+
+    expect(listNotifiers(testConfigPath)).toEqual([]);
+
+    const savedConfig: Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_SavedConfig = JSON.parse(readFileSync(testConfigPath, 'utf-8')) as Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_SavedConfig;
+
+    expect(savedConfig).toEqual(databaseConfig);
 
     return;
   });

@@ -1,5 +1,11 @@
 # branded-short-links-app-android
 
+## 2.3.3 (32) - 2027-01-02
+
+### FIXED
+- Cap HTTP response reads at 10 MiB to prevent unbounded memory use on large or chunked responses.
+- Preserve stored Worker credentials in Android Keystore when a transient Keystore or I/O error occurs.
+
 ## 2.3.2 (30) - 2027-01-01
 
 No changes.

@@ -194,5 +194,65 @@ internal struct MacOS_HomeViewTests {
 
         #expect(openCount == 0);
     }
+
+    ///
+    /// macOS Home View Tests - Opens Unlock sheet from File -> New Link before purchase.
+    ///
+    /// When the token can edit links on a Database-mode Worker, File -> New Link (⌘N)
+    /// stays enabled before purchase and routes to the Unlock sheet, matching toolbar +.
+    ///
+    /// - Since: 2.3.3
+    ///
+    @Test
+    internal func opensUnlockSheetFromNewLinkCommandBeforePurchase() throws {
+        let router = LinkEditingRouter();
+        let command = MacOS_HomeView.newLinkCommand(canEditLinks: true) {
+            router.newLink(isUnlocked: false, sessionID: DeploymentSessionID(generation: 1, workerID: nil, isDemo: false));
+        };
+        let runCommand = try #require(command);
+
+        runCommand();
+
+        #expect(router.isShowingUnlock);
+        #expect(router.editorRequest == nil);
+    }
+
+    ///
+    /// macOS Home View Tests - Opens Link Editor from File -> New Link when unlocked.
+    ///
+    /// When editing is unlocked and the token can edit links, File -> New Link (⌘N)
+    /// opens the link editor directly without showing the Unlock sheet.
+    ///
+    /// - Since: 2.3.3
+    ///
+    @Test
+    internal func opensLinkEditorFromNewLinkCommandWhenUnlocked() throws {
+        let router = LinkEditingRouter();
+        let command = MacOS_HomeView.newLinkCommand(canEditLinks: true) {
+            router.newLink(isUnlocked: true, sessionID: DeploymentSessionID(generation: 1, workerID: nil, isDemo: false));
+        };
+        let runCommand = try #require(command);
+
+        runCommand();
+
+        #expect(!router.isShowingUnlock);
+        #expect(router.editorRequest != nil);
+    }
+
+    ///
+    /// macOS Home View Tests - Greys out File -> New Link without link editing.
+    ///
+    /// Outside Database mode or without link-editing permission, File -> New Link
+    /// has no action so the menu item stays disabled.
+    ///
+    /// - Since: 2.3.3
+    ///
+    @Test
+    internal func greysOutNewLinkCommandWithoutLinkEditing() {
+        let command = MacOS_HomeView.newLinkCommand(canEditLinks: false) {
+        };
+
+        #expect(command == nil);
+    }
 }
 #endif

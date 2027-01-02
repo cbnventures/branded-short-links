@@ -4,5 +4,5 @@
   "marketingUrl": "https://bsl.cbnventures.io/",
   "promotionalText": "Edit links, trackers and access tokens on your own Worker with Full App Access, a one-time purchase. Viewing links and clicks stays free.",
   "supportUrl": "https://www.cbnventures.io/get-in-touch/",
-  "whatsNew": "- With Full App Access, a one-time purchase, you can edit your links, trackers and access tokens right in the app on Workers in Database mode. Viewing links and clicks, the CLI and the demo stay free.\n- See each link's clicks over the last 7, 30 or 90 days, down to a single day.\n- The links list tells you when Cloudflare's security rules block the app from reaching your Worker.\n- See a Worker's details, like its domain and link count, in Settings."
+  "whatsNew": "- Updated the Privacy Policy and Terms of Use links."
 }

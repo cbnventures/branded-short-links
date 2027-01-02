@@ -217,7 +217,6 @@ internal struct MacOS_HomeView: View {
         let isUnlocked = self.isEditingUnlocked;
         let sessionID = self.deploymentStore.sessionID;
         let canEditLinks = self.deploymentStore.canEditLinks;
-        let canStartNewLink = self.deploymentStore.canEdit(.editLinks, isPurchased: self.purchaseStore.isUnlocked);
         let showWorkerSettings = MacOS_HomeView.workerSettingsCommand(
             access: {
                 return self.workerSettingsAccess;
@@ -226,6 +225,9 @@ internal struct MacOS_HomeView: View {
                 self.navigation.showWorkerSettings();
             }
         );
+        let newLink = MacOS_HomeView.newLinkCommand(canEditLinks: canEditLinks) {
+            router.newLink(isUnlocked: isUnlocked, sessionID: sessionID);
+        };
         var editableSelectedLink: DeploymentLink? = nil;
 
         if canEditLinks, let selectedLink = self.selectedLink, selectedLink.isEditable {
@@ -237,9 +239,7 @@ internal struct MacOS_HomeView: View {
                 self.columnVisibility = .all;
                 self.isSearchFocused = true;
             },
-            newLink: (canStartNewLink) ? {
-                router.newLink(isUnlocked: isUnlocked, sessionID: sessionID);
-            } : nil,
+            newLink: newLink,
             editSelectedLink: editableSelectedLink.map { link in
                 return {
                     router.edit(link, isUnlocked: isUnlocked, sessionID: sessionID);
@@ -361,6 +361,28 @@ internal struct MacOS_HomeView: View {
     ///
     internal static func showsRefreshAndSettings(navigation: MacOS_HomeNavigation) -> Bool {
         return !navigation.isShowingWorkerSettings;
+    }
+
+    ///
+    /// macOS Home View - New link command.
+    ///
+    /// The File menu's New Link action: enabled whenever the token can edit
+    /// links (matching the toolbar button and Edit/Delete commands), so choosing
+    /// ⌘N before purchase opens the Unlock sheet instead of greying out.
+    ///
+    /// - Parameter canEditLinks: Can edit links.
+    /// - Parameter open: Open.
+    ///
+    /// - Returns: The action, or nil.
+    ///
+    /// - Since: 2.3.3
+    ///
+    internal static func newLinkCommand(canEditLinks: Bool, open: @escaping () -> Void) -> (() -> Void)? {
+        guard canEditLinks else {
+            return nil;
+        }
+
+        return open;
     }
 
     ///

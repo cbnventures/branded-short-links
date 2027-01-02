@@ -2,6 +2,7 @@ import type { MockInstance } from 'vitest';
 
 import type {
   Lib_Schema_Config,
+  Lib_Schema_DatabaseConfig,
   Lib_Schema_NotifierConfig,
 } from '../../../lib/schema.d.ts';
 
@@ -37,6 +38,19 @@ export type Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemove
 export type Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifier = Lib_Schema_NotifierConfig & {};
 
 export type Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifiers = Tests_Cli_Commands_Notifier_NotifierCommands_AddsListsTestsAndRemovesEveryNotifierType_HttpNotifier[];
+
+/**
+ * Tests - CLI - Commands - Notifier - Notifier Commands - Manages Notifiers In Database Mode Configs Without Config Mode Keys.
+ *
+ * @since 2.3.3
+ */
+export type Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_DatabaseConfig = Lib_Schema_DatabaseConfig & {};
+
+export type Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_Replacement = Lib_Schema_NotifierConfig & {};
+
+export type Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Cli_Commands_Notifier_NotifierCommands_ManagesNotifiersInDatabaseModeConfigsWithoutConfigModeKeys_SavedConfig = Record<string, unknown>;
 
 /**
  * Tests - CLI - Commands - Notifier - Notifier Commands - Prints One Error Line When The Test Command Fails.

@@ -1,5 +1,10 @@
 # branded-short-links
 
+## 2.3.3 - 2027-01-02
+
+### FIXED
+- Manage notifiers in Database mode configs without requiring Config mode keys.
+
 ## 2.3.2 - 2027-01-01
 
 ### UPDATED

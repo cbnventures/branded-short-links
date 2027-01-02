@@ -3,5 +3,5 @@
   "shortDescription": "Browse, share and edit short links and see clicks on your own Cloudflare Worker.",
   "title": "Branded Short Links",
   "video": null,
-  "releaseNotes": "- On tablets, hide the links list to give link details more room, then bring it back whenever you need it.\n- Browse Settings and see the selected section side by side on larger screens.\n- Edit links, trackers and access tokens in smaller windows on tablets.\n- Switch Workers from a menu next to the current Worker's name.\n- Updated the Privacy Policy and Terms of Use links."
+  "releaseNotes": "- Keeps your saved Worker credentials intact if Android's secure storage hits a temporary error.\n- Protects app memory by limiting the size of API responses read from a Worker."
 }

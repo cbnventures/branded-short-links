@@ -1,5 +1,10 @@
 # branded-short-links-app-apple
 
+## 2.3.3 (32) - 2027-01-02
+
+### FIXED
+- Open the Unlock sheet when pressing Command-N on macOS before editing is unlocked.
+
 ## 2.3.2 (30) - 2027-01-01
 
 No changes.

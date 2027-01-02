@@ -26,8 +26,8 @@ android {
     applicationId = "io.cbnventures.brandedshortlinks"
     minSdk = 24
     targetSdk = 36
-    versionCode = 30
-    versionName = "2.3.2"
+    versionCode = 32
+    versionName = "2.3.3"
   }
 
   signingConfigs {

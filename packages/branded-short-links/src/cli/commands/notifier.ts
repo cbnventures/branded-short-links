@@ -1,7 +1,16 @@
 import { buildTestNotification, NOTIFICATION_TIMEOUT_MILLISECONDS } from '../../lib/notification.js';
 import { Runner as NotifierRegistry } from '../../lib/notifiers/registry.js';
-import { configSchema, notifierSchema } from '../../lib/schema.js';
-import { loadConfig, saveConfig } from './config-io.js';
+import {
+  configSchema,
+  databaseConfigSchema,
+  notifierSchema,
+} from '../../lib/schema.js';
+import {
+  loadConfig,
+  saveConfig,
+  saveDatabaseConfig,
+} from './config-io.js';
+import { isDatabaseModeConfig } from './generate.js';
 
 import type {
   Cli_Commands_Notifier_AddNotifier_Config,
@@ -13,6 +22,9 @@ import type {
   Cli_Commands_Notifier_ListNotifiers_Config,
   Cli_Commands_Notifier_ListNotifiers_ConfigPath,
   Cli_Commands_Notifier_ListNotifiers_Returns,
+  Cli_Commands_Notifier_LoadNotifierConfig_ConfigPath,
+  Cli_Commands_Notifier_LoadNotifierConfig_Raw,
+  Cli_Commands_Notifier_LoadNotifierConfig_Returns,
   Cli_Commands_Notifier_RemoveNotifier_Config,
   Cli_Commands_Notifier_RemoveNotifier_ConfigPath,
   Cli_Commands_Notifier_RemoveNotifier_Filtered,
@@ -28,6 +40,10 @@ import type {
   Cli_Commands_Notifier_ReplaceNotifier_Notifiers,
   Cli_Commands_Notifier_ReplaceNotifier_Parsed,
   Cli_Commands_Notifier_ReplaceNotifier_Returns,
+  Cli_Commands_Notifier_SaveNotifierConfig_Config,
+  Cli_Commands_Notifier_SaveNotifierConfig_ConfigPath,
+  Cli_Commands_Notifier_SaveNotifierConfig_Notifiers,
+  Cli_Commands_Notifier_SaveNotifierConfig_Returns,
   Cli_Commands_Notifier_TestNotifier_Config,
   Cli_Commands_Notifier_TestNotifier_ConfigPath,
   Cli_Commands_Notifier_TestNotifier_Controller,
@@ -37,6 +53,61 @@ import type {
   Cli_Commands_Notifier_TestNotifier_Returns,
   Cli_Commands_Notifier_TestNotifier_TimeoutId,
 } from '../../types/cli/commands/notifier.d.ts';
+
+/**
+ * CLI - Commands - Notifier - Load Notifier Config.
+ *
+ * Reads the active configuration file using the Database-mode schema when
+ * Database mode is enabled and the Config-mode schema otherwise.
+ *
+ * @param {Cli_Commands_Notifier_LoadNotifierConfig_ConfigPath} configPath - Config path.
+ *
+ * @returns {Cli_Commands_Notifier_LoadNotifierConfig_Returns}
+ *
+ * @since 2.3.3
+ */
+function loadNotifierConfig(configPath: Cli_Commands_Notifier_LoadNotifierConfig_ConfigPath): Cli_Commands_Notifier_LoadNotifierConfig_Returns {
+  const raw: Cli_Commands_Notifier_LoadNotifierConfig_Raw = loadConfig(configPath);
+
+  // A Database-mode config omits links and trackers, so it is parsed with its own schema.
+  if (isDatabaseModeConfig(raw) === true) {
+    return databaseConfigSchema.parse(raw);
+  }
+
+  return configSchema.parse(raw);
+}
+
+/**
+ * CLI - Commands - Notifier - Save Notifier Config.
+ *
+ * Persists an updated notifier list through the writer matching the active
+ * configuration mode so Database-mode files keep their schema intact.
+ *
+ * @param {Cli_Commands_Notifier_SaveNotifierConfig_ConfigPath} configPath - Config path.
+ * @param {Cli_Commands_Notifier_SaveNotifierConfig_Config}     config     - Config.
+ * @param {Cli_Commands_Notifier_SaveNotifierConfig_Notifiers}  notifiers  - Notifiers.
+ *
+ * @returns {Cli_Commands_Notifier_SaveNotifierConfig_Returns}
+ *
+ * @since 2.3.3
+ */
+function saveNotifierConfig(configPath: Cli_Commands_Notifier_SaveNotifierConfig_ConfigPath, config: Cli_Commands_Notifier_SaveNotifierConfig_Config, notifiers: Cli_Commands_Notifier_SaveNotifierConfig_Notifiers): Cli_Commands_Notifier_SaveNotifierConfig_Returns {
+  if (isDatabaseModeConfig(config) === true) {
+    saveDatabaseConfig(configPath, databaseConfigSchema.parse({
+      ...config,
+      notifiers,
+    }));
+
+    return;
+  }
+
+  saveConfig(configPath, configSchema.parse({
+    ...config,
+    notifiers,
+  }));
+
+  return;
+}
 
 /**
  * CLI - Commands - Notifier - Add Notifier.
@@ -52,8 +123,8 @@ import type {
  * @since 2.2.0
  */
 function addNotifier(configPath: Cli_Commands_Notifier_AddNotifier_ConfigPath, notifier: Cli_Commands_Notifier_AddNotifier_Notifier): Cli_Commands_Notifier_AddNotifier_Returns {
-  const config: Cli_Commands_Notifier_AddNotifier_Config = configSchema.parse(loadConfig(configPath));
-  const notifiers: Cli_Commands_Notifier_AddNotifier_Notifiers = config['notifiers'] ?? [];
+  const config: Cli_Commands_Notifier_AddNotifier_Config = loadNotifierConfig(configPath);
+  const notifiers: Cli_Commands_Notifier_AddNotifier_Notifiers = [...(config['notifiers'] ?? [])];
   const parsed: Cli_Commands_Notifier_AddNotifier_Parsed = notifierSchema.parse(notifier);
 
   if (notifiers.some((existingNotifier) => existingNotifier['name'] === parsed['name']) === true) {
@@ -62,9 +133,7 @@ function addNotifier(configPath: Cli_Commands_Notifier_AddNotifier_ConfigPath, n
 
   notifiers.push(parsed);
 
-  Reflect.set(config, 'notifiers', notifiers);
-
-  saveConfig(configPath, config);
+  saveNotifierConfig(configPath, config, notifiers);
 
   return;
 }
@@ -82,7 +151,7 @@ function addNotifier(configPath: Cli_Commands_Notifier_AddNotifier_ConfigPath, n
  * @since 2.2.0
  */
 function listNotifiers(configPath: Cli_Commands_Notifier_ListNotifiers_ConfigPath): Cli_Commands_Notifier_ListNotifiers_Returns {
-  const config: Cli_Commands_Notifier_ListNotifiers_Config = configSchema.parse(loadConfig(configPath));
+  const config: Cli_Commands_Notifier_ListNotifiers_Config = loadNotifierConfig(configPath);
 
   return config['notifiers'] ?? [];
 }
@@ -101,7 +170,7 @@ function listNotifiers(configPath: Cli_Commands_Notifier_ListNotifiers_ConfigPat
  * @since 2.2.0
  */
 function removeNotifier(configPath: Cli_Commands_Notifier_RemoveNotifier_ConfigPath, name: Cli_Commands_Notifier_RemoveNotifier_Name): Cli_Commands_Notifier_RemoveNotifier_Returns {
-  const config: Cli_Commands_Notifier_RemoveNotifier_Config = configSchema.parse(loadConfig(configPath));
+  const config: Cli_Commands_Notifier_RemoveNotifier_Config = loadNotifierConfig(configPath);
   const notifiers: Cli_Commands_Notifier_RemoveNotifier_Notifiers = config['notifiers'] ?? [];
   const filtered: Cli_Commands_Notifier_RemoveNotifier_Filtered = notifiers.filter((notifier) => notifier['name'] !== name);
 
@@ -109,9 +178,7 @@ function removeNotifier(configPath: Cli_Commands_Notifier_RemoveNotifier_ConfigP
     throw new Error(`Notifier "${name}" does not exist.`);
   }
 
-  Reflect.set(config, 'notifiers', filtered);
-
-  saveConfig(configPath, config);
+  saveNotifierConfig(configPath, config, filtered);
 
   return;
 }
@@ -131,8 +198,8 @@ function removeNotifier(configPath: Cli_Commands_Notifier_RemoveNotifier_ConfigP
  * @since 2.2.0
  */
 function replaceNotifier(configPath: Cli_Commands_Notifier_ReplaceNotifier_ConfigPath, name: Cli_Commands_Notifier_ReplaceNotifier_Name, notifier: Cli_Commands_Notifier_ReplaceNotifier_Notifier): Cli_Commands_Notifier_ReplaceNotifier_Returns {
-  const config: Cli_Commands_Notifier_ReplaceNotifier_Config = configSchema.parse(loadConfig(configPath));
-  const notifiers: Cli_Commands_Notifier_ReplaceNotifier_Notifiers = config['notifiers'] ?? [];
+  const config: Cli_Commands_Notifier_ReplaceNotifier_Config = loadNotifierConfig(configPath);
+  const notifiers: Cli_Commands_Notifier_ReplaceNotifier_Notifiers = [...(config['notifiers'] ?? [])];
   const index: Cli_Commands_Notifier_ReplaceNotifier_Index = notifiers.findIndex((existingNotifier) => existingNotifier['name'] === name);
 
   if (index === -1) {
@@ -147,9 +214,8 @@ function replaceNotifier(configPath: Cli_Commands_Notifier_ReplaceNotifier_Confi
   }
 
   Reflect.set(notifiers, index, parsed);
-  Reflect.set(config, 'notifiers', notifiers);
 
-  saveConfig(configPath, config);
+  saveNotifierConfig(configPath, config, notifiers);
 
   return;
 }
@@ -168,7 +234,7 @@ function replaceNotifier(configPath: Cli_Commands_Notifier_ReplaceNotifier_Confi
  * @since 2.2.0
  */
 async function testNotifier(configPath: Cli_Commands_Notifier_TestNotifier_ConfigPath, name: Cli_Commands_Notifier_TestNotifier_Name): Cli_Commands_Notifier_TestNotifier_Returns {
-  const config: Cli_Commands_Notifier_TestNotifier_Config = configSchema.parse(loadConfig(configPath));
+  const config: Cli_Commands_Notifier_TestNotifier_Config = loadNotifierConfig(configPath);
   const notifier: Cli_Commands_Notifier_TestNotifier_Notifier = (config['notifiers'] ?? []).find((configNotifier) => configNotifier['name'] === name);
 
   if (notifier === undefined) {

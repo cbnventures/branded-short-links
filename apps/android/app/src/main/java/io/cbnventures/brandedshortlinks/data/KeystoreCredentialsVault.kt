@@ -155,37 +155,22 @@ public class KeystoreCredentialsVault(
             return emptyList()
         }
 
-        try {
-            val secretKey = loadSecretKey()
+        return decodeStoredWorkers(
+            decrypt = {
+                val secretKey = loadSecretKey() ?: return@decodeStoredWorkers null
+                val initializationVector = Base64.Default.decode(storedInitializationVector)
+                val ciphertext = Base64.Default.decode(storedCiphertext)
+                val cipher = Cipher.getInstance(TRANSFORMATION)
+                val parameterSpec = GCMParameterSpec(TAG_LENGTH_BITS, initializationVector)
 
-            if (secretKey == null) {
+                cipher.init(Cipher.DECRYPT_MODE, secretKey, parameterSpec)
+
+                cipher.doFinal(ciphertext).decodeToString()
+            },
+            onCorrupt = {
                 this.deleteBlocking()
-
-                return emptyList()
-            }
-
-            val initializationVector = Base64.Default.decode(storedInitializationVector)
-            val ciphertext = Base64.Default.decode(storedCiphertext)
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            val parameterSpec = GCMParameterSpec(TAG_LENGTH_BITS, initializationVector)
-
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, parameterSpec)
-
-            val plaintext = cipher.doFinal(ciphertext)
-            val plaintextJson = plaintext.decodeToString()
-
-            return json.decodeFromString(ListSerializer(DeploymentCredentials.serializer()), plaintextJson)
-        } catch (exception: GeneralSecurityException) {
-            this.deleteBlocking()
-        } catch (exception: ProviderException) {
-            this.deleteBlocking()
-        } catch (exception: IOException) {
-            this.deleteBlocking()
-        } catch (exception: IllegalArgumentException) {
-            this.deleteBlocking()
-        }
-
-        return emptyList()
+            },
+        )
     }
 
     /**
@@ -431,6 +416,49 @@ public class KeystoreCredentialsVault(
          */
         private val json: Json = Json {
             ignoreUnknownKeys = true
+        }
+
+        /**
+         * Keystore Credentials Vault - Decode Stored Workers.
+         *
+         * Decodes decrypted worker JSON, wiping unreadable data only on
+         * permanent corruption or missing/invalidated keys while preserving
+         * stored credentials across transient Keystore/IO errors.
+         *
+         * @param decrypt - Decrypts the stored ciphertext into JSON, or returns null when the key is absent.
+         * @param onCorrupt - Invoked only when stored credentials are permanently unreadable.
+         *
+         * @return List<DeploymentCredentials>
+         *
+         * @since 2.3.3
+         */
+        internal fun decodeStoredWorkers(
+            decrypt: () -> String?,
+            onCorrupt: () -> Unit,
+        ): List<DeploymentCredentials> {
+            return try {
+                val plaintextJson = decrypt()
+
+                if (plaintextJson == null) {
+                    onCorrupt()
+
+                    return emptyList()
+                }
+
+                json.decodeFromString(ListSerializer(DeploymentCredentials.serializer()), plaintextJson)
+            } catch (exception: GeneralSecurityException) {
+                onCorrupt()
+
+                emptyList()
+            } catch (exception: ProviderException) {
+                emptyList()
+            } catch (exception: IOException) {
+                emptyList()
+            } catch (exception: IllegalArgumentException) {
+                onCorrupt()
+
+                emptyList()
+            }
         }
     }
 }
